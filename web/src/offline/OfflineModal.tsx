@@ -139,7 +139,7 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
                   type="button"
                   onClick={onDownloadAll}
                   disabled={busy() !== null}
-                  class="mt-3 w-full rounded-md bg-primary px-3 py-2 text-xs font-medium text-background shadow-sm transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                  class="mt-3 w-full rounded-md bg-primary px-3 py-2 text-xs font-medium text-background shadow-sm transition-all hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Show when={busy() === "all"} fallback="Download all lessons">
                     Downloading…
@@ -239,7 +239,7 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
               <h3 class="text-xs font-semibold uppercase tracking-wider text-foreground-muted">
                 Units
               </h3>
-              <ul class="mt-2 flex flex-col divide-y divide-background-offset/60">
+              <ul class="mt-2 flex flex-col divide-y divide-app-border">
                 <For each={manifest()?.units ?? []}>
                   {(unit) => (
                     <UnitRow

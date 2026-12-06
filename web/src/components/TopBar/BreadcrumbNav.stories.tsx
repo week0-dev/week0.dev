@@ -217,7 +217,7 @@ export const LongTitles: Story = {
 /** The panel rendered inline (not via the modal) for layout work. */
 export const PanelInline: StoryObj = {
   render: () => (
-    <div class="h-[32rem] rounded border border-background-offset/60 bg-background">
+    <div class="h-[32rem] rounded border border-app-border bg-background">
       <BreadcrumbPanel crumbs={crumbs} onNavigate={() => {}} />
     </div>
   ),

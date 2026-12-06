@@ -141,7 +141,7 @@ export function TabStack(props: TabStackProps) {
         aria-label="Panel tabs"
         onKeyDown={onTabsKeyDown}
         tabIndex={0}
-        class="relative flex shrink-0 items-stretch overflow-x-auto border-b border-background-offset bg-background-offset/30 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        class="relative flex shrink-0 items-stretch overflow-x-auto border-b border-background-offset bg-background-offset [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <For each={props.node.tabs}>
           {(tabId) => (
@@ -192,7 +192,7 @@ export function TabStack(props: TabStackProps) {
                   ? (zone() as { kind: "edge"; edge: string }).edge
                   : zone()?.kind
               }
-              class="pointer-events-none absolute z-10 border border-accent-primary/60 bg-accent-primary/20 transition-[top,left,width,height] duration-75 ease-out"
+              class="pointer-events-none absolute z-10 border border-accent-primary bg-interactive-active transition-[top,left,width,height] duration-75 ease-out"
               style={{
                 top: `${r().top}%`,
                 left: `${r().left}%`,

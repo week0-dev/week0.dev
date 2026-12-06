@@ -47,6 +47,10 @@
   --color-app-border: var(--palette-app-border);
   --color-accent-primary: var(--palette-accent-primary);
   --color-accent-danger: var(--palette-accent-danger);
+  --color-interactive-hover: var(--palette-interactive-hoverBackground);
+  --color-interactive-active: var(--palette-interactive-activeBackground);
+  --color-interactive-focus: var(--palette-interactive-focusBorder);
+  --color-interactive-disabled: var(--palette-interactive-disabledForeground);
   --color-editor-background: var(--palette-editor-background);
   --color-editor-foreground: var(--palette-editor-foreground);
   --color-editor-selectionBackground: var(--palette-editor-selectionBackground);
@@ -85,6 +89,10 @@
     --palette-app-border: light-dark(#d4d0d1, #3c3c3c);
     --palette-accent-primary: light-dark(#0066b3, #007acc);
     --palette-accent-danger: light-dark(#ed1c24, #f14c4c);
+    --palette-interactive-hoverBackground: light-dark(#e2dedf, #2a2d2e);
+    --palette-interactive-activeBackground: light-dark(#c9d9eb, #37373d);
+    --palette-interactive-focusBorder: light-dark(#0066b3, #007fd4);
+    --palette-interactive-disabledForeground: light-dark(#938f90, #6b6b6b);
     --palette-editor-background: light-dark(#ffffff, #1e1e1e);
     --palette-editor-foreground: light-dark(#000000, #d4d4d4);
     --palette-editor-selectionBackground: light-dark(#add6ff, #264f78);

@@ -38,7 +38,7 @@ export type QuizLessonProps = {
 export function QuizLesson(props: QuizLessonProps) {
   return (
     <article class="mx-auto flex max-w-3xl flex-col gap-8 px-6 py-10">
-      <header class="flex items-center justify-between gap-4 border-b border-background-offset/60 pb-5">
+      <header class="flex items-center justify-between gap-4 border-b border-app-border pb-5">
         <h1 class="text-3xl font-semibold tracking-tight">{props.title}</h1>
         <Show when={props.markdownUrl}>
           <MarkdownCopy markdownUrl={props.markdownUrl!} />
@@ -137,7 +137,7 @@ function QuizInner(props: {
     <Show
       when={!allMastered()}
       fallback={
-        <p class="rounded border border-background-offset bg-background-offset/20 p-6 text-sm">
+        <p class="rounded border border-background-offset bg-background-offset p-6 text-sm">
           You've already answered every question in this quiz correctly. Reset
           below to go through them again.
         </p>
@@ -172,7 +172,7 @@ function QuizInner(props: {
             </h2>
             <For each={correctQuestions()}>
               {(question) => (
-                <section class="flex flex-col gap-3 rounded border border-diagnostic-success/40 bg-diagnostic-success/5 p-4">
+                <section class="flex flex-col gap-3 rounded border border-diagnostic-success bg-background-offset p-4">
                   {renderQuestionPane(question)}
                 </section>
               )}
@@ -207,7 +207,7 @@ function ProgressHeader(props: { onSubmit: () => Promise<void> | void }) {
   const pct = () => (total() === 0 ? 0 : (answered() / total()) * 100);
 
   return (
-    <section class="flex flex-col gap-2 rounded border border-background-offset bg-background-offset/30 p-3">
+    <section class="flex flex-col gap-2 rounded border border-background-offset bg-background-offset p-3">
       <div class="flex items-center justify-between gap-3">
         <p class="text-xs font-medium tracking-wide">
           {answered()} of {total()} answered
@@ -254,8 +254,8 @@ function SubmissionSummary() {
       aria-atomic="true"
       class={`flex flex-col gap-3 rounded border p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary ${
         perfect()
-          ? "border-diagnostic-success bg-diagnostic-success/10"
-          : "border-background-offset bg-background-offset/30"
+          ? "border-diagnostic-success bg-background-offset"
+          : "border-background-offset bg-background-offset"
       }`}
     >
       <div class="flex items-baseline justify-between gap-3">

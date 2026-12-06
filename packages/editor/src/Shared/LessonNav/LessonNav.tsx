@@ -25,7 +25,7 @@ export function LessonNav(props: LessonNavProps) {
   return (
     <nav
       aria-label="Lesson navigation"
-      class="@container mt-10 flex w-full flex-col gap-3 border-t border-background-offset/60 pt-6"
+      class="@container mt-10 flex w-full flex-col gap-3 border-t border-app-border pt-6"
     >
       <div class="flex w-full flex-col items-stretch justify-between gap-3 @sm:flex-row">
         <Show
@@ -36,7 +36,7 @@ export function LessonNav(props: LessonNavProps) {
             <a
               href={prev().href}
               rel="prev"
-              class="group flex flex-1 items-center gap-3 rounded border border-background-offset/60 px-4 py-3 text-left hover:bg-background-offset"
+              class="group flex flex-1 items-center gap-3 rounded border border-app-border px-4 py-3 text-left hover:bg-background-offset"
             >
               <AiOutlineArrowLeft class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
               <span class="min-w-0 flex-1">
@@ -58,7 +58,7 @@ export function LessonNav(props: LessonNavProps) {
             <a
               href={next().href}
               rel="next"
-              class="group flex flex-1 items-center justify-end gap-3 rounded border border-background-offset/60 px-4 py-3 text-right hover:bg-background-offset"
+              class="group flex flex-1 items-center justify-end gap-3 rounded border border-app-border px-4 py-3 text-right hover:bg-background-offset"
             >
               <span class="min-w-0 flex-1">
                 <span class="block font-mono text-[10px] uppercase tracking-widest text-foreground-muted">
@@ -77,7 +77,7 @@ export function LessonNav(props: LessonNavProps) {
         {(skip) => (
           <a
             href={skip().href}
-            class="group flex items-center justify-end gap-3 rounded border border-background-offset/60 px-4 py-3 text-right hover:bg-background-offset @sm:w-1/2 @sm:self-end"
+            class="group flex items-center justify-end gap-3 rounded border border-app-border px-4 py-3 text-right hover:bg-background-offset @sm:w-1/2 @sm:self-end"
           >
             <span class="min-w-0 flex-1">
               <span class="block font-mono text-[10px] uppercase tracking-widest text-foreground-muted">

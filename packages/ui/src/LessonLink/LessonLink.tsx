@@ -9,7 +9,7 @@ export function LessonLink(props: LessonLinkProps) {
   return (
     <a
       href={props.href}
-      class="not-prose inline-flex items-center gap-1.5 rounded-md border border-background-offset/60 px-2 py-0.5 align-baseline text-sm no-underline transition-colors hover:border-accent-primary/60 hover:bg-background-offset/50 focus:border-accent-primary focus:outline-none"
+      class="not-prose inline-flex items-center gap-1.5 rounded-md border border-app-border px-2 py-0.5 align-baseline text-sm no-underline transition-colors hover:border-accent-primary hover:bg-background-offset focus:border-accent-primary focus:outline-none"
     >
       <span class="text-foreground-muted">{props.unitTitle}</span>
       <span class="text-foreground-subtle">›</span>

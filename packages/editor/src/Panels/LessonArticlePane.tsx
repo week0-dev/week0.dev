@@ -17,7 +17,7 @@ export function LessonArticlePane(props: LessonArticlePaneProps) {
   return (
     <div class="relative flex h-full flex-col overflow-auto">
       <Show when={props.title || props.markdownUrl}>
-        <header class="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-background-offset/60 bg-background px-5 py-3">
+        <header class="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-app-border bg-background px-5 py-3">
           <Show when={props.title}>
             <h2 class="truncate text-sm font-semibold tracking-tight">
               {props.title}

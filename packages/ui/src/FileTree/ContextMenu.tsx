@@ -30,7 +30,7 @@ export function ContextMenu(props: ContextMenuProps) {
   return (
     <div
       ref={rootRef}
-      class="fixed z-50 min-w-[180px] rounded border border-foreground-subtle/20 bg-background py-1 text-sm shadow-lg"
+      class="fixed z-50 min-w-[180px] rounded border border-app-border bg-background py-1 text-sm shadow-lg"
       style={{ left: `${props.x}px`, top: `${props.y}px` }}
       role="menu"
     >
@@ -38,7 +38,7 @@ export function ContextMenu(props: ContextMenuProps) {
         {(action) => (
           <Show
             when={action.kind === "action"}
-            fallback={<div class="my-1 h-px bg-foreground-subtle/20" />}
+            fallback={<div class="my-1 h-px bg-app-border" />}
           >
             <button
               type="button"

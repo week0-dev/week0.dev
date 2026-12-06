@@ -126,7 +126,7 @@ export function DragReorderPane(props: { question: DragReorderQuestion }) {
       </Show>
       <Show when={showHint()}>
         <aside
-          class="rounded border border-background-offset bg-background-offset/30 px-3 py-2 text-xs text-foreground-muted"
+          class="rounded border border-background-offset bg-background-offset px-3 py-2 text-xs text-foreground-muted"
           role="note"
         >
           <span class="mr-1 font-mono text-[10px] uppercase tracking-widest text-foreground-subtle">
@@ -158,8 +158,8 @@ function ReorderRow(props: {
     const base = "flex items-center gap-3 rounded border px-3 py-2 text-sm";
     if (props.graded) {
       return props.correctSlot
-        ? `${base} border-diagnostic-success bg-diagnostic-success/10`
-        : `${base} border-diagnostic-error bg-diagnostic-error/10`;
+        ? `${base} border-diagnostic-success bg-background-offset`
+        : `${base} border-diagnostic-error bg-background-offset`;
     }
     const grab = props.locked
       ? ""

@@ -14,8 +14,8 @@ export type SnippetCardProps = {
 };
 
 const BADGE_CLASSES: Record<SnippetCardProps["language"], string> = {
-  java: "bg-accent-danger/15 text-accent-danger",
-  markdown: "bg-accent-primary/15 text-accent-primary",
+  java: "bg-background-offset text-accent-danger",
+  markdown: "bg-interactive-active text-accent-primary",
 };
 
 export function SnippetCard(props: SnippetCardProps) {
@@ -83,7 +83,7 @@ export function SnippetCard(props: SnippetCardProps) {
           <span>{copied() ? "Copied" : "Copy"}</span>
         </button>
       </header>
-      <pre class="overflow-x-auto bg-background-offset/40 px-3 py-2 text-xs leading-relaxed">
+      <pre class="overflow-x-auto bg-background-offset px-3 py-2 text-xs leading-relaxed">
         <code
           class={`font-mono language-${props.language}`}
           innerHTML={html()}

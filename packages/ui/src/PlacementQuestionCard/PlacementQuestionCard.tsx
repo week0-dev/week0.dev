@@ -29,7 +29,7 @@ export type PlacementQuestionCardProps = {
 export function PlacementQuestionCard(props: PlacementQuestionCardProps) {
   return (
     <div class="flex min-h-screen flex-col bg-background">
-      <header class="border-b border-background-offset/60 px-6 py-4">
+      <header class="border-b border-app-border px-6 py-4">
         <div class="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <p class="font-mono text-xs uppercase tracking-widest text-foreground-subtle">
             Question {props.index} of {props.total}
@@ -39,13 +39,13 @@ export function PlacementQuestionCard(props: PlacementQuestionCardProps) {
       </header>
       <main class="flex-1 overflow-y-auto px-6 py-10">
         <div class="mx-auto flex max-w-3xl flex-col gap-8">
-          <section class="rounded-lg border border-background-offset/60 bg-background-offset/20 p-6 shadow-sm">
+          <section class="rounded-lg border border-app-border bg-background-offset p-6 shadow-sm">
             {props.children}
             <Show when={props.feedback}>
               <div class="mt-4">{props.feedback}</div>
             </Show>
           </section>
-          <section class="rounded-lg border border-dashed border-background-offset/60 p-5">
+          <section class="rounded-lg border border-dashed border-app-border p-5">
             <h2 class="font-mono text-[11px] uppercase tracking-widest text-foreground-subtle">
               Covers these lessons
             </h2>
@@ -75,7 +75,7 @@ export function PlacementQuestionCard(props: PlacementQuestionCardProps) {
           </section>
         </div>
       </main>
-      <footer class="border-t border-background-offset/60 bg-background-offset/10 px-6 py-4">
+      <footer class="border-t border-app-border bg-background-offset px-6 py-4">
         <div class="mx-auto flex max-w-3xl items-center justify-end gap-3">
           {props.actions}
         </div>

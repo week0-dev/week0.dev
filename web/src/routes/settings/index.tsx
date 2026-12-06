@@ -417,7 +417,7 @@ function SystemPromptSection(props: SystemPromptSectionProps) {
         <span
           class="rounded-full border px-2 py-0.5 text-xs"
           classList={{
-            "border-diagnostic-success/40 text-diagnostic-success": isCustom(),
+            "border-diagnostic-success text-diagnostic-success": isCustom(),
             "border-background-offset text-foreground-muted": !isCustom(),
           }}
         >
@@ -429,7 +429,7 @@ function SystemPromptSection(props: SystemPromptSectionProps) {
       <p class="mb-3 text-sm text-foreground-muted">{props.hint}</p>
       <textarea
         ref={textareaRef}
-        class="block w-full min-h-[14rem] rounded border border-background-offset bg-background-offset/30 p-3 font-mono text-sm leading-relaxed focus:outline-none focus:ring-1 focus:ring-primary"
+        class="block w-full min-h-[14rem] rounded border border-background-offset bg-background-offset p-3 font-mono text-sm leading-relaxed focus:outline-none focus:ring-1 focus:ring-primary"
         onInput={(e) => setDraft(e.currentTarget.value)}
         spellcheck={false}
       >
@@ -558,7 +558,7 @@ function TabSizeSection(props: {
         </li>
       </ul>
       <Show when={showCustom()}>
-        <div class="mt-3 rounded border border-background-offset bg-background-offset/30 p-3">
+        <div class="mt-3 rounded border border-background-offset bg-background-offset p-3">
           <p class="text-sm text-foreground-muted">
             What on earth are you doing? 2, 4, and 8 are pretty much the only
             tab sizes you'll see in the world. I won't stop you though.
@@ -795,7 +795,7 @@ function LessonProgressSection() {
             type="button"
             disabled={pending()}
             onClick={doClear}
-            class="rounded border border-accent-danger/50 bg-accent-danger/10 px-3 py-2 text-sm text-accent-danger hover:bg-accent-danger/20 disabled:opacity-60"
+            class="rounded border border-accent-danger bg-background-offset px-3 py-2 text-sm text-accent-danger hover:bg-background-offset disabled:opacity-60"
           >
             {pending() ? "Clearing…" : "Really clear"}
           </button>

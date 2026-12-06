@@ -115,7 +115,7 @@ export function ReadingLesson(props: ReadingLessonProps) {
 
   return (
     <article class="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-5">
-      <header class="flex items-center justify-between gap-4 border-b border-background-offset/60 pb-5 pt-5">
+      <header class="flex items-center justify-between gap-4 border-b border-app-border pb-5 pt-5">
         <h1 class="text-3xl font-semibold tracking-tight">{props.title}</h1>
         <Show when={props.markdownUrl}>
           <MarkdownCopy markdownUrl={props.markdownUrl!} />

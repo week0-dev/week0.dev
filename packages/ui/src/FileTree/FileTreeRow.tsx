@@ -45,12 +45,12 @@ export function FileTreeRow(props: FileTreeRowProps) {
     const parts = [base];
     if (props.expanded) parts.push("expanded");
     if (props.selected) {
-      parts.push("bg-primary/10 text-primary");
+      parts.push("bg-interactive-active text-primary");
     } else {
       parts.push("hover:bg-background-offset");
     }
-    if (props.focused) parts.push("ring-1 ring-primary/40");
-    if (droppable?.isActiveDroppable) parts.push("bg-primary/20");
+    if (props.focused) parts.push("ring-1 ring-interactive-focus");
+    if (droppable?.isActiveDroppable) parts.push("bg-interactive-active");
     if (draggable?.isActiveDraggable) parts.push("opacity-50");
     return parts.join(" ");
   };
@@ -136,7 +136,7 @@ function RenameInput(props: {
         if (trimmed && trimmed !== props.initial) props.onCommit(trimmed);
         else props.onCancel();
       }}
-      class="min-w-0 flex-1 rounded border border-primary/40 bg-background px-1 text-sm outline-none"
+      class="min-w-0 flex-1 rounded border border-accent-primary bg-background px-1 text-sm outline-none"
     />
   );
 }

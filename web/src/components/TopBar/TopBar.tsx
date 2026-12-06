@@ -242,7 +242,7 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
             fallback={
               <div class="flex items-center gap-1.5">
                 <button
-                  class="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-background shadow-sm transition-all hover:bg-primary/90 hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                  class="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
                   onClick={onGithub}
                 >
                   <AiFillGithub class="text-sm" />
@@ -251,7 +251,7 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
                 <div class="group relative flex items-center">
                   <button
                     type="button"
-                    class="flex items-center justify-center rounded-full p-0.5 text-foreground-muted transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    class="flex items-center justify-center rounded-full p-0.5 text-foreground-muted transition-colors hover:bg-interactive-active hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
                     aria-label={m.nav_account_info_aria()}
                   >
                     <AiOutlineInfoCircle class="text-base" />
@@ -271,12 +271,12 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
         </div>
       </div>
       <Show when={props.crumbs}>
-        <div class="flex items-center border-t border-background-offset/60 px-3 py-1.5 sm:hidden">
+        <div class="flex items-center border-t border-app-border px-3 py-1.5 sm:hidden">
           <BreadcrumbNav crumbs={props.crumbs!} />
         </div>
       </Show>
       <Show when={!props.crumbs}>
-        <div class="flex items-center gap-3 border-t border-background-offset/60 px-3 py-1.5 sm:hidden">
+        <div class="flex items-center gap-3 border-t border-app-border px-3 py-1.5 sm:hidden">
           <a href={localizeHref("/playground")} class="text-xs hover:underline">
             {m.nav_playground()}
           </a>
@@ -346,7 +346,7 @@ function FullscreenTopbarPrompt(props: {
               </button>
               <button
                 type="button"
-                class="rounded border border-primary bg-primary px-3 py-1.5 text-sm text-background hover:bg-primary/90"
+                class="rounded border border-primary bg-primary px-3 py-1.5 text-sm text-background hover:bg-primary"
                 onClick={() => props.onChoose(true)}
               >
                 Hide top bar

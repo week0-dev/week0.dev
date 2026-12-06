@@ -198,8 +198,8 @@ function resolvePlacement(
 }
 
 const VARIANT_CLASSES: Record<OverlayVariant, string> = {
-  modal: "rounded-lg border border-background-offset/60 bg-background",
-  panel: "rounded-lg border border-background-offset/60 bg-background",
+  modal: "rounded-lg border border-app-border bg-background",
+  panel: "rounded-lg border border-app-border bg-background",
   bare: "",
 };
 

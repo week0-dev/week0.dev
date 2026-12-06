@@ -1,6 +1,6 @@
 {
   "name": "Monokai",
-  "description": "Wimer Hazenberg's enduring high-contrast scheme.",
+  "description": "Monokai is the theme equivalent to a big hug. Thank you Wimer Hazenberg",
   "kind": "dark",
   "monacoBase": "vs-dark",
   "source": "community",

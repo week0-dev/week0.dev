@@ -45,7 +45,7 @@ function FakeContent() {
       <div class="mt-4 grid grid-cols-3 gap-2">
         <For each={Array.from({ length: 24 })}>
           {() => (
-            <div class="h-20 rounded border border-background-offset/60" />
+            <div class="h-20 rounded border border-app-border" />
           )}
         </For>
       </div>

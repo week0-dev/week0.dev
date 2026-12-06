@@ -163,7 +163,7 @@ export function Workbench(props: WorkbenchProps) {
               data.tabId ??
               "";
             return (
-              <div class="pointer-events-none inline-flex items-center gap-1.5 border border-accent-primary/60 bg-background px-3 py-1 text-xs text-foreground shadow-lg">
+              <div class="pointer-events-none inline-flex items-center gap-1.5 border border-accent-primary bg-background px-3 py-1 text-xs text-foreground shadow-lg">
                 {title}
               </div>
             );

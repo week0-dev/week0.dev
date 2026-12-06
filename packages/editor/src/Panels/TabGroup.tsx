@@ -32,11 +32,11 @@ export function TabGroup(props: TabGroupProps) {
                 data-tab-id={tab.id}
                 data-active={isActive()}
                 onClick={() => props.onChange(tab.id)}
-                class="flex items-center gap-1.5 px-3 py-1 text-xs text-foreground-subtle hover:bg-background-offset/40 hover:text-foreground data-[active=true]:border-b-2 data-[active=true]:border-primary data-[active=true]:bg-background-offset data-[active=true]:text-foreground"
+                class="flex items-center gap-1.5 px-3 py-1 text-xs text-foreground-subtle hover:bg-background-offset hover:text-foreground data-[active=true]:border-b-2 data-[active=true]:border-primary data-[active=true]:bg-background-offset data-[active=true]:text-foreground"
               >
                 <span>{tab.label}</span>
                 <Show when={tab.badge && tab.badge > 0}>
-                  <span class="min-w-[1.25rem] rounded-full bg-primary/20 px-1.5 text-[10px] text-primary">
+                  <span class="min-w-[1.25rem] rounded-full bg-interactive-active px-1.5 text-[10px] text-primary">
                     {tab.badge}
                   </span>
                 </Show>

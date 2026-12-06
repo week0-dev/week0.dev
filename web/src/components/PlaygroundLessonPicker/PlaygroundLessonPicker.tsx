@@ -68,7 +68,7 @@ export function PlaygroundLessonPicker(props: PlaygroundLessonPickerProps) {
 
   return (
     <div class="relative flex h-full flex-col">
-      <header class="sticky top-0 z-10 flex items-center gap-2 border-b border-background-offset/60 bg-background px-3 py-2">
+      <header class="sticky top-0 z-10 flex items-center gap-2 border-b border-app-border bg-background px-3 py-2">
         <label
           for="playground-lesson-select"
           class="text-xs text-foreground-muted"

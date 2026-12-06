@@ -52,9 +52,8 @@ export const PIN_LABEL_FILL = "var(--palette-app-foregroundMuted)";
 
 // Chrome colour tokens for the builder shell (palette/canvas/buttons/
 // menus/banners). Same palette as the SVG scene, grouped so the editor
-// files don't duplicate `var(--palette-…)` strings. Hover tints use
-// `color-mix()` so they track the active palette instead of being
-// hard-coded dark-theme opacities.
+// files don't duplicate `var(--palette-…)` strings. All values resolve
+// to explicit palette roles — no `color-mix()` or alpha blends.
 export const CHROME = {
   surface: "var(--palette-app-background)",
   surfaceOffset: "var(--palette-app-backgroundOffset)",
@@ -64,12 +63,9 @@ export const CHROME = {
   textSubtle: "var(--palette-app-foregroundSubtle)",
   accent: "var(--palette-accent-primary)",
   danger: "var(--palette-accent-danger)",
-  accentSoft:
-    "color-mix(in srgb, var(--palette-accent-primary) 20%, transparent)",
-  hoverNeutral:
-    "color-mix(in srgb, var(--palette-app-foreground) 10%, transparent)",
-  hoverDanger:
-    "color-mix(in srgb, var(--palette-accent-danger) 25%, transparent)",
+  accentSoft: "var(--palette-interactive-activeBackground)",
+  hoverNeutral: "var(--palette-interactive-hoverBackground)",
+  hoverDanger: "var(--palette-app-backgroundOffset)",
 } as const;
 
 /**

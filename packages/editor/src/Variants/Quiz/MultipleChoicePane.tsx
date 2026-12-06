@@ -44,11 +44,11 @@ export function MultipleChoicePane(props: {
     const state = stateFor(index);
     switch (state) {
       case "selected":
-        return `${base} border-accent-primary bg-accent-primary/10`;
+        return `${base} border-accent-primary bg-interactive-active`;
       case "correct":
-        return `${base} border-diagnostic-success bg-diagnostic-success/10`;
+        return `${base} border-diagnostic-success bg-background-offset`;
       case "wrong":
-        return `${base} border-diagnostic-error bg-diagnostic-error/10`;
+        return `${base} border-diagnostic-error bg-background-offset`;
       case "muted":
         return `${base} border-background-offset opacity-60`;
       case "default":
@@ -145,7 +145,7 @@ export function MultipleChoicePane(props: {
       </Show>
       <Show when={showHint()}>
         <aside
-          class="rounded border border-background-offset bg-background-offset/30 px-3 py-2 text-xs text-foreground-muted"
+          class="rounded border border-background-offset bg-background-offset px-3 py-2 text-xs text-foreground-muted"
           role="note"
         >
           <span class="mr-1 font-mono text-[10px] uppercase tracking-widest text-foreground-subtle">
@@ -162,11 +162,11 @@ function ChoiceMarker(props: { letter: string; state: MarkerState }) {
   const circleClasses = () => {
     switch (props.state) {
       case "selected":
-        return "fill-accent-primary/10 stroke-accent-primary";
+        return "fill-accent-primary stroke-accent-primary";
       case "correct":
-        return "fill-diagnostic-success/10 stroke-diagnostic-success";
+        return "fill-diagnostic-success stroke-diagnostic-success";
       case "wrong":
-        return "fill-diagnostic-error/10 stroke-diagnostic-error";
+        return "fill-diagnostic-error stroke-diagnostic-error";
       case "muted":
         return "fill-transparent stroke-foreground-subtle";
       case "default":

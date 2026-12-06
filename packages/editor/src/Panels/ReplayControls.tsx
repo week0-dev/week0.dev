@@ -98,7 +98,7 @@ export function ReplayControls(props: ReplayControlsProps) {
       <Show when={props.controller?.autoPaused()}>
         <button
           type="button"
-          class="rounded border border-primary px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/10"
+          class="rounded border border-primary px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-interactive-active"
           onClick={() => {
             props.controller?.resume();
             props.controller?.play();

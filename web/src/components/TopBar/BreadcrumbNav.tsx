@@ -45,7 +45,7 @@ export function BreadcrumbNav(props: { crumbs: BreadcrumbCrumbs }) {
       type="button"
       onClick={openPanel}
       aria-expanded={modal.isOpen()}
-      class="flex items-center gap-1.5 rounded-md border border-background-offset/60 px-2.5 py-1 text-xs hover:bg-background-offset/50"
+      class="flex items-center gap-1.5 rounded-md border border-app-border px-2.5 py-1 text-xs hover:bg-background-offset"
     >
       <span class="text-foreground-muted">{props.crumbs.unit.title}</span>
       <span class="text-foreground-subtle">›</span>
@@ -70,7 +70,7 @@ export function BreadcrumbPanel(props: {
 
   return (
     <div class="grid h-[80vh] grid-cols-3 grid-rows-1">
-      <Column title="Unit" class="border-r border-background-offset/60">
+      <Column title="Unit" class="border-r border-app-border">
         <For each={props.crumbs.index.units}>
           {(unit) => (
             <ColumnRow
@@ -86,7 +86,7 @@ export function BreadcrumbPanel(props: {
           )}
         </For>
       </Column>
-      <Column title="Chapter" class="border-r border-background-offset/60">
+      <Column title="Chapter" class="border-r border-app-border">
         <For each={activeUnit().chapters}>
           {(chapter) => (
             <ColumnRow
@@ -139,7 +139,7 @@ function Column(props: {
   const scroll = () => props.scroll ?? true;
   return (
     <div class={`flex min-h-0 flex-col ${props.class ?? ""}`}>
-      <div class="border-b border-background-offset/60 bg-background px-4 py-2 font-mono text-xs uppercase tracking-widest text-foreground-subtle">
+      <div class="border-b border-app-border bg-background px-4 py-2 font-mono text-xs uppercase tracking-widest text-foreground-subtle">
         {props.title}
       </div>
       <div class={scroll() ? "min-h-0 flex-1 overflow-y-auto py-1" : "py-1"}>
@@ -166,8 +166,8 @@ function ColumnRow(props: {
     "flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm";
   const stateClass = () =>
     props.selected
-      ? "bg-background-offset/70"
-      : "hover:bg-background-offset/40";
+      ? "bg-background-offset"
+      : "hover:bg-background-offset";
 
   // When this row becomes the selected one in its column, center it within
   // the column's scroll viewport. Done manually (rather than scrollIntoView)
@@ -235,7 +235,7 @@ function RatioBar(props: { done: number; total: number }) {
   const pct = () => (props.total === 0 ? 0 : (props.done / props.total) * 100);
   return (
     <span class="flex shrink-0 items-center gap-2">
-      <span class="h-1.5 w-16 overflow-hidden rounded-full bg-background-offset/70">
+      <span class="h-1.5 w-16 overflow-hidden rounded-full bg-background-offset">
         <span class="block h-full bg-diagnostic-success" style={{ width: `${pct()}%` }} />
       </span>
       <span class="w-10 text-right font-mono text-xs text-foreground-subtle">

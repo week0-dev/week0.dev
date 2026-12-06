@@ -39,7 +39,7 @@ export function TabChip(props: TabChipProps) {
         e.stopPropagation();
         props.onActivate();
       }}
-      class="flex cursor-grab select-none items-center gap-1.5 whitespace-nowrap px-3 py-1 text-xs text-foreground-subtle transition-colors hover:bg-background-offset/40 hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary/60 data-[active=true]:border-b-2 data-[active=true]:border-accent-primary data-[active=true]:bg-background-offset data-[active=true]:text-foreground data-[dragging=true]:opacity-40"
+      class="flex cursor-grab select-none items-center gap-1.5 whitespace-nowrap px-3 py-1 text-xs text-foreground-subtle transition-colors hover:bg-background-offset hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-interactive-focus data-[active=true]:border-b-2 data-[active=true]:border-accent-primary data-[active=true]:bg-background-offset data-[active=true]:text-foreground data-[dragging=true]:opacity-40"
       style={{ "touch-action": "none" }}
     >
       <Show when={icon()}>

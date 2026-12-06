@@ -229,7 +229,7 @@ export function Users() {
                               aria-expanded={isExpanded()}
                               data-testid="admin-user-row"
                               data-user-id={row().id}
-                              class="grid w-full cursor-pointer items-center text-left text-sm hover:bg-background-offset/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                              class="grid w-full cursor-pointer items-center text-left text-sm hover:bg-background-offset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
                               style={{
                                 height: `${ROW_HEIGHT}px`,
                                 "grid-template-columns": GRID_COLS,
@@ -337,7 +337,7 @@ function UserDetails(props: { userId: string }) {
     (userId) => getUserDetails({ data: { userId } }),
   );
   return (
-    <div class="border-t border-background-offset bg-background-offset/30 px-6 py-4 text-sm">
+    <div class="border-t border-background-offset bg-background-offset px-6 py-4 text-sm">
       <Show
         when={details()}
         fallback={
@@ -366,12 +366,12 @@ function UserDetails(props: { userId: string }) {
                   <Show
                     when={d().isAnonymous}
                     fallback={
-                      <span class="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-primary">
+                      <span class="rounded-full border border-accent-primary bg-interactive-active px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-primary">
                         registered
                       </span>
                     }
                   >
-                    <span class="rounded-full border border-foreground-subtle/30 bg-background px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-foreground-muted">
+                    <span class="rounded-full border border-app-border bg-background px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-foreground-muted">
                       anonymous
                     </span>
                   </Show>

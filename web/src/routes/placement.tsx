@@ -353,7 +353,7 @@ function IntroScreen(props: {
       <Show when={props.test.blurb}>
         <p class="text-base text-foreground-muted">{props.test.blurb}</p>
       </Show>
-      <dl class="grid grid-cols-3 gap-4 rounded-lg border border-background-offset/60 p-5 text-sm">
+      <dl class="grid grid-cols-3 gap-4 rounded-lg border border-app-border p-5 text-sm">
         <div>
           <dt class="text-foreground-subtle">Questions</dt>
           <dd class="mt-1 text-2xl font-semibold tabular-nums">
@@ -377,7 +377,7 @@ function IntroScreen(props: {
         <button
           type="button"
           onClick={props.onStart}
-          class="rounded-md bg-accent-primary px-5 py-2 text-sm font-medium text-background hover:bg-accent-primary/90"
+          class="rounded-md bg-accent-primary px-5 py-2 text-sm font-medium text-background hover:bg-accent-primary"
         >
           Start placement
         </button>
@@ -425,7 +425,7 @@ function QuestionStep(props: {
           type="button"
           onClick={props.onSkip}
           disabled={props.submitting}
-          class="rounded-md border border-background-offset px-4 py-2 text-sm text-foreground-muted hover:border-accent-primary/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          class="rounded-md border border-background-offset px-4 py-2 text-sm text-foreground-muted hover:border-accent-primary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
         >
           Skip
         </button>
@@ -433,7 +433,7 @@ function QuestionStep(props: {
           type="button"
           onClick={props.onSubmit}
           disabled={!props.canSubmit || props.submitting}
-          class="rounded-md bg-accent-primary px-5 py-2 text-sm font-medium text-background hover:bg-accent-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+          class="rounded-md bg-accent-primary px-5 py-2 text-sm font-medium text-background hover:bg-accent-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           Submit answer
         </button>
@@ -443,7 +443,7 @@ function QuestionStep(props: {
           type="button"
           onClick={props.onNext}
           disabled={props.submitting}
-          class="rounded-md bg-accent-primary px-5 py-2 text-sm font-medium text-background hover:bg-accent-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+          class="rounded-md bg-accent-primary px-5 py-2 text-sm font-medium text-background hover:bg-accent-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           {props.index === props.total && props.submitting
             ? "Submitting…"
@@ -522,7 +522,7 @@ function QuestionRenderer(props: {
         )}
       </Match>
       <Match when={props.question.kind === "code-unit-test"}>
-        <div class="rounded border border-dashed border-background-offset/60 p-4 text-sm text-foreground-muted">
+        <div class="rounded border border-dashed border-app-border p-4 text-sm text-foreground-muted">
           <p class="font-mono text-[11px] uppercase tracking-widest text-foreground-subtle">
             Code question
           </p>
@@ -568,11 +568,11 @@ function MultipleChoice(props: {
                 "flex w-full items-center gap-3 rounded border px-3 py-2 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary";
               switch (state()) {
                 case "selected":
-                  return `${base} border-accent-primary bg-accent-primary/10`;
+                  return `${base} border-accent-primary bg-interactive-active`;
                 case "correct":
-                  return `${base} border-diagnostic-success bg-diagnostic-success/10`;
+                  return `${base} border-diagnostic-success bg-background-offset`;
                 case "wrong":
-                  return `${base} border-diagnostic-error bg-diagnostic-error/10`;
+                  return `${base} border-diagnostic-error bg-background-offset`;
                 case "muted":
                   return `${base} border-background-offset opacity-60`;
                 default:
@@ -693,15 +693,15 @@ function PlacementReorderRow(props: {
     const base = "flex items-center gap-3 rounded border px-3 py-2 text-sm";
     if (props.graded) {
       return props.correctSlot
-        ? `${base} border-diagnostic-success bg-diagnostic-success/10`
-        : `${base} border-diagnostic-error bg-diagnostic-error/10`;
+        ? `${base} border-diagnostic-success bg-background-offset`
+        : `${base} border-diagnostic-error bg-background-offset`;
     }
     const grab = props.locked
       ? ""
       : " cursor-grab active:cursor-grabbing touch-none";
     const active = draggable?.isActiveDraggable ? " opacity-50" : "";
     const over = droppable?.isActiveDroppable
-      ? " ring-2 ring-accent-primary/40"
+      ? " ring-2 ring-interactive-focus"
       : "";
     return `${base} border-background-offset bg-background hover:bg-background-offset${grab}${active}${over}`;
   };
@@ -763,7 +763,7 @@ function DoneScreen(props: {
     <div class="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-16">
       <Show when={props.error}>
         {(err) => (
-          <section class="rounded-lg border border-diagnostic-error/60 bg-diagnostic-error/10 p-5">
+          <section class="rounded-lg border border-diagnostic-error bg-background-offset p-5">
             <p class="font-mono text-xs uppercase tracking-widest text-diagnostic-error">
               Submission failed
             </p>
@@ -787,7 +787,7 @@ function DoneScreen(props: {
             <h1 class="text-4xl font-semibold tracking-tight">
               {props.test.title}
             </h1>
-            <dl class="grid grid-cols-3 gap-4 rounded-lg border border-background-offset/60 p-5 text-sm">
+            <dl class="grid grid-cols-3 gap-4 rounded-lg border border-app-border p-5 text-sm">
               <div>
                 <dt class="text-foreground-subtle">Correct</dt>
                 <dd class="mt-1 text-2xl font-semibold tabular-nums text-diagnostic-success">
@@ -807,7 +807,7 @@ function DoneScreen(props: {
                 </dd>
               </div>
             </dl>
-            <section class="rounded-lg border border-background-offset/60 p-5">
+            <section class="rounded-lg border border-app-border p-5">
               <h2 class="font-mono text-[11px] uppercase tracking-widest text-foreground-subtle">
                 Lessons you placed out of
               </h2>
@@ -829,14 +829,14 @@ function DoneScreen(props: {
             <div class="flex gap-3">
               <a
                 href={localizeHref("/")}
-                class="rounded-md bg-accent-primary px-5 py-2 text-sm font-medium text-background hover:bg-accent-primary/90"
+                class="rounded-md bg-accent-primary px-5 py-2 text-sm font-medium text-background hover:bg-accent-primary"
               >
                 Back to course
               </a>
               <button
                 type="button"
                 onClick={props.onRestart}
-                class="rounded-md border border-background-offset px-4 py-2 text-sm text-foreground-muted hover:border-accent-primary/40 hover:text-foreground"
+                class="rounded-md border border-background-offset px-4 py-2 text-sm text-foreground-muted hover:border-accent-primary hover:text-foreground"
               >
                 Retake placement
               </button>

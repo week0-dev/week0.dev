@@ -114,7 +114,7 @@ export function CodeMarkdownPane(props: CodeMarkdownPaneProps) {
       <Show when={liveFeedback() !== null}>
         <aside
           role="note"
-          class="rounded border border-background-offset bg-background-offset/30 px-3 py-2 text-xs text-foreground-muted"
+          class="rounded border border-background-offset bg-background-offset px-3 py-2 text-xs text-foreground-muted"
         >
           {liveFeedback()}
         </aside>

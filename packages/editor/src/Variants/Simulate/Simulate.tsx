@@ -153,8 +153,8 @@ export function Simulate(props: SimulateProps) {
         classList={{
           "inline-flex items-center gap-1.5 rounded border border-background-offset px-3 py-1 text-xs font-medium text-background shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60":
             true,
-          "bg-primary hover:bg-primary/90": !isRunning(),
-          "bg-accent-danger hover:bg-accent-danger/90": isRunning(),
+          "bg-primary hover:bg-primary": !isRunning(),
+          "bg-accent-danger hover:bg-accent-danger": isRunning(),
         }}
       >
         {runLabel()}

@@ -88,7 +88,7 @@ export function StarterPicker() {
                 <button
                   type="button"
                   onClick={() => openStarter(s.id)}
-                  class="flex w-full flex-col items-start gap-1 rounded border border-background-offset bg-background p-4 text-left transition hover:border-primary/60 hover:bg-background-offset"
+                  class="flex w-full flex-col items-start gap-1 rounded border border-background-offset bg-background p-4 text-left transition hover:border-accent-primary hover:bg-background-offset"
                 >
                   <span class="text-sm font-medium">{s.title}</span>
                   <span class="text-xs text-foreground-subtle">

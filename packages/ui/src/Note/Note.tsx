@@ -23,13 +23,13 @@ type VariantStyle = {
 const VARIANTS: Record<NoteVariant, VariantStyle> = {
   normal: {
     container:
-      "border-l-foreground-subtle/40 bg-background-offset/60 text-foreground",
+      "border-l-app-border bg-background-offset text-foreground",
     icon: () => <></>,
     defaultTitle: "",
     titleClass: "text-foreground",
   },
   info: {
-    container: "border-l-diagnostic-info bg-diagnostic-info/5 text-foreground",
+    container: "border-l-diagnostic-info bg-background-offset text-foreground",
     icon: () => (
       <AiOutlineInfoCircle class="h-4 w-4 text-diagnostic-info" />
     ),
@@ -37,13 +37,13 @@ const VARIANTS: Record<NoteVariant, VariantStyle> = {
     titleClass: "text-diagnostic-info",
   },
   important: {
-    container: "border-l-primary bg-primary/5 text-foreground",
+    container: "border-l-primary bg-interactive-active text-foreground",
     icon: () => <AiFillStar class="h-4 w-4 text-primary" />,
     defaultTitle: "Important",
     titleClass: "text-primary",
   },
   warning: {
-    container: "border-l-diagnostic-error bg-diagnostic-error/5 text-foreground",
+    container: "border-l-diagnostic-error bg-background-offset text-foreground",
     icon: () => <AiFillWarning class="h-4 w-4 text-diagnostic-error" />,
     defaultTitle: "Warning",
     titleClass: "text-diagnostic-error",
