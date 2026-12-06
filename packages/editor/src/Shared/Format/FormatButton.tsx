@@ -13,17 +13,38 @@ export function FormatButton(props: FormatButtonProps) {
   const [error, setError] = createSignal<string | null>(null);
 
   async function onClick() {
+    const source = props.getValue();
+    const startedAt = performance.now();
+    console.info("[FormatButton] start", {
+      language: props.language,
+      tabSize: props.tabSize(),
+      sourceLength: source.length,
+    });
     setPending(true);
     setError(null);
     try {
-      const formatted = await formatSource(
-        props.getValue(),
-        props.language,
-        props.tabSize(),
-      );
+      const formatted = await formatSource(source, props.language, props.tabSize());
       props.setValue(formatted);
+      console.info("[FormatButton] applied", {
+        language: props.language,
+        sourceLength: source.length,
+        formattedLength: formatted.length,
+        changed: formatted !== source,
+        elapsedMs: Math.round(performance.now() - startedAt),
+      });
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      const message = err instanceof Error ? err.message : String(err);
+      setError(message);
+      console.error("[FormatButton] error", err);
+      console.error("[FormatButton] error details", {
+        language: props.language,
+        message,
+        name: err instanceof Error ? err.name : undefined,
+        stack: err instanceof Error ? err.stack : undefined,
+        cause: err instanceof Error ? err.cause : undefined,
+        elapsedMs: Math.round(performance.now() - startedAt),
+        raw: err,
+      });
     } finally {
       setPending(false);
     }
