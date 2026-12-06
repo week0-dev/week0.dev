@@ -41,6 +41,7 @@ function AITransparency() {
                 concepts are actually needed and when.
               </li>
             </ol>
+
             <p class="text-foreground-muted">
               I think that using AI directly for lesson content would conflict
               with these. We are past the point that we can pretend AI models
@@ -51,6 +52,7 @@ function AITransparency() {
               gotten to experience <FIRST /> before AI coding agents evolved to
               the point they are at.
             </p>
+
             <p class="text-foreground-muted">
               The best example of my process is probably the runtime which runs
               Java in the browser. On paper I knew exactly how it should work,
@@ -69,39 +71,26 @@ function AITransparency() {
               As an industry as a whole, one of my biggest fears is that
               students and junior devs who are building for the first time with
               expert-level programmers in their terminal will miss out on the
-              hard lessons: the days tracing annoying errors or the error in
+              hard lessons: the days tracing weird edge cases or the error in
               prod you spend a frantic hour fixing. Doing these myself I think
               built my debugging and analysis skills much better than if I had
               AI at the time.
             </p>
 
             <p class="text-foreground-muted">
-              I'm still figuring out exactly how much I'm okay with AI usage in
-              a project like this. I think the incentives are uniquely set up.
-              My professional work has been in startup environments, where speed
-              to market trumps almost all else. In those environments, the more
-              you can delegate to AI the better. I don't think this is the same
-              kind of project, but right now, in pre-alpha, I want to get
-              something real out as fast as possible, so I can get real feedback
-              from users on what does and doesn't work, especially with the
-              looming deadline of the Systemcore release, where this course will
-              be uniquely helpful to students, especially FTC students using
-              WPILib for the first time.
+              When you learn to identify AI generated text, a fatigue sets in.
+              To some extent it feels like if someone didn't even put in effort
+              writing it, why should you put in effort reading it? One time, I
+              was sent a 10,000-word document. Useful information, but entirely
+              AI generated, with no care for applicability or quality. I
+              begrudgingly read it for maybe 2 minutes before passing it into my
+              own AI and asking it to pull out the actual important parts. That
+              sucked. I think as a community, we need to figure out exactly how
+              AI interfaces with the technical content we deliver, and I think
+              the rules below are a good middle ground between ensuring quality
+              and voice, but not hindering development speed.
             </p>
-            <p class="text-foreground-muted">
-              It's also worth saying that once you learn to identify AI
-              generated text, a fatigue sets in. To some extent it feels like if
-              someone didn't even put in effort writing it, why should you put
-              in effort reading it? One time, I was sent a 10,000-word document.
-              Useful information, but entirely AI generated, with no care for
-              applicability or quality. I begrudgingly read it for maybe 2
-              minutes before passing it into my own AI and asking it to pull out
-              the actual important parts. That sucked. I think as a community,
-              we need to figure out exactly how AI interfaces with the technical
-              content we deliver, and I think the rules below are a good middle
-              ground between ensuring quality and voice, but not hindering
-              development speed.
-            </p>
+
             <p class="text-foreground-muted">
               So for now, here are the real rules. All lesson content is written
               by a real human. An AI might make critiques on conciseness and
@@ -141,14 +130,52 @@ function AITransparency() {
             <ul class="space-y-5">
               <TransparencyLogEntry
                 date="2026-12-05"
+                title="Admin record page: hash-shareable URLs, chapter-grouped lesson picker, copy-paste snippet on publish."
+              >
+                <code>/dev/record</code> now reads{" "}
+                <code>#&lt;lessonId&gt;</code> from the URL on mount and
+                preselects that lesson — flipping mode to match its kind and,
+                for code-style lessons, pinning the starter if one is declared.
+                Selection changes <code>replaceState</code> the hash so the URL
+                in the bar is always a shareable link. The lesson dropdowns also
+                stopped skipping anything non-quiz: all <code>reading</code>,{" "}
+                <code>code</code>, <code>sim</code>, <code>wire</code>, and{" "}
+                <code>simulate</code> lessons appear, grouped by{" "}
+                <code>unit · chapter</code> via <code>&lt;optgroup&gt;</code>,
+                and code-mode lessons without an authored <code>starter:</code>{" "}
+                are still listed (the author picks a starter manually). The
+                published stage now shows an <em>Uploaded to R2</em>{" "}
+                confirmation with a ready-to-paste{" "}
+                <code>recording: "&lt;id&gt;",</code> snippet for the lesson's{" "}
+                <code>meta.&lt;locale&gt;.ts</code> alongside a copy button
+                for the bare id.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Top bar profile menu now uses the shared HoverCard (Tippy.js) primitive."
+              >
+                The <code>ProfileMenu</code> dropdown was a hand-rolled{" "}
+                <code>absolute top-full</code> panel with its own document-click
+                and <kbd>Esc</kbd> listeners. It now reuses the same{" "}
+                <code>HoverCard</code> primitive the other top-bar affordances
+                use — portaled to <code>document.body</code>, flip/shift
+                constrained, outside-click dismissal handled by tippy. To
+                support a menu (vs. a tooltip), <code>HoverCard</code> gained a{" "}
+                <code>trigger: "hover" | "click"</code> prop and the{" "}
+                <code>content</code> render-prop now receives a{" "}
+                <code>close</code> callback so menu items can dismiss the
+                popover.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
                 title="LessonNav: skip-to-next-essential affordance."
               >
                 The lesson-footer <code>LessonNav</code> now exposes a third
                 link below the prev/next row: <em>Skip to next essential</em>.
-                <code>LessonNavLink</code> gained an <code>essential: boolean</code>{" "}
-                flag; the lesson route computes the direct neighbors' flag
-                from each lesson's authored <code>importance</code> and walks
-                forward via a new{" "}
+                <code>LessonNavLink</code> gained an{" "}
+                <code>essential: boolean</code> flag; the lesson route computes
+                the direct neighbors' flag from each lesson's authored{" "}
+                <code>importance</code> and walks forward via a new{" "}
                 <code>findNextMatchingLesson</code> helper in{" "}
                 <code>@learnrobotics/metadata/tree</code> to find the next
                 lesson marked <code>importance: "essential"</code>. The skip
@@ -162,22 +189,21 @@ function AITransparency() {
                 date="2026-12-05"
                 title="Hardware: no duplicate wires; Wire tab-header dropdown escapes the overflow-hidden tab strip."
               >
-                Two small fixes on the hardware canvas. First, clicking a
-                second wire between the same two pins is now rejected —{" "}
+                Two small fixes on the hardware canvas. First, clicking a second
+                wire between the same two pins is now rejected —{" "}
                 <code>handlePinClick</code> calls a new{" "}
                 <code>cableBetween(circuit, a, b)</code> helper exported from{" "}
                 <code>@learnrobotics/hardware</code> and clears the draft
-                instead of creating a redundant cable. Second, the Wire
-                tab's three-dot <code>ActionsMenu</code> was rendering its
-                dropdown via <code>position: absolute</code> inside the
-                workbench tab strip, which has <code>overflow-hidden</code>{" "}
-                (TabStack <code>section</code>) and{" "}
-                <code>overflow-x-auto</code> (tab bar) — the menu was
-                opening below the strip and getting clipped. Switched{" "}
-                <code>ActionsMenu</code> to a <code>Portal</code> with{" "}
-                <code>position: fixed</code> anchored to the trigger's
-                bounding rect, reflowing on scroll/resize, so the menu
-                escapes any ancestor clipping.
+                instead of creating a redundant cable. Second, the Wire tab's
+                three-dot <code>ActionsMenu</code> was rendering its dropdown
+                via <code>position: absolute</code> inside the workbench tab
+                strip, which has <code>overflow-hidden</code> (TabStack{" "}
+                <code>section</code>) and <code>overflow-x-auto</code> (tab bar)
+                — the menu was opening below the strip and getting clipped.
+                Switched <code>ActionsMenu</code> to a <code>Portal</code> with{" "}
+                <code>position: fixed</code> anchored to the trigger's bounding
+                rect, reflowing on scroll/resize, so the menu escapes any
+                ancestor clipping.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
@@ -186,59 +212,55 @@ function AITransparency() {
                 Added <code>packages/themes/themes/gruvbox-dark.json</code> and{" "}
                 <code>gruvbox-dark-hard.json</code>, community-source themes
                 based on Pavel Pertsev's Gruvbox retro-groove palette (medium
-                and hard contrast dark variants). Palette roles were mapped
-                from the original VS Code color definitions —{" "}
+                and hard contrast dark variants). Palette roles were mapped from
+                the original VS Code color definitions —{" "}
                 <code>app.background</code> from <code>bg0</code>,{" "}
                 <code>app.backgroundOffset</code> from <code>bg1</code>, token
                 colors from the base-token scope map; the hard variant swaps{" "}
-                <code>bg0_medium</code> for <code>bg0_hard</code> on the
-                editor and app background. Also added a short disclaimer
-                under the "Themes" heading in <code>ThemePicker</code> noting
-                that non-official themes are experimental.
+                <code>bg0_medium</code> for <code>bg0_hard</code> on the editor
+                and app background. Also added a short disclaimer under the
+                "Themes" heading in <code>ThemePicker</code> noting that
+                non-official themes are experimental.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
                 title="Interactive stdin in the code-runner: System.in works, Input panel splits off Output on first read."
               >
-                Added a sync <code>HostStdin</code> reader on the Rust
-                side that calls two new WIT host imports (
-                <code>stdin-requested</code> and <code>read-stdin</code>)
-                in <code>crates/runtime</code>. The transpile step
-                marks <code>read-stdin</code> as an async import so JSPI
-                suspends the guest wasm until the host Promise resolves
-                — the same mechanism <code>Thread.sleep</code> was
-                already using, no changes to the ristretto submodule.
-                The session exposes <code>pushStdin</code>,{" "}
-                <code>closeStdin</code>, and <code>onStdinRequested</code>;
-                the execution worker protocol gains{" "}
-                <code>stdin</code> / <code>stdin-close</code> requests
-                and a <code>stdin-requested</code> event, relayed
-                through the outer-inner worker pair. On the UI side a
-                new <code>StdinPane</code> surfaces as an Input tab
-                split off the Output stack via{" "}
-                <code>splitStackWithTab</code> the first time a running
-                program reads stdin; before that it isn't in the
-                layout at all. The code-runner store tracks
-                per-run <code>stdinOpen</code> / <code>stdinTranscript</code>
-                / <code>stdinEof</code> so a fresh Run clears state
-                without touching the user's layout.
+                Added a sync <code>HostStdin</code> reader on the Rust side that
+                calls two new WIT host imports (<code>stdin-requested</code> and{" "}
+                <code>read-stdin</code>) in <code>crates/runtime</code>. The
+                transpile step marks <code>read-stdin</code> as an async import
+                so JSPI suspends the guest wasm until the host Promise resolves
+                — the same mechanism <code>Thread.sleep</code> was already
+                using, no changes to the ristretto submodule. The session
+                exposes <code>pushStdin</code>, <code>closeStdin</code>, and{" "}
+                <code>onStdinRequested</code>; the execution worker protocol
+                gains <code>stdin</code> / <code>stdin-close</code> requests and
+                a <code>stdin-requested</code> event, relayed through the
+                outer-inner worker pair. On the UI side a new{" "}
+                <code>StdinPane</code> surfaces as an Input tab split off the
+                Output stack via <code>splitStackWithTab</code> the first time a
+                running program reads stdin; before that it isn't in the layout
+                at all. The code-runner store tracks per-run{" "}
+                <code>stdinOpen</code> / <code>stdinTranscript</code>/{" "}
+                <code>stdinEof</code> so a fresh Run clears state without
+                touching the user's layout.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
                 title="Course index: info-callout icon per chapter, OOP + file-handling miniprojects, Enums + Why-use-OOP lessons."
               >
                 Added an optional <code>additionalInfo</code> field to{" "}
-                <code>ChapterDef</code> and rendered it as a top-right info
-                icon with a hover popover on each chapter card in{" "}
+                <code>ChapterDef</code> and rendered it as a top-right info icon
+                with a hover popover on each chapter card in{" "}
                 <code>CourseRow</code>. Populated it on the User Input chapter
-                to call out that the console-input material isn't the FIRST
-                way to read inputs. Expanded the Object Oriented Programming
-                chapter with a "Why use OOP?" opener and an "Enums" closer.
-                Inserted two new chapters between advanced datatypes and the
-                final project: a miniproject refactoring the draw-a-field
-                game with classes, methods, and inheritance; and an
-                "Interacting with files" miniproject for tracking robot
-                issues (record, save, list).
+                to call out that the console-input material isn't the FIRST way
+                to read inputs. Expanded the Object Oriented Programming chapter
+                with a "Why use OOP?" opener and an "Enums" closer. Inserted two
+                new chapters between advanced datatypes and the final project: a
+                miniproject refactoring the draw-a-field game with classes,
+                methods, and inheritance; and an "Interacting with files"
+                miniproject for tracking robot issues (record, save, list).
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
@@ -250,24 +272,24 @@ function AITransparency() {
                 <code>html-to-markdown</code>) so the editor package stays
                 focused on the lesson surface and the plumbing has one home.
                 Replaced the opinionated reading/code prompts with ones that
-                reason instead of recite: a course index is inlined via a
-                new <code>CourseContext</code>, the lesson block is wrapped
-                in <code>&lt;lesson&gt;</code> XML attributes, the student's
-                level is framed as a default (not a gate), and the "stay a
-                tutor" rule is dropped so the model adapts when the user
-                turns out to be a mentor or an experienced dev. Each lesson
-                now has a public clean-markdown sibling URL at{" "}
-                <code>/units/.../lesson.md</code>, surfaced via{" "}
-                <code>&lt;link rel="alternate" type="text/markdown"&gt;</code>
-                . <code>/api/llms</code> was replaced by a spec-compliant
+                reason instead of recite: a course index is inlined via a new{" "}
+                <code>CourseContext</code>, the lesson block is wrapped in{" "}
+                <code>&lt;lesson&gt;</code> XML attributes, the student's level
+                is framed as a default (not a gate), and the "stay a tutor" rule
+                is dropped so the model adapts when the user turns out to be a
+                mentor or an experienced dev. Each lesson now has a public
+                clean-markdown sibling URL at <code>/units/.../lesson.md</code>,
+                surfaced via{" "}
+                <code>&lt;link rel="alternate" type="text/markdown"&gt;</code>.{" "}
+                <code>/api/llms</code> was replaced by a spec-compliant
                 <code>/llms.txt</code> (Jeremy Howard v2.1), linked from the
-                root via <code>&lt;link rel="describedby"&gt;</code>. Added
-                a <code>conceptSummary</code> field to lesson meta that
-                flows into the llms.txt entry when the author populates it.
-                Added an FAQ route backed by MDX in{" "}
-                <code>content/faq/</code> with a Copy Markdown button and a
-                top-bar link. The <code>?for=copy</code> query toggle on the
-                tutor-bundle endpoint was retired — <code>/api/content/md</code>
+                root via <code>&lt;link rel="describedby"&gt;</code>. Added a{" "}
+                <code>conceptSummary</code> field to lesson meta that flows into
+                the llms.txt entry when the author populates it. Added an FAQ
+                route backed by MDX in <code>content/faq/</code> with a Copy
+                Markdown button and a top-bar link. The <code>?for=copy</code>{" "}
+                query toggle on the tutor-bundle endpoint was retired —{" "}
+                <code>/api/content/md</code>
                 always returns the full bundle now.
               </TransparencyLogEntry>
               <TransparencyLogEntry
@@ -276,8 +298,8 @@ function AITransparency() {
               >
                 The code-runner worker was already emitting <code>timing</code>,{" "}
                 <code>memory</code>, and <code>error.failure</code> events, but
-                the store silently dropped them. Wired those through the store
-                (<code>timings</code>, <code>memoryBytes</code>,{" "}
+                the store silently dropped them. Wired those through the store (
+                <code>timings</code>, <code>memoryBytes</code>,{" "}
                 <code>memoryPeakBytes</code>, <code>runFailure</code>,{" "}
                 <code>pipelinePhase</code>) and expanded the Compile pane to
                 show the current phase, per-run timings (
@@ -299,70 +321,72 @@ function AITransparency() {
                 title="TopBar: animate out of the way in fullscreen with a one-time opt-in prompt."
               >
                 When the page enters fullscreen the top bar now slides
-                off-screen and reappears when the pointer approaches the
-                top of the viewport. Fullscreen detection goes through{" "}
-                <code>matchMedia("(display-mode: fullscreen)")</code> so
-                the same path covers both the TopBar's own fullscreen
-                button and native F11. Peek stickiness is derived
-                structurally from pointer Y against a zone sized as{" "}
-                <code>2× headerEl.offsetHeight</code>, which keeps the bar
-                revealed while the cursor moves down through an editor
-                toolbar (Format / Run / …) immediately beneath it. The
+                off-screen and reappears when the pointer approaches the top of
+                the viewport. Fullscreen detection goes through{" "}
+                <code>matchMedia("(display-mode: fullscreen)")</code> so the
+                same path covers both the TopBar's own fullscreen button and
+                native F11. Peek stickiness is derived structurally from pointer
+                Y against a zone sized as <code>2× headerEl.offsetHeight</code>,
+                which keeps the bar revealed while the cursor moves down through
+                an editor toolbar (Format / Run / …) immediately beneath it. The
                 grid layout's auto row was swapped for{" "}
                 <code>var(--topbar-h, auto)</code>, and the CSS variable
-                collapses to <code>0px</code> only while the bar is
-                actually slid out — so the editor row below resizes in
-                step with the bar coming back. Added a new user-config
-                column <code>hide_topbar_in_fullscreen</code> (NULL =
-                never asked, <code>true</code> = hide, <code>false</code>{" "}
-                = keep shown), plumbed through the session summary, a{" "}
-                <code>setHideTopbarInFullscreen</code> server fn, and a
-                toggle in <code>/settings</code>. The first time a user
-                fullscreens without a stored preference, a one-time modal
-                asks "Do you want to see the top bar in fullscreen?" with
-                Hide / Show buttons; dismissing without choosing leaves
-                the pref NULL so the next fullscreen entry re-prompts.
+                collapses to <code>0px</code> only while the bar is actually
+                slid out — so the editor row below resizes in step with the bar
+                coming back. Added a new user-config column{" "}
+                <code>hide_topbar_in_fullscreen</code> (NULL = never asked,{" "}
+                <code>true</code> = hide, <code>false</code> = keep shown),
+                plumbed through the session summary, a{" "}
+                <code>setHideTopbarInFullscreen</code> server fn, and a toggle
+                in <code>/settings</code>. The first time a user fullscreens
+                without a stored preference, a one-time modal asks "Do you want
+                to see the top bar in fullscreen?" with Hide / Show buttons;
+                dismissing without choosing leaves the pref NULL so the next
+                fullscreen entry re-prompts.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
                 title="Wire variant: tab-header dropdown menu for canvas actions."
               >
-                The hardware canvas's background right-click menu was the
-                only entry point for canvas-wide actions (auto-wire,
-                auto-arrange, delete all), and auto-arrange's configure pane
-                was hidden behind a right-click on its toolbar button. Added
-                a three-dot <code>ActionsMenu</code> dropdown to the Wire
-                tab's header that renders the same action list, plus two new
-                entries — "Configure auto-arrange…" (moved off the toolbar
-                right-click) and "Copy hardware.json". Both surfaces source
-                from one <code>buildWireMenuActions()</code> builder inside{" "}
+                The hardware canvas's background right-click menu was the only
+                entry point for canvas-wide actions (auto-wire, auto-arrange,
+                delete all), and auto-arrange's configure pane was hidden behind
+                a right-click on its toolbar button. Added a three-dot{" "}
+                <code>ActionsMenu</code> dropdown to the Wire tab's header that
+                renders the same action list, plus two new entries — "Configure
+                auto-arrange…" (moved off the toolbar right-click) and "Copy
+                hardware.json". Both surfaces source from one{" "}
+                <code>buildWireMenuActions()</code> builder inside{" "}
                 <code>HardwareCanvas</code>, exposed via a new{" "}
-                <code>onWireMenuActionsChange</code> prop, so the dropdown
-                and the background right-click never drift.
+                <code>onWireMenuActionsChange</code> prop, so the dropdown and
+                the background right-click never drift.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
                 title="Extract @learnrobotics/metadata: shared lesson-tree primitives for bundle sizes, playground picker, and typed lesson links."
               >
                 Three systems that each walked the{" "}
-                <code>content/units/&lt;NN-unit&gt;/&lt;NN-chapter&gt;/&lt;NN-lesson&gt;</code>{" "}
+                <code>
+                  content/units/&lt;NN-unit&gt;/&lt;NN-chapter&gt;/&lt;NN-lesson&gt;
+                </code>{" "}
                 tree on their own — the Vite bundle-size manifest plugin, the
                 playground lesson dropdown, and the type-safe{" "}
                 <code>&lt;LessonLink&gt;</code> codegen — had duplicated the{" "}
                 <code>NN-slug</code> regex, the <code>LessonSizeManifest</code>{" "}
-                shape, and the three-deep <code>for unit → for chapter → for
-                lesson</code> walk across five call sites. Carved out a new
-                workspace package <code>@learnrobotics/metadata</code>{" "}
-                containing a generic <code>iterLessons</code> iterator, the
-                shared <code>parseSegment</code>/<code>stripOrderPrefix</code>{" "}
-                helpers, the manifest type shape, and the lesson-id codegen.
-                The glob-based content index still lives in{" "}
+                shape, and the three-deep{" "}
+                <code>for unit → for chapter → for lesson</code> walk across
+                five call sites. Carved out a new workspace package{" "}
+                <code>@learnrobotics/metadata</code> containing a generic{" "}
+                <code>iterLessons</code> iterator, the shared{" "}
+                <code>parseSegment</code>/<code>stripOrderPrefix</code> helpers,
+                the manifest type shape, and the lesson-id codegen. The
+                glob-based content index still lives in{" "}
                 <code>@learnrobotics/content</code> (its{" "}
                 <code>import.meta.glob</code> calls can't move), but now
                 consumes <code>@learnrobotics/metadata</code> instead of
-                re-rolling its own primitives. The Vite plugin, offline
-                modal, playground picker, prefetcher, home route, and record
-                page all switched to the shared iterator.
+                re-rolling its own primitives. The Vite plugin, offline modal,
+                playground picker, prefetcher, home route, and record page all
+                switched to the shared iterator.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
@@ -371,214 +395,196 @@ function AITransparency() {
                 Added a fullscreen button alongside the GitHub and Offline
                 buttons in the top bar. Uses the Fullscreen API on{" "}
                 <code>document.documentElement</code>, swaps between the
-                enter/exit icon based on <code>fullscreenchange</code>, and
-                is hidden on mobile where the API is unreliable and the
-                browser UI already handles this. Each of the three icon
-                buttons is now wrapped in the shared{" "}
-                <code>HoverCard</code> (Tippy.js) primitive so the purpose
-                of each icon shows on hover/focus.
+                enter/exit icon based on <code>fullscreenchange</code>, and is
+                hidden on mobile where the API is unreliable and the browser UI
+                already handles this. Each of the three icon buttons is now
+                wrapped in the shared <code>HoverCard</code> (Tippy.js)
+                primitive so the purpose of each icon shows on hover/focus.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
                 title="Placement flow: full-screen stepper that binds quiz questions to the lessons they place out of."
               >
-                Added a <code>/placement</code> route and the authoring
-                surface behind it. A placement test (
-                <code>content/placement/*.ts</code>) lists{" "}
-                <code>definePlacementEntry(&#123; question, covers &#125;)</code>{" "}
-                records that pair an existing <code>QuizQuestion</code>{" "}
-                (named export from a lesson's <code>body.*.tsx</code>) with
-                the <code>LessonId</code>s it covers. The route renders
-                one question at a time on a full-screen card with a Skip
-                button, shows the covered lessons alongside each question,
-                and at the end submits the attempt to new{" "}
-                <code>placement_attempt</code> +{" "}
-                <code>placement_passed</code> tables — the latter joined
-                into <code>applyStatuses</code> so passed lessons render
-                as <em>Passed placement</em> everywhere lesson status is
-                shown. Server re-grades multiple-choice, drag-to-reorder,
-                and code-markdown answers so the client can't cheat its
-                way past lessons. The data layer is intentionally not
-                sharing <code>quiz_result</code> because the normal quiz
-                flow is slated to be rebuilt in this placement's shape
-                later.
+                Added a <code>/placement</code> route and the authoring surface
+                behind it. A placement test (<code>content/placement/*.ts</code>
+                ) lists{" "}
+                <code>
+                  definePlacementEntry(&#123; question, covers &#125;)
+                </code>{" "}
+                records that pair an existing <code>QuizQuestion</code> (named
+                export from a lesson's <code>body.*.tsx</code>) with the{" "}
+                <code>LessonId</code>s it covers. The route renders one question
+                at a time on a full-screen card with a Skip button, shows the
+                covered lessons alongside each question, and at the end submits
+                the attempt to new <code>placement_attempt</code> +{" "}
+                <code>placement_passed</code> tables — the latter joined into{" "}
+                <code>applyStatuses</code> so passed lessons render as{" "}
+                <em>Passed placement</em> everywhere lesson status is shown.
+                Server re-grades multiple-choice, drag-to-reorder, and
+                code-markdown answers so the client can't cheat its way past
+                lessons. The data layer is intentionally not sharing{" "}
+                <code>quiz_result</code> because the normal quiz flow is slated
+                to be rebuilt in this placement's shape later.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
                 title="Typed cross-lesson links: new <LessonLink to=…/> MDX component backed by a codegen'd LessonId union."
               >
-                Added a way for lesson MDX to link to another lesson by
-                stable slug path (<code>unit-slug/chapter-slug/lesson-slug</code>),
+                Added a way for lesson MDX to link to another lesson by stable
+                slug path (<code>unit-slug/chapter-slug/lesson-slug</code>),
                 checked against a <code>LessonId</code> string-literal union
                 that a small Node script writes to{" "}
                 <code>content/lib/lesson-ids.generated.ts</code> on every
                 dev/build. The MDX-facing component in{" "}
                 <code>content/lib/components/LessonLink/</code> is a thin
-                wrapper over a new headless{" "}
-                <code>LessonLink</code> in <code>@learnrobotics/ui</code> —
-                rendered as a bordered button with a Unit › Chapter ›
-                Lesson breadcrumb. The wrapper reads a{" "}
-                <code>LessonLinkContext</code> mounted by the lesson route
-                to resolve titles + the locale-prefixed href, so content
-                stays decoupled from paraglide.
+                wrapper over a new headless <code>LessonLink</code> in{" "}
+                <code>@learnrobotics/ui</code> — rendered as a bordered button
+                with a Unit › Chapter › Lesson breadcrumb. The wrapper reads a{" "}
+                <code>LessonLinkContext</code> mounted by the lesson route to
+                resolve titles + the locale-prefixed href, so content stays
+                decoupled from paraglide.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
                 title="Reading-view Prism token coverage: added the missing token classes and wired the type palette slot."
               >
-                The MDX Prism stylesheet only styled a handful of token
-                classes, so reading-view code blocks (Java mostly, also
-                Python and markup) were leaving several Prism-emitted
-                tokens — <code>variable</code>, <code>property</code>,{" "}
+                The MDX Prism stylesheet only styled a handful of token classes,
+                so reading-view code blocks (Java mostly, also Python and
+                markup) were leaving several Prism-emitted tokens —{" "}
+                <code>variable</code>, <code>property</code>,{" "}
                 <code>parameter</code>, <code>attr-name</code>,{" "}
                 <code>annotation</code>, <code>namespace</code>,{" "}
-                <code>regex</code>, <code>inserted</code>/
-                <code>deleted</code>, plus CSS <code>atrule</code>/
-                <code>selector</code>/<code>important</code> — to fall
-                back to the surrounding prose color. The{" "}
-                <code>--color-token-type</code> palette slot was also
-                orphaned: <code>class-name</code> and <code>builtin</code>{" "}
-                were sharing the <code>function</code> color instead of
-                the type color most VS Code themes use. Expanded both{" "}
-                <code>packages/editor/src/Mdx/prism-theme.css</code> and
-                the parallel-but-broken{" "}
-                <code>packages/ui/src/Code/prism-theme.css</code> (that
-                one still referenced the <code>--color-blue</code>/
-                <code>green</code>/<code>red</code> aliases that were
-                removed from <code>@theme</code>, so the headless Code
-                component was rendering uncolored).
+                <code>regex</code>, <code>inserted</code>/<code>deleted</code>,
+                plus CSS <code>atrule</code>/<code>selector</code>/
+                <code>important</code> — to fall back to the surrounding prose
+                color. The <code>--color-token-type</code> palette slot was also
+                orphaned: <code>class-name</code> and <code>builtin</code> were
+                sharing the <code>function</code> color instead of the type
+                color most VS Code themes use. Expanded both{" "}
+                <code>packages/editor/src/Mdx/prism-theme.css</code> and the
+                parallel-but-broken{" "}
+                <code>packages/ui/src/Code/prism-theme.css</code> (that one
+                still referenced the <code>--color-blue</code>/
+                <code>green</code>/<code>red</code> aliases that were removed
+                from <code>@theme</code>, so the headless Code component was
+                rendering uncolored).
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
                 title="Execution overhaul: nested worker with stop + memory sampling, JSPI for real Thread.sleep, host-side stdout bridge, interpreter + warn tuning, jlink'd JDK."
               >
-                Many small changes, one direction: make the Java
-                compile+run pipeline fast, interruptible, and
-                observable enough to host a real simulation.{" "}
+                Many small changes, one direction: make the Java compile+run
+                pipeline fast, interruptible, and observable enough to host a
+                real simulation.{" "}
                 <strong>
-                  Shared worker entry at <code>packages/execution/src/worker.ts</code>
+                  Shared worker entry at{" "}
+                  <code>packages/execution/src/worker.ts</code>
                 </strong>{" "}
-                now has a nested-worker architecture — the outer owns
-                byte caches + compiled <code>WebAssembly.Module</code>s;
-                the inner owns the live ristretto instance. A new{" "}
-                <code>{`{type: "stop"}`}</code> request terminates the
-                inner without evicting the outer's caches, so hitting
-                Stop and Run again is dramatically cheaper than a cold
-                restart. The <code>Providers</code> contract gained{" "}
-                <code>ristrettoCoreNames</code> sourced from a build-
-                time manifest (<code>@learnrobotics/runtime/cores.js</code>),
-                so jco emitting a 4th core on a dep bump produces a
-                loud build error instead of a silent runtime failure.{" "}
-                <strong>
-                  Thread.sleep now actually sleeps.
-                </strong>{" "}
-                We moved jco transpile to{" "}
-                <code>asyncMode: "jspi"</code> +{" "}
+                now has a nested-worker architecture — the outer owns byte
+                caches + compiled <code>WebAssembly.Module</code>s; the inner
+                owns the live ristretto instance. A new{" "}
+                <code>{`{type: "stop"}`}</code> request terminates the inner
+                without evicting the outer's caches, so hitting Stop and Run
+                again is dramatically cheaper than a cold restart. The{" "}
+                <code>Providers</code> contract gained{" "}
+                <code>ristrettoCoreNames</code> sourced from a build- time
+                manifest (<code>@learnrobotics/runtime/cores.js</code>), so jco
+                emitting a 4th core on a dep bump produces a loud build error
+                instead of a silent runtime failure.{" "}
+                <strong>Thread.sleep now actually sleeps.</strong> We moved jco
+                transpile to <code>asyncMode: "jspi"</code> +{" "}
                 <code>asyncWasiImports: true</code> +{" "}
-                <code>asyncExports: ["run"]</code>, so host-side
-                Promises from <code>wasi:io/poll.pollable.block</code>{" "}
-                actually suspend the guest. Firefox 140+ and Chrome
-                137+ support this; earlier versions get an
-                instantiation error at session init.{" "}
-                <strong>
-                  System.out.println streaming is now near-free.
-                </strong>{" "}
-                A new <code>host::stdout</code> / <code>host::stderr</code>{" "}
-                WIT import pair + Rust <code>impl Write</code> structs
-                in <code>crates/runtime/src/component.rs</code> let
-                ristretto's <code>java/io/FileOutputStream.writeBytes</code>{" "}
-                intrinsic skip the full wasi:cli/stdout path (WASI
-                fd_write → preview2-shim → per-line JS buffer →
-                postMessage per line). Writes now cross the JS boundary
-                once per PrintStream chunk instead of once per line.
-                Bench: 100 printlns went from <strong>66.7 s → sub-
-                second</strong> after this landed alongside two other
-                fixes — the ristretto wasm now runs with{" "}
-                <code>.interpreted(true)</code> (JIT warmup cost
-                dominated for short programs) and the tracing filter
-                default dropped from <code>info,ristretto_vm=debug</code>{" "}
-                to <code>warn</code> (ristretto_vm has ~70 hot-path{" "}
-                <code>debug!</code> sites, each a JSON-encode +
-                host-boundary cross).{" "}
-                <strong>JDK bundle is now jlink'd</strong> down to{" "}
-                just <code>java.base</code> + <code>jdk.zipfs</code>{" "}
-                with <code>--strip-debug</code>; the artifact dropped
-                from ~140 MB uncompressed / ~50 MB gzipped to{" "}
-                <strong>24.7 MB / 7.6 MB</strong>. Required a JDK_PIN
-                bump to <code>corretto-25.0.5.1.2-min1</code>. The
-                pipeline integration test went from ~33 s to <strong>
-                ~5 s cold
-                </strong>.{" "}
+                <code>asyncExports: ["run"]</code>, so host-side Promises from{" "}
+                <code>wasi:io/poll.pollable.block</code> actually suspend the
+                guest. Firefox 140+ and Chrome 137+ support this; earlier
+                versions get an instantiation error at session init.{" "}
+                <strong>System.out.println streaming is now near-free.</strong>{" "}
+                A new <code>host::stdout</code> / <code>host::stderr</code> WIT
+                import pair + Rust <code>impl Write</code> structs in{" "}
+                <code>crates/runtime/src/component.rs</code> let ristretto's{" "}
+                <code>java/io/FileOutputStream.writeBytes</code> intrinsic skip
+                the full wasi:cli/stdout path (WASI fd_write → preview2-shim →
+                per-line JS buffer → postMessage per line). Writes now cross the
+                JS boundary once per PrintStream chunk instead of once per line.
+                Bench: 100 printlns went from{" "}
+                <strong>66.7 s → sub- second</strong> after this landed
+                alongside two other fixes — the ristretto wasm now runs with{" "}
+                <code>.interpreted(true)</code> (JIT warmup cost dominated for
+                short programs) and the tracing filter default dropped from{" "}
+                <code>info,ristretto_vm=debug</code> to <code>warn</code>{" "}
+                (ristretto_vm has ~70 hot-path <code>debug!</code> sites, each a
+                JSON-encode + host-boundary cross).{" "}
+                <strong>JDK bundle is now jlink'd</strong> down to just{" "}
+                <code>java.base</code> + <code>jdk.zipfs</code> with{" "}
+                <code>--strip-debug</code>; the artifact dropped from ~140 MB
+                uncompressed / ~50 MB gzipped to{" "}
+                <strong>24.7 MB / 7.6 MB</strong>. Required a JDK_PIN bump to{" "}
+                <code>corretto-25.0.5.1.2-min1</code>. The pipeline integration
+                test went from ~33 s to <strong>~5 s cold</strong>.{" "}
                 <strong>Error surface is richer:</strong>{" "}
-                <code>PipelineResult</code>'s run-stage failure now
-                carries <code>failure: &#123; reason, message,
-                elapsedMs, stack?, trap?, memoryBytes? &#125;</code>,
-                with reason one of <code>wasm-trap</code>,{" "}
+                <code>PipelineResult</code>'s run-stage failure now carries{" "}
+                <code>
+                  failure: &#123; reason, message, elapsedMs, stack?, trap?,
+                  memoryBytes? &#125;
+                </code>
+                , with reason one of <code>wasm-trap</code>,{" "}
                 <code>likely-oom</code>, <code>runtime-error</code>,{" "}
-                <code>stopped</code>, or <code>unknown</code>. The
-                classifier lives at{" "}
-                <code>packages/execution/src/classify.ts</code> with 9
+                <code>stopped</code>, or <code>unknown</code>. The classifier
+                lives at <code>packages/execution/src/classify.ts</code> with 9
                 unit tests covering representative shapes.{" "}
-                <strong>Memory is observable:</strong> the inner
-                worker captures the ristretto wasm's{" "}
-                <code>WebAssembly.Memory</code> via a custom{" "}
-                <code>instantiateCore</code>, polls{" "}
-                <code>buffer.byteLength</code> every ~100 ms while a
-                run is in flight (JSPI's await yields let the interval
-                fire), and forwards{" "}
-                <code>{`{type: "memory", bytes}`}</code> events to the
-                main thread. The dev profiler surfaces it next to the
-                session indicator. New workspace member{" "}
-                <code>packages/execution/dev</code> is a standalone
-                Vite app (<code>just profile</code>) with a plain
-                textarea + run/stop/reset for Firefox wasm profiling
-                without the main app's noise. Session API gets a
-                browser-mode test{" "}
-                (<code>web/tests/session-reuse.test.ts</code>) that
-                asserts warm <code>vm-run</code> is &lt; 80% of cold
-                — documents and defends the caching claim. CLAUDE.md
-                hygiene: <code>classify.ts</code>,{" "}
-                <code>inner-worker.ts</code>, and{" "}
-                <code>spawn-inner.ts</code> are headless modules in{" "}
-                <code>@learnrobotics/execution</code>; no palette-
-                violating colors introduced.
+                <strong>Memory is observable:</strong> the inner worker captures
+                the ristretto wasm's <code>WebAssembly.Memory</code> via a
+                custom <code>instantiateCore</code>, polls{" "}
+                <code>buffer.byteLength</code> every ~100 ms while a run is in
+                flight (JSPI's await yields let the interval fire), and forwards{" "}
+                <code>{`{type: "memory", bytes}`}</code> events to the main
+                thread. The dev profiler surfaces it next to the session
+                indicator. New workspace member{" "}
+                <code>packages/execution/dev</code> is a standalone Vite app (
+                <code>just profile</code>) with a plain textarea +
+                run/stop/reset for Firefox wasm profiling without the main app's
+                noise. Session API gets a browser-mode test (
+                <code>web/tests/session-reuse.test.ts</code>) that asserts warm{" "}
+                <code>vm-run</code> is &lt; 80% of cold — documents and defends
+                the caching claim. CLAUDE.md hygiene: <code>classify.ts</code>,{" "}
+                <code>inner-worker.ts</code>, and <code>spawn-inner.ts</code>{" "}
+                are headless modules in <code>@learnrobotics/execution</code>;
+                no palette- violating colors introduced.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
                 title="Theme mode default: new users land on dark; system-tracking is now an explicit opt-in."
               >
                 Previously the unset state meant{" "}
-                <code>prefers-color-scheme</code>, so a user who never
-                visited Settings got whichever mode their OS reported.
-                Users with light-themed OSes were landing in a light palette
-                they hadn't picked. The mode selector now defaults to dark
-                for the unset state and exposes "Follow system" as an
-                explicit third choice that persists to the DB as{" "}
-                <code>"system"</code>. The <code>ThemeKind</code> type
-                picked up <code>"system"</code>, the SSR path treats NULL
-                as dark (paints without a flash), and the client still
-                resolves <code>matchMedia</code> only when the user has
-                explicitly opted into system.
+                <code>prefers-color-scheme</code>, so a user who never visited
+                Settings got whichever mode their OS reported. Users with
+                light-themed OSes were landing in a light palette they hadn't
+                picked. The mode selector now defaults to dark for the unset
+                state and exposes "Follow system" as an explicit third choice
+                that persists to the DB as <code>"system"</code>. The{" "}
+                <code>ThemeKind</code> type picked up <code>"system"</code>, the
+                SSR path treats NULL as dark (paints without a flash), and the
+                client still resolves <code>matchMedia</code> only when the user
+                has explicitly opted into system.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
                 title="Modal dimming: consistent backdrop across all modals; lesson nav opens centered."
               >
-                Three fixes to the overlay layer. ModalManager's backdrop
-                scrim bumped from <code>rgba(0,0,0,0.4)</code> to{" "}
-                <code>0.6</code> for a more legible dim. The lesson-nav
-                breadcrumb popover (<code>BreadcrumbNav</code>) was opening
-                as a <code>panel</code> variant anchored top-end with no
-                backdrop; it now opens as a normal centered{" "}
-                <code>modal</code>, matching the themes picker and the
-                confirm dialog. The <code>OfflineModal</code> wasn't
+                Three fixes to the overlay layer. ModalManager's backdrop scrim
+                bumped from <code>rgba(0,0,0,0.4)</code> to <code>0.6</code> for
+                a more legible dim. The lesson-nav breadcrumb popover (
+                <code>BreadcrumbNav</code>) was opening as a <code>panel</code>{" "}
+                variant anchored top-end with no backdrop; it now opens as a
+                normal centered <code>modal</code>, matching the themes picker
+                and the confirm dialog. The <code>OfflineModal</code> wasn't
                 actually rendering a dim at all: its <code>bg-black/40</code>{" "}
                 class resolves to transparent because the global{" "}
                 <code>@theme</code> block in <code>styles.css</code> wipes
                 Tailwind's color namespace. Replaced with an inline{" "}
                 <code>rgba</code> scrim and an inline structural box-shadow,
-                mirroring how ModalManager already handles these as
-                non-palette depth cues.
+                mirroring how ModalManager already handles these as non-palette
+                depth cues.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-04"
@@ -588,16 +594,15 @@ function AITransparency() {
                 build of the Avoid connector-routing library used by Inkscape
                 and JointJS) as a runtime dep of{" "}
                 <code>@learnrobotics/hardware</code>. New{" "}
-                <code>routing.ts</code> exposes{" "}
-                <code>routeCircuit()</code> and <code>routeNewCable()</code>:
-                each lazily loads the WASM, builds a transient{" "}
-                <code>Router</code> with every device as an obstacle rectangle,
-                and routes connectors between free-point endpoints offset from
-                each pin by a fixed <code>STUB_LENGTH</code>. Static stubs
-                mean every wire visibly leaves its pin perpendicular to the
-                device edge before libavoid's obstacle-avoiding +
-                parallel-nudging takes over; prepending the real pin position
-                to each returned polyline keeps endpoints anchored to the pin
+                <code>routing.ts</code> exposes <code>routeCircuit()</code> and{" "}
+                <code>routeNewCable()</code>: each lazily loads the WASM, builds
+                a transient <code>Router</code> with every device as an obstacle
+                rectangle, and routes connectors between free-point endpoints
+                offset from each pin by a fixed <code>STUB_LENGTH</code>. Static
+                stubs mean every wire visibly leaves its pin perpendicular to
+                the device edge before libavoid's obstacle-avoiding +
+                parallel-nudging takes over; prepending the real pin position to
+                each returned polyline keeps endpoints anchored to the pin
                 exactly. The <code>HardwareBuilder</code> gains an Auto-route
                 toolbar button that rewrites every cable's waypoints in one
                 transaction; manual waypoint placement remains an explicit
@@ -609,51 +614,48 @@ function AITransparency() {
                 date="2026-12-04"
                 title="Persistent execution session + jlink'd minimal JDK: subsequent Runs skip VM/teavm cold start, bundle shrinks 140 MB → 7.6 MB gzipped."
               >
-                Three compounding changes to how we run Java in the
-                browser.{" "}
+                Three compounding changes to how we run Java in the browser.{" "}
                 <strong>
                   <code>@learnrobotics/execution</code> gains a{" "}
                   <code>createSession()</code> API
                 </strong>{" "}
-                that holds one instantiated TeaVM compiler, one
-                instantiated ristretto Root, a single WASIShim, and the
-                parsed JDK preopen tree across runs. Per-click cost drops
-                to just TeaVM <code>compile()</code> plus{" "}
-                <code>runtime.run()</code>; the ~1.3&nbsp;s wasm JIT and
-                the ~140&nbsp;MB JDK unpack are paid once per tab, not
-                per click.{" "}
+                that holds one instantiated TeaVM compiler, one instantiated
+                ristretto Root, a single WASIShim, and the parsed JDK preopen
+                tree across runs. Per-click cost drops to just TeaVM{" "}
+                <code>compile()</code> plus <code>runtime.run()</code>; the
+                ~1.3&nbsp;s wasm JIT and the ~140&nbsp;MB JDK unpack are paid
+                once per tab, not per click.{" "}
                 <strong>
                   <code>code-runner.worker.ts</code>
                 </strong>{" "}
-                now keeps the session at module scope, warms on the
-                existing <code>prefetch</code> message, and exposes a
-                new <code>reset</code> message to force a cold rebuild.{" "}
+                now keeps the session at module scope, warms on the existing{" "}
+                <code>prefetch</code> message, and exposes a new{" "}
+                <code>reset</code> message to force a cold rebuild.{" "}
                 <strong>
                   <code>packages/execution/dev</code>
                 </strong>{" "}
-                profiler surfaces cold vs warm side-by-side: each Run
-                appends a column to the timings table with a{" "}
-                <code>cold</code>/<code>warm</code> tag, and a Reset
-                button drops the session so the next click is cold.{" "}
-                <strong>
-                  JDK bundle is now jlink'd
-                </strong>{" "}
-                in <code>packages/bundling/src/commands/build-jdk.ts</code>{" "}
-                with <code>--add-modules java.base,jdk.zipfs
-                --strip-debug --no-man-pages --no-header-files</code>;
-                the bundle dropped from ~50&nbsp;MB to <strong>7.6 MB
-                gzipped / 24.7 MB uncompressed</strong>, and the
-                browser-mode pipeline integration test dropped from
-                ~33&nbsp;s to <strong>~19&nbsp;s cold</strong>. Caching
-                the whole <code>VM</code> across <code>runtime.run()</code>{" "}
-                calls in <code>crates/runtime/src/component.rs</code>{" "}
-                would cut warm clicks further but needs a ristretto API
-                addition — tracked in{" "}
-                <code>docs/agent-output/compiler-wasm-performance.md</code>.
-                See also the CLI change: <code>JDK_PIN</code> bumped to{" "}
+                profiler surfaces cold vs warm side-by-side: each Run appends a
+                column to the timings table with a <code>cold</code>/
+                <code>warm</code> tag, and a Reset button drops the session so
+                the next click is cold.{" "}
+                <strong>JDK bundle is now jlink'd</strong> in{" "}
+                <code>packages/bundling/src/commands/build-jdk.ts</code> with{" "}
+                <code>
+                  --add-modules java.base,jdk.zipfs --strip-debug --no-man-pages
+                  --no-header-files
+                </code>
+                ; the bundle dropped from ~50&nbsp;MB to{" "}
+                <strong>7.6 MB gzipped / 24.7 MB uncompressed</strong>, and the
+                browser-mode pipeline integration test dropped from ~33&nbsp;s
+                to <strong>~19&nbsp;s cold</strong>. Caching the whole{" "}
+                <code>VM</code> across <code>runtime.run()</code> calls in{" "}
+                <code>crates/runtime/src/component.rs</code> would cut warm
+                clicks further but needs a ristretto API addition — tracked in{" "}
+                <code>docs/agent-output/compiler-wasm-performance.md</code>. See
+                also the CLI change: <code>JDK_PIN</code> bumped to{" "}
                 <code>corretto-25.0.5.1.2-min1</code>; run{" "}
-                <code>just test-pipeline</code> once online to seed the
-                new pin into <code>web/.cache/bundles/</code>.
+                <code>just test-pipeline</code> once online to seed the new pin
+                into <code>web/.cache/bundles/</code>.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-04"
@@ -670,9 +672,9 @@ function AITransparency() {
                 capstone. All bodies are <code>&lt;LoremIpsum/&gt;</code> stubs
                 for the author to fill. To support the new lesson shapes, added
                 two lesson kinds (<code>electrical</code> and{" "}
-                <code>code-sim</code>) to{" "}
-                <code>content/lib/types.ts</code>, stub variant components
-                under <code>packages/editor/src/Variants/</code>, and two new{" "}
+                <code>code-sim</code>) to <code>content/lib/types.ts</code>,
+                stub variant components under{" "}
+                <code>packages/editor/src/Variants/</code>, and two new{" "}
                 <code>Match</code> branches in the lesson route so each kind
                 renders instead of hitting the fallthrough placeholder.
               </TransparencyLogEntry>
@@ -682,11 +684,11 @@ function AITransparency() {
               >
                 Renamed the TIOBE/Stack Overflow chart component to make its
                 scope explicit (industry-wide language popularity) and added a
-                sibling <code>FRCLanguageUsageGraph</code> under the same
-                lesson that visualizes FRC team language usage as a doughnut
-                chart on the left and a tabular breakdown on the right.
-                Data sourced from the FIRST Inspires 2026 Usage Reporting Data
-                blog post. Import paths and the single usage inside{" "}
+                sibling <code>FRCLanguageUsageGraph</code> under the same lesson
+                that visualizes FRC team language usage as a doughnut chart on
+                the left and a tabular breakdown on the right. Data sourced from
+                the FIRST Inspires 2026 Usage Reporting Data blog post. Import
+                paths and the single usage inside{" "}
                 <code>03-why-java/body.en.mdx</code> updated accordingly.
               </TransparencyLogEntry>
               <TransparencyLogEntry
@@ -694,15 +696,15 @@ function AITransparency() {
                 title="Playground Export now downloads a zip of the project folder."
               >
                 The toolbar <code>Export</code> button used to dump a{" "}
-                <code>{`{ starterId, activeFile, files }`}</code> JSON blob.
-                It now produces a real <code>.zip</code> archive named{" "}
+                <code>{`{ starterId, activeFile, files }`}</code> JSON blob. It
+                now produces a real <code>.zip</code> archive named{" "}
                 <code>{`<starterId>.zip`}</code>, with each VFS entry written
-                under a top-level folder matching the starter id so the
-                archive unpacks into a single directory. Implemented with{" "}
+                under a top-level folder matching the starter id so the archive
+                unpacks into a single directory. Implemented with{" "}
                 <code>fflate</code>'s <code>zipSync</code> (added as a{" "}
                 <code>web/</code> dependency); kept inline in{" "}
-                <code>playground.tsx</code> rather than promoting to a
-                package since no other caller needs zip writing today.
+                <code>playground.tsx</code> rather than promoting to a package
+                since no other caller needs zip writing today.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-04"
@@ -710,39 +712,36 @@ function AITransparency() {
               >
                 New workspace package <code>packages/execution</code> owns
                 <code> compileAndRun</code>, the <code>Providers</code>{" "}
-                contract, and the new <code>FsNode</code> WASI preopen
-                shape previously duplicated in <code>web/src/lib/</code>.
-                The <code>PipelineHooks</code> interface gains an{" "}
-                <code>onTiming({`{ phase, ms }`})</code> hook that fires
-                for each sub-phase of a run (<code>jdk-fetch</code>,{" "}
+                contract, and the new <code>FsNode</code> WASI preopen shape
+                previously duplicated in <code>web/src/lib/</code>. The{" "}
+                <code>PipelineHooks</code> interface gains an{" "}
+                <code>onTiming({`{ phase, ms }`})</code> hook that fires for
+                each sub-phase of a run (<code>jdk-fetch</code>,{" "}
                 <code>teavm-wasm-load</code>, <code>teavm-sdk-load</code>,{" "}
-                <code>teavm-instantiate</code>,{" "}
-                <code>teavm-compile</code>,{" "}
+                <code>teavm-instantiate</code>, <code>teavm-compile</code>,{" "}
                 <code>ristretto-cores-fetch</code>,{" "}
-                <code>ristretto-instantiate</code>, <code>vm-run</code>,
-                and <code>total</code>). Each phase also records a{" "}
+                <code>ristretto-instantiate</code>, <code>vm-run</code>, and{" "}
+                <code>total</code>). Each phase also records a{" "}
                 <code>performance.mark</code> / <code>performance.measure</code>{" "}
-                pair prefixed <code>lr:exec:</code>, so Firefox/Chrome
-                DevTools Performance tab shows phase boundaries lined up
-                with wasm frames when profiling the playground. Added{" "}
-                <code>@learnrobotics/execution/bench</code> exporting a
-                stats harness plus a canonical workload corpus (hello,
-                loops, classloader); the runner lives at{" "}
+                pair prefixed <code>lr:exec:</code>, so Firefox/Chrome DevTools
+                Performance tab shows phase boundaries lined up with wasm frames
+                when profiling the playground. Added{" "}
+                <code>@learnrobotics/execution/bench</code> exporting a stats
+                harness plus a canonical workload corpus (hello, loops,
+                classloader); the runner lives at{" "}
                 <code>web/tests/pipeline-bench.test.ts</code> under a new{" "}
                 <code>vitest.bench.config.ts</code> that reuses the same
-                browser-mode JDK fixture plugin as{" "}
-                <code>pipeline.test.ts</code>. Driven via{" "}
-                <code>just bench-pipeline</code> or{" "}
-                <code>pnpm --filter learnrobotics-web test:bench</code>.
-                The <code>Providers</code> contract and all existing{" "}
-                <code>onPhase</code>/<code>onLog</code> hooks are
-                unchanged, so <code>code-runner.worker.ts</code> and the
-                playground UI needed only import-path updates. The
-                heaviest costs this surfaces — ~6s warm{" "}
-                <code>ristretto-instantiate</code> from{" "}
-                <code>Compiler::new()</code> rebuilt on every{" "}
-                <code>run()</code>, plus the ~140MB JDK cold fetch — are
-                both Rust-side and out of scope here; see{" "}
+                browser-mode JDK fixture plugin as <code>pipeline.test.ts</code>
+                . Driven via <code>just bench-pipeline</code> or{" "}
+                <code>pnpm --filter learnrobotics-web test:bench</code>. The{" "}
+                <code>Providers</code> contract and all existing{" "}
+                <code>onPhase</code>/<code>onLog</code> hooks are unchanged, so{" "}
+                <code>code-runner.worker.ts</code> and the playground UI needed
+                only import-path updates. The heaviest costs this surfaces — ~6s
+                warm <code>ristretto-instantiate</code> from{" "}
+                <code>Compiler::new()</code> rebuilt on every <code>run()</code>
+                , plus the ~140MB JDK cold fetch — are both Rust-side and out of
+                scope here; see{" "}
                 <code>docs/agent-output/compiler-wasm-performance.md</code>.
               </TransparencyLogEntry>
               <TransparencyLogEntry
@@ -750,40 +749,39 @@ function AITransparency() {
                 title="Scaffold @learnrobotics/hardware — circuit builder data layer + preview canvas."
               >
                 New workspace package <code>packages/hardware</code>. Pure data
-                layer: UUID-keyed <code>Circuit</code> document with a
-                sibling <code>cables</code> map (orthogonal polyline
-                waypoints, canonical endpoint order), programmatic
+                layer: UUID-keyed <code>Circuit</code> document with a sibling{" "}
+                <code>cables</code> map (orthogonal polyline waypoints,
+                canonical endpoint order), programmatic
                 <code>DeviceConfiguration</code> registry for five v0 kinds
                 (battery, PDH, motor controller, DC motor, and a placeholder
-                RoboRIO), pure-function circuit helpers
-                (<code>placeElement</code>, <code>moveElement</code>,
-                <code>connectCable</code>, cascade-on-remove,
-                waypoint canonicalization), a structured{" "}
-                <code>Issue[]</code> validation surface with 11 codes
-                covering structural errors and pin-kind-mismatch warnings,
-                and deterministic <code>toJSON</code>/<code>fromJSON</code>{" "}
-                with hand-written type guards. 43 unit tests. On top of
-                that: a Solid caricature layer (<code>Generic</code> reads
-                the registry; <code>CircuitPreview</code> renders a whole
-                circuit), a palette + <code>HardwareBuilder</code>{" "}
-                top-level with click-to-arm / click-to-place / Esc-to-cancel,
-                and SVG pointer-capture drag-to-move with 10-unit grid
-                snap. Investigation grounded in{" "}
+                RoboRIO), pure-function circuit helpers (
+                <code>placeElement</code>, <code>moveElement</code>,
+                <code>connectCable</code>, cascade-on-remove, waypoint
+                canonicalization), a structured <code>Issue[]</code> validation
+                surface with 11 codes covering structural errors and
+                pin-kind-mismatch warnings, and deterministic{" "}
+                <code>toJSON</code>/<code>fromJSON</code> with hand-written type
+                guards. 43 unit tests. On top of that: a Solid caricature layer
+                (<code>Generic</code> reads the registry;{" "}
+                <code>CircuitPreview</code> renders a whole circuit), a palette
+                + <code>HardwareBuilder</code> top-level with click-to-arm /
+                click-to-place / Esc-to-cancel, and SVG pointer-capture
+                drag-to-move with 10-unit grid snap. Investigation grounded in{" "}
                 <code>hardware-ref/investigation/</code> (notes on the Java
                 tko-electronics-sim reference) and the plan at{" "}
-                <code>docs/agent-output/hardware-plan/</code>. No
-                simulator, DRC validators, undo, rotation, or wire tool
-                yet — each lands as its own slice.
+                <code>docs/agent-output/hardware-plan/</code>. No simulator, DRC
+                validators, undo, rotation, or wire tool yet — each lands as its
+                own slice.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-04"
                 title="Add @learnrobotics/workbench — VS-Code-style paneling primitives."
               >
                 Phase 2 of the web-IDE roadmap. New workspace package{" "}
-                <code>packages/workbench</code> with a controlled layout tree
-                (<code>SplitNode</code> + <code>StackNode</code>), drag-to-split
-                and drag-to-reorder tabs modeled on VS Code's editor-group
-                drop zones, and a palette-aware overlay. One{" "}
+                <code>packages/workbench</code> with a controlled layout tree (
+                <code>SplitNode</code> + <code>StackNode</code>), drag-to-split
+                and drag-to-reorder tabs modeled on VS Code's editor-group drop
+                zones, and a palette-aware overlay. One{" "}
                 <code>createDroppable</code> per tab stack with zone resolved
                 from the live cursor position in the sensor store; a single
                 absolutely-positioned overlay <code>div</code> whose{" "}
@@ -808,18 +806,19 @@ function AITransparency() {
                 <span style={{ color: "#0066b3" }}>w</span>
                 <span style={{ color: "#ed1c24" }}>0</span> (dropping the{" "}
                 <code>.d</code> suffix on the square version), updated inline
-                <code>&lt;Logo /&gt;</code> and <code>&lt;LogoSquare /&gt;</code>{" "}
-                markup in <code>@learnrobotics/ui</code>, swept user-visible
-                strings in routes, modals, prompt bundles, i18n messages and
-                theme JSONs, rewrote deployment URLs in{" "}
-                <code>web/wrangler.jsonc</code>, R2 CORS, and preview-host
-                constants to <code>week0.dev</code>, updated the GitHub repo
-                link to <code>github.com/week0-dev/week0.dev</code>, and
-                renamed the <code>content/units/01-intro-to-learnrobotics</code>{" "}
-                directory + its unit slug to <code>intro-to-week0</code>.
-                Internal workspace package names (<code>@learnrobotics/*</code>),
-                the D1 database name, R2 bucket name, and Wrangler app names
-                were left unchanged — those are a separate infra migration.
+                <code>&lt;Logo /&gt;</code> and{" "}
+                <code>&lt;LogoSquare /&gt;</code> markup in{" "}
+                <code>@learnrobotics/ui</code>, swept user-visible strings in
+                routes, modals, prompt bundles, i18n messages and theme JSONs,
+                rewrote deployment URLs in <code>web/wrangler.jsonc</code>, R2
+                CORS, and preview-host constants to <code>week0.dev</code>,
+                updated the GitHub repo link to{" "}
+                <code>github.com/week0-dev/week0.dev</code>, and renamed the{" "}
+                <code>content/units/01-intro-to-learnrobotics</code> directory +
+                its unit slug to <code>intro-to-week0</code>. Internal workspace
+                package names (<code>@learnrobotics/*</code>), the D1 database
+                name, R2 bucket name, and Wrangler app names were left unchanged
+                — those are a separate infra migration.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-01"
@@ -832,16 +831,16 @@ function AITransparency() {
                 <code>lesson_status_*</code> in{" "}
                 <code>web/messages/{"{en,pirate}"}.json</code>, split
                 prefix/suffix around <code>&lt;FIRST /&gt;</code> and the AI
-                Transparency link so the <code>/pirate</code> locale renders
-                the same structure in pirate voice. Refactored{" "}
+                Transparency link so the <code>/pirate</code> locale renders the
+                same structure in pirate voice. Refactored{" "}
                 <code>@learnrobotics/ui</code>'s <code>statusLabel</code> from a
                 static English <code>Record</code> into a function{" "}
                 <code>statusLabel(status, labels?)</code> with{" "}
-                <code>defaultStatusLabels</code> as the English fallback —
-                keeps the UI package headless (no paraglide import) while
-                letting <code>web/</code> callers pass a locale-aware labels
-                record. Both the landing-page legend and the TopBar breadcrumb
-                tooltip now feed paraglide messages into it.
+                <code>defaultStatusLabels</code> as the English fallback — keeps
+                the UI package headless (no paraglide import) while letting{" "}
+                <code>web/</code> callers pass a locale-aware labels record.
+                Both the landing-page legend and the TopBar breadcrumb tooltip
+                now feed paraglide messages into it.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-01"

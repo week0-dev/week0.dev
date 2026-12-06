@@ -9,6 +9,7 @@ import teavmSdkUrl from "@learnrobotics/teavm-compiler/compile-classlib-teavm.bi
 import coreUrl from "@learnrobotics/runtime/runtime.core.wasm?url";
 import core2Url from "@learnrobotics/runtime/runtime.core2.wasm?url";
 import core3Url from "@learnrobotics/runtime/runtime.core3.wasm?url";
+import conditionalHostImport0Url from "@learnrobotics/runtime/runtime.conditional-host-import-0.wasm?url";
 import { CORES as coresManifest } from "@learnrobotics/runtime/cores.js";
 
 import { ensureBundle } from "~/lib/bundles";
@@ -18,6 +19,7 @@ const coreUrls: Record<string, string> = {
   "runtime.core.wasm": coreUrl,
   "runtime.core2.wasm": core2Url,
   "runtime.core3.wasm": core3Url,
+  "runtime.conditional-host-import-0.wasm": conditionalHostImport0Url,
 };
 
 // Build-time cross-check: if jco starts emitting a 4th core, the
