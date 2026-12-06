@@ -5,9 +5,12 @@ import "tippy.js/dist/tippy.css";
 
 export type HoverCardProps = {
   children: (ref: (el: HTMLElement) => void) => JSX.Element;
-  content: () => JSX.Element;
+  content: (close: () => void) => JSX.Element;
   placement?: Placement;
   interactive?: boolean;
+  /** "hover" (default) opens on mouseenter/focus; "click" toggles on click
+   * and closes on outside click or Escape. Click mode implies interactive. */
+  trigger?: "hover" | "click";
 };
 
 /** Hover popover primitive backed by Tippy.js. Portals to document.body,
@@ -23,20 +26,24 @@ export function HoverCard(props: HoverCardProps) {
     const target = el();
     if (!target) return;
 
+    const isClick = props.trigger === "click";
+
     const contentEl = document.createElement("div");
-    contentEl.className =
-      "rounded border border-background-offset/20 bg-background px-3 py-2 text-left text-xs leading-snug text-foreground shadow-lg max-w-xs";
-    const dispose = solidRender(() => props.content(), contentEl);
+    contentEl.className = isClick
+      ? "text-left text-primary"
+      : "rounded border border-app-border bg-background px-3 py-2 text-left text-xs leading-snug text-primary shadow-lg max-w-xs";
+    const close = () => instance.hide();
+    const dispose = solidRender(() => props.content(close), contentEl);
 
     const instance = tippy(target, {
       content: contentEl,
       placement: props.placement ?? "top",
-      interactive: props.interactive ?? false,
+      interactive: isClick ? true : (props.interactive ?? false),
       offset: [0, 8],
       appendTo: () => document.body,
-      trigger: "mouseenter focus",
+      trigger: isClick ? "click" : "mouseenter focus",
       arrow: false,
-      hideOnClick: false,
+      hideOnClick: isClick ? true : false,
       onCreate(i) {
         const box = i.popper.querySelector(
           ".tippy-box",
