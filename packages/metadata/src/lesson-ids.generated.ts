@@ -12,6 +12,7 @@ export type LessonId =
   | "intro-to-week0/resources/intro-cs-resources"
   | "intro-to-week0/advice/why-by-hand"
   | "intro-to-week0/advice/time-management"
+  | "intro-to-week0/advice/pair-programming"
   | "intro-to-week0/programming-outside-robotics/what-can-you-do-with-code"
   | "intro-to-week0/programming-outside-robotics/how-to-learn-web-dev"
   | "intro-to-week0/programming-outside-robotics/how-to-learn-game-dev"
@@ -112,6 +113,7 @@ export const LESSON_IDS: readonly LessonId[] = [
   "intro-to-week0/resources/intro-cs-resources",
   "intro-to-week0/advice/why-by-hand",
   "intro-to-week0/advice/time-management",
+  "intro-to-week0/advice/pair-programming",
   "intro-to-week0/programming-outside-robotics/what-can-you-do-with-code",
   "intro-to-week0/programming-outside-robotics/how-to-learn-web-dev",
   "intro-to-week0/programming-outside-robotics/how-to-learn-game-dev",

@@ -7,4 +7,5 @@ export const meta = defineLesson({
   estMinutes: 15,
   difficulty: 2,
   importance: "essential",
+  recording: "a71a49eafe36a7b2c172a3d61197fd4c94b82758505b0316c7ee2e4e312aca6a",
 });

@@ -41,7 +41,7 @@ export function YouTube(props: {
         </div>
       }
     >
-      <div class="not-prose my-6 overflow-hidden rounded border border-background-offset">
+      <div class="not-prose overflow-hidden rounded border border-background-offset">
         <div class="relative aspect-video w-full">
           <iframe
             src={src()}
