@@ -30,9 +30,6 @@ export function CodeEditorPane(props: CodeEditorPaneProps) {
   const [Editor, setEditor] = createSignal<Component<MonacoEditorProps> | null>(
     null,
   );
-  const [valueProp, setValueProp] = createSignal<string | undefined>(
-    store.source(),
-  );
   let unbindRecorder: (() => void) | undefined;
 
   onMount(async () => {
@@ -71,18 +68,18 @@ export function CodeEditorPane(props: CodeEditorPaneProps) {
       <Dynamic
         component={Editor()!}
         language={languageOf(store.activeFile())}
-        value={valueProp()}
+        value={store.source()}
         theme={props.monacoTheme()}
         path={store.activeFile()}
         registerThemes={props.registerThemes}
         onChange={(val: string) => store.setSource(val)}
         onMount={(m, ed) => {
           // Pre-populate a model per file so later path switches reuse
-          // models with the right contents.
+          // models with the right contents. The active file's model is
+          // already seeded by MonacoEditor from `value` above.
           for (const [path, content] of Object.entries(store.files())) {
             getOrCreateModel(m, content, languageOf(path), path);
           }
-          setValueProp(undefined);
           unbindRecorder?.();
           if (props.dispatcher) {
             unbindRecorder = bindRecorder(ed, props.dispatcher, {

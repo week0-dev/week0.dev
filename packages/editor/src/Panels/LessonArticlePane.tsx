@@ -3,6 +3,7 @@ import { Dynamic } from "solid-js/web";
 import type { EventDispatcher } from "@learnrobotics/events";
 import { HighlightOverlay } from "./HighlightOverlay";
 import { MarkdownCopy } from "@learnrobotics/markdown/copy";
+import { ImplicitCompletionSentinel } from "../Shared/CompletionSentinel/CompletionSentinel";
 
 export type LessonArticlePaneProps = {
   Body: Component;
@@ -30,6 +31,7 @@ export function LessonArticlePane(props: LessonArticlePaneProps) {
       </Show>
       <article class="prose max-w-none px-5 py-4">
         <Dynamic component={props.Body} />
+        <ImplicitCompletionSentinel />
       </article>
       <Show when={props.footer}>
         <div class="mt-auto px-5 pb-4">{props.footer}</div>

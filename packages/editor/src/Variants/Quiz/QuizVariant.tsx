@@ -29,6 +29,7 @@ export type QuizLessonProps = {
   prev?: LessonNavLink;
   next?: LessonNavLink;
   skip?: LessonNavLink;
+  skipUnread?: LessonNavLink;
   /** Optional intro content (JSX, no MDX dep). */
   intro?: JSX.Element;
   monacoTheme?: () => string;
@@ -57,7 +58,12 @@ export function QuizLesson(props: QuizLessonProps) {
       >
         <QuizBody {...props} />
       </Show>
-      <LessonNav prev={props.prev} next={props.next} skip={props.skip} />
+      <LessonNav
+        prev={props.prev}
+        next={props.next}
+        skip={props.skip}
+        skipUnread={props.skipUnread}
+      />
     </article>
   );
 }

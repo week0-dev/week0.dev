@@ -8,11 +8,11 @@ import {
 import { Dynamic, isServer } from "solid-js/web";
 import type { EventDispatcher, ReplayEvent } from "@learnrobotics/events";
 import { CitationsProvider, CitationList } from "@learnrobotics/ui";
-import { useCompletion } from "@learnrobotics/content/completion";
 import { HighlightOverlay, ReplayControls } from "../../Panels";
 import { createReadingReplayHost, type ReadingReplayHost } from "../../replay";
 import { MarkdownCopy } from "@learnrobotics/markdown/copy";
 import { LessonNav, type LessonNavLink } from "../../Shared";
+import { ImplicitCompletionSentinel } from "../../Shared/CompletionSentinel/CompletionSentinel";
 
 export type ReadingRecording = {
   events: readonly ReplayEvent[];
@@ -31,6 +31,8 @@ export type ReadingLessonProps = {
   next?: LessonNavLink;
   /** Skip-to-next-essential target; see `LessonNav`. */
   skip?: LessonNavLink;
+  /** Skip-to-unread target; see `LessonNav`. */
+  skipUnread?: LessonNavLink;
   /** Optional replay dispatcher; omitted = no replay. */
   dispatcher?: EventDispatcher;
   /** When present, the lesson mounts a hidden audio element + ReplayControls
@@ -143,7 +145,12 @@ export function ReadingLesson(props: ReadingLessonProps) {
         <CitationList />
       </CitationsProvider>
       <ImplicitCompletionSentinel />
-      <LessonNav prev={props.prev} next={props.next} skip={props.skip} />
+      <LessonNav
+        prev={props.prev}
+        next={props.next}
+        skip={props.skip}
+        skipUnread={props.skipUnread}
+      />
       <p class="-mt-2 text-center text-[11px] text-foreground-muted">
         Use <kbd class="font-mono">←</kbd> and <kbd class="font-mono">→</kbd> to
         move between lessons.
@@ -153,34 +160,3 @@ export function ReadingLesson(props: ReadingLessonProps) {
   );
 }
 
-/**
- * Fires `markFinished` once this div scrolls into view. Mounted
- * unconditionally at the end of every reading lesson so authors don't need
- * to drop an explicit `<MarkCompletion>`. Firing is idempotent at the
- * route layer (sessionStorage guard in `fireMarkFinished`), so an explicit
- * component earlier in the body still works — this one just fires later
- * and the duplicate call is a no-op.
- */
-function ImplicitCompletionSentinel() {
-  const completion = useCompletion();
-  let ref: HTMLDivElement | undefined;
-  onMount(() => {
-    if (!ref || !completion) return;
-    const el = ref;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            completion.markFinished();
-            observer.disconnect();
-            return;
-          }
-        }
-      },
-      { threshold: 0.1 },
-    );
-    observer.observe(el);
-    onCleanup(() => observer.disconnect());
-  });
-  return <div ref={ref} aria-hidden="true" />;
-}

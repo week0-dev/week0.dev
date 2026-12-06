@@ -8,6 +8,9 @@ export type LessonNavLink = {
   /** Whether the target lesson is marked `importance: "essential"`. Drives
    * the "skip to next essential" affordance below the next card. */
   essential: boolean;
+  /** Whether the target lesson is already finished (`done` or
+   * `placement-passed`). Drives the "skip to unread" affordance. */
+  completed: boolean;
 };
 
 export type LessonNavProps = {
@@ -17,11 +20,16 @@ export type LessonNavProps = {
    * direct `next` exists and is non-essential — otherwise there's nothing
    * to skip past. */
   skip?: LessonNavLink;
+  /** Link to the nearest future unread (incomplete) lesson. Only rendered
+   * when `next` is already completed. */
+  skipUnread?: LessonNavLink;
 };
 
 export function LessonNav(props: LessonNavProps) {
-  const showSkip = () =>
+  const showSkipEssential = () =>
     !!props.skip && !!props.next && !props.next.essential;
+  const showSkipUnread = () =>
+    !!props.skipUnread && !!props.next && props.next.completed;
   return (
     <nav
       aria-label="Lesson navigation"
@@ -73,7 +81,25 @@ export function LessonNav(props: LessonNavProps) {
           )}
         </Show>
       </div>
-      <Show when={showSkip() && props.skip}>
+      <Show when={showSkipUnread() && props.skipUnread}>
+        {(skip) => (
+          <a
+            href={skip().href}
+            class="group flex items-center justify-end gap-3 rounded border border-app-border px-4 py-3 text-right hover:bg-background-offset @sm:w-1/2 @sm:self-end"
+          >
+            <span class="min-w-0 flex-1">
+              <span class="block font-mono text-[10px] uppercase tracking-widest text-foreground-muted">
+                Skip to unread
+              </span>
+              <span class="block truncate text-sm font-medium">
+                {skip().title}
+              </span>
+            </span>
+            <AiOutlineArrowRight class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
+          </a>
+        )}
+      </Show>
+      <Show when={showSkipEssential() && props.skip}>
         {(skip) => (
           <a
             href={skip().href}
