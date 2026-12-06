@@ -17,7 +17,7 @@ pre[class*="language-"] {
 .token.prolog,
 .token.doctype,
 .token.cdata {
-  color: var(--color-token-comment);
+  color: var(--palette-token-comment);
   font-style: italic;
 }
 
@@ -32,7 +32,7 @@ pre[class*="language-"] {
 .token.atrule,
 .token.rule,
 .token.selector {
-  color: var(--color-token-keyword);
+  color: var(--palette-token-keyword);
   font-weight: 600;
 }
 
@@ -40,19 +40,19 @@ pre[class*="language-"] {
 .token.char,
 .token.attr-value,
 .token.regex {
-  color: var(--color-token-string);
+  color: var(--palette-token-string);
 }
 
 .token.number,
 .token.symbol,
 .token.constant {
-  color: var(--color-token-number);
+  color: var(--palette-token-number);
 }
 
 .token.function,
 .token.function-variable,
 .token.method {
-  color: var(--color-token-function);
+  color: var(--palette-token-function);
 }
 
 .token.class-name,
@@ -61,25 +61,25 @@ pre[class*="language-"] {
 .token.title,
 .token.generics,
 .token.generic-function {
-  color: var(--color-token-type);
+  color: var(--palette-token-type);
 }
 
 .token.operator,
 .token.entity,
 .token.url {
-  color: var(--color-token-operator);
+  color: var(--palette-token-operator);
 }
 
 .token.variable,
 .token.property,
 .token.parameter,
 .token.attr-name {
-  color: var(--color-token-variable);
+  color: var(--palette-token-variable);
 }
 
 .token.annotation,
 .token.decorator {
-  color: var(--color-token-type);
+  color: var(--palette-token-type);
   font-weight: 600;
 }
 
@@ -105,5 +105,5 @@ pre[class*="language-"] {
 }
 
 .token.code-snippet {
-  color: var(--color-token-comment);
+  color: var(--palette-token-comment);
 }

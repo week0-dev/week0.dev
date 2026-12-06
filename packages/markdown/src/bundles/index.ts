@@ -9,3 +9,4 @@ export {
   type ReadingCopyBundleInput,
 } from "./reading-copy";
 export { buildIndexableLesson, type IndexableLessonInput } from "./indexable";
+export { type CourseContext } from "./course-context";

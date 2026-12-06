@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Callout } from "@learnrobotics/editor/mdx";
+import { Callout } from "@learnrobotics/markdown/mdx";
 
 const meta = {
   component: Callout,

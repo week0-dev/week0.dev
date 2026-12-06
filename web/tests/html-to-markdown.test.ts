@@ -3,7 +3,7 @@
 // `HTMLRewriter` global is available (it's a workerd built-in).
 
 import { describe, it, expect } from "vitest";
-import { htmlToMarkdown } from "~/lib/html-to-markdown";
+import { htmlToMarkdown } from "@learnrobotics/markdown";
 
 async function md(html: string): Promise<string> {
   return (await htmlToMarkdown(html)).trim();

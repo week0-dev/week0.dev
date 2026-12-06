@@ -16,7 +16,9 @@ export async function htmlToMarkdown(html: string): Promise<string> {
   const listStack: ListFrame[] = [];
   let currentLinkHref: string | null = null;
 
-  const push = (s: string) => chunks.push(s);
+  const push = (s: string): void => {
+    chunks.push(s);
+  };
 
   const rewriter = new HTMLRewriter()
     .on("h1", heading(push, 1))

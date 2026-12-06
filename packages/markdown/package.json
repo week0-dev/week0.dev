@@ -1,0 +1,28 @@
+{
+  "name": "@learnrobotics/markdown",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./mdx": "./src/mdx/index.ts",
+    "./mdx-provider": "./src/mdx/provider.tsx",
+    "./copy": "./src/copy/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "prismjs": "^1.30.0"
+  },
+  "peerDependencies": {
+    "solid-js": "^1.9.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261114.1",
+    "@types/prismjs": "^1.26.6",
+    "solid-icons": "catalog:",
+    "solid-js": "^1.9.19",
+    "typescript": "^7.0.2"
+  }
+}

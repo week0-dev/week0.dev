@@ -65,7 +65,7 @@ export function CodeMarkdownPane(props: CodeMarkdownPaneProps) {
 
   return (
     <div class="flex flex-col gap-3">
-      <div class="prose-sm max-w-none text-sm">{props.question.prompt}</div>
+      <div class="prose max-w-none text-sm">{props.question.prompt}</div>
       <div class="h-56 overflow-hidden rounded border border-background-offset">
         <Show
           when={Editor()}

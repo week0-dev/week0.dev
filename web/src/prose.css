@@ -1,7 +1,7 @@
 @layer components {
   .prose {
     color: var(--color-primary);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.65;
   }
   .prose > * + * {
