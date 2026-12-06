@@ -44,6 +44,13 @@ test("sign-in POST returns a github.com authorize URL", async ({ request }) => {
   expect(authorize.searchParams.get("redirect_uri") ?? "").toContain(
     "localhost:5173",
   );
+  // We don't want the `user:email` scope — see packages/db/src/auth.ts.
+  // If this flips back on, we're silently requesting access to the user's
+  // email address again, which the GitHub OAuth consent screen highlights
+  // to users and which we no longer persist anyway.
+  const scope = authorize.searchParams.get("scope") ?? "";
+  expect(scope).not.toContain("user:email");
+  expect(scope).toContain("read:user");
 });
 
 test("anonymous user does not see profile menu or admin link", async ({

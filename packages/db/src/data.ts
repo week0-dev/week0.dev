@@ -11,6 +11,8 @@ export {
   writeShowMarkdownCopy,
   writeHideTopbarInFullscreen,
   writeFavoriteTheme,
+  markTermsAccepted,
+  readTermsAcceptedAt,
 } from "./data/session";
 export {
   listCustomThemes,
@@ -27,6 +29,7 @@ export type {
 } from "./data/custom-themes";
 export {
   listProjects,
+  listProjectsWithFiles,
   getProject,
   createProject,
   updateProject,
@@ -44,10 +47,18 @@ export type {
 export {
   saveQuizResult,
   listQuizResults,
+  listAllQuizResults,
   masteredQuestionIds,
   deleteAllQuizResults,
 } from "./data/quizzes";
 export type { StoredQuizResult, QuizResultRecord } from "./data/quizzes";
+export { readOwnExport } from "./data/export";
+export type {
+  OwnExportBundle,
+  OwnUserExport,
+  OwnAccountExport,
+  OwnConfigExport,
+} from "./data/export";
 export {
   recordLessonStarted,
   listLessonsStarted,

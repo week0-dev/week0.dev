@@ -29,6 +29,11 @@ export type SessionSummary = {
   hideTopbarInFullscreen: boolean | null;
   favoriteLightTheme: string | null;
   favoriteDarkTheme: string | null;
+  /** NULL means the user has not accepted the Terms of Service +
+   *  Privacy Policy yet. Anonymous users are exempt; the client
+   *  treats a NULL value as "show the acceptance modal" only when
+   *  isAnonymous is false. */
+  termsAcceptedAt: number | null;
 } | null;
 
 type AuthUser = {
@@ -108,6 +113,7 @@ export async function summarizeSession(
       hideTopbarInFullscreen: userConfig.hideTopbarInFullscreen,
       favoriteLightTheme: userConfig.favoriteLightTheme,
       favoriteDarkTheme: userConfig.favoriteDarkTheme,
+      termsAcceptedAt: userConfig.termsAcceptedAt,
       adminAccountId: account.id,
     })
     .from(userConfig)
@@ -143,6 +149,14 @@ export async function summarizeSession(
     typeof row?.favoriteLightTheme === "string" ? row.favoriteLightTheme : null;
   const favoriteDarkTheme =
     typeof row?.favoriteDarkTheme === "string" ? row.favoriteDarkTheme : null;
+  const termsAcceptedAt =
+    row?.termsAcceptedAt instanceof Date
+      ? row.termsAcceptedAt.getTime()
+      : typeof row?.termsAcceptedAt === "number"
+        ? row.termsAcceptedAt < 1e12
+          ? row.termsAcceptedAt * 1000
+          : row.termsAcceptedAt
+        : null;
   const isAdmin = Boolean(row?.adminAccountId);
   return {
     userId: user.id,
@@ -158,6 +172,7 @@ export async function summarizeSession(
     hideTopbarInFullscreen,
     favoriteLightTheme,
     favoriteDarkTheme,
+    termsAcceptedAt,
   };
 }
 
@@ -298,4 +313,37 @@ export async function writeCodeSystemPrompt(
       target: userConfig.userId,
       set: { codeSystemPrompt, updatedAt: now },
     });
+}
+
+export async function markTermsAccepted(userId: string): Promise<Date> {
+  const db = getDb();
+  const now = new Date();
+  await db
+    .insert(userConfig)
+    .values({
+      userId,
+      termsAcceptedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: userConfig.userId,
+      set: { termsAcceptedAt: now, updatedAt: now },
+    });
+  return now;
+}
+
+/** Returns the current acceptance timestamp or null. Used by the
+ * decline flow to double-check that the user hasn't already accepted
+ * (e.g. two tabs, acceptance on one, decline on another) before taking
+ * the destructive action. */
+export async function readTermsAcceptedAt(
+  userId: string,
+): Promise<Date | null> {
+  const [row] = await getDb()
+    .select({ termsAcceptedAt: userConfig.termsAcceptedAt })
+    .from(userConfig)
+    .where(eq(userConfig.userId, userId))
+    .limit(1);
+  return row?.termsAcceptedAt ?? null;
 }

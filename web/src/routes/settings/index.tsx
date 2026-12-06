@@ -21,6 +21,7 @@ import {
 } from "~/i18n";
 import { useSession } from "@learnrobotics/db";
 import {
+  deleteOwnAccount,
   setCodeSystemPrompt,
   setFavoriteTheme,
   setHideTopbarInFullscreen,
@@ -30,6 +31,8 @@ import {
   setThemeKind,
 } from "~/server/session";
 import { clearAllLessonProgress } from "~/server/lesson-started";
+import { authClient } from "~/lib/auth-client";
+import { showModal, closeModal } from "@learnrobotics/ui";
 import { DEFAULT_TAB_SIZE, useTheme } from "@learnrobotics/db";
 import {
   applyPalette,
@@ -343,6 +346,10 @@ function Settings() {
             }}
           />
         </section>
+
+        <ExportEverythingSection />
+
+        <DeleteAccountSection />
       </main>
     </>
   );
@@ -446,7 +453,10 @@ function SystemPromptSection(props: SystemPromptSectionProps) {
             ? m.settings_system_prompt_saving()
             : m.settings_system_prompt_save()}
           {!draftMatchesSaved() && !pending() ? (
-            <span aria-label="unsaved changes" class="ml-1 text-diagnostic-error">
+            <span
+              aria-label="unsaved changes"
+              class="ml-1 text-diagnostic-error"
+            >
               *
             </span>
           ) : null}
@@ -653,10 +663,7 @@ function MarkdownCopySection(props: {
 }
 
 function FullscreenTopbarSection(props: {
-  session: () =>
-    | { hideTopbarInFullscreen: boolean | null }
-    | null
-    | undefined;
+  session: () => { hideTopbarInFullscreen: boolean | null } | null | undefined;
 }) {
   const router = useRouter();
   // NULL = never asked → default (hide). Explicit boolean reflects their pick.
@@ -813,5 +820,109 @@ function LessonProgressSection() {
         </Show>
       </div>
     </section>
+  );
+}
+
+function ExportEverythingSection() {
+  return (
+    <section id="export-everything" class="scroll-mt-20">
+      <h2 class="text-xl font-medium mb-3">Export everything</h2>
+      <p class="mb-3 text-sm text-foreground-muted">
+        Downloads a .zip of everything attached to your account, every project
+        (one directory per project, source files unpacked at their original
+        paths), your settings, lesson progress, quiz results, custom themes, and
+        placement history. OAuth tokens and sign-in sessions are excluded.
+      </p>
+      <a
+        href={localizeHref("/api/export")}
+        download
+        class="inline-block rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset"
+      >
+        Download archive
+      </a>
+    </section>
+  );
+}
+
+function DeleteAccountSection() {
+  function openConfirm() {
+    showModal(() => <DeleteAccountModal />, { size: "sm" });
+  }
+
+  return (
+    <section id="delete-account" class="scroll-mt-20">
+      <h2 class="text-xl font-medium mb-3">Delete account</h2>
+      <p class="mb-3 text-sm text-foreground-muted">
+        Permanently delete your account and everything attached to it. This
+        includes saved projects, quiz results, lesson progress, custom themes,
+        and sign-in sessions.
+      </p>
+      <button
+        type="button"
+        onClick={openConfirm}
+        class="rounded border border-accent-danger px-3 py-2 text-sm text-accent-danger hover:bg-background-offset"
+      >
+        Delete account
+      </button>
+    </section>
+  );
+}
+
+function DeleteAccountModal() {
+  const [pending, setPending] = createSignal(false);
+  const [error, setError] = createSignal<string | null>(null);
+
+  async function confirm() {
+    setPending(true);
+    setError(null);
+    try {
+      await deleteOwnAccount();
+      log.info("deleteOwnAccount: succeeded; signing out");
+      try {
+        await authClient.signOut();
+      } catch (err) {
+        log.warn({ err }, "signOut after account delete failed");
+      }
+      closeModal();
+      window.location.href = localizeHref("/");
+    } catch (err) {
+      log.error({ err }, "deleteOwnAccount failed");
+      setError("Couldn't delete your account. Please try again.");
+      setPending(false);
+    }
+  }
+
+  return (
+    <div class="p-6">
+      <h2 class="text-lg font-semibold">Delete account</h2>
+      <p class="mt-3 text-sm text-foreground-muted">
+        If you want to keep a copy of your work, use{" "}
+        <strong>Export everything</strong> above to download it first.
+      </p>
+      <p class="mt-3 text-sm text-accent-danger">
+        This is an irreversible action.
+      </p>
+      <Show when={error()}>
+        <p class="mt-3 text-sm text-diagnostic-error">{error()}</p>
+      </Show>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          disabled={pending()}
+          onClick={() => closeModal()}
+          class="rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset disabled:opacity-60"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          disabled={pending()}
+          onClick={confirm}
+          class="rounded border border-accent-danger bg-background-offset px-3 py-2 text-sm text-accent-danger hover:bg-background-offset disabled:opacity-60"
+        >
+          {pending() ? "Deleting…" : "Confirm Deletion"}
+        </button>
+      </div>
+    </div>
   );
 }

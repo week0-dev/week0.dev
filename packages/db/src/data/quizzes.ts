@@ -81,6 +81,21 @@ export async function listQuizResults(
   }));
 }
 
+export async function listAllQuizResults(
+  userId: string,
+): Promise<QuizResultRecord[]> {
+  const rows = await getDb()
+    .select()
+    .from(quizResult)
+    .where(eq(quizResult.userId, userId));
+  return rows.map((row) => ({
+    id: row.id,
+    quizId: row.quizId,
+    result: JSON.parse(row.result) as StoredQuizResult,
+    createdAt: toMs(row.createdAt),
+  }));
+}
+
 /**
  * Union of question ids the user has ever answered correctly for this
  * quiz. Drives the retake filter.

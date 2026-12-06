@@ -92,6 +92,17 @@ export async function listProjects(userId: string): Promise<ProjectSummary[]> {
   return rows.map(toSummary);
 }
 
+export async function listProjectsWithFiles(
+  userId: string,
+): Promise<ProjectRecord[]> {
+  const rows = await getDb()
+    .select()
+    .from(project)
+    .where(eq(project.userId, userId))
+    .orderBy(desc(project.updatedAt));
+  return rows.map(toRecord);
+}
+
 export async function getProject(
   userId: string,
   projectId: string,

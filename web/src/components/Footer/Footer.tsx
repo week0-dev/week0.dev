@@ -23,7 +23,15 @@ export function Footer() {
         Lesson content is CC BY-NC-SA 4.0. Starter code is MIT-0. The platform
         is PolyForm Noncommercial 1.0.0. See{" "}
         <FooterLink href={localizeHref("/about")}>About</FooterLink> for the
-        full text and why it's licensed this way.
+        full text and why it's licensed this way. See also the{" "}
+        <FooterLink href={localizeHref("/terms-of-service")}>
+          Terms of Service
+        </FooterLink>{" "}
+        and{" "}
+        <FooterLink href={localizeHref("/privacy-policy")}>
+          Privacy Policy
+        </FooterLink>
+        .
       </p>
     </footer>
   );

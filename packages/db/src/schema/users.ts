@@ -99,6 +99,11 @@ export const userConfig = sqliteTable("user_config", {
   hideTopbarInFullscreen: integer("hide_topbar_in_fullscreen", {
     mode: "boolean",
   }),
+  // When the user accepted the Terms of Service + Privacy Policy. NULL
+  // means they have not accepted yet; the sign-in flow renders a
+  // blocking modal until it's set. Anonymous accounts are exempt — the
+  // gate only runs for non-anonymous users.
+  termsAcceptedAt: integer("terms_accepted_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });

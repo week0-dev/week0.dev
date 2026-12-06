@@ -29,6 +29,23 @@ function createAuth() {
       github: {
         clientId: env.GITHUB_CLIENT_ID,
         clientSecret: env.GITHUB_CLIENT_SECRET,
+        // Drop better-auth's default `user:email` scope — we don't need
+        // the user's email address and don't want to store it. With this
+        // scope omitted the `/user/emails` call in better-auth's github
+        // provider returns 401 and `profile.email` from `/user` stays
+        // null (unless the user has made it public, in which case
+        // mapProfileToUser below still replaces it before persistence).
+        disableDefaultScope: true,
+        scope: ["read:user"],
+        mapProfileToUser: (profile) => ({
+          // Better Auth's user schema requires a unique non-null email.
+          // Synthesize one from the GitHub numeric id so the constraint
+          // holds without persisting a real address. The `@noreply.`
+          // domain mirrors the convention GitHub uses for its own
+          // privacy-preserving commit emails.
+          email: `github-${profile.id}@noreply.learnrobotics.dev`,
+          emailVerified: false,
+        }),
       },
     },
     plugins: [

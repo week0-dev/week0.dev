@@ -148,6 +148,27 @@
       "when": 1796506807695,
       "tag": "0020_keen_mole_man",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796566800000,
+      "tag": "0021_wipe_github_emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1796570400000,
+      "tag": "0022_add_terms_accepted",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1796570401000,
+      "tag": "0023_seed_existing_terms_accepted",
+      "breakpoints": true
     }
   ]
 }

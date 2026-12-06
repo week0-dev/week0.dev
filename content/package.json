@@ -15,7 +15,9 @@
     "./components/PlacementQuestion": "./lib/components/PlacementQuestion/PlacementQuestion.tsx",
     "./completion": "./lib/completion.ts",
     "./lesson-link": "./lib/lesson-link.ts",
-    "./faq": "./faq/body.en.mdx"
+    "./faq": "./faq/body.en.mdx",
+    "./privacy-policy": "./privacy_policy/body.en.mdx",
+    "./terms-of-service": "./terms_of_service/body.en.mdx"
   },
   "scripts": {
     "codegen": "pnpm --filter @learnrobotics/metadata codegen",

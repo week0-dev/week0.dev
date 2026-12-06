@@ -18,6 +18,7 @@ import {
 import { getSession } from "~/server/session";
 import { ErrorPage } from "~/components/ErrorPage/ErrorPage";
 import { ModalManagerProvider } from "@learnrobotics/ui";
+import { TermsGate } from "~/components/TermsGate/TermsGate";
 import {
   applyPalette,
   buildBaseLayer,
@@ -236,6 +237,7 @@ function RootDocument() {
           <EnvironmentProvider environment={() => ctx().environment}>
             <EditorDataProvider>
               <ModalManagerProvider>
+                <TermsGate />
                 <Outlet />
               </ModalManagerProvider>
             </EditorDataProvider>
