@@ -27,6 +27,8 @@ import {
   CodeRunner,
   CodeRunnerProvider,
 } from "@learnrobotics/editor/variants/code-runner";
+import { Wire } from "@learnrobotics/editor/variants/wire";
+import type { Camera } from "@learnrobotics/hardware";
 import {
   LessonArticlePane,
   ReadingLesson,
@@ -77,6 +79,15 @@ type RecorderSession =
       lessonId: string;
       lessonTitle: string;
       lessonBody: Component;
+    }
+  | {
+      kind: "wire";
+      /** Resolved from `lesson.starter`, or synthesized with a blank
+       * `hardware.json` seed for wire lessons that share via `project:`. */
+      starter: ResolvedStarter;
+      lessonId: string;
+      lessonTitle: string;
+      lessonBody: Component;
     };
 
 function RecordPage() {
@@ -115,13 +126,25 @@ function RecordPage() {
                     audioBlob,
                   });
                 const onBack = () => setStage({ kind: "setup" });
-                return s.session.kind === "reading" ? (
-                  <CaptureReadingStage
-                    session={s.session}
-                    onFinished={onFinished}
-                    onBack={onBack}
-                  />
-                ) : (
+                if (s.session.kind === "reading") {
+                  return (
+                    <CaptureReadingStage
+                      session={s.session}
+                      onFinished={onFinished}
+                      onBack={onBack}
+                    />
+                  );
+                }
+                if (s.session.kind === "wire") {
+                  return (
+                    <CaptureWireStage
+                      session={s.session}
+                      onFinished={onFinished}
+                      onBack={onBack}
+                    />
+                  );
+                }
+                return (
                   <CaptureStage
                     session={s.session}
                     onFinished={onFinished}
@@ -162,7 +185,7 @@ function RecordPage() {
 /* ------------------------------ Stage 1 ------------------------------ */
 
 type LessonEntry = {
-  kind: "code" | "reading";
+  kind: "code" | "reading" | "wire";
   lessonId: string;
   lessonTitle: string;
   unitTitle: string;
@@ -170,12 +193,14 @@ type LessonEntry = {
   /** Group key for `<optgroup>` so the picker clusters by chapter without
    * nesting (HTML doesn't allow nested optgroups). */
   groupLabel: string;
-  /** Code-mode only: auto-selected when present. Absent for code/sim/wire/
-   * simulate lessons whose meta omits `starter` (they share a project via
-   * `project:`) — the author picks a starter manually. */
+  /** Code / wire modes only: the starter id declared in lesson meta.
+   * Falls back to a default seed when absent (code → `main-hello-world`,
+   * wire → synthetic blank-hardware starter). */
   starterId?: string;
   Body: Component;
 };
+
+type Mode = "code" | "reading" | "wire";
 
 function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
   const index = getContentIndex(getLocale());
@@ -195,7 +220,14 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
       };
       if (lesson.kind === "reading") {
         out.push({ ...base, kind: "reading" });
+      } else if (lesson.kind === "wire") {
+        out.push({
+          ...base,
+          kind: "wire",
+          starterId: "starter" in lesson ? lesson.starter : undefined,
+        });
       } else {
+        // code, sim, simulate — all share the code-recording surface.
         out.push({
           ...base,
           kind: "code",
@@ -206,18 +238,47 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
     return out;
   };
 
-  const starters = Object.values(index.starters);
-
-  const [mode, setMode] = createSignal<"code" | "reading">("code");
-  const [starterId, setStarterId] = createSignal<string>(starters[0]?.id ?? "");
+  const [mode, setMode] = createSignal<Mode>("code");
   const [lessonChoice, setLessonChoice] = createSignal<string>("");
 
-  const chosen = () => resolveStarter(starterId());
   const chosenLesson = (): LessonEntry | undefined =>
     lessons().find((l) => l.lessonId === lessonChoice());
 
+  // Resolve the starter from the chosen lesson's metadata the same way
+  // the real lesson route does: `lesson.starter` if declared, otherwise
+  // fall back to a kind-appropriate default so lessons that share a
+  // project via `project:` still get a sensible seed in the recorder.
+  const DEFAULT_CODE_STARTER_ID = "main-hello-world";
+  const SYNTHETIC_WIRE_STARTER: ResolvedStarter = {
+    id: "wire-blank",
+    title: "Blank wire canvas",
+    language: "wire",
+    activeFile: "hardware.json",
+    files: {
+      "hardware.json": JSON.stringify({
+        version: 1,
+        elements: {},
+        cables: {},
+      }),
+    },
+  };
+  const chosenStarter = () => {
+    const l = chosenLesson();
+    if (!l) return null;
+    if (l.kind === "code") {
+      return resolveStarter(l.starterId ?? DEFAULT_CODE_STARTER_ID);
+    }
+    if (l.kind === "wire") {
+      return l.starterId
+        ? resolveStarter(l.starterId)
+        : SYNTHETIC_WIRE_STARTER;
+    }
+    return null;
+  };
+
   const codeLessonList = () => lessons().filter((l) => l.kind === "code");
   const readingLessonList = () => lessons().filter((l) => l.kind === "reading");
+  const wireLessonList = () => lessons().filter((l) => l.kind === "wire");
 
   // Group a lesson list into chapter buckets for <optgroup>. Preserves the
   // iteration order from `iterLessons`, which already sorts unit → chapter →
@@ -232,10 +293,10 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
     return groups;
   };
 
-  // Hash routing: `/dev/record#<lessonId>` preselects a lesson, flips the
-  // mode to match its kind, and (for code) pins the starter. Keeps the
-  // hash in sync as the author tweaks the picker so the URL in the bar
-  // is always a shareable link to the current selection.
+  // Hash routing: `/dev/record#<lessonId>` preselects a lesson and
+  // flips the mode to match its kind. Keeps the hash in sync as the
+  // author tweaks the picker so the URL in the bar is always a
+  // shareable link to the current selection.
   //
   // Read synchronously during component init (not in onMount) so the
   // sync-back effect below starts from the correct state and doesn't
@@ -247,9 +308,6 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
       if (match) {
         setMode(match.kind);
         setLessonChoice(match.lessonId);
-        if (match.kind === "code" && match.starterId) {
-          setStarterId(match.starterId);
-        }
       }
     }
   }
@@ -265,17 +323,18 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
   });
 
   const canContinue = () => {
-    if (mode() === "reading") {
-      const l = chosenLesson();
-      return l?.kind === "reading";
-    }
-    return Boolean(chosen());
+    const l = chosenLesson();
+    if (!l) return false;
+    if (mode() === "reading") return l.kind === "reading";
+    if (mode() === "wire") return l.kind === "wire" && chosenStarter() !== null;
+    return l.kind === "code" && chosenStarter() !== null;
   };
 
   const onContinue = () => {
+    const l = chosenLesson();
+    if (!l) return;
     if (mode() === "reading") {
-      const l = chosenLesson();
-      if (l?.kind !== "reading") return;
+      if (l.kind !== "reading") return;
       props.onContinue({
         kind: "reading",
         lessonId: l.lessonId,
@@ -284,15 +343,28 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
       });
       return;
     }
-    const resolved = chosen();
+    if (mode() === "wire") {
+      if (l.kind !== "wire") return;
+      const resolved = chosenStarter();
+      if (!resolved) return;
+      props.onContinue({
+        kind: "wire",
+        starter: resolved,
+        lessonId: l.lessonId,
+        lessonTitle: l.lessonTitle,
+        lessonBody: l.Body,
+      });
+      return;
+    }
+    if (l.kind !== "code") return;
+    const resolved = chosenStarter();
     if (!resolved) return;
-    const l = chosenLesson();
     props.onContinue({
       kind: "code",
       starter: resolved,
-      lessonId: l?.kind === "code" ? l.lessonId : undefined,
-      lessonTitle: l?.kind === "code" ? l.lessonTitle : undefined,
-      lessonBody: l?.kind === "code" ? l.Body : undefined,
+      lessonId: l.lessonId,
+      lessonTitle: l.lessonTitle,
+      lessonBody: l.Body,
     });
   };
 
@@ -317,68 +389,54 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
 
       <div class="mt-6 space-y-5">
         <div class="flex gap-2 text-xs">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("code");
-              setLessonChoice("");
-            }}
-            classList={{
-              "rounded border px-3 py-1.5": true,
-              "border-primary bg-interactive-active font-medium": mode() === "code",
-              "border-background-offset hover:bg-background-offset":
-                mode() !== "code",
-            }}
+          <For
+            each={
+              [
+                ["code", "Code / sim"],
+                ["reading", "Reading"],
+                ["wire", "Wire"],
+              ] as const
+            }
           >
-            Code / sim
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode("reading");
-              setLessonChoice("");
-            }}
-            classList={{
-              "rounded border px-3 py-1.5": true,
-              "border-primary bg-interactive-active font-medium": mode() === "reading",
-              "border-background-offset hover:bg-background-offset":
-                mode() !== "reading",
-            }}
-          >
-            Reading
-          </button>
+            {([m, label]) => (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode(m);
+                  setLessonChoice("");
+                }}
+                classList={{
+                  "rounded border px-3 py-1.5": true,
+                  "border-primary bg-interactive-active font-medium":
+                    mode() === m,
+                  "border-background-offset hover:bg-background-offset":
+                    mode() !== m,
+                }}
+              >
+                {label}
+              </button>
+            )}
+          </For>
         </div>
 
         <Show when={mode() === "code"}>
           <label class="block text-sm">
-            <span class="mb-1 block font-medium">Lesson (optional)</span>
+            <span class="mb-1 block font-medium">Lesson</span>
             <select
               class="w-full rounded border border-background-offset bg-background px-2 py-1 text-sm"
               value={lessonChoice()}
-              onChange={(e) => {
-                const id = e.currentTarget.value;
-                setLessonChoice(id);
-                const match = codeLessonList().find((l) => l.lessonId === id);
-                if (match?.starterId) setStarterId(match.starterId);
-              }}
+              onChange={(e) => setLessonChoice(e.currentTarget.value)}
             >
-              <option value="">— none —</option>
+              <option value="">— pick one —</option>
               {renderGroupedOptions(codeLessonList())}
             </select>
           </label>
-
-          <label class="block text-sm">
-            <span class="mb-1 block font-medium">Starter</span>
-            <select
-              class="w-full rounded border border-background-offset bg-background px-2 py-1 text-sm"
-              value={starterId()}
-              onChange={(e) => setStarterId(e.currentTarget.value)}
-            >
-              <For each={starters}>
-                {(s) => <option value={s.id}>{s.title}</option>}
-              </For>
-            </select>
-          </label>
+          <Show when={chosenLesson() && !chosenLesson()!.starterId}>
+            <p class="text-xs text-foreground-muted">
+              This lesson doesn't declare a starter in its metadata;
+              recording against <code>{DEFAULT_CODE_STARTER_ID}</code>.
+            </p>
+          </Show>
         </Show>
 
         <Show when={mode() === "reading"}>
@@ -393,6 +451,26 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
               {renderGroupedOptions(readingLessonList())}
             </select>
           </label>
+        </Show>
+
+        <Show when={mode() === "wire"}>
+          <label class="block text-sm">
+            <span class="mb-1 block font-medium">Wire lesson</span>
+            <select
+              class="w-full rounded border border-background-offset bg-background px-2 py-1 text-sm"
+              value={lessonChoice()}
+              onChange={(e) => setLessonChoice(e.currentTarget.value)}
+            >
+              <option value="">— pick one —</option>
+              {renderGroupedOptions(wireLessonList())}
+            </select>
+          </label>
+          <Show when={chosenLesson() && !chosenLesson()!.starterId}>
+            <p class="text-xs text-foreground-muted">
+              This lesson doesn't declare a starter; recording against a
+              blank <code>hardware.json</code> seed.
+            </p>
+          </Show>
         </Show>
 
         <div class="flex gap-2 pt-2">
@@ -698,6 +776,231 @@ function CaptureReadingStage(props: {
   );
 }
 
+/* ------------------------ Stage 2 (wire variant) ------------------------ */
+
+/**
+ * Wire-lesson capture: audio + article highlights + circuit snapshots +
+ * camera. Every user-initiated circuit edit emits one `wire:set-circuit`
+ * event (full serialized circuit — no delta ops, no auto-routing on
+ * replay); every pan/zoom emits a `wire:set-view` event carrying a
+ * world-space viewBox rect. Camera events are debounced so a smooth pan
+ * doesn't dump 60 events/second.
+ */
+function CaptureWireStage(props: {
+  session: Extract<RecorderSession, { kind: "wire" }>;
+  onFinished: (events: ReplayEvent[], audioBlob: Blob | null) => void;
+  onBack: () => void;
+}) {
+  const dispatcher = new EventDispatcher();
+  const [recording, setRecording] = createSignal(false);
+  const [elapsedMs, setElapsedMs] = createSignal(0);
+  const [micError, setMicError] = createSignal<string | null>(null);
+  const [lastEmit, setLastEmit] = createSignal<string>("");
+
+  let rig: RecorderRig | null = null;
+  let elapsedTimer: ReturnType<typeof setInterval> | null = null;
+  let articleRef: HTMLDivElement | undefined;
+
+  dispatcher.pause();
+
+  const now = () => dispatcher.now();
+  const starter = props.session.starter;
+
+  // Camera events can fire at ~60 Hz during a smooth pan. Debounce to
+  // the trailing edge over a 200 ms window — the author's eye can't
+  // distinguish sub-200ms camera moves on playback and we save ~98%
+  // of events during a continuous pan gesture.
+  const CAMERA_DEBOUNCE_MS = 200;
+  let cameraDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  let pendingCamera: Camera | null = null;
+  const flushCamera = (view: Camera) => {
+    if (!recording()) return;
+    pendingCamera = view;
+    if (cameraDebounceTimer) clearTimeout(cameraDebounceTimer);
+    cameraDebounceTimer = setTimeout(() => {
+      cameraDebounceTimer = null;
+      const v = pendingCamera;
+      pendingCamera = null;
+      if (!v || !recording()) return;
+      dispatcher.emit({ t: now(), type: "wire:set-view", view: v });
+    }, CAMERA_DEBOUNCE_MS);
+  };
+
+  const onStart = async () => {
+    try {
+      rig = await startAudioRig(dispatcher);
+    } catch (err) {
+      setMicError(err instanceof Error ? err.message : String(err));
+      return;
+    }
+    setElapsedMs(0);
+    elapsedTimer = setInterval(() => setElapsedMs(dispatcher.now()), 100);
+    dispatcher.resume();
+    dispatcher.emit({
+      t: 0,
+      type: "init",
+      files: starter.files,
+      activeFile: starter.activeFile,
+    });
+    setRecording(true);
+  };
+
+  const onStop = async () => {
+    // Flush any pending camera emit before stopping so the final view
+    // the author left on screen is captured.
+    if (cameraDebounceTimer) {
+      clearTimeout(cameraDebounceTimer);
+      cameraDebounceTimer = null;
+      if (pendingCamera) {
+        dispatcher.emit({
+          t: now(),
+          type: "wire:set-view",
+          view: pendingCamera,
+        });
+        pendingCamera = null;
+      }
+    }
+    setRecording(false);
+    if (elapsedTimer) clearInterval(elapsedTimer);
+    elapsedTimer = null;
+    dispatcher.pause();
+    const audioBlob = (await rig?.stop()) ?? null;
+    rig = null;
+    const events = dispatcher.snapshot().slice();
+    props.onFinished(events, audioBlob);
+  };
+
+  const onArticleClick = (e: MouseEvent) => {
+    if (!recording()) return;
+    let node: HTMLElement | null = e.target as HTMLElement | null;
+    while (node && node !== articleRef) {
+      const hid = node.dataset?.mdxId;
+      if (hid) {
+        e.preventDefault();
+        const target = `mdx:${hid}`;
+        dispatcher.emit({ t: now(), type: "highlight", target });
+        setLastEmit(`highlight ${target} @ ${(now() / 1000).toFixed(1)}s`);
+        return;
+      }
+      node = node.parentElement;
+    }
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!recording()) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      dispatcher.emit({ t: now(), type: "highlight-clear" });
+      setLastEmit(`highlight-clear @ ${(now() / 1000).toFixed(1)}s`);
+    } else if (e.code === "Space") {
+      e.preventDefault();
+      dispatcher.emit({
+        t: now(),
+        type: "auto-pause",
+        resumeOn: "button",
+      });
+      setLastEmit(`auto-pause @ ${(now() / 1000).toFixed(1)}s`);
+    }
+  };
+
+  onMount(() => {
+    window.addEventListener("keydown", onKeyDown);
+  });
+  onCleanup(() => {
+    window.removeEventListener("keydown", onKeyDown);
+    if (elapsedTimer) clearInterval(elapsedTimer);
+    rig?.abort();
+  });
+
+  return (
+    <div class="grid h-full grid-rows-[auto_1fr]">
+      <div class="flex items-center gap-4 border-b border-background-offset px-4 py-2 text-xs">
+        <button
+          type="button"
+          onClick={props.onBack}
+          disabled={recording()}
+          class="text-foreground-muted hover:text-foreground disabled:opacity-50"
+        >
+          ← Back
+        </button>
+        <span class="truncate font-semibold">{props.session.lessonTitle}</span>
+        <span class="font-mono tabular-nums">
+          {(elapsedMs() / 1000).toFixed(1)}s
+        </span>
+        <span class="truncate text-foreground-muted">
+          Click any highlightable span · Esc = clear · Space = auto-pause
+        </span>
+        <span class="truncate font-mono text-primary">{lastEmit()}</span>
+        <Show when={micError()}>
+          <span class="text-diagnostic-error">Mic error: {micError()}</span>
+        </Show>
+        <div class="ml-auto flex items-center gap-2">
+          <Show
+            when={recording()}
+            fallback={
+              <button
+                type="button"
+                onClick={onStart}
+                class="rounded bg-red-500 px-3 py-1 text-xs font-medium text-white"
+              >
+                ● Start recording
+              </button>
+            }
+          >
+            <button
+              type="button"
+              onClick={onStop}
+              class="rounded bg-background-offset px-3 py-1 text-xs font-medium"
+            >
+              ■ Stop
+            </button>
+          </Show>
+        </div>
+      </div>
+
+      <div class="min-h-0">
+        <CodeRunnerProvider
+          starter={{ files: starter.files, activeFile: starter.activeFile }}
+        >
+          <Wire
+            articleSlot={() => (
+              <div
+                ref={(el) => (articleRef = el)}
+                onClick={onArticleClick}
+                class="h-full overflow-auto"
+              >
+                <style>{`
+                  [data-mdx-id]:hover {
+                    outline: 2px dashed rgb(237 28 36 / 0.5);
+                    cursor: pointer;
+                  }
+                `}</style>
+                <LessonArticlePane Body={props.session.lessonBody} />
+              </div>
+            )}
+            toolbarLeft={() => (
+              <span class="truncate text-sm font-semibold">
+                {props.session.lessonTitle}
+              </span>
+            )}
+            onCircuitChange={(json) => {
+              if (!recording()) return;
+              dispatcher.emit({
+                t: now(),
+                type: "wire:set-circuit",
+                circuit: json,
+              });
+            }}
+            onCameraChange={flushCamera}
+          />
+        </CodeRunnerProvider>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------ Stage 3 ------------------------------ */
 
 function EditStage(props: {
@@ -759,9 +1062,13 @@ function EditStage(props: {
   };
 
   const starterFiles = () =>
-    props.session.kind === "code" ? props.session.starter.files : {};
+    props.session.kind === "code" || props.session.kind === "wire"
+      ? props.session.starter.files
+      : {};
   const starterActiveFile = () =>
-    props.session.kind === "code" ? props.session.starter.activeFile : "";
+    props.session.kind === "code" || props.session.kind === "wire"
+      ? props.session.starter.activeFile
+      : "";
 
   const onCrop = () => {
     pushUndo();
@@ -797,23 +1104,33 @@ function EditStage(props: {
     setPublishing(true);
     setPublishError(null);
     try {
+      const createdAt = new Date().toISOString();
       const metadata =
         props.session.kind === "code"
           ? {
-              createdAt: new Date().toISOString(),
+              createdAt,
               kind: "code" as const,
               starterId: props.session.starter.id,
               starterTitle: props.session.starter.title,
               activeFile: props.session.starter.activeFile,
               durationMs: duration(),
             }
-          : {
-              createdAt: new Date().toISOString(),
-              kind: "reading" as const,
-              lessonId: props.session.lessonId,
-              lessonTitle: props.session.lessonTitle,
-              durationMs: duration(),
-            };
+          : props.session.kind === "wire"
+            ? {
+                createdAt,
+                kind: "wire" as const,
+                lessonId: props.session.lessonId,
+                lessonTitle: props.session.lessonTitle,
+                starterId: props.session.starter.id,
+                durationMs: duration(),
+              }
+            : {
+                createdAt,
+                kind: "reading" as const,
+                lessonId: props.session.lessonId,
+                lessonTitle: props.session.lessonTitle,
+                durationMs: duration(),
+              };
       const audioBytes = props.audioBlob
         ? new Uint8Array(await props.audioBlob.arrayBuffer())
         : null;
@@ -874,9 +1191,68 @@ function EditStage(props: {
           }
         >
           {(url) => (
-            <Show
-              when={props.session.kind === "code"}
-              fallback={
+            <Switch>
+              <Match when={props.session.kind === "code"}>
+                <CodeRunnerProvider
+                  starter={{
+                    files: starterFiles(),
+                    activeFile: starterActiveFile(),
+                  }}
+                  createWorker={createCodeRunnerWorker}
+                >
+                  <CodeRunner
+                    monacoTheme={monacoThemeName}
+                    tabSize={tabSize}
+                    registerThemes={registerThemes}
+                    recording={{ events: events(), audioUrl: url() }}
+                    onReplayReady={setController}
+                    autoFocusRecording
+                    toolbarLeft={() => (
+                      <span class="truncate text-sm font-semibold">
+                        Student preview ·{" "}
+                        {props.session.kind === "code"
+                          ? props.session.starter.title
+                          : ""}
+                      </span>
+                    )}
+                  />
+                </CodeRunnerProvider>
+              </Match>
+              <Match when={props.session.kind === "wire"}>
+                <CodeRunnerProvider
+                  starter={{
+                    files: starterFiles(),
+                    activeFile: starterActiveFile(),
+                  }}
+                >
+                  <Wire
+                    recording={{ events: events(), audioUrl: url() }}
+                    onReplayReady={setController}
+                    toolbarLeft={() => (
+                      <span class="truncate text-sm font-semibold">
+                        Student preview ·{" "}
+                        {props.session.kind === "wire"
+                          ? props.session.lessonTitle
+                          : ""}
+                      </span>
+                    )}
+                    articleSlot={
+                      props.session.kind === "wire"
+                        ? () => (
+                            <LessonArticlePane
+                              Body={
+                                props.session.kind === "wire"
+                                  ? props.session.lessonBody
+                                  : ((() => null) as Component)
+                              }
+                            />
+                          )
+                        : undefined
+                    }
+                  />
+                </CodeRunnerProvider>
+              </Match>
+              <Match when={props.session.kind === "reading"}>
                 <div class="h-full overflow-auto">
                   <ReadingLesson
                     title={
@@ -892,33 +1268,8 @@ function EditStage(props: {
                     recording={{ events: events(), audioUrl: url() }}
                   />
                 </div>
-              }
-            >
-              <CodeRunnerProvider
-                starter={{
-                  files: starterFiles(),
-                  activeFile: starterActiveFile(),
-                }}
-                createWorker={createCodeRunnerWorker}
-              >
-                <CodeRunner
-                  monacoTheme={monacoThemeName}
-                  tabSize={tabSize}
-                  registerThemes={registerThemes}
-                  recording={{ events: events(), audioUrl: url() }}
-                  onReplayReady={setController}
-                  autoFocusRecording
-                  toolbarLeft={() => (
-                    <span class="truncate text-sm font-semibold">
-                      Student preview ·{" "}
-                      {props.session.kind === "code"
-                        ? props.session.starter.title
-                        : ""}
-                    </span>
-                  )}
-                />
-              </CodeRunnerProvider>
-            </Show>
+              </Match>
+            </Switch>
           )}
         </Show>
       </div>
