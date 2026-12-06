@@ -130,6 +130,123 @@ function AITransparency() {
             <ul class="space-y-5">
               <TransparencyLogEntry
                 date="2026-12-06"
+                title="LessonNav: skip-to-unread row stacks under skip-to-next-essential."
+              >
+                <code>LessonNav</code> already rendered a "Skip to next
+                essential" row when the immediate next lesson was
+                non-essential. Added a second parallel row, "Skip to
+                unread", which fires when the immediate next lesson is
+                already finished (<code>done</code> or{" "}
+                <code>placement-passed</code>) and there's a later
+                lesson that isn't. Both rows are independent and can
+                stack when the next lesson is both non-essential and
+                read. <code>LessonNavLink</code> grew a{" "}
+                <code>completed: boolean</code> field so the nav can
+                gate the new affordance; the lesson route computes it
+                from the decorated content index
+                (<code>applyStatuses</code>) and threads a new{" "}
+                <code>skipUnread</code> prop through every variant
+                (<code>Reading</code>, <code>Quiz</code>,{" "}
+                <code>CodeLessonView</code> code/simulate,{" "}
+                <code>WireLessonView</code>). Storybook coverage picks
+                up two new stories, <code>WithSkipToUnread</code> and{" "}
+                <code>BothSkips</code>.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Home Start Learning: branch between direct-start and a Review / Fill in gaps / Continue modal."
+              >
+                The landing page's primary CTA used to be a plain anchor
+                to "first non-done lesson" with a fallback to the first
+                lesson. It now short-circuits to a direct link when the
+                very first lesson is still incomplete, and otherwise
+                opens a modal (<code>showModal</code>) laid out as three
+                columns: <strong>Review</strong>{" "}
+                (start from the beginning),{" "}
+                <strong>Fill in gaps</strong> (first incomplete lesson,
+                plus first incomplete <em>essential</em> lesson when
+                that's a different target), and{" "}
+                <strong>Continue</strong> (most recently started lesson
+                if still in-progress, plus the lesson immediately after
+                the most recent in the lesson tree). "Completed" is
+                now <code>done</code> or <code>placement-passed</code>{" "}
+                — the old predicate only treated <code>done</code> as
+                complete, which was inconsistent with the status legend.
+                The modal body is a headless{" "}
+                <code>StartLearningModal</code> in{" "}
+                <code>@learnrobotics/ui</code> (title + columns of
+                options; label/href only, no router or context reads),
+                with Storybook coverage for populated / deduped-essential
+                / everything-complete states. Copy lives in Paraglide
+                (<code>home_start_*</code>) with English + pirate
+                translations.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Code lessons: auto-complete on scroll-to-end, markdown-only lessons bypass the hasRun gate."
+              >
+                The code-lesson completion gate was unreachable for two
+                kinds of lessons. Reading lessons already had an{" "}
+                <code>ImplicitCompletionSentinel</code> at the bottom of
+                the article — I promoted it to a shared component
+                (<code>packages/editor/src/Shared/CompletionSentinel</code>)
+                and mounted it inside <code>LessonArticlePane</code>,
+                so <em>any</em> code or simulate lesson's article now
+                satisfies the <code>scrolledEnd</code> side of the gate
+                when the user reaches the end — authors no longer have
+                to drop <code>&lt;MarkCompletion&gt;</code> explicitly
+                (and when they do, the duplicate call is a no-op). The
+                other half of the gate is <code>hasRun</code>, which
+                listens for a <code>&#123; type: "run" &#125;</code>{" "}
+                event that <code>CodeRunner</code> only emits when
+                the active file is Java (the Run button is{" "}
+                <code>Show when=&#123;mode() === "java"&#125;</code>).
+                Markdown-only starters therefore could never satisfy
+                the gate; the lesson route now seeds{" "}
+                <code>hasRun</code> to <code>true</code> when{" "}
+                <code>resolved.language === "markdown"</code>, so those
+                lessons complete on scroll alone. Concrete symptom
+                this fixes: <em>Introduction to the editor + markdown</em>
+                {" "}(editor-tour) never got the done check.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Wire replay: Recording as its own workbench panel, play/pause fixes, X-to-close."
+              >
+                Promoted the wire replay surface from "swap the live
+                canvas into readonly mode" to a proper workbench panel.
+                The <code>Wire</code> variant now registers a{" "}
+                <code>recording</code> panel (rendered by the replay
+                engine, separate from the live wire tab) that's added
+                via <code>splitStackWithTab</code> the first time the
+                student hits play — vertical-splitting off whichever
+                stack currently hosts the wire canvas. An{" "}
+                <em>X</em> button to the left of the play control
+                closes the panel and pauses playback; the next play
+                click re-opens it. The X has a Tippy tooltip explaining
+                that stacking it behind another tab is the lighter
+                "hide" path. Export (downloads{" "}
+                <code>hardware.json</code>) and Reset layout now live
+                in the Wire toolbar at all times, matching{" "}
+                <code>CodeRunner</code>. Along the way, a real bug: my
+                prior iteration constructed the audio clock inside a{" "}
+                <code>createEffect</code>, so a <code>props.recording</code>
+                 identity change — which happens on every EditStage
+                render because the object literal is rebuilt — tore
+                down the audio event listeners via Solid's effect-scope
+                cleanup. Play/pause silently stopped working.{" "}
+                <code>runWithOwner(componentOwner, …)</code>{" "}
+                reparents the setup's cleanups to the component owner
+                so they only fire on unmount. The workbench package
+                now exports <code>removeTab</code> /{" "}
+                <code>normalizeLayout</code> so layout mutations outside
+                the tree module stay consistent. High-level replay
+                state (engine init, playing transitions, auto-pause,
+                end, panel open/close) is logged under the{" "}
+                <code>[Wire-replay]</code> tag.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
                 title="Snippet bundles: mainClassBundle, variablesAndMath, descriptions."
               >
                 Split <code>content/snippets/java.ts</code> into a{" "}
