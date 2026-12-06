@@ -12,15 +12,11 @@ export function PanelContent(props: { readonly tabId: string }) {
       // registered tab to another (both truthy entries) never re-invokes
       // this children function, leaving stale content JSX in the DOM.
       keyed
-      fallback={
-        <div
-          data-testid={`wb-missing-${props.tabId}`}
-          class="flex h-full flex-col items-center justify-center gap-1 p-4 text-xs italic text-foreground-muted"
-        >
-          <span>No panel registered for</span>
-          <code class="not-italic">{props.tabId}</code>
-        </div>
-      }
+      // No fallback: orphaned tab ids (e.g. a persisted layout that
+      // outlived its registering component) render as blank rather than
+      // a loud "No panel registered" warning. If the registering
+      // component later mounts and calls `registerPanel`, the tab's
+      // content reappears without a remount.
     >
       {(e) => e.content()}
     </Show>

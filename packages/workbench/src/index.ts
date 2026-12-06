@@ -7,6 +7,8 @@ export {
   findStackById,
   findStackContainingTab,
   focusTab,
+  insertTab,
+  splitStackWithTab,
 } from "./tree";
 export type {
   PanelLayout,
@@ -15,3 +17,9 @@ export type {
   PanelEntry,
   PanelRegistry,
 } from "./types";
+export {
+  useWorkbench,
+  useOptionalWorkbench,
+  type WorkbenchContextValue,
+  type OpenPanelOptions,
+} from "./context";

@@ -94,6 +94,14 @@ export interface DeviceConfiguration {
    * sentences max — not pedagogy, just a label-extension.
    */
   description?: string;
+  /**
+   * Whether the user may flip this device via the context menu, and
+   * whether auto-layout is allowed to flip it. Defaults to `true`.
+   * Set `false` for devices whose physical layout is opinionated and
+   * shouldn't be mirrored (e.g. the PDH's 24 fused outputs are
+   * numbered left-to-right in a conventional way).
+   */
+  flippable?: boolean;
   size: LocalSize;
   pins: PinConfiguration[];
   /** Optional fields rendered inside the caricature body. */

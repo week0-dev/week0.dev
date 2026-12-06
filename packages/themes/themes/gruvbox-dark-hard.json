@@ -1,0 +1,57 @@
+{
+  "name": "Gruvbox Dark Hard",
+  "description": "A variant of Gruvbox but higher contrast — Pavel Pertsev's palette on bg0_hard.",
+  "kind": "dark",
+  "monacoBase": "vs-dark",
+  "source": "community",
+  "colors": {
+    "app.background": "#1d2021",
+    "app.backgroundOffset": "#3c3836",
+    "app.foreground": "#ebdbb2",
+    "app.foregroundMuted": "#d5c4a1",
+    "app.foregroundSubtle": "#a89984",
+    "app.border": "#3c3836",
+    "accent.primary": "#83a598",
+    "accent.danger": "#fb4934",
+
+    "interactive.hoverBackground": "#3c3836",
+    "interactive.activeBackground": "#504945",
+    "interactive.focusBorder": "#689d6a",
+    "interactive.disabledForeground": "#928374",
+
+    "editor.background": "#1d2021",
+    "editor.foreground": "#ebdbb2",
+    "editor.selectionBackground": "#504945",
+    "editor.lineHighlight": "#282828",
+    "editor.cursorColor": "#ebdbb2",
+
+    "editor.lineNumberForeground": "#665c54",
+    "editor.lineNumberActiveForeground": "#ebdbb2",
+    "editor.indentGuideBackground": "#3c3836",
+    "editor.indentGuideActiveBackground": "#665c54",
+    "editor.bracketMatchBackground": "#504945",
+    "editor.bracketMatchBorder": "#00000000",
+    "editor.findMatchBackground": "#83a598",
+    "editor.findMatchHighlightBackground": "#fe8019",
+    "editor.selectionHighlightBackground": "#504945",
+    "editor.scrollbarSliderBackground": "#504945",
+    "editor.scrollbarSliderHoverBackground": "#665c54",
+    "editor.scrollbarSliderActiveBackground": "#689d6a",
+
+    "diagnostic.errorForeground": "#fb4934",
+    "diagnostic.warningForeground": "#d79921",
+    "diagnostic.infoForeground": "#458588",
+    "diagnostic.hintForeground": "#689d6a",
+    "diagnostic.successForeground": "#b8bb26"
+  },
+  "tokenColors": [
+    { "scope": "keyword", "settings": { "foreground": "#fb4934" } },
+    { "scope": "string", "settings": { "foreground": "#b8bb26" } },
+    { "scope": "number", "settings": { "foreground": "#d3869b" } },
+    { "scope": "comment", "settings": { "foreground": "#928374" } },
+    { "scope": "function", "settings": { "foreground": "#8ec07c" } },
+    { "scope": "type", "settings": { "foreground": "#fabd2f" } },
+    { "scope": "variable", "settings": { "foreground": "#83a598" } },
+    { "scope": "operator", "settings": { "foreground": "#8ec07c" } }
+  ]
+}

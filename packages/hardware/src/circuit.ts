@@ -2,10 +2,12 @@ import type {
   Cable,
   Circuit,
   ConfigFieldSpec,
+  DeviceConfiguration,
   DeviceRegistry,
   HardwareElement,
   HardwareKind,
   PinId,
+  PinSide,
   Uuid,
   WorldPosition,
 } from "./types.js";
@@ -286,6 +288,31 @@ export function connectCable(
   };
 }
 
+/**
+ * True if any cable in `circuit` already connects `a` and `b` (in either
+ * direction). Used by the editor to reject a second click-wire between
+ * the same pair of pins.
+ */
+export function cableBetween(
+  circuit: Circuit,
+  a: PinId,
+  b: PinId,
+): Uuid | undefined {
+  const el = circuit.elements[a.element];
+  if (!el) return undefined;
+  const incident = el.connections[a.pin] ?? [];
+  for (const cableId of incident) {
+    const c = circuit.cables[cableId];
+    if (!c) continue;
+    const otherEnd =
+      c.left.element === a.element && c.left.pin === a.pin ? c.right : c.left;
+    if (otherEnd.element === b.element && otherEnd.pin === b.pin) {
+      return cableId;
+    }
+  }
+  return undefined;
+}
+
 export function removeCable(circuit: Circuit, cableId: Uuid): Circuit {
   const cable = circuit.cables[cableId];
   if (!cable) return circuit;
@@ -353,22 +380,33 @@ export function pinWorldPosition(
   if (!def) return undefined;
   const pin = def.pins.find((p) => p.id === ref.pin);
   if (!pin) return undefined;
-  const local = effectivePinLocal(pin.position, el.flipH, el.flipV);
+  const local = effectivePinLocal(pin.position, pin.side, el.flipH, el.flipV);
   return {
     x: el.position.x + local.x,
     y: el.position.y + local.y,
   };
 }
 
-/** Pin local position after applying the element's flip flags. */
+/**
+ * Pin local position after applying the element's flip flags. The
+ * flip is semantic, not a true mirror: `flipV` only moves pins that
+ * sit on the top/bottom edge (swaps them across the device's middle
+ * row), and `flipH` only moves pins on the left/right edge. Pins on
+ * an orthogonal edge stay put. This lets the user rotate a device's
+ * top-row of pins to the bottom without also inverting the vertical
+ * ordering of its left/right pins.
+ */
 export function effectivePinLocal(
   position: WorldPosition,
+  side: PinSide | undefined,
   flipH?: boolean,
   flipV?: boolean,
 ): WorldPosition {
+  const horizontalEdge = side === "left" || side === "right";
+  const verticalEdge = side === "top" || side === "bottom";
   return {
-    x: flipH ? -position.x : position.x,
-    y: flipV ? -position.y : position.y,
+    x: flipH && horizontalEdge ? -position.x : position.x,
+    y: flipV && verticalEdge ? -position.y : position.y,
   };
 }
 
@@ -434,77 +472,409 @@ function withCableDetached(
 }
 
 /**
- * Column assignments for `autoLayoutCircuit`. Devices flow left to
- * right: power source → distribution → control → actuation. Same-column
- * devices stack vertically.
+ * Mass per `HardwareKind` for `autoLayoutCircuit`. "Backbone" devices
+ * (power source, distribution, main controller) move more slowly
+ * than "limb" devices (motor controllers, motors), so the layout
+ * settles around the backbone instead of around whichever element
+ * happened to get scheduled first.
  */
-const AUTO_LAYOUT_COLUMN: Record<HardwareKind, number> = {
-  battery: 0,
-  pdh: 1,
-  "systemcore-simple": 1,
-  "pwm-motor-controller": 2,
-  "dc-motor": 3,
+const LAYOUT_MASS: Record<HardwareKind, number> = {
+  battery: 2.0,
+  pdh: 2.0,
+  "systemcore-simple": 2.0,
+  "pwm-motor-controller": 1.0,
+  "dc-motor": 1.0,
 };
 
-const AUTO_LAYOUT_COLUMN_GAP = 160;
-const AUTO_LAYOUT_ROW_GAP = 60;
+/**
+ * Preferred same-kind similarity axis. `"x"` = elements of this kind
+ * want to share an x-coordinate (vertical column); `"y"` = share a
+ * y-coordinate (horizontal row); `"auto"` = pick whichever axis
+ * they're already closer on (bistable — the previous default). MCs
+ * stack as a column; DC motors also as a column (which naturally
+ * ends up beside the MC column via each pair's cable spring, giving
+ * a grid layout where each MC sits horizontally aligned with its
+ * motor).
+ */
+type SimilarityAxis = "x" | "y" | "auto";
+const LAYOUT_SIMILARITY_AXIS: Record<HardwareKind, SimilarityAxis> = {
+  battery: "auto",
+  pdh: "auto",
+  "systemcore-simple": "auto",
+  "pwm-motor-controller": "x",
+  "dc-motor": "x",
+};
 
 /**
- * Rewrite every element's position into a tidy column layout, then
- * reseed each cable's waypoints with a trivial L so the auto-router has
- * something orthogonal to canonicalize. Pure — caller is expected to
- * run libavoid afterward to produce the final wire geometry.
+ * Per-kind multiplier on `LAYOUT_SIMILARITY_K`. MCs and DC motors get
+ * a huge boost so their column alignment is effectively mandatory —
+ * repeated units always share the same x — while other kinds keep
+ * the baseline soft pull.
+ */
+const LAYOUT_SIMILARITY_STRENGTH: Record<HardwareKind, number> = {
+  battery: 1,
+  pdh: 1,
+  "systemcore-simple": 1,
+  "pwm-motor-controller": 30,
+  "dc-motor": 30,
+};
+
+/**
+ * Tunable parameters for `autoLayoutCircuit`. The per-kind maps
+ * (`LAYOUT_MASS`, `LAYOUT_SIMILARITY_AXIS`, `LAYOUT_SIMILARITY_STRENGTH`)
+ * are intentionally kept as module-level constants — they encode
+ * domain semantics (PDH is heavy, MCs want to be in a column) and
+ * aren't the kind of thing to tweak per circuit.
+ */
+export interface AutoLayoutParams {
+  /** Simulation iterations. More = more convergence, slower. */
+  iterations: number;
+  /** Base cable-spring gain. Rest length is 0. */
+  springK: number;
+  /**
+   * Maximum boost on the spring strength from pair exclusivity
+   * (`(cablesAB / totalA) * (cablesAB / totalB)`). Effective spring K
+   * is `springK * (1 + pairSpringBoost * exclusivity)`. Exclusive
+   * MC↔motor pairs collapse tight; hub-like PDH connections don't.
+   */
+  pairSpringBoost: number;
+  /** Coulomb repulsion between every element pair. */
+  repelK: number;
+  /** Same-kind alignment pull (times per-kind strength multiplier). */
+  similarityK: number;
+  /** Soft pull toward origin, catches runaway weakly-connected elements. */
+  gravityK: number;
+  /** Per-iteration displacement clamp. Smaller = more stable, slower. */
+  maxStep: number;
+  /** Cooling multiplier on `maxStep` each iteration. */
+  cool: number;
+}
+
+export const DEFAULT_AUTO_LAYOUT_PARAMS: AutoLayoutParams = {
+  iterations: 200,
+  springK: 0.012,
+  pairSpringBoost: 60,
+  repelK: 500_000,
+  similarityK: 0.25,
+  gravityK: 0.001,
+  maxStep: 40,
+  cool: 0.985,
+};
+
+const LAYOUT_MIN_GAP = 10;
+const LAYOUT_SEED_RADIUS = 220;
+const LAYOUT_SNAP_GRID = 10;
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+/**
+ * Force-directed auto-layout. Cables pull connected elements together
+ * (springs, rest length 0, scaled by cable count), every pair of
+ * elements repels each other (Coulomb on edge-to-edge gap so large
+ * bodies claim more space), and same-kind elements attract each other
+ * gently (so repeated MC/motor rows read as a unit). Heavy kinds
+ * (battery / PDH / systemcore) have mass 2 so they anchor the
+ * layout. After positions settle, each element greedily picks the
+ * flip combo that minimizes its Manhattan wire length.
+ *
+ * Cable waypoints are reseeded as trivial L-shapes; the caller is
+ * expected to run libavoid afterward for the real geometry.
  */
 export function autoLayoutCircuit(
   circuit: Circuit,
   registry: DeviceRegistry,
+  params?: Partial<AutoLayoutParams>,
 ): Circuit {
-  type Entry = { id: Uuid; element: HardwareElement; width: number; height: number };
-  const columns = new Map<number, Entry[]>();
+  const p: AutoLayoutParams = { ...DEFAULT_AUTO_LAYOUT_PARAMS, ...params };
+  type Node = {
+    id: Uuid;
+    element: HardwareElement;
+    def: DeviceConfiguration;
+    mass: number;
+    halfDiag: number;
+    pos: WorldPosition;
+    flipH: boolean;
+    flipV: boolean;
+  };
 
+  const nodes: Node[] = [];
   for (const [id, element] of Object.entries(circuit.elements)) {
     const def = registry[element.kind];
     if (!def) continue;
-    const col = AUTO_LAYOUT_COLUMN[element.kind] ?? 0;
-    const bucket = columns.get(col) ?? [];
-    bucket.push({ id, element, width: def.size.width, height: def.size.height });
-    columns.set(col, bucket);
+    const halfDiag = Math.hypot(def.size.width, def.size.height) / 2;
+    nodes.push({
+      id,
+      element,
+      def,
+      mass: LAYOUT_MASS[element.kind] ?? 1,
+      halfDiag,
+      pos: { x: element.position.x, y: element.position.y },
+      flipH: !!element.flipH,
+      flipV: !!element.flipV,
+    });
+  }
+  const nodeById = new Map(nodes.map((n) => [n.id, n] as const));
+
+  // If multiple elements coincide (first-ever Auto-Arrange on a
+  // freshly-placed circuit), nudge them onto a golden-angle spiral so
+  // repulsion has a direction to push along.
+  seedPositions(nodes);
+
+  const edges = Object.values(circuit.cables)
+    .map((c) => {
+      const a = nodeById.get(c.left.element);
+      const b = nodeById.get(c.right.element);
+      if (!a || !b || a === b) return null;
+      const aPin = a.def.pins.find((p) => p.id === c.left.pin);
+      const bPin = b.def.pins.find((p) => p.id === c.right.pin);
+      if (!aPin || !bPin) return null;
+      return {
+        a,
+        b,
+        aPinLocal: aPin.position,
+        aPinSide: aPin.side,
+        bPinLocal: bPin.position,
+        bPinSide: bPin.side,
+        exclusivity: 0,
+      };
+    })
+    .filter((e): e is NonNullable<typeof e> => e !== null);
+
+  // Compute exclusivity per edge:
+  //   fracA = cables(a,b) / totalCables(a)
+  //   fracB = cables(a,b) / totalCables(b)
+  //   exclusivity = fracA * fracB
+  //
+  // Tight dedicated pairs (DC motor with both cables to its MC) yield
+  // high exclusivity; hub-to-leaf cables (one of PDH's 24 outputs to
+  // one of many MCs) yield low exclusivity.
+  const pairKey = (a: Uuid, b: Uuid) =>
+    a < b ? `${a}|${b}` : `${b}|${a}`;
+  const edgeCountByPair = new Map<string, number>();
+  const totalCablesByNode = new Map<Uuid, number>();
+  for (const edge of edges) {
+    const key = pairKey(edge.a.id, edge.b.id);
+    edgeCountByPair.set(key, (edgeCountByPair.get(key) ?? 0) + 1);
+    totalCablesByNode.set(
+      edge.a.id,
+      (totalCablesByNode.get(edge.a.id) ?? 0) + 1,
+    );
+    totalCablesByNode.set(
+      edge.b.id,
+      (totalCablesByNode.get(edge.b.id) ?? 0) + 1,
+    );
+  }
+  for (const edge of edges) {
+    const key = pairKey(edge.a.id, edge.b.id);
+    const shared = edgeCountByPair.get(key) ?? 1;
+    const totalA = totalCablesByNode.get(edge.a.id) ?? 1;
+    const totalB = totalCablesByNode.get(edge.b.id) ?? 1;
+    edge.exclusivity = (shared / totalA) * (shared / totalB);
   }
 
-  const sortedCols = [...columns.keys()].sort((a, b) => a - b);
+  let step = p.maxStep;
+  for (let iter = 0; iter < p.iterations; iter++) {
+    const forces = new Map<Uuid, WorldPosition>();
+    for (const node of nodes) forces.set(node.id, { x: 0, y: 0 });
 
-  // Column x-centers: pack column widths left to right, then shift the
-  // whole run so it centers on world origin.
-  const colX = new Map<number, number>();
-  let xCursor = 0;
-  for (const col of sortedCols) {
-    const widest = Math.max(...columns.get(col)!.map((e) => e.width));
-    colX.set(col, xCursor + widest / 2);
-    xCursor += widest + AUTO_LAYOUT_COLUMN_GAP;
+    // Cable springs — rest length 0, pull toward partner pin.
+    for (const edge of edges) {
+      const aLocal = effectivePinLocal(
+        edge.aPinLocal,
+        edge.aPinSide,
+        edge.a.flipH,
+        edge.a.flipV,
+      );
+      const bLocal = effectivePinLocal(
+        edge.bPinLocal,
+        edge.bPinSide,
+        edge.b.flipH,
+        edge.b.flipV,
+      );
+      const aPinWorld = { x: edge.a.pos.x + aLocal.x, y: edge.a.pos.y + aLocal.y };
+      const bPinWorld = { x: edge.b.pos.x + bLocal.x, y: edge.b.pos.y + bLocal.y };
+      const dx = bPinWorld.x - aPinWorld.x;
+      const dy = bPinWorld.y - aPinWorld.y;
+      const dist = Math.max(Math.hypot(dx, dy), 1);
+      const k = p.springK * (1 + p.pairSpringBoost * edge.exclusivity);
+      const mag = k * dist;
+      const fx = (dx / dist) * mag;
+      const fy = (dy / dist) * mag;
+      addForce(forces, edge.a.id, fx, fy);
+      addForce(forces, edge.b.id, -fx, -fy);
+    }
+
+    // Pairwise terms — repulsion for all, similarity for same kind.
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i]!;
+        const b = nodes[j]!;
+        const dx = a.pos.x - b.pos.x;
+        const dy = a.pos.y - b.pos.y;
+        const centerDist = Math.max(Math.hypot(dx, dy), 1);
+        const edgeGap = Math.max(
+          centerDist - a.halfDiag - b.halfDiag,
+          LAYOUT_MIN_GAP,
+        );
+        const repel = p.repelK / (edgeGap * edgeGap);
+        const ux = dx / centerDist;
+        const uy = dy / centerDist;
+        addForce(forces, a.id, ux * repel, uy * repel);
+        addForce(forces, b.id, -ux * repel, -uy * repel);
+
+        if (a.element.kind === b.element.kind) {
+          // Alignment-style similarity: pull a and b along a single
+          // axis so same-kind elements share a column or row. The
+          // axis is per-kind: MCs stack vertically (shared x), DC
+          // motors likewise form a column (ends up beside the MC
+          // column because each pair's cable spring pulls them toward
+          // the same y). Devices tagged "auto" pick the axis they're
+          // already closer on — bistable, like the original behavior.
+          const prefer = LAYOUT_SIMILARITY_AXIS[a.element.kind];
+          const axis: "x" | "y" =
+            prefer === "x"
+              ? "x"
+              : prefer === "y"
+                ? "y"
+                : Math.abs(dx) < Math.abs(dy)
+                  ? "x"
+                  : "y";
+          const k =
+            p.similarityK *
+            (LAYOUT_SIMILARITY_STRENGTH[a.element.kind] ?? 1);
+          if (axis === "x") {
+            const push = k * dx;
+            addForce(forces, a.id, -push, 0);
+            addForce(forces, b.id, push, 0);
+          } else {
+            const push = k * dy;
+            addForce(forces, a.id, 0, -push);
+            addForce(forces, b.id, 0, push);
+          }
+        }
+      }
+    }
+
+    // Gravity: soft pull toward origin, applied last so it's just a
+    // bounding floor on runaway motion — doesn't fight springs or
+    // repulsion in the normal case.
+    for (const node of nodes) {
+      const f = forces.get(node.id)!;
+      f.x -= node.pos.x * p.gravityK;
+      f.y -= node.pos.y * p.gravityK;
+    }
+
+    // Integrate.
+    for (const node of nodes) {
+      const f = forces.get(node.id)!;
+      const fmag = Math.hypot(f.x, f.y);
+      const clamp = fmag > step ? step / fmag : 1;
+      const scale = clamp / node.mass;
+      node.pos.x += f.x * scale;
+      node.pos.y += f.y * scale;
+    }
+    step *= p.cool;
   }
-  const shiftX = -(xCursor - AUTO_LAYOUT_COLUMN_GAP) / 2;
-  for (const [col, x] of colX) colX.set(col, x + shiftX);
 
-  const nextPositions = new Map<Uuid, WorldPosition>();
-  for (const col of sortedCols) {
-    const bucket = columns.get(col)!;
-    const totalHeight =
-      bucket.reduce((sum, e) => sum + e.height, 0) +
-      AUTO_LAYOUT_ROW_GAP * Math.max(0, bucket.length - 1);
-    let yCursor = -totalHeight / 2;
-    for (const entry of bucket) {
-      nextPositions.set(entry.id, {
-        x: colX.get(col)!,
-        y: yCursor + entry.height / 2,
-      });
-      yCursor += entry.height + AUTO_LAYOUT_ROW_GAP;
+  // Flip pass — greedy, 2 passes so a neighbor's flip can unlock a
+  // better local choice.
+  const FLIP_OPTIONS: ReadonlyArray<[boolean, boolean]> = [
+    [false, false],
+    [true, false],
+    [false, true],
+    [true, true],
+  ];
+  for (let pass = 0; pass < 2; pass++) {
+    for (const node of nodes) {
+      // Respect the device's own `flippable` opt-out (e.g. PDH's
+      // 24-channel output layout is conventional, flipping would be
+      // confusing).
+      if (node.def.flippable === false) continue;
+      let bestH = node.flipH;
+      let bestV = node.flipV;
+      let bestCost = Infinity;
+      for (const [fh, fv] of FLIP_OPTIONS) {
+        node.flipH = fh;
+        node.flipV = fv;
+        let cost = 0;
+        for (const edge of edges) {
+          if (edge.a !== node && edge.b !== node) continue;
+          const aLocal = effectivePinLocal(
+            edge.aPinLocal,
+            edge.aPinSide,
+            edge.a.flipH,
+            edge.a.flipV,
+          );
+          const bLocal = effectivePinLocal(
+            edge.bPinLocal,
+            edge.bPinSide,
+            edge.b.flipH,
+            edge.b.flipV,
+          );
+          const aw = {
+            x: edge.a.pos.x + aLocal.x,
+            y: edge.a.pos.y + aLocal.y,
+          };
+          const bw = {
+            x: edge.b.pos.x + bLocal.x,
+            y: edge.b.pos.y + bLocal.y,
+          };
+          cost += Math.abs(aw.x - bw.x) + Math.abs(aw.y - bw.y);
+        }
+        // Prefer unflipped on ties — small epsilon bias.
+        const bias = (fh ? 0.0001 : 0) + (fv ? 0.0001 : 0);
+        if (cost + bias < bestCost) {
+          bestCost = cost + bias;
+          bestH = fh;
+          bestV = fv;
+        }
+      }
+      node.flipH = bestH;
+      node.flipV = bestV;
     }
   }
 
+  // Recenter: the force-directed swarm has no absolute anchor, so it
+  // drifts wherever the integrator took it. Shift every node so the
+  // centroid lands on the world origin. Done before snapping so the
+  // final positions line up on the 10-unit grid.
+  if (nodes.length > 0) {
+    let cx = 0;
+    let cy = 0;
+    for (const node of nodes) {
+      cx += node.pos.x;
+      cy += node.pos.y;
+    }
+    cx /= nodes.length;
+    cy /= nodes.length;
+    for (const node of nodes) {
+      node.pos.x -= cx;
+      node.pos.y -= cy;
+    }
+  }
+
+  // Snap to grid.
+  for (const node of nodes) {
+    node.pos.x = Math.round(node.pos.x / LAYOUT_SNAP_GRID) * LAYOUT_SNAP_GRID;
+    node.pos.y = Math.round(node.pos.y / LAYOUT_SNAP_GRID) * LAYOUT_SNAP_GRID;
+  }
+
+  // Build output circuit.
   const nextElements: Record<Uuid, HardwareElement> = {};
   for (const [id, element] of Object.entries(circuit.elements)) {
-    const pos = nextPositions.get(id);
-    nextElements[id] = pos ? { ...element, position: pos } : element;
+    const node = nodeById.get(id);
+    if (!node) {
+      nextElements[id] = element;
+      continue;
+    }
+    const next: HardwareElement = {
+      kind: element.kind,
+      position: { x: node.pos.x, y: node.pos.y },
+      config: element.config,
+      connections: element.connections,
+      ...(node.flipH ? { flipH: true } : {}),
+      ...(node.flipV ? { flipV: true } : {}),
+    };
+    nextElements[id] = next;
   }
 
   const withNewPositions: Circuit = {
@@ -529,4 +899,185 @@ export function autoLayoutCircuit(
   }
 
   return { ...withNewPositions, cables: nextCables };
+}
+
+function addForce(
+  forces: Map<Uuid, WorldPosition>,
+  id: Uuid,
+  dx: number,
+  dy: number,
+): void {
+  const f = forces.get(id)!;
+  f.x += dx;
+  f.y += dy;
+}
+
+function seedPositions(
+  nodes: Array<{ id: Uuid; pos: WorldPosition }>,
+): void {
+  // Group indices by exact position; any group with >1 member means
+  // coincident elements that need splitting.
+  const buckets = new Map<string, number[]>();
+  nodes.forEach((n, i) => {
+    const key = `${n.pos.x},${n.pos.y}`;
+    const bucket = buckets.get(key) ?? [];
+    bucket.push(i);
+    buckets.set(key, bucket);
+  });
+  for (const bucket of buckets.values()) {
+    if (bucket.length <= 1) continue;
+    bucket.forEach((idx, k) => {
+      const r = LAYOUT_SEED_RADIUS * Math.sqrt(k + 1);
+      const theta = GOLDEN_ANGLE * k;
+      nodes[idx]!.pos = {
+        x: nodes[idx]!.pos.x + r * Math.cos(theta),
+        y: nodes[idx]!.pos.y + r * Math.sin(theta),
+      };
+    });
+  }
+}
+
+/**
+ * Optimistically wire obvious same-class connections and semantic
+ * bindings. Only touches pins that are completely unconnected on both
+ * sides — never adds a second cable to a pin that's already in use.
+ *
+ * Rules applied, in order:
+ *   1. battery.pos/neg → pdh.in+/-
+ *   2. pdh.can-h-in/l-in ↔ systemcore.can-h-out/l-out
+ *   3. Each PWM MC claims the next-free PDH output pair (outN+ / outN-)
+ *      for its V+/V- rails
+ *   4. Each PWM MC drives its *nearest* unclaimed DC motor (m+ → m+,
+ *      m- → m-)
+ *   5. Each PWM MC claims the next-free SystemCore smart-io port for
+ *      its PWM signal
+ *
+ * Cable waypoints are seeded with trivial L-shapes; the caller is
+ * expected to run libavoid afterward for the real geometry.
+ */
+export function autoWireCircuit(
+  circuit: Circuit,
+  registry: DeviceRegistry,
+  idGen: () => Uuid = newUuid,
+): Circuit {
+  let current = circuit;
+
+  const byKind = (kind: HardwareKind): Array<{ id: Uuid; element: HardwareElement }> => {
+    const out: Array<{ id: Uuid; element: HardwareElement }> = [];
+    for (const [id, element] of Object.entries(current.elements)) {
+      if (element.kind === kind) out.push({ id, element });
+    }
+    // Deterministic order so a given circuit always wires the same way.
+    out.sort((a, b) => a.id.localeCompare(b.id));
+    return out;
+  };
+
+  const pinInUse = (pin: PinId): boolean => {
+    const el = current.elements[pin.element];
+    if (!el) return true;
+    return (el.connections[pin.pin] ?? []).length > 0;
+  };
+
+  const wire = (a: PinId, b: PinId): void => {
+    if (pinInUse(a) || pinInUse(b)) return;
+    const from = pinWorldPosition(current, registry, a);
+    const to = pinWorldPosition(current, registry, b);
+    if (!from || !to) return;
+    const seed =
+      from.x === to.x || from.y === to.y
+        ? [from, to]
+        : [from, { x: to.x, y: from.y }, to];
+    current = connectCable(current, a, b, seed, idGen).circuit;
+  };
+
+  // 1. Battery → PDH input. Works for single or multiple batteries /
+  //    PDHs: every pair gets wired (pinInUse guards against duplicates
+  //    when a battery or PDH is already hooked up).
+  for (const bat of byKind("battery")) {
+    for (const pdh of byKind("pdh")) {
+      wire({ element: bat.id, pin: "pos" }, { element: pdh.id, pin: "in+" });
+      wire({ element: bat.id, pin: "neg" }, { element: pdh.id, pin: "in-" });
+    }
+  }
+
+  // 2. PDH ↔ SystemCore CAN daisy-chain (PDH.*-in ↔ SystemCore.*-out).
+  for (const pdh of byKind("pdh")) {
+    for (const sc of byKind("systemcore-simple")) {
+      wire(
+        { element: pdh.id, pin: "can-h-in" },
+        { element: sc.id, pin: "can-h-out" },
+      );
+      wire(
+        { element: pdh.id, pin: "can-l-in" },
+        { element: sc.id, pin: "can-l-out" },
+      );
+    }
+  }
+
+  // 3. PDH outputs → power-consuming devices. SystemCore gets served
+  //    before MCs (the main controller is the priority load). Each
+  //    consumer claims one unused output pair; consumers spill onto
+  //    additional PDHs if one runs out.
+  const PDH_OUTPUT_COUNT = 24;
+  const mcs = byKind("pwm-motor-controller");
+  const powerConsumers: Array<{ id: Uuid }> = [
+    ...byKind("systemcore-simple"),
+    ...mcs,
+  ];
+  for (const pdh of byKind("pdh")) {
+    for (let i = 0; i < PDH_OUTPUT_COUNT; i++) {
+      const plus: PinId = { element: pdh.id, pin: `out${i}+` };
+      const minus: PinId = { element: pdh.id, pin: `out${i}-` };
+      if (pinInUse(plus) || pinInUse(minus)) continue;
+      const consumer = powerConsumers.find(
+        (c) => !pinInUse({ element: c.id, pin: "pwr+" }),
+      );
+      if (!consumer) break;
+      wire(plus, { element: consumer.id, pin: "pwr+" });
+      wire(minus, { element: consumer.id, pin: "pwr-" });
+    }
+  }
+
+  // 4. MC → DC motor. Each MC claims its nearest unclaimed motor so
+  //    repeated MC/motor pairs stay physically paired after
+  //    autoLayoutCircuit arranges them.
+  const availableMotors = new Set(byKind("dc-motor").map((e) => e.id));
+  for (const mc of mcs) {
+    const mcPos = current.elements[mc.id]!.position;
+    if (pinInUse({ element: mc.id, pin: "m+" })) continue;
+    let nearestId: Uuid | undefined;
+    let nearestDist = Infinity;
+    for (const motorId of availableMotors) {
+      const motorPos = current.elements[motorId]!.position;
+      const d = Math.hypot(motorPos.x - mcPos.x, motorPos.y - mcPos.y);
+      if (d < nearestDist) {
+        nearestDist = d;
+        nearestId = motorId;
+      }
+    }
+    if (!nearestId) break;
+    availableMotors.delete(nearestId);
+    wire(
+      { element: mc.id, pin: "m+" },
+      { element: nearestId, pin: "m+" },
+    );
+    wire(
+      { element: mc.id, pin: "m-" },
+      { element: nearestId, pin: "m-" },
+    );
+  }
+
+  // 5. SystemCore smart-io → MC PWM. Allocate ports 0..5 to MCs in order.
+  const SMART_IO_COUNT = 6;
+  for (const sc of byKind("systemcore-simple")) {
+    for (let i = 0; i < SMART_IO_COUNT; i++) {
+      const port: PinId = { element: sc.id, pin: `smart-io-${i}` };
+      if (pinInUse(port)) continue;
+      const mc = mcs.find((m) => !pinInUse({ element: m.id, pin: "pwm" }));
+      if (!mc) break;
+      wire(port, { element: mc.id, pin: "pwm" });
+    }
+  }
+
+  return current;
 }

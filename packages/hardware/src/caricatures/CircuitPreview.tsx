@@ -10,7 +10,7 @@ import type {
   WorldPosition,
 } from "../types.js";
 import { Generic } from "./Generic.jsx";
-import { cableStyle } from "./palette.js";
+import { CHROME, cableStyle } from "./palette.js";
 
 export interface ElementContextMenuEvent {
   id: Uuid;
@@ -64,6 +64,14 @@ export interface CircuitPreviewProps {
   /** Right-click on a cable. Screen coords in client space. */
   onCableContextMenu?: (event: {
     id: Uuid;
+    screen: { x: number; y: number };
+  }) => void;
+  /**
+   * Right-click on empty canvas (not an element, not a cable). Used
+   * by the editor to show global actions like "delete all". The
+   * default browser context menu is suppressed when this is set.
+   */
+  onBackgroundContextMenu?: (event: {
     screen: { x: number; y: number };
   }) => void;
   /**
@@ -155,10 +163,20 @@ export function CircuitPreview(props: CircuitPreviewProps) {
     const dy = e.clientY - panState.clientY;
     if (!panState.moved && Math.hypot(dx, dy) < PAN_THRESHOLD_PX) return;
     panState.moved = true;
-    const rect = svgRef.getBoundingClientRect();
+    // Use the SVG's current transform, not `viewBox / boundingRect`.
+    // The default `preserveAspectRatio="xMidYMid meet"` letterboxes the
+    // viewBox when the content aspect doesn't match the SVG's rendered
+    // aspect — then `viewBox.w / rect.width` is wrong on one axis and
+    // pan drifts (the pointer and the canvas don't move together).
+    // `getScreenCTM()` already folds in both viewBox and aspect fit, so
+    // `1 / ctm.a` is the correct world-per-screen-pixel scale on each
+    // axis. `.a` and `.d` are constant across a pure pan — no feedback
+    // loop against the camera updates we're emitting.
+    const ctm = svgRef.getScreenCTM();
+    if (!ctm) return;
+    const worldPerPxX = 1 / ctm.a;
+    const worldPerPxY = 1 / ctm.d;
     const c = props.camera;
-    const worldPerPxX = c.w / rect.width;
-    const worldPerPxY = c.h / rect.height;
     props.onCameraChange?.({
       ...c,
       x: panState.camX - dx * worldPerPxX,
@@ -184,18 +202,20 @@ export function CircuitPreview(props: CircuitPreviewProps) {
   const onWheel = (e: WheelEvent) => {
     if (!svgRef) return;
     e.preventDefault();
-    const rect = svgRef.getBoundingClientRect();
-    const cursorFracX = (e.clientX - rect.left) / rect.width;
-    const cursorFracY = (e.clientY - rect.top) / rect.height;
+    // Get the cursor's true world position via the CTM (accounts for
+    // viewBox aspect-fit letterboxing). Then keep that world point
+    // stationary under the cursor as we rescale the viewBox.
+    const world = screenToWorld(e.clientX, e.clientY);
+    if (!world) return;
     const c = props.camera;
-    const worldX = c.x + cursorFracX * c.w;
-    const worldY = c.y + cursorFracY * c.h;
+    const fracX = (world.x - c.x) / c.w;
+    const fracY = (world.y - c.y) / c.h;
     const factor = e.deltaY < 0 ? 1 / ZOOM_STEP : ZOOM_STEP;
     const newW = clamp(c.w * factor, MIN_VIEWBOX, MAX_VIEWBOX);
     const newH = clamp(c.h * factor, MIN_VIEWBOX, MAX_VIEWBOX);
     props.onCameraChange?.({
-      x: worldX - cursorFracX * newW,
-      y: worldY - cursorFracY * newH,
+      x: world.x - fracX * newW,
+      y: world.y - fracY * newH,
       w: newW,
       h: newH,
     });
@@ -257,7 +277,7 @@ export function CircuitPreview(props: CircuitPreviewProps) {
           <path
             d={`M ${GRID_MINOR} 0 L 0 0 0 ${GRID_MINOR}`}
             fill="none"
-            stroke="#1e293b"
+            stroke={CHROME.surfaceOffset}
             stroke-width="0.5"
           />
         </pattern>
@@ -271,7 +291,7 @@ export function CircuitPreview(props: CircuitPreviewProps) {
           <path
             d={`M ${GRID_MAJOR} 0 L 0 0 0 ${GRID_MAJOR}`}
             fill="none"
-            stroke="#334155"
+            stroke={CHROME.border}
             stroke-width="1"
           />
         </pattern>
@@ -287,6 +307,17 @@ export function CircuitPreview(props: CircuitPreviewProps) {
         onPointerMove={onBackgroundPointerMove}
         onPointerUp={onBackgroundPointerUp}
         onPointerCancel={onBackgroundPointerUp}
+        onContextMenu={
+          props.onBackgroundContextMenu
+            ? (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                props.onBackgroundContextMenu!({
+                  screen: { x: e.clientX, y: e.clientY },
+                });
+              }
+            : undefined
+        }
         data-role="background"
       />
       <For each={Object.entries(props.circuit.cables)}>
@@ -352,6 +383,7 @@ export function CircuitPreview(props: CircuitPreviewProps) {
                       props.onElementConfigChange!(id, fieldId, value)
                   : undefined
               }
+              annotations={deviceAnnotations(props.circuit, props.registry, id)}
             />
           );
         }}
@@ -371,6 +403,7 @@ interface DraggableElementProps {
   focusedPin?: string;
   onPinClick?: (pinId: string) => void;
   onConfigChange?: (fieldId: string, value: string) => void;
+  annotations?: readonly string[];
 }
 
 function DraggableElement(props: DraggableElementProps) {
@@ -465,6 +498,7 @@ function DraggableElement(props: DraggableElementProps) {
         onPinClick={props.onPinClick}
         configValues={props.element.config}
         onConfigChange={props.onConfigChange}
+        annotations={props.annotations}
       />
     </g>
   );
@@ -570,4 +604,45 @@ export function computeContentBounds(
 
 function clamp(n: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, n));
+}
+
+/**
+ * Lines to render inside a device body under its display name. Keyed
+ * by device kind — currently only `pwm-motor-controller` surfaces
+ * anything (its PWM source). Easy to extend when other devices want
+ * similar provenance hints.
+ */
+function deviceAnnotations(
+  circuit: Circuit,
+  registry: DeviceRegistry,
+  elementId: Uuid,
+): string[] {
+  const el = circuit.elements[elementId];
+  if (!el) return [];
+  if (el.kind === "pwm-motor-controller") {
+    const line = describePwmSource(circuit, registry, elementId);
+    return line ? [line] : [];
+  }
+  return [];
+}
+
+function describePwmSource(
+  circuit: Circuit,
+  registry: DeviceRegistry,
+  mcId: Uuid,
+): string | undefined {
+  const mc = circuit.elements[mcId];
+  if (!mc) return undefined;
+  const pwmCables = mc.connections["pwm"] ?? [];
+  const cableId = pwmCables[0];
+  if (!cableId) return undefined;
+  const cable = circuit.cables[cableId];
+  if (!cable) return undefined;
+  const far = cable.left.element === mcId ? cable.right : cable.left;
+  const farEl = circuit.elements[far.element];
+  const farDef = farEl ? registry[farEl.kind] : undefined;
+  if (!farEl || !farDef) return undefined;
+  const pinDef = farDef.pins.find((p) => p.id === far.pin);
+  const pinLabel = pinDef?.label ?? far.pin;
+  return `Controlled by: ${farDef.displayName} ${pinLabel}`;
 }

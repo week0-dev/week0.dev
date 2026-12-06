@@ -5,8 +5,19 @@ import {
   createSignal,
   onCleanup,
   onMount,
+  type JSX,
 } from "solid-js";
 import { createStore, produce } from "solid-js/store";
+import { showModal, useModal } from "@learnrobotics/ui/modal";
+import { HoverCard } from "@learnrobotics/ui/hover-card";
+import { useOptionalWorkbench } from "@learnrobotics/workbench/context";
+import { AiOutlineUndo } from "solid-icons/ai/AiOutlineUndo";
+
+// The rendered modal body is mounted inside <ModalManagerProvider>, so
+// `useModal` is safe there. `showModal` itself is a module-level
+// function that silently no-ops if no provider is mounted (e.g. inside
+// a Storybook story without the decorator) — the caller can proceed
+// assuming the modal will appear when available.
 import type {
   Circuit,
   DeviceRegistry,
@@ -17,16 +28,25 @@ import type {
   WorldPosition,
 } from "../types.js";
 import {
+  DEFAULT_AUTO_LAYOUT_PARAMS,
   autoLayoutCircuit,
+  autoWireCircuit,
+  cableBetween,
   connectCable,
   moveElement,
   pinWorldPosition,
   placeElementWithDefaults,
   removeCable,
   removeElement,
+  type AutoLayoutParams,
 } from "../circuit.js";
-import { PIN_KIND_COLOUR } from "../caricatures/palette.js";
-import { routeCircuit } from "../routing.js";
+import {
+  DEFAULT_ROUTING_PARAMS,
+  routeCircuit,
+  type RoutingParams,
+} from "../routing.js";
+import { toJSON } from "../serialize.js";
+import { CHROME, PIN_KIND_COLOUR } from "../caricatures/palette.js";
 import {
   CircuitPreview,
   computeContentBounds,
@@ -44,6 +64,13 @@ const PIN_KIND_LABEL: Record<PinKind, string> = {
   signal: "Signal",
 };
 
+export type WireMenuAction = {
+  id: string;
+  label: string;
+  run: () => void;
+  destructive?: boolean;
+};
+
 export interface HardwareCanvasProps {
   registry: DeviceRegistry;
   /**
@@ -59,12 +86,21 @@ export interface HardwareCanvasProps {
    * output.
    */
   onChange?: (next: Circuit) => void;
+  /**
+   * Called once on mount with the canvas-level actions (auto-wire,
+   * auto-arrange, configure, copy hardware.json, delete-all variants).
+   * Hosts render these in a tab-header dropdown; the same list drives
+   * the background right-click menu internally, so both surfaces stay
+   * in sync without duplicating action wiring.
+   */
+  onWireMenuActionsChange?: (actions: WireMenuAction[]) => void;
 }
 
 interface MenuState {
   target:
     | { kind: "element"; id: Uuid }
-    | { kind: "cable"; id: Uuid };
+    | { kind: "cable"; id: Uuid }
+    | { kind: "background" };
   screen: { x: number; y: number };
 }
 
@@ -75,6 +111,61 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
   const [menu, setMenu] = createSignal<MenuState | undefined>(undefined);
   const [hoveredCableId, setHoveredCableId] = createSignal<Uuid | undefined>();
   const [paletteOpen, setPaletteOpen] = createSignal(true);
+  const [layoutParams, setLayoutParams] = createSignal<AutoLayoutParams>(
+    loadLayoutParams(),
+  );
+  const [routingParams, setRoutingParams] = createSignal<RoutingParams>(
+    loadRoutingParams(),
+  );
+  const updateRoutingParams = (next: RoutingParams) => {
+    setRoutingParams(next);
+    saveRoutingParams(next);
+    // Routing params don't change device positions, but they change
+    // how libavoid lays wires — re-route so the user sees the effect.
+    scheduleRoute();
+  };
+  // Fallback floating-panel open state — used when there's no
+  // ambient <Workbench> ancestor (Storybook without the decorator,
+  // standalone embeds). When inside a Workbench, panel visibility is
+  // driven by the layout, not this signal.
+  const [paramsPanelOpen, setParamsPanelOpen] = createSignal(false);
+  const updateLayoutParams = (next: AutoLayoutParams) => {
+    setLayoutParams(next);
+    saveLayoutParams(next);
+  };
+
+  const workbench = useOptionalWorkbench();
+  const PARAMS_PANEL_ID = "hardware.autoLayoutParams";
+  // Register the dev panel entry when mounted inside a Workbench. The
+  // content thunk closes over our live params signals so the panel
+  // always sees fresh state. On unmount we close the tab first (so a
+  // persisted layout doesn't end up pointing at a dead id and
+  // rendering the Workbench's "No panel registered" fallback next
+  // session), then unregister the entry.
+  onMount(() => {
+    if (!workbench) return;
+    const dispose = workbench.registerPanel(PARAMS_PANEL_ID, {
+      title: "Dev Params",
+      content: () => (
+        <AutoLayoutParamsPanel
+          layout={layoutParams()}
+          onLayoutChange={updateLayoutParams}
+          routing={routingParams()}
+          onRoutingChange={updateRoutingParams}
+          onClose={() => workbench.closePanel(PARAMS_PANEL_ID)}
+          embedded
+        />
+      ),
+    });
+    onCleanup(() => {
+      workbench.closePanel(PARAMS_PANEL_ID);
+      dispose();
+    });
+  });
+  const openParamsPanel = () => {
+    if (workbench) workbench.openPanel(PARAMS_PANEL_ID);
+    else setParamsPanelOpen(true);
+  };
   // Two-click wire tool: first pin click arms `wireDraft.from`;
   // second pin click creates the cable and clears the draft.
   // Escape or a background click cancels.
@@ -116,7 +207,12 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
       while (true) {
         const target = latestTick;
         try {
-          const next = await routeCircuit(circuit, props.registry);
+          const next = await routeCircuit(
+            circuit,
+            props.registry,
+            undefined,
+            routingParams(),
+          );
           setCircuit(next);
         } catch (err) {
           console.error("Auto-route failed:", err);
@@ -204,6 +300,13 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
     const fromKind = pinKindOf(draft.from);
     const toKind = pinKindOf(pin);
     if (fromKind && toKind && fromKind !== toKind) return;
+    // Reject a duplicate cable between the same two pins — one wire
+    // is enough. Clear the draft so the user doesn't get stuck on a
+    // silent no-op.
+    if (cableBetween(circuit, draft.from, pin)) {
+      setWireDraft(undefined);
+      return;
+    }
     const from = pinWorldPosition(circuit, props.registry, draft.from);
     const to = pinWorldPosition(circuit, props.registry, pin);
     if (!from || !to) {
@@ -263,8 +366,49 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
   };
 
   const handleAutoLayout = () => {
-    applyUserEdit(autoLayoutCircuit(circuit, props.registry));
+    applyUserEdit(autoLayoutCircuit(circuit, props.registry, layoutParams()));
     scheduleRoute();
+  };
+
+  const handleAutoWire = () => {
+    applyUserEdit(autoWireCircuit(circuit, props.registry));
+    scheduleRoute();
+  };
+
+  const handleBackgroundContextMenu = (e: {
+    screen: { x: number; y: number };
+  }) => {
+    setMenu({ target: { kind: "background" }, screen: e.screen });
+  };
+
+  const deleteAllWiresAction = () => {
+    setMenu(undefined);
+    openConfirm({
+      title: "Delete all wires?",
+      body: "This removes every cable in the circuit. Components stay in place.",
+      confirmLabel: "Delete wires",
+      onConfirm: () => {
+        applyUserEdit({ ...circuit, cables: {} });
+        // Also detach cable refs from every element's connections map.
+        setCircuit(
+          produce((c) => {
+            for (const el of Object.values(c.elements)) el.connections = {};
+          }),
+        );
+      },
+    });
+  };
+
+  const deleteAllComponentsAction = () => {
+    setMenu(undefined);
+    openConfirm({
+      title: "Delete all components?",
+      body: "This removes every component and every cable. The canvas will be empty.",
+      confirmLabel: "Delete everything",
+      onConfirm: () => {
+        applyUserEdit({ version: 1, elements: {}, cables: {} });
+      },
+    });
   };
 
   const flipElement = (id: Uuid, axis: "H" | "V") => {
@@ -286,6 +430,102 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
     scheduleRoute();
   };
 
+  const copyHardwareJson = () => {
+    setMenu(undefined);
+    const json = toJSON(circuit);
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(json);
+    }
+  };
+
+  // Single source of truth for the canvas-wide action list rendered
+  // both by the background right-click menu and by the host's tab-header
+  // dropdown. Closures capture live signals so a late-bound host still
+  // operates on current state.
+  const buildWireMenuActions = (): WireMenuAction[] => [
+    {
+      id: "auto-wire",
+      label: "Auto-wire",
+      run: () => {
+        setMenu(undefined);
+        handleAutoWire();
+      },
+    },
+    {
+      id: "auto-arrange",
+      label: "Auto-arrange",
+      run: () => {
+        setMenu(undefined);
+        handleAutoLayout();
+      },
+    },
+    {
+      id: "configure-auto-arrange",
+      label: "Configure auto-arrange…",
+      run: () => {
+        setMenu(undefined);
+        openParamsPanel();
+      },
+    },
+    {
+      id: "copy-hardware-json",
+      label: "Copy hardware.json",
+      run: copyHardwareJson,
+    },
+    {
+      id: "delete-all-wires",
+      label: "Delete all wires",
+      run: deleteAllWiresAction,
+      destructive: true,
+    },
+    {
+      id: "delete-all-components",
+      label: "Delete all components",
+      run: deleteAllComponentsAction,
+      destructive: true,
+    },
+  ];
+
+  onMount(() => {
+    props.onWireMenuActionsChange?.(buildWireMenuActions());
+  });
+
+  const duplicateElementAction = (id: Uuid) => {
+    const source = circuit.elements[id];
+    if (!source) return;
+    const def = props.registry[source.kind];
+    // Offset scales with element size so large bodies (PDH) don't
+    // overlap their duplicate, and small ones (DC motor) don't drift
+    // uselessly far.
+    const offset = def ? Math.max(def.size.width, def.size.height) * 0.6 : 100;
+    const { circuit: placed, id: newId } = placeElementWithDefaults(
+      circuit,
+      props.registry,
+      source.kind,
+      {
+        x: source.position.x + offset,
+        y: source.position.y + offset,
+      },
+    );
+    // Carry orientation. Config stays fresh — `placeElementWithDefaults`
+    // just allocated a new next-free CAN ID, so copying the source's
+    // config would reintroduce conflicts.
+    const next: Circuit = {
+      ...placed,
+      elements: {
+        ...placed.elements,
+        [newId]: {
+          ...placed.elements[newId]!,
+          ...(source.flipH ? { flipH: true } : {}),
+          ...(source.flipV ? { flipV: true } : {}),
+        },
+      },
+    };
+    applyUserEdit(next);
+    setMenu(undefined);
+    scheduleRoute();
+  };
+
   return (
     <div
       data-role="hardware-builder"
@@ -294,7 +534,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
         "flex-direction": "row",
         width: "100%",
         height: "100%",
-        background: "#0b1120",
+        background: CHROME.surface,
       }}
     >
       <Show when={paletteOpen()}>
@@ -321,6 +561,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
           onElementConfigChange={handleElementConfigChange}
           onHoverCableChange={setHoveredCableId}
           onCableContextMenu={handleCableContextMenu}
+          onBackgroundContextMenu={handleBackgroundContextMenu}
           focusedPin={wireDraft()?.from}
           onPinClick={handlePinClick}
         />
@@ -328,12 +569,12 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
           open={paletteOpen()}
           onToggle={() => setPaletteOpen((o) => !o)}
         />
-        <HintBanner armed={armed()} />
         <WireInfoBar
           circuit={circuit}
           registry={props.registry}
           hoveredCableId={hoveredCableId()}
           wireDraft={wireDraft()}
+          armed={armed()}
         />
         <div
           style={{
@@ -345,15 +586,46 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
             gap: "8px",
           }}
         >
-          <AutoLayoutButton onLayout={handleAutoLayout} />
-          <FocusButton onFocus={handleFocus} />
+          <HoverCard content={() => <span>Auto-wire</span>}>
+            {(ref) => <AutoWireButton onWire={handleAutoWire} ref={ref as (el: HTMLButtonElement) => void} />}
+          </HoverCard>
+          <HoverCard content={() => <span>Auto-arrange</span>}>
+            {(ref) => (
+              <AutoLayoutButton
+                onLayout={handleAutoLayout}
+                ref={ref as (el: HTMLButtonElement) => void}
+              />
+            )}
+          </HoverCard>
+          <HoverCard content={() => <span>Snap to fit</span>}>
+            {(ref) => <FocusButton onFocus={handleFocus} ref={ref as (el: HTMLButtonElement) => void} />}
+          </HoverCard>
         </div>
+        <Show when={paramsPanelOpen()}>
+          <AutoLayoutParamsPanel
+            layout={layoutParams()}
+            onLayoutChange={updateLayoutParams}
+            routing={routingParams()}
+            onRoutingChange={updateRoutingParams}
+            onClose={() => setParamsPanelOpen(false)}
+          />
+        </Show>
         <Show when={menu()}>
           {(m) => {
             const target = m().target;
-            const actions: ContextMenuAction[] =
-              target.kind === "element"
-                ? [
+            const actions = (() => {
+              if (target.kind === "element") {
+                const el = circuit.elements[target.id];
+                const def = el ? props.registry[el.kind] : undefined;
+                const flippable = def?.flippable !== false;
+                const out: ContextMenuAction[] = [
+                  {
+                    label: "Duplicate",
+                    run: () => duplicateElementAction(target.id),
+                  },
+                ];
+                if (flippable) {
+                  out.push(
                     {
                       label: "Flip Horizontal",
                       run: () => flipElement(target.id, "H"),
@@ -362,19 +634,30 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
                       label: "Flip Vertical",
                       run: () => flipElement(target.id, "V"),
                     },
-                    {
-                      label: "Delete",
-                      run: () => deleteElementAction(target.id),
-                      destructive: true,
-                    },
-                  ]
-                : [
-                    {
-                      label: "Delete Wire",
-                      run: () => deleteCableAction(target.id),
-                      destructive: true,
-                    },
-                  ];
+                  );
+                }
+                out.push({
+                  label: "Delete",
+                  run: () => deleteElementAction(target.id),
+                  destructive: true,
+                });
+                return out;
+              }
+              if (target.kind === "cable") {
+                return [
+                  {
+                    label: "Delete Wire",
+                    run: () => deleteCableAction(target.id),
+                    destructive: true,
+                  },
+                ];
+              }
+              return buildWireMenuActions().map<ContextMenuAction>((a) => ({
+                label: a.label,
+                run: a.run,
+                destructive: a.destructive,
+              }));
+            })();
             return (
               <ContextMenu
                 x={m().screen.x}
@@ -395,6 +678,7 @@ function WireInfoBar(props: {
   registry: DeviceRegistry;
   hoveredCableId: Uuid | undefined;
   wireDraft: { from: PinId } | undefined;
+  armed: HardwareKind | undefined;
 }) {
   const describe = (
     element: Uuid,
@@ -412,9 +696,9 @@ function WireInfoBar(props: {
       kind: pinDef?.kind,
     };
   };
-  // Draft state takes priority — if the user is in the middle of
-  // placing a wire, showing a hover readout for an unrelated cable
-  // would be noise.
+  // Priority order: wire-draft > placing > cable hover. Each in-progress
+  // gesture shadows the passive hover readout so showing an unrelated
+  // cable's info while the user is drafting / placing would be noise.
   const content = () => {
     const draft = props.wireDraft;
     if (draft) {
@@ -425,6 +709,14 @@ function WireInfoBar(props: {
         text: from.text,
         signalKind: kind,
         signalLabel: PIN_KIND_LABEL[kind],
+      };
+    }
+    const armed = props.armed;
+    if (armed) {
+      const def = props.registry[armed];
+      return {
+        mode: "placing" as const,
+        deviceLabel: def?.displayName ?? armed,
       };
     }
     const id = props.hoveredCableId;
@@ -452,10 +744,10 @@ function WireInfoBar(props: {
             left: "50%",
             transform: "translateX(-50%)",
             padding: "6px 14px",
-            background: "#0f172a",
-            border: "1px solid #334155",
+            background: CHROME.surfaceOffset,
+            border: `1px solid ${CHROME.border}`,
             "border-radius": "6px",
-            color: "#e2e8f0",
+            color: CHROME.text,
             "font-family": "sans-serif",
             "font-size": "12px",
             "pointer-events": "none",
@@ -463,48 +755,48 @@ function WireInfoBar(props: {
             "white-space": "nowrap",
           }}
         >
-          <Show
-            when={info().mode === "hover"}
-            fallback={
-              <>
-                Drawing a wire from <strong>{(info() as { text: string }).text}</strong>
-                {" — "}
-                <span
-                  style={{
-                    color:
-                      PIN_KIND_COLOUR[info().signalKind as never] ?? "#e2e8f0",
-                  }}
-                >
-                  {info().signalLabel}
-                </span>
-                . Click another pin to finish, Esc to cancel.
-              </>
-            }
-          >
-            {(() => {
-              const hover = info() as {
-                left: string;
-                right: string;
-                signalKind: PinKind;
-                signalLabel: string;
-              };
+          {(() => {
+            const i = info();
+            if (i.mode === "draft") {
               return (
                 <>
-                  Wire connects <strong>{hover.left}</strong> with{" "}
-                  <strong>{hover.right}</strong> using{" "}
+                  Drawing a wire from <strong>{i.text}</strong>
+                  {" — "}
                   <span
                     style={{
                       color:
-                        PIN_KIND_COLOUR[hover.signalKind as never] ??
-                        "#e2e8f0",
+                        PIN_KIND_COLOUR[i.signalKind as never] ?? CHROME.text,
                     }}
                   >
-                    {hover.signalLabel}
+                    {i.signalLabel}
                   </span>
+                  . Click another pin to finish, Esc to cancel.
                 </>
               );
-            })()}
-          </Show>
+            }
+            if (i.mode === "placing") {
+              return (
+                <>
+                  Placing <strong>{i.deviceLabel}</strong>. Click to drop it,
+                  Esc to cancel.
+                </>
+              );
+            }
+            return (
+              <>
+                Wire connects <strong>{i.left}</strong> with{" "}
+                <strong>{i.right}</strong> using{" "}
+                <span
+                  style={{
+                    color:
+                      PIN_KIND_COLOUR[i.signalKind as never] ?? CHROME.text,
+                  }}
+                >
+                  {i.signalLabel}
+                </span>
+              </>
+            );
+          })()}
         </div>
       )}
     </Show>
@@ -520,21 +812,10 @@ function HamburgerButton(props: { open: boolean; onToggle: () => void }) {
       aria-expanded={props.open}
       title={props.open ? "Hide palette" : "Show palette"}
       style={{
+        ...CHROME_BUTTON_STYLE,
         position: "absolute",
         top: "12px",
         left: "12px",
-        width: "40px",
-        height: "40px",
-        padding: "0",
-        display: "flex",
-        "align-items": "center",
-        "justify-content": "center",
-        background: "#0f172a",
-        border: "1px solid #334155",
-        "border-radius": "6px",
-        "box-shadow": "0 4px 12px rgba(0,0,0,0.35)",
-        color: "#e2e8f0",
-        cursor: "pointer",
       }}
     >
       <svg
@@ -573,21 +854,24 @@ const CHROME_BUTTON_STYLE = {
   display: "flex",
   "align-items": "center",
   "justify-content": "center",
-  background: "#0f172a",
-  border: "1px solid #334155",
+  background: CHROME.surfaceOffset,
+  border: `1px solid ${CHROME.border}`,
   "border-radius": "6px",
   "box-shadow": "0 4px 12px rgba(0,0,0,0.35)",
-  color: "#e2e8f0",
+  color: CHROME.text,
   cursor: "pointer",
 } as const;
 
-function FocusButton(props: { onFocus: () => void }) {
+function FocusButton(props: {
+  onFocus: () => void;
+  ref?: (el: HTMLButtonElement) => void;
+}) {
   return (
     <button
+      ref={props.ref}
       type="button"
       onClick={props.onFocus}
       aria-label="Snap camera to fit all devices"
-      title="Snap to fit"
       style={CHROME_BUTTON_STYLE}
     >
       <svg
@@ -611,13 +895,139 @@ function FocusButton(props: { onFocus: () => void }) {
   );
 }
 
-function AutoLayoutButton(props: { onLayout: () => void }) {
+interface ConfirmOptions {
+  title: string;
+  body: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+}
+
+/**
+ * Open a site-level confirmation modal via `@learnrobotics/ui`'s
+ * `ModalManagerProvider`. No-ops (with a console warning) when no
+ * provider is mounted — e.g. a Storybook story that omits the
+ * decorator. In that case the destructive action is silently dropped,
+ * which is safer than a reflex bare-`window.confirm` fallback.
+ */
+function openConfirm(opts: ConfirmOptions): void {
+  showModal(() => <ConfirmModal {...opts} />, { size: "sm" });
+}
+
+function ConfirmModal(props: ConfirmOptions) {
+  const modal = useModal();
+  const cancel = () => modal.close();
+  const confirm = () => {
+    props.onConfirm();
+    modal.close();
+  };
+  return (
+    <div
+      style={{
+        display: "flex",
+        "flex-direction": "column",
+        gap: "6px",
+        padding: "12px",
+        "font-family": "sans-serif",
+      }}
+    >
+      <div
+        style={{
+          "font-size": "14px",
+          "font-weight": "600",
+          color: CHROME.text,
+        }}
+      >
+        {props.title}
+      </div>
+      <div style={{ "font-size": "12px", color: CHROME.textMuted }}>
+        {props.body}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          "flex-direction": "row",
+          gap: "6px",
+          "justify-content": "flex-end",
+          "margin-top": "4px",
+        }}
+      >
+        <button
+          type="button"
+          onClick={cancel}
+          style={{
+            padding: "4px 10px",
+            background: "transparent",
+            border: `1px solid ${CHROME.border}`,
+            "border-radius": "4px",
+            color: CHROME.text,
+            cursor: "pointer",
+            "font-size": "12px",
+          }}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={confirm}
+          style={{
+            padding: "4px 10px",
+            background: CHROME.danger,
+            border: `1px solid ${CHROME.danger}`,
+            "border-radius": "4px",
+            color: CHROME.surface,
+            cursor: "pointer",
+            "font-size": "12px",
+            "font-weight": "600",
+          }}
+        >
+          {props.confirmLabel}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AutoWireButton(props: {
+  onWire: () => void;
+  ref?: (el: HTMLButtonElement) => void;
+}) {
   return (
     <button
+      ref={props.ref}
+      type="button"
+      onClick={props.onWire}
+      aria-label="Auto-wire obvious connections"
+      style={CHROME_BUTTON_STYLE}
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="4" cy="10" r="1.5" />
+        <circle cx="16" cy="10" r="1.5" />
+        <path d="M 5.5 10 H 9 V 5 H 11 V 15 H 14.5" />
+      </svg>
+    </button>
+  );
+}
+
+function AutoLayoutButton(props: {
+  onLayout: () => void;
+  ref?: (el: HTMLButtonElement) => void;
+}) {
+  return (
+    <button
+      ref={props.ref}
       type="button"
       onClick={props.onLayout}
       aria-label="Auto-arrange components into columns"
-      title="Auto-arrange"
       style={CHROME_BUTTON_STYLE}
     >
       <svg
@@ -639,30 +1049,6 @@ function AutoLayoutButton(props: { onLayout: () => void }) {
         <path d="M 7 14 H 13" />
       </svg>
     </button>
-  );
-}
-
-function HintBanner(props: { armed: HardwareKind | undefined }) {
-  if (!props.armed) return null;
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: "12px",
-        left: "50%",
-        transform: "translateX(-50%)",
-        padding: "6px 12px",
-        background: "#1e293b",
-        border: "1px solid #334155",
-        "border-radius": "6px",
-        color: "#e2e8f0",
-        "font-family": "sans-serif",
-        "font-size": "12px",
-        "pointer-events": "none",
-      }}
-    >
-      Click to place {props.armed} — Esc to cancel
-    </div>
   );
 }
 
@@ -692,8 +1078,8 @@ function ContextMenu(props: {
         left: `${props.x}px`,
         top: `${props.y}px`,
         "min-width": "160px",
-        background: "#0f172a",
-        border: "1px solid #334155",
+        background: CHROME.surfaceOffset,
+        border: `1px solid ${CHROME.border}`,
         "border-radius": "6px",
         "box-shadow": "0 8px 24px rgba(0,0,0,0.35)",
         padding: "4px",
@@ -714,15 +1100,15 @@ function ContextMenu(props: {
               padding: "6px 10px",
               background: "transparent",
               border: "none",
-              color: action.destructive ? "#f87171" : "#e2e8f0",
+              color: action.destructive ? CHROME.danger : CHROME.text,
               "text-align": "left",
               cursor: "pointer",
               "border-radius": "4px",
             }}
             onMouseEnter={(e) =>
               (e.currentTarget.style.background = action.destructive
-                ? "#7f1d1d"
-                : "#1e293b")
+                ? CHROME.hoverDanger
+                : CHROME.hoverNeutral)
             }
             onMouseLeave={(e) =>
               (e.currentTarget.style.background = "transparent")
@@ -734,5 +1120,520 @@ function ContextMenu(props: {
         )}
       </For>
     </div>
+  );
+}
+
+// ---- Dev params panel -----------------------------------------------------
+
+const AUTO_LAYOUT_STORAGE_KEY = "learnrobotics.hardware.autoLayout";
+const ROUTING_STORAGE_KEY = "learnrobotics.hardware.routing";
+
+function loadLayoutParams(): AutoLayoutParams {
+  return loadParams(AUTO_LAYOUT_STORAGE_KEY, DEFAULT_AUTO_LAYOUT_PARAMS);
+}
+
+function saveLayoutParams(params: AutoLayoutParams): void {
+  saveParams(AUTO_LAYOUT_STORAGE_KEY, params);
+}
+
+function loadRoutingParams(): RoutingParams {
+  return loadParams(ROUTING_STORAGE_KEY, DEFAULT_ROUTING_PARAMS);
+}
+
+function saveRoutingParams(params: RoutingParams): void {
+  saveParams(ROUTING_STORAGE_KEY, params);
+}
+
+function loadParams<T extends object>(key: string, defaults: T): T {
+  if (typeof localStorage === "undefined") return defaults;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw) as Partial<T>;
+    // Merge over defaults so partial / out-of-date saved blobs don't
+    // break — any missing key falls back to the current default.
+    return { ...defaults, ...parsed };
+  } catch {
+    return defaults;
+  }
+}
+
+function saveParams<T>(key: string, params: T): void {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(key, JSON.stringify(params));
+  } catch {
+    /* quota / disabled storage — nothing useful we can do here */
+  }
+}
+
+const LAYOUT_FIELDS: Array<keyof AutoLayoutParams> = [
+  "iterations",
+  "springK",
+  "pairSpringBoost",
+  "repelK",
+  "similarityK",
+  "gravityK",
+  "maxStep",
+  "cool",
+];
+
+const ROUTING_FIELDS: Array<keyof RoutingParams> = [
+  "shapeBufferDistance",
+  "idealNudgingDistance",
+  "stubLength",
+  "forceDirection",
+];
+
+/**
+ * Slider ranges per param. Picked to bracket the current defaults with
+ * some breathing room on each side — not hard constraints, just the
+ * scale the slider should feel useful on. The text field still accepts
+ * values outside this range if you really want to push.
+ */
+const PARAM_RANGE: Record<string, { min: number; max: number; step: number }> = {
+  // AutoLayoutParams
+  iterations: { min: 50, max: 500, step: 10 },
+  springK: { min: 0.001, max: 0.1, step: 0.001 },
+  pairSpringBoost: { min: 0, max: 200, step: 1 },
+  repelK: { min: 10_000, max: 2_000_000, step: 10_000 },
+  similarityK: { min: 0, max: 2, step: 0.01 },
+  gravityK: { min: 0, max: 0.02, step: 0.0001 },
+  maxStep: { min: 5, max: 200, step: 1 },
+  cool: { min: 0.9, max: 1, step: 0.001 },
+  // RoutingParams
+  shapeBufferDistance: { min: 5, max: 100, step: 1 },
+  idealNudgingDistance: { min: 1, max: 60, step: 1 },
+  stubLength: { min: 1, max: 60, step: 1 },
+};
+
+function AutoLayoutParamsPanel(props: {
+  layout: AutoLayoutParams;
+  onLayoutChange: (next: AutoLayoutParams) => void;
+  routing: RoutingParams;
+  onRoutingChange: (next: RoutingParams) => void;
+  onClose: () => void;
+  /**
+   * When `true`, the panel renders without the floating-chrome wrapper
+   * (position/border/shadow) — the parent tab/pane already supplies
+   * surrounding chrome. Also drops the fake tab-strip header since the
+   * actual workbench tab chip does that job.
+   */
+  embedded?: boolean;
+}) {
+  const [copied, setCopied] = createSignal(false);
+  let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => {
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+  });
+
+  const resetAll = () => {
+    props.onLayoutChange({ ...DEFAULT_AUTO_LAYOUT_PARAMS });
+    props.onRoutingChange({ ...DEFAULT_ROUTING_PARAMS });
+  };
+  const copyJson = () => {
+    const json = JSON.stringify(
+      { layout: props.layout, routing: props.routing },
+      null,
+      2,
+    );
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(json);
+    }
+    setCopied(true);
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(() => setCopied(false), 1400);
+  };
+
+  const rootStyle = props.embedded
+    ? ({
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        "flex-direction": "column",
+        "font-family": "sans-serif",
+        color: CHROME.text,
+        background: CHROME.surfaceOffset,
+        "overflow-y": "auto",
+      } as const)
+    : ({
+        position: "absolute",
+        top: "12px",
+        right: "72px",
+        width: "280px",
+        "max-height": "calc(100vh - 36px)",
+        display: "flex",
+        "flex-direction": "column",
+        background: CHROME.surfaceOffset,
+        border: `1px solid ${CHROME.border}`,
+        "border-radius": "6px",
+        "box-shadow": "0 8px 24px rgba(0,0,0,0.35)",
+        "font-family": "sans-serif",
+        color: CHROME.text,
+        "z-index": 20,
+        "overflow-y": "auto",
+      } as const);
+
+  return (
+    <div style={rootStyle} data-role="dev-params-panel">
+      <Show when={!props.embedded}>
+        <div
+          style={{
+            display: "flex",
+            "flex-direction": "row",
+            "align-items": "stretch",
+            background: CHROME.surface,
+            "border-bottom": `1px solid ${CHROME.border}`,
+            "border-top-left-radius": "6px",
+            "border-top-right-radius": "6px",
+            "min-height": "28px",
+            position: "sticky",
+            top: "0",
+            "z-index": 1,
+          }}
+        >
+          <div
+            role="tab"
+            aria-selected="true"
+            style={{
+              display: "flex",
+              "flex-direction": "row",
+              "align-items": "center",
+              gap: "8px",
+              padding: "4px 10px",
+              background: CHROME.surfaceOffset,
+              color: CHROME.text,
+              "font-size": "12px",
+              "font-weight": "500",
+              "border-bottom": `2px solid ${CHROME.accent}`,
+            }}
+          >
+            <span>Dev Params</span>
+            <button
+              type="button"
+              onClick={props.onClose}
+              aria-label="Close tab"
+              style={{
+                width: "16px",
+                height: "16px",
+                padding: "0",
+                background: "transparent",
+                border: "none",
+                color: CHROME.textMuted,
+                cursor: "pointer",
+                "font-size": "14px",
+                "line-height": "16px",
+                "border-radius": "3px",
+              }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background = CHROME.hoverNeutral)
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.background = "transparent")
+              }
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      </Show>
+      <div
+        style={{
+          padding: "10px 12px",
+          "font-size": "11px",
+          color: CHROME.textMuted,
+          "line-height": "1.45",
+          "border-bottom": `1px solid ${CHROME.border}`,
+        }}
+      >
+        Congrats! This is a dev panel for adjusting auto place. Have fun!{" "}
+        <span style={{ display: "block", "margin-top": "6px", color: CHROME.textSubtle }}>
+          This panel will close when the hardware editor is unmounted. Your
+          configuration changes will be saved in your browser.
+        </span>
+      </div>
+
+      <ParamsSection title="Auto-Arrange">
+        <For each={LAYOUT_FIELDS}>
+          {(key) => (
+            <NumberRow
+              name={key}
+              value={props.layout[key]}
+              defaultValue={DEFAULT_AUTO_LAYOUT_PARAMS[key]}
+              onChange={(n) =>
+                props.onLayoutChange({ ...props.layout, [key]: n })
+              }
+            />
+          )}
+        </For>
+      </ParamsSection>
+
+      <ParamsSection title="Wiring">
+        <For each={ROUTING_FIELDS}>
+          {(key) => {
+            const current = props.routing[key];
+            const fallback = DEFAULT_ROUTING_PARAMS[key];
+            return typeof current === "boolean" ? (
+              <BoolRow
+                name={key}
+                value={current}
+                defaultValue={fallback as boolean}
+                onChange={(b) =>
+                  props.onRoutingChange({ ...props.routing, [key]: b })
+                }
+              />
+            ) : (
+              <NumberRow
+                name={key}
+                value={current}
+                defaultValue={fallback as number}
+                onChange={(n) =>
+                  props.onRoutingChange({ ...props.routing, [key]: n })
+                }
+              />
+            );
+          }}
+        </For>
+      </ParamsSection>
+
+      <div
+        style={{
+          display: "flex",
+          "flex-direction": "row",
+          gap: "6px",
+          padding: "10px 12px",
+          "border-top": `1px solid ${CHROME.border}`,
+          position: "sticky",
+          bottom: "0",
+          background: CHROME.surfaceOffset,
+        }}
+      >
+        <button
+          type="button"
+          onClick={copyJson}
+          style={{
+            flex: "1",
+            padding: "6px 10px",
+            background: copied() ? CHROME.accentSoft : "transparent",
+            border: `1px solid ${copied() ? CHROME.accent : CHROME.border}`,
+            "border-radius": "4px",
+            color: CHROME.text,
+            cursor: "pointer",
+            "font-size": "12px",
+            transition: "background 120ms, border-color 120ms",
+          }}
+        >
+          {copied() ? "Copied…" : "Copy as JSON"}
+        </button>
+        <button
+          type="button"
+          onClick={resetAll}
+          style={{
+            padding: "6px 10px",
+            background: "transparent",
+            border: `1px solid ${CHROME.border}`,
+            "border-radius": "4px",
+            color: CHROME.textMuted,
+            cursor: "pointer",
+            "font-size": "12px",
+          }}
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ParamsSection(props: {
+  title: string;
+  children: JSX.Element;
+}) {
+  return (
+    <>
+      <div
+        style={{
+          padding: "6px 12px",
+          "font-size": "10px",
+          "font-weight": "600",
+          "text-transform": "uppercase",
+          "letter-spacing": "0.06em",
+          color: CHROME.textSubtle,
+          "border-bottom": `1px solid ${CHROME.border}`,
+          background: CHROME.surface,
+        }}
+      >
+        {props.title}
+      </div>
+      <div
+        style={{
+          padding: "10px 12px",
+          display: "flex",
+          "flex-direction": "column",
+          gap: "6px",
+          "border-bottom": `1px solid ${CHROME.border}`,
+        }}
+      >
+        {props.children}
+      </div>
+    </>
+  );
+}
+
+function ResetButton(props: { disabled: boolean; onReset: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Reset to default"
+      title="Reset to default"
+      disabled={props.disabled}
+      onClick={() => {
+        if (!props.disabled) props.onReset();
+      }}
+      style={{
+        display: "inline-flex",
+        "align-items": "center",
+        "justify-content": "center",
+        width: "16px",
+        height: "16px",
+        padding: "0",
+        background: "transparent",
+        border: "none",
+        color: CHROME.textMuted,
+        cursor: props.disabled ? "default" : "pointer",
+        opacity: props.disabled ? 0.3 : 0.9,
+        "border-radius": "3px",
+        "flex-shrink": "0",
+      }}
+    >
+      <AiOutlineUndo size={12} />
+    </button>
+  );
+}
+
+function NumberRow(props: {
+  name: string;
+  value: number;
+  defaultValue: number;
+  onChange: (n: number) => void;
+}) {
+  const range = () => PARAM_RANGE[props.name];
+  const isDefault = () => Object.is(props.value, props.defaultValue);
+  const readoutStyle = {
+    width: "72px",
+    padding: "2px 6px",
+    background: CHROME.surface,
+    border: `1px solid ${CHROME.border}`,
+    "border-radius": "4px",
+    color: CHROME.text,
+    "font-size": "11px",
+    "font-family": "monospace",
+    "text-align": "right",
+  } as const;
+  return (
+    <div
+      style={{
+        display: "flex",
+        "flex-direction": "column",
+        gap: "4px",
+        "font-size": "12px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          "flex-direction": "row",
+          "align-items": "center",
+          "justify-content": "space-between",
+          gap: "10px",
+        }}
+      >
+        <span
+          style={{
+            display: "inline-flex",
+            "align-items": "center",
+            gap: "6px",
+            "font-family": "monospace",
+            color: CHROME.textMuted,
+            "min-width": "0",
+          }}
+        >
+          <ResetButton
+            disabled={isDefault()}
+            onReset={() => props.onChange(props.defaultValue)}
+          />
+          {props.name}
+        </span>
+        <input
+          type="text"
+          value={String(props.value)}
+          style={readoutStyle}
+          onChange={(e) => {
+            const n = Number(e.currentTarget.value);
+            if (Number.isFinite(n)) props.onChange(n);
+          }}
+        />
+      </div>
+      <Show when={range()}>
+        {(r) => (
+          <input
+            type="range"
+            min={r().min}
+            max={r().max}
+            step={r().step}
+            value={props.value}
+            style={{ width: "100%", "accent-color": CHROME.accent }}
+            onInput={(e) => {
+              const n = Number(e.currentTarget.value);
+              if (Number.isFinite(n)) props.onChange(n);
+            }}
+          />
+        )}
+      </Show>
+    </div>
+  );
+}
+
+function BoolRow(props: {
+  name: string;
+  value: boolean;
+  defaultValue: boolean;
+  onChange: (b: boolean) => void;
+}) {
+  const isDefault = () => props.value === props.defaultValue;
+  return (
+    <label
+      style={{
+        display: "flex",
+        "flex-direction": "row",
+        "align-items": "center",
+        "justify-content": "space-between",
+        gap: "10px",
+        "font-size": "12px",
+        cursor: "pointer",
+      }}
+    >
+      <span
+        style={{
+          display: "inline-flex",
+          "align-items": "center",
+          gap: "6px",
+          "font-family": "monospace",
+          color: CHROME.textMuted,
+          "min-width": "0",
+        }}
+      >
+        <ResetButton
+          disabled={isDefault()}
+          onReset={() => props.onChange(props.defaultValue)}
+        />
+        {props.name}
+      </span>
+      <input
+        type="checkbox"
+        checked={props.value}
+        onChange={(e) => props.onChange(e.currentTarget.checked)}
+      />
+    </label>
   );
 }

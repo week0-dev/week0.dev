@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import type { DeviceRegistry, HardwareKind } from "../types.js";
 import { Generic } from "../caricatures/Generic.jsx";
+import { CHROME } from "../caricatures/palette.js";
 
 export interface PaletteProps {
   registry: DeviceRegistry;
@@ -29,8 +30,11 @@ export function Palette(props: PaletteProps) {
         "flex-direction": "column",
         gap: "8px",
         padding: "12px",
-        background: "#111827",
-        "border-right": "1px solid #1f2937",
+        // Panel shares the canvas bg (`--palette-app-background`) so
+        // the shell reads as one surface; a thick right border is the
+        // only visual seam between palette and workspace.
+        background: CHROME.surface,
+        "border-right": `2px solid ${CHROME.border}`,
         width: "260px",
         "overflow-y": "auto",
       }}
@@ -48,13 +52,12 @@ export function Palette(props: PaletteProps) {
               gap: "10px",
               padding: "8px",
               background:
-                props.armed === def.kind ? "#1e3a8a" : "transparent",
-              border:
-                props.armed === def.kind
-                  ? "1px solid #3b82f6"
-                  : "1px solid #1f2937",
+                props.armed === def.kind ? CHROME.accentSoft : "transparent",
+              border: `1px solid ${
+                props.armed === def.kind ? CHROME.accent : CHROME.border
+              }`,
               "border-radius": "6px",
-              color: "#e2e8f0",
+              color: CHROME.text,
               cursor: "pointer",
               "text-align": "left",
               "font-family": "sans-serif",
@@ -86,7 +89,7 @@ export function Palette(props: PaletteProps) {
                     style={{
                       "font-size": "11px",
                       "line-height": "1.4",
-                      color: "#94a3b8",
+                      color: CHROME.textMuted,
                     }}
                   >
                     {d()}

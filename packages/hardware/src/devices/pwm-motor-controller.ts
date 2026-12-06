@@ -33,14 +33,14 @@ export const pwmMotorController: DeviceConfiguration = {
     {
       id: "m+",
       label: "M+",
-      position: { x: 110, y: -30 },
+      position: { x: 110, y: -20 },
       side: "right",
       kind: "motor",
     },
     {
       id: "m-",
       label: "M-",
-      position: { x: 110, y: 30 },
+      position: { x: 110, y: 20 },
       side: "right",
       kind: "motor",
     },
