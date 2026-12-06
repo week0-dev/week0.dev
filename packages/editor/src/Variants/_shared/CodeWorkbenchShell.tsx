@@ -217,7 +217,18 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
   createEffect(() => {
     if (!props.recording) return;
     const current = layout();
-    if (findStackContainingTab(current, "replay-editor")) return;
+    const owning = findStackContainingTab(current, "replay-editor");
+    if (owning) {
+      // Tab is already in the (persisted) layout. If the caller asked us to
+      // auto-focus, make sure it's the active tab — a stale localStorage
+      // layout can land us on another tab in its stack, which is why
+      // record-edit's replay sometimes appeared blank (tab existed but a
+      // different one was focused).
+      if (props.autoFocusRecording && owning.active !== "replay-editor") {
+        setLayout(focusTab(current, "replay-editor"));
+      }
+      return;
+    }
     const editorStack = findStackById(current, "editor");
     if (!editorStack) return;
     const next = insertTab(

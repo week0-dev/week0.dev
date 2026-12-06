@@ -1,4 +1,11 @@
-import { createMemo, createSignal, onMount, Show, type JSX } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  onCleanup,
+  onMount,
+  Show,
+  type JSX,
+} from "solid-js";
 import {
   Workbench,
   createPersistedLayout,
@@ -8,12 +15,24 @@ import {
 import {
   HardwareCanvas,
   DEVICES,
+  computeContentBounds,
   fromJSON,
   toJSON,
+  type Camera,
   type Circuit,
   type WireMenuAction,
 } from "@learnrobotics/hardware";
 import { ActionsMenu } from "@learnrobotics/ui";
+import {
+  EventDispatcher,
+  NullFileSink,
+  ReplayEngine,
+  type WireSink,
+} from "@learnrobotics/events";
+import { createAudioClock } from "../../replay/AudioClock";
+import { bindAudioToEngine } from "../../replay/audio-plumbing";
+import type { ReplayController } from "../../replay/useReplayHost";
+import type { RecordingPlayback } from "../_shared/types";
 import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { defaultWireLayout } from "./layout";
 
@@ -48,16 +67,34 @@ export type WireProps = {
     article?: string;
     wire?: string;
   };
+  /** Fires AFTER the vfs write, with the serialized circuit string.
+   *  Admin recorder uses this to emit `wire:set-circuit` events into a
+   *  dispatcher. Not called during replay. */
+  onCircuitChange?: (circuitJson: string) => void;
+  /** Fires on every user-initiated pan/zoom. Passed straight through
+   *  from `HardwareCanvas.onCameraChange`. Not called during replay. */
+  onCameraChange?: (view: Camera) => void;
+  /** When set, the canvas is readonly, the circuit is driven by the
+   *  replay engine applying `wire:set-circuit` snapshots, and the camera
+   *  is driven by `wire:set-view` events. The canvas's own pan/zoom
+   *  handlers no-op in this mode so the student can't desync the view
+   *  from the author's. */
+  recording?: RecordingPlayback;
+  /** Called once with the `ReplayController` when `recording` is set.
+   *  Student-facing routes use this to drive a `<ReplayTimeline>`. */
+  onReplayReady?: (controller: ReplayController) => void;
 };
 
 export function Wire(props: WireProps) {
   const store = useCodeRunner();
   const L = () => props.labels ?? {};
+  const isReplay = () => props.recording !== undefined;
 
   // Seed the vfs with a blank circuit the very first time this project
-  // is opened in Wire. Authored starters that ship a `hardware.json`
-  // skip this entirely.
+  // is opened in Wire. Skip during replay — the canvas is driven from
+  // outside and we don't want to touch the student's own project vfs.
   onMount(() => {
+    if (isReplay()) return;
     if (!store.vfs.has(HARDWARE_FILE)) {
       store.vfs.write(HARDWARE_FILE, BLANK_CIRCUIT_JSON);
     }
@@ -65,7 +102,9 @@ export function Wire(props: WireProps) {
 
   // Parse the stored circuit once for the canvas's uncontrolled seed.
   // The canvas owns live state from here; `onChange` flushes serialized
-  // updates back into the vfs on every user edit.
+  // updates back into the vfs on every user edit. During replay this
+  // seed only matters pre-first-snapshot; after the engine's first
+  // `setCircuit` call it's replaced by the reactive `externalCircuit`.
   const initialCircuit = (): Circuit => {
     const raw = store.vfs.read(HARDWARE_FILE) ?? BLANK_CIRCUIT_JSON;
     const parsed = fromJSON(raw, DEVICES);
@@ -78,9 +117,87 @@ export function Wire(props: WireProps) {
     return { version: 1, elements: {}, cables: {} };
   };
 
-  const onCircuitChange = (next: Circuit) => {
-    store.vfs.write(HARDWARE_FILE, toJSON(next));
+  const handleCircuitChange = (next: Circuit) => {
+    if (isReplay()) return; // guard: canvas is readonly, this shouldn't fire
+    const json = toJSON(next);
+    store.vfs.write(HARDWARE_FILE, json);
+    props.onCircuitChange?.(json);
   };
+
+  const handleCameraChange = (next: Camera) => {
+    if (isReplay()) return;
+    props.onCameraChange?.(next);
+  };
+
+  // Replay plumbing. All signals + engine construction are gated on
+  // `isReplay()`; non-recording mounts skip the whole block so the
+  // audio element + rAF loop in `createAudioClock` only exist for
+  // actual playback.
+  const [replayCircuit, setReplayCircuit] = createSignal<Circuit | undefined>(
+    undefined,
+  );
+  const [replayCamera, setReplayCamera] = createSignal<Camera | undefined>(
+    undefined,
+  );
+  let audioEl: HTMLAudioElement | undefined;
+  onMount(() => {
+    if (!isReplay()) return;
+    const rec = props.recording!;
+    audioEl = document.createElement("audio");
+    audioEl.src = rec.audioUrl;
+    audioEl.preload = "auto";
+    // Hidden; the host route renders its own <ReplayTimeline> UI.
+    // The element exists purely to drive the audio clock.
+    audioEl.style.display = "none";
+    document.body.appendChild(audioEl);
+
+    const clock = createAudioClock(audioEl);
+    const overlayDispatcher = new EventDispatcher();
+    overlayDispatcher.setTrace(false);
+    const wireSink: WireSink = {
+      setCircuit: (json) => {
+        const parsed = fromJSON(json, DEVICES);
+        if (!parsed.ok) {
+          console.warn(
+            "[Wire] replay: wire:set-circuit payload rejected",
+            parsed.error,
+          );
+          return;
+        }
+        setReplayCircuit(parsed.circuit);
+      },
+      setView: (v) => {
+        setReplayCamera({ x: v.x, y: v.y, w: v.w, h: v.h });
+      },
+    };
+    const engine = new ReplayEngine({
+      events: rec.events,
+      sink: new NullFileSink(),
+      clock,
+      wireSink,
+      onHighlight: (e) => overlayDispatcher.emit(e),
+      onHighlightClear: (e) => overlayDispatcher.emit(e),
+    });
+    // If the event stream has no `wire:set-view` before t=0, seed the
+    // camera with `computeContentBounds` of the first circuit snapshot
+    // so the student doesn't open to an empty default viewport.
+    const firstCircuit = rec.events.find(
+      (e) => e.type === "wire:set-circuit",
+    );
+    if (firstCircuit && firstCircuit.type === "wire:set-circuit") {
+      const parsed = fromJSON(firstCircuit.circuit, DEVICES);
+      if (parsed.ok) {
+        setReplayCamera(computeContentBounds(parsed.circuit, DEVICES));
+      }
+    }
+    const controller = bindAudioToEngine(audioEl, engine);
+    props.onReplayReady?.(controller);
+    onCleanup(() => {
+      clock.dispose();
+      engine.stop();
+      audioEl?.remove();
+    });
+  });
 
   const [wireMenuActions, setWireMenuActions] = createSignal<WireMenuAction[]>(
     [],
@@ -94,22 +211,27 @@ export function Wire(props: WireProps) {
           <HardwareCanvas
             registry={DEVICES}
             initial={initialCircuit()}
-            onChange={onCircuitChange}
+            onChange={handleCircuitChange}
+            onCameraChange={handleCameraChange}
             onWireMenuActionsChange={setWireMenuActions}
+            readonly={isReplay() || undefined}
+            externalCircuit={replayCircuit()}
+            externalCamera={replayCamera()}
           />
         ),
-        headerActions: () => (
-          <Show when={wireMenuActions().length > 0}>
-            <ActionsMenu
-              label="Wire canvas actions"
-              items={wireMenuActions().map((a) => ({
-                id: a.id,
-                label: a.label,
-                run: a.run,
-              }))}
-            />
-          </Show>
-        ),
+        headerActions: () =>
+          isReplay() ? null : (
+            <Show when={wireMenuActions().length > 0}>
+              <ActionsMenu
+                label="Wire canvas actions"
+                items={wireMenuActions().map((a) => ({
+                  id: a.id,
+                  label: a.label,
+                  run: a.run,
+                }))}
+              />
+            </Show>
+          ),
       },
     };
     if (props.articleSlot) {

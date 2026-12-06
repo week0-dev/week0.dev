@@ -4,10 +4,14 @@ import type { ReplayEvent } from "./schema";
 import {
   applyEventToSink,
   buildSnapshots,
+  buildWireIndex,
+  latestWireBefore,
   resolveSeek,
   type FileSink,
   type Snapshot,
   type BuildSnapshotsOptions,
+  type WireIndex,
+  type WireSink,
 } from "./snapshots";
 
 export type ReplayEngineOptions = {
@@ -23,6 +27,12 @@ export type ReplayEngineOptions = {
   onHighlightClear?: (
     event: Extract<ReplayEvent, { type: "highlight-clear" }>,
   ) => void;
+  /** Optional sink for wire-variant replays. When provided, every seek
+   *  looks up the latest `wire:set-circuit` and `wire:set-view` events
+   *  with `t <= clock.now()` and calls the matching sink method (only
+   *  when the result differs from the previous tick's — no spam on the
+   *  60 Hz clock). */
+  wireSink?: WireSink;
   snapshotOptions?: BuildSnapshotsOptions;
 };
 
@@ -40,6 +50,14 @@ export class ReplayEngine {
   private readonly recordingDispatcher?: ReplayEngineOptions["recordingDispatcher"];
   private readonly onHighlight?: ReplayEngineOptions["onHighlight"];
   private readonly onHighlightClear?: ReplayEngineOptions["onHighlightClear"];
+  private readonly wireSink?: WireSink;
+  private readonly wireIndex: WireIndex;
+
+  /** Last wire event dispatched to the sink, by kind. Compared by
+   *  reference on each seek so a steady-state tick after the author
+   *  stops editing doesn't spam the sink. */
+  private lastWireCircuit: WireIndex["circuits"][number] | null = null;
+  private lastWireView: WireIndex["views"][number] | null = null;
 
   private currentIndex = -1;
   private paused = false;
@@ -59,6 +77,8 @@ export class ReplayEngine {
     this.recordingDispatcher = opts.recordingDispatcher;
     this.onHighlight = opts.onHighlight;
     this.onHighlightClear = opts.onHighlightClear;
+    this.wireSink = opts.wireSink;
+    this.wireIndex = buildWireIndex(opts.events);
     this.snapshots = buildSnapshots(opts.events, opts.snapshotOptions);
     // Apply init immediately so the sink has valid state before the first seek.
     if (opts.events.length > 0 && opts.events[0].type === "init") {
@@ -175,6 +195,23 @@ export class ReplayEngine {
         flushPending();
       }
     });
+    // Wire-sink dispatch is a pure state lookup: find the latest event
+    // of each kind with `t <= targetMs` and push to the sink if it's a
+    // new one (identity-compared). No snapshot tape to replay — snapshots
+    // ARE the events. No auto-routing or auto-placement runs on the
+    // student side.
+    if (this.wireSink) {
+      const c = latestWireBefore(this.wireIndex.circuits, targetMs);
+      if (c && c !== this.lastWireCircuit) {
+        this.lastWireCircuit = c;
+        this.wireSink.setCircuit(c.circuit);
+      }
+      const v = latestWireBefore(this.wireIndex.views, targetMs);
+      if (v && v !== this.lastWireView) {
+        this.lastWireView = v;
+        this.wireSink.setView(v.view);
+      }
+    }
     // End-of-stream detection
     if (
       this.currentIndex === this.events.length - 1 &&

@@ -471,6 +471,7 @@ function CodeLessonView(props: {
       lesson as {
         snippets?: readonly {
           title: string;
+          description?: string;
           language?: "java" | "markdown";
           body: readonly string[];
         }[];
@@ -491,6 +492,7 @@ function CodeLessonView(props: {
     snippets.map((s, i) => ({
       id: `${i}`,
       title: s.title,
+      description: s.description,
       language: s.language ?? "java",
       body: s.body,
     }));
@@ -754,6 +756,26 @@ function WireLessonView(props: {
   void savedAt;
   void dirtyAt;
 
+  // Mirror the recording-fetch pattern from the code-lesson view. If
+  // the lesson's meta declares `recording:`, fetch events + audio and
+  // thread them into Wire; the student watches a frozen canvas that
+  // the replay engine animates.
+  const recordingId = (lesson as { recording?: string }).recording;
+  const [recordingPayload, setRecordingPayload] = createSignal<{
+    events: readonly ReplayEvent[];
+    audioUrl: string;
+  } | null>(null);
+  onMount(async () => {
+    if (!recordingId) return;
+    try {
+      const rec = await getRecording({ data: { id: recordingId } });
+      const events = decodeEvents(rec.eventsText);
+      setRecordingPayload({ events, audioUrl: rec.audioUrl });
+    } catch (err) {
+      console.error("[lesson] failed to load wire recording", err);
+    }
+  });
+
   return (
     <Show
       when={!loading()}
@@ -770,7 +792,7 @@ function WireLessonView(props: {
             : starterSeed
         }
       >
-        <Show when={project()}>
+        <Show when={project() && !recordingPayload()}>
           {(row) => (
             <ProjectPersist
               starterId={starterId ?? "lesson"}
@@ -786,6 +808,7 @@ function WireLessonView(props: {
           articleSlot={articleSlot}
           toolbarLeft={toolbarLeft}
           layoutStorageKey="workbench:wire"
+          recording={recordingPayload() ?? undefined}
         />
       </CodeRunnerProvider>
     </Show>

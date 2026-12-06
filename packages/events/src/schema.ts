@@ -1,4 +1,4 @@
-export const EVENT_SCHEMA_VERSION = 1;
+export const EVENT_SCHEMA_VERSION = 2;
 
 export type MonacoRange = {
   startLineNumber: number;
@@ -77,6 +77,30 @@ export type AutoPauseEvent = {
   resumeOn?: "edit" | "button";
 };
 
+/** Wire-variant snapshot. Fires once per user-initiated circuit edit
+ *  during capture; on replay, the sink is called with `circuit` and
+ *  replaces the canvas state verbatim — no auto-routing, no
+ *  recomputation. Kept as a string (produced by the hardware package's
+ *  `toJSON(circuit)`) so this schema has no runtime dependency on the
+ *  hardware types. */
+export type WireSetCircuitEvent = {
+  t: number;
+  type: "wire:set-circuit";
+  circuit: string;
+};
+
+/** Wire-variant camera. Carries a world-space axis-aligned rectangle
+ *  (`{ x, y, w, h }`, same shape as `Camera` in @learnrobotics/hardware,
+ *  which maps 1:1 onto an SVG `viewBox`). SVG's default
+ *  `preserveAspectRatio` letterboxes this rect into whatever viewport
+ *  the student has, so the author's view fits on any form factor
+ *  without re-recording. */
+export type WireSetViewEvent = {
+  t: number;
+  type: "wire:set-view";
+  view: { x: number; y: number; w: number; h: number };
+};
+
 export type ReplayEvent =
   | InitEvent
   | EditEvent
@@ -91,7 +115,9 @@ export type ReplayEvent =
   | MarkerEvent
   | HighlightEvent
   | HighlightClearEvent
-  | AutoPauseEvent;
+  | AutoPauseEvent
+  | WireSetCircuitEvent
+  | WireSetViewEvent;
 
 export type ReplayEventType = ReplayEvent["type"];
 
@@ -110,4 +136,6 @@ export const KNOWN_EVENT_TYPES: ReadonlySet<ReplayEventType> = new Set([
   "highlight",
   "highlight-clear",
   "auto-pause",
+  "wire:set-circuit",
+  "wire:set-view",
 ]);

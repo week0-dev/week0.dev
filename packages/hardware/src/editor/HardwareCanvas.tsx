@@ -7,7 +7,7 @@ import {
   onMount,
   type JSX,
 } from "solid-js";
-import { createStore, produce } from "solid-js/store";
+import { createStore, produce, reconcile } from "solid-js/store";
 import { showModal, useModal } from "@learnrobotics/ui/modal";
 import { HoverCard } from "@learnrobotics/ui/hover-card";
 import { useOptionalWorkbench } from "@learnrobotics/workbench/context";
@@ -86,6 +86,33 @@ export interface HardwareCanvasProps {
    * output.
    */
   onChange?: (next: Circuit) => void;
+  /**
+   * Fires on every user-initiated camera change (pan gesture end, zoom
+   * step, snap-to-fit). Does NOT fire from the mount-time seed or
+   * replay-driven `externalCamera` reassignments. Admin recorder uses
+   * this to emit `wire:set-view` events; regular lessons don't need it.
+   */
+  onCameraChange?: (next: Camera) => void;
+  /**
+   * Replay-driven circuit. When set, the canvas re-syncs its local
+   * store to this value on every change. Combined with `readonly`, this
+   * is how the replay engine's `WireSink.setCircuit` drives the canvas
+   * during playback: parent parses the event's JSON into a `Circuit`
+   * and reassigns this prop.
+   */
+  externalCircuit?: Circuit;
+  /**
+   * Replay-driven camera. When set, overrides the internal camera
+   * signal and disables user pan/zoom. Paired with `wire:set-view`
+   * events for playback.
+   */
+  externalCamera?: Camera;
+  /**
+   * When true, blocks every user-initiated edit and camera change.
+   * The canvas is a passive display surface — only `externalCircuit` /
+   * `externalCamera` reassignments change what's on screen.
+   */
+  readonly?: boolean;
   /**
    * Called once on mount with the canvas-level actions (auto-wire,
    * auto-arrange, configure, copy hardware.json, delete-all variants).
@@ -177,8 +204,30 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
   const [camera, setCamera] = createSignal<Camera>(
     computeContentBounds(seedCircuit, props.registry),
   );
+  // Public getter used downstream — prefers the replay-driven
+  // `externalCamera` when the host supplies one so the user can't
+  // pan/zoom away from the recorded view.
+  const activeCamera = () => props.externalCamera ?? camera();
+  // User-initiated camera changes go through this. The mount-time
+  // seed above calls `setCamera` directly, so `onCameraChange` only
+  // fires for real user action (pan gesture end, wheel zoom, focus
+  // button). Readonly mode drops the change on the floor.
+  const userSetCamera = (next: Camera) => {
+    if (props.readonly || props.externalCamera) return;
+    setCamera(next);
+    props.onCameraChange?.(next);
+  };
   const handleFocus = () =>
-    setCamera(computeContentBounds(circuit, props.registry));
+    userSetCamera(computeContentBounds(circuit, props.registry));
+
+  // Replay-driver: reconcile the local store whenever the parent
+  // reassigns `externalCircuit`. Every seek on the replay engine
+  // re-sets this; the store stays in sync with the recorded snapshot.
+  createEffect(() => {
+    const ext = props.externalCircuit;
+    if (!ext) return;
+    setCircuit(reconcile(ext));
+  });
 
   // Routing scheduler. Every user edit calls `scheduleRoute()` which
   // bumps the counter; the effect runs libavoid once per tick, and if
@@ -528,6 +577,33 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
     scheduleRoute();
   };
 
+  // Readonly / replay mode: strip all editor chrome and let the
+  // raw CircuitPreview fill the panel. The camera and circuit are
+  // controlled from outside via `externalCamera` / `externalCircuit`.
+  // No palette, no undo, no wire-menu — the student is watching, not
+  // editing.
+  if (props.readonly) {
+    return (
+      <div
+        data-role="hardware-canvas-readonly"
+        style={{
+          display: "flex",
+          width: "100%",
+          height: "100%",
+          background: CHROME.surface,
+        }}
+      >
+        <div style={{ flex: 1, position: "relative", "pointer-events": "none" }}>
+          <CircuitPreview
+            circuit={circuit}
+            registry={props.registry}
+            camera={activeCamera()}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       data-role="hardware-builder"
@@ -552,8 +628,8 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
         <CircuitPreview
           circuit={circuit}
           registry={props.registry}
-          camera={camera()}
-          onCameraChange={setCamera}
+          camera={activeCamera()}
+          onCameraChange={userSetCamera}
           onBackgroundClick={handleBackgroundClick}
           backgroundCursor={
             armed() || wireDraft() ? "crosshair" : undefined
@@ -1255,7 +1331,7 @@ function AutoLayoutParamsPanel(props: {
         "flex-direction": "column",
         "font-family": "sans-serif",
         color: CHROME.text,
-        background: CHROME.surfaceOffset,
+        background: CHROME.surface,
         "overflow-y": "auto",
       } as const)
     : ({
@@ -1266,7 +1342,7 @@ function AutoLayoutParamsPanel(props: {
         "max-height": "calc(100vh - 36px)",
         display: "flex",
         "flex-direction": "column",
-        background: CHROME.surfaceOffset,
+        background: CHROME.surface,
         border: `1px solid ${CHROME.border}`,
         "border-radius": "6px",
         "box-shadow": "0 8px 24px rgba(0,0,0,0.35)",
@@ -1373,12 +1449,11 @@ function AutoLayoutParamsPanel(props: {
       <ParamsSection title="Wiring">
         <For each={ROUTING_FIELDS}>
           {(key) => {
-            const current = props.routing[key];
             const fallback = DEFAULT_ROUTING_PARAMS[key];
-            return typeof current === "boolean" ? (
+            return typeof fallback === "boolean" ? (
               <BoolRow
                 name={key}
-                value={current}
+                value={props.routing[key] as boolean}
                 defaultValue={fallback as boolean}
                 onChange={(b) =>
                   props.onRoutingChange({ ...props.routing, [key]: b })
@@ -1387,7 +1462,7 @@ function AutoLayoutParamsPanel(props: {
             ) : (
               <NumberRow
                 name={key}
-                value={current}
+                value={props.routing[key] as number}
                 defaultValue={fallback as number}
                 onChange={(n) =>
                   props.onRoutingChange({ ...props.routing, [key]: n })
@@ -1407,7 +1482,7 @@ function AutoLayoutParamsPanel(props: {
           "border-top": `1px solid ${CHROME.border}`,
           position: "sticky",
           bottom: "0",
-          background: CHROME.surfaceOffset,
+          background: CHROME.surface,
         }}
       >
         <button
@@ -1501,9 +1576,9 @@ function ResetButton(props: { disabled: boolean; onReset: () => void }) {
         padding: "0",
         background: "transparent",
         border: "none",
-        color: CHROME.textMuted,
+        color: CHROME.text,
         cursor: props.disabled ? "default" : "pointer",
-        opacity: props.disabled ? 0.3 : 0.9,
+        opacity: props.disabled ? 0.3 : 1,
         "border-radius": "3px",
         "flex-shrink": "0",
       }}

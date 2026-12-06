@@ -16,6 +16,59 @@ export interface FileSink {
   setSelection(file: string, ranges: readonly MonacoRange[]): void;
 }
 
+/** Sink for wire-variant replays. Stateless at this layer: the engine
+ *  calls `setCircuit` / `setView` with the latest snapshot at each
+ *  clock tick. Parsing of `circuitJson` back into a hardware-package
+ *  `Circuit` happens inside the sink implementation (which lives in
+ *  the editor/hardware layer, keeping this package dependency-free). */
+export interface WireSink {
+  setCircuit(circuitJson: string): void;
+  setView(view: { x: number; y: number; w: number; h: number }): void;
+}
+
+/** Pre-indexed wire events. Built once at engine construction and
+ *  binary-searched on every seek. */
+export type WireIndex = {
+  circuits: readonly WireEntry<"wire:set-circuit">[];
+  views: readonly WireEntry<"wire:set-view">[];
+};
+
+type WireEntry<K extends "wire:set-circuit" | "wire:set-view"> = Extract<
+  ReplayEvent,
+  { type: K }
+>;
+
+export function buildWireIndex(events: readonly ReplayEvent[]): WireIndex {
+  const circuits: WireEntry<"wire:set-circuit">[] = [];
+  const views: WireEntry<"wire:set-view">[] = [];
+  for (const e of events) {
+    if (e.type === "wire:set-circuit") circuits.push(e);
+    else if (e.type === "wire:set-view") views.push(e);
+  }
+  return { circuits, views };
+}
+
+/** Binary search for the greatest wire entry whose `t <= targetMs`.
+ *  Returns null when no entry qualifies (seek is before the first
+ *  wire event of this kind). */
+export function latestWireBefore<
+  K extends "wire:set-circuit" | "wire:set-view",
+>(entries: readonly WireEntry<K>[], targetMs: number): WireEntry<K> | null {
+  let lo = 0;
+  let hi = entries.length - 1;
+  let ans: WireEntry<K> | null = null;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    if (entries[mid].t <= targetMs) {
+      ans = entries[mid];
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return ans;
+}
+
 export type Snapshot = {
   /** Index of the last-applied event when this snapshot was captured. */
   eventIndex: number;
@@ -210,7 +263,10 @@ export function applyEventToSink(sink: FileSink, event: ReplayEvent): void {
     case "highlight":
     case "highlight-clear":
     case "auto-pause":
-      // No file-state side effects; engine / overlays handle these directly.
+    case "wire:set-circuit":
+    case "wire:set-view":
+      // No file-state side effects; engine / overlays / wire sink
+      // handle these directly.
       return;
   }
 }
