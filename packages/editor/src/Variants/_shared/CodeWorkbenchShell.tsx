@@ -11,7 +11,11 @@ import type { EventDispatcher } from "@learnrobotics/events";
 import {
   Workbench,
   createPersistedLayout,
+  findStackById,
+  findStackContainingTab,
   focusTab,
+  insertTab,
+  splitStackWithTab,
   type PanelEntry,
   type PanelLayout,
   type PanelRegistry,
@@ -70,6 +74,9 @@ export type CodeWorkbenchShellProps = {
   /** Called when the replay editor mounts and hands up its controller.
    * Variants that want to expose replay to their caller use this. */
   onReplayReady?: (controller: ReplayController) => void;
+  /** When true, the Replay tab is focused on mount. The dev recorder's
+   * EditStage uses this so the author lands on the replay. */
+  autoFocusRecording?: boolean;
 
   /** Left chrome region. Lesson title, breadcrumb, back link. */
   toolbarLeft?: () => JSX.Element;
@@ -201,6 +208,46 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
     props.layoutStorageKey,
     props.rebuildLayout(),
   );
+
+  // Attach the Replay tab to the editor stack when a recording is present
+  // but the persisted (or default) layout doesn't already carry it. This
+  // replaces the earlier `withRecording` branch in `defaultCodeShellLayout`
+  // — it works regardless of whether a stale layout is in localStorage and
+  // avoids every caller having to know about the flag.
+  createEffect(() => {
+    if (!props.recording) return;
+    const current = layout();
+    if (findStackContainingTab(current, "replay-editor")) return;
+    const editorStack = findStackById(current, "editor");
+    if (!editorStack) return;
+    const next = insertTab(
+      current,
+      "editor",
+      "replay-editor",
+      editorStack.tabs.length,
+      { activate: props.autoFocusRecording ?? false },
+    );
+    if (next !== current) setLayout(next);
+  });
+
+  // When the running program asks for stdin for the first time, split
+  // a new "Input" stack off the Output stack. The panel content itself
+  // is contributed through `extraPanels` by the variant (CodeRunner
+  // registers it conditionally on `store.stdinOpen()`), so we only
+  // need to arrange the layout here.
+  createEffect(() => {
+    if (!store.stdinOpen()) return;
+    const current = layout();
+    if (findStackContainingTab(current, "stdin")) {
+      // Already present — the user may have moved it; leave their
+      // arrangement alone.
+      return;
+    }
+    const outputStack = findStackContainingTab(current, "output");
+    if (!outputStack) return;
+    const next = splitStackWithTab(current, outputStack.id, "stdin", "right");
+    if (next !== current) setLayout(next);
+  });
 
   // Variant-driven focus hint (CodeRunner: store.activeConsoleTab).
   // Deferred so the mount-time read doesn't override the persisted or

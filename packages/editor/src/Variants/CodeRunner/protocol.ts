@@ -6,6 +6,9 @@ export type {
   Diagnostic,
   Timing,
   TimingPhase,
+  PipelinePhase,
+  RunFailureDetails,
+  RunFailureReason,
   ExecutionEvent as RunEvent,
   ExecutionRequest as RunRequest,
 } from "@learnrobotics/execution";

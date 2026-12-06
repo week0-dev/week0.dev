@@ -46,6 +46,18 @@ export type Session = {
    * output changes.
    */
   getMemory(): WebAssembly.Memory | undefined;
+  /**
+   * Enqueue bytes for the running program's stdin. Wakes up a pending
+   * `read-stdin` host call if one is suspended under JSPI.
+   */
+  pushStdin(bytes: Uint8Array): void;
+  /** Mark stdin as closed — the next `read-stdin` resolves to empty (EOF). */
+  closeStdin(): void;
+  /**
+   * Called by the runtime the first time the guest reads stdin this run.
+   * The main thread uses it to open an Input panel.
+   */
+  onStdinRequested(cb: () => void): void;
 };
 
 export type CreateSessionOptions = {
@@ -185,6 +197,41 @@ export async function createSession(
     }
   };
 
+  // Stdin queue: bytes pushed from the host (via `session.pushStdin`)
+  // awaiting pickup by the guest's suspended `read-stdin`. When the
+  // guest asks and the queue is empty, we park a pending resolver;
+  // the next push (or `closeStdin`) fulfills it. One pending resolver
+  // at a time — ristretto's wasm is single-threaded.
+  let stdinQueue: Uint8Array[] = [];
+  let stdinPending: ((bytes: Uint8Array) => void) | null = null;
+  let stdinClosed = false;
+  let stdinRequestedFired = false;
+  let onStdinRequestedCb: (() => void) | null = null;
+  const resetStdin = (): void => {
+    stdinQueue = [];
+    // If a pending read is left over from a prior run (shouldn't
+    // normally happen — JSPI cancels on trap, dispose clears the
+    // instance), resolve it to EOF so we don't leak the promise.
+    stdinPending?.(new Uint8Array(0));
+    stdinPending = null;
+    stdinClosed = false;
+    stdinRequestedFired = false;
+  };
+  const drainStdinChunk = (max: number): Uint8Array => {
+    const head = stdinQueue[0];
+    if (!head) return new Uint8Array(0);
+    if (head.byteLength <= max) {
+      stdinQueue.shift();
+      return head;
+    }
+    const slice = head.subarray(0, max);
+    stdinQueue[0] = head.subarray(max);
+    // Copy out because the guest will lower the Uint8Array into wasm
+    // memory and we don't want the subarray's .buffer kept alive
+    // through that path.
+    return new Uint8Array(slice);
+  };
+
   // Most recent trap the ristretto wasm instance raised. jco calls
   // `onTrap` with the WebAssembly.RuntimeError — grabbing it here lets
   // us attach the trap to the run-stage error even when the caller's
@@ -233,6 +280,37 @@ export async function createSession(
             },
             stderr: (chunk: string) => {
               writeUserBytes(chunk);
+            },
+            stdinRequested: () => {
+              if (stdinRequestedFired) return;
+              stdinRequestedFired = true;
+              onStdinRequestedCb?.();
+            },
+            // Async host import — jco's `asyncImports` build flag
+            // threads the Promise through JSPI so the guest suspends
+            // until it resolves. Returning an empty Uint8Array signals
+            // EOF, which the Rust `HostStdin::read` turns into
+            // `Ok(0)` and Scanner / System.in interpret as end-of-stream.
+            readStdin: (max: number): Promise<Uint8Array> => {
+              if (stdinQueue.length > 0) {
+                return Promise.resolve(drainStdinChunk(max));
+              }
+              if (stdinClosed) {
+                return Promise.resolve(new Uint8Array(0));
+              }
+              return new Promise<Uint8Array>((resolve) => {
+                stdinPending = (bytes) => {
+                  stdinPending = null;
+                  if (bytes.byteLength <= max) {
+                    resolve(bytes);
+                    return;
+                  }
+                  const head = bytes.subarray(0, max);
+                  const tail = bytes.subarray(max);
+                  stdinQueue.unshift(new Uint8Array(tail));
+                  resolve(new Uint8Array(head));
+                };
+              });
             },
           },
         } as never,
@@ -336,6 +414,9 @@ export async function createSession(
         }
 
         hooks?.onPhase?.("running");
+        // Fresh stdin state for this run — drop leftover bytes and
+        // the one-shot `stdin-requested` flag from any prior run.
+        resetStdin();
         const stdoutLines: string[] = [];
         currentLog = (line: string) => {
           // Rust tracing-subscriber emits JSON log lines; those are
@@ -397,9 +478,33 @@ export async function createSession(
       disposed = true;
       currentLog = () => {};
       currentDiagnostics = null;
+      // Drop any suspended read so its Promise doesn't leak past dispose.
+      stdinPending?.(new Uint8Array(0));
+      stdinPending = null;
     },
     getMemory() {
       return capturedMemory;
+    },
+    pushStdin(bytes) {
+      if (bytes.byteLength === 0) return;
+      // Copy — the inbound Uint8Array may be a view over a buffer the
+      // caller will reuse (postMessage transfer notwithstanding, main
+      // → inner worker is a copy today).
+      const copy = new Uint8Array(bytes);
+      if (stdinPending) {
+        stdinPending(copy);
+        return;
+      }
+      stdinQueue.push(copy);
+    },
+    closeStdin() {
+      stdinClosed = true;
+      if (stdinPending) {
+        stdinPending(new Uint8Array(0));
+      }
+    },
+    onStdinRequested(cb) {
+      onStdinRequestedCb = cb;
     },
   };
 }

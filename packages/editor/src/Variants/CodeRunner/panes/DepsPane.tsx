@@ -1,11 +1,28 @@
-import { Show } from "solid-js";
+import { For, Show } from "solid-js";
 import { useCodeRunner } from "../code-runner-store";
+import type { TimingPhase } from "../protocol";
 
 function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KiB`;
   return `${(n / 1024 / 1024).toFixed(2)} MiB`;
 }
+
+function formatMs(ms: number): string {
+  if (ms < 1) return `${ms.toFixed(2)} ms`;
+  if (ms < 1000) return `${ms.toFixed(1)} ms`;
+  return `${(ms / 1000).toFixed(2)} s`;
+}
+
+// Deps-stage timings, in the order they complete during a cold start.
+const DEPS_PHASES: readonly { key: TimingPhase; label: string }[] = [
+  { key: "jdk-fetch", label: "jdk fetch" },
+  { key: "teavm-wasm-load", label: "teavm wasm load" },
+  { key: "teavm-sdk-load", label: "teavm sdk load" },
+  { key: "teavm-instantiate", label: "teavm instantiate" },
+  { key: "ristretto-cores-fetch", label: "ristretto cores fetch" },
+  { key: "ristretto-instantiate", label: "ristretto instantiate" },
+];
 
 export function DepsPane() {
   const store = useCodeRunner();
@@ -15,9 +32,11 @@ export function DepsPane() {
     if (!p || p.total == null || p.total === 0) return null;
     return Math.min(100, Math.round((p.received / p.total) * 100));
   };
+  const timings = () => store.timings();
+  const hasAnyTiming = () => DEPS_PHASES.some(({ key }) => timings()[key] != null);
 
   return (
-    <div class="flex h-full flex-col gap-3 p-3 text-xs">
+    <div class="flex h-full flex-col gap-3 overflow-auto p-3 font-mono text-xs">
       <Show when={store.bundleState() === "ready" && !progress()}>
         <div class="text-foreground-muted">Dependencies ready.</div>
       </Show>
@@ -31,7 +50,7 @@ export function DepsPane() {
                 : "Downloading dependencies…"}
             </span>
             <Show when={progress()}>
-              <span class="font-mono">
+              <span>
                 {formatBytes(progress()!.received)}
                 <Show when={progress()!.total != null}>
                   {" "}
@@ -66,6 +85,22 @@ export function DepsPane() {
           >
             Retry
           </button>
+        </div>
+      </Show>
+
+      <Show when={hasAnyTiming()}>
+        <div class="flex flex-col gap-0.5 text-foreground-subtle">
+          <div class="text-foreground-muted">init timings</div>
+          <For each={DEPS_PHASES}>
+            {({ key, label }) => (
+              <Show when={timings()[key] != null}>
+                <div class="flex justify-between">
+                  <span>{label}</span>
+                  <span>{formatMs(timings()[key]!)}</span>
+                </div>
+              </Show>
+            )}
+          </For>
         </div>
       </Show>
 

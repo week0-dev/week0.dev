@@ -112,7 +112,12 @@ export type ExecutionRequest =
    *  Modules so the next run is still warm. Fires a `stopped` event. */
   | { type: "stop" }
   /** Discard everything (byte caches + Modules). Next run is fully cold. */
-  | { type: "reset" };
+  | { type: "reset" }
+  /** Deliver bytes to the running program's stdin. The guest is
+   *  suspended in `read-stdin` under JSPI; pushing wakes it. */
+  | { type: "stdin"; bytes: Uint8Array }
+  /** Signal EOF so `Scanner.hasNextLine()` can return false. */
+  | { type: "stdin-close" };
 
 export type ExecutionEvent =
   | { type: "phase"; phase: PipelinePhase }
@@ -126,6 +131,10 @@ export type ExecutionEvent =
   | { type: "memory"; bytes: number }
   /** Response to a `stop` request — the active run was aborted. */
   | { type: "stopped" }
+  /** The guest has asked for stdin for the first time this run. The
+   *  main thread opens an Input panel in response; the host-side
+   *  `read-stdin` promise is already pending. */
+  | { type: "stdin-requested" }
   | { type: "done"; ok: true; mainClass?: string }
   | {
       type: "error";
