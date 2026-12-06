@@ -113,7 +113,19 @@ export function bindAudioToEngine(
       audio.pause();
     },
     seek: (ms: number) => {
-      audio.currentTime = Math.max(0, ms / 1000);
+      const clampedMs = Math.max(0, ms);
+      audio.currentTime = clampedMs / 1000;
+      // Drive the engine directly rather than relying on the audio
+      // element's `seeking`/`seeked` events to propagate through
+      // AudioClock. Those events don't fire reliably when the audio
+      // hasn't finished loading its metadata, and even when they do,
+      // `engine.onClockTick` short-circuits while `engine.paused` is
+      // true (after an auto-pause) — but authors in the recorder's
+      // edit stage need to scrub past pauses. `engine.seek` is
+      // idempotent, so the redundant call once the clock tick
+      // arrives is harmless.
+      engine.seek(clampedMs);
+      setCurrentMs(clampedMs);
     },
     setVolume: (v: number) => {
       audio.volume = Math.max(0, Math.min(1, v));
