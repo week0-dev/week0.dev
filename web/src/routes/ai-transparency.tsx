@@ -141,6 +141,270 @@ function AITransparency() {
             <ul class="space-y-5">
               <TransparencyLogEntry
                 date="2026-12-05"
+                title="LessonNav: skip-to-next-essential affordance."
+              >
+                The lesson-footer <code>LessonNav</code> now exposes a third
+                link below the prev/next row: <em>Skip to next essential</em>.
+                <code>LessonNavLink</code> gained an <code>essential: boolean</code>{" "}
+                flag; the lesson route computes the direct neighbors' flag
+                from each lesson's authored <code>importance</code> and walks
+                forward via a new{" "}
+                <code>findNextMatchingLesson</code> helper in{" "}
+                <code>@learnrobotics/metadata/tree</code> to find the next
+                lesson marked <code>importance: "essential"</code>. The skip
+                link only renders when the direct <code>next</code> exists and
+                is itself non-essential — otherwise there's nothing to skip
+                past. Threaded through the <code>ReadingLesson</code>,{" "}
+                <code>QuizLesson</code>, and the inline <code>LessonNav</code>{" "}
+                usages inside the code / wire / simulate articles.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Hardware: no duplicate wires; Wire tab-header dropdown escapes the overflow-hidden tab strip."
+              >
+                Two small fixes on the hardware canvas. First, clicking a
+                second wire between the same two pins is now rejected —{" "}
+                <code>handlePinClick</code> calls a new{" "}
+                <code>cableBetween(circuit, a, b)</code> helper exported from{" "}
+                <code>@learnrobotics/hardware</code> and clears the draft
+                instead of creating a redundant cable. Second, the Wire
+                tab's three-dot <code>ActionsMenu</code> was rendering its
+                dropdown via <code>position: absolute</code> inside the
+                workbench tab strip, which has <code>overflow-hidden</code>{" "}
+                (TabStack <code>section</code>) and{" "}
+                <code>overflow-x-auto</code> (tab bar) — the menu was
+                opening below the strip and getting clipped. Switched{" "}
+                <code>ActionsMenu</code> to a <code>Portal</code> with{" "}
+                <code>position: fixed</code> anchored to the trigger's
+                bounding rect, reflowing on scroll/resize, so the menu
+                escapes any ancestor clipping.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Gruvbox Dark + Gruvbox Dark Hard themes added to the picker; experimental-theme disclaimer in the picker modal."
+              >
+                Added <code>packages/themes/themes/gruvbox-dark.json</code> and{" "}
+                <code>gruvbox-dark-hard.json</code>, community-source themes
+                based on Pavel Pertsev's Gruvbox retro-groove palette (medium
+                and hard contrast dark variants). Palette roles were mapped
+                from the original VS Code color definitions —{" "}
+                <code>app.background</code> from <code>bg0</code>,{" "}
+                <code>app.backgroundOffset</code> from <code>bg1</code>, token
+                colors from the base-token scope map; the hard variant swaps{" "}
+                <code>bg0_medium</code> for <code>bg0_hard</code> on the
+                editor and app background. Also added a short disclaimer
+                under the "Themes" heading in <code>ThemePicker</code> noting
+                that non-official themes are experimental.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Interactive stdin in the code-runner: System.in works, Input panel splits off Output on first read."
+              >
+                Added a sync <code>HostStdin</code> reader on the Rust
+                side that calls two new WIT host imports (
+                <code>stdin-requested</code> and <code>read-stdin</code>)
+                in <code>crates/runtime</code>. The transpile step
+                marks <code>read-stdin</code> as an async import so JSPI
+                suspends the guest wasm until the host Promise resolves
+                — the same mechanism <code>Thread.sleep</code> was
+                already using, no changes to the ristretto submodule.
+                The session exposes <code>pushStdin</code>,{" "}
+                <code>closeStdin</code>, and <code>onStdinRequested</code>;
+                the execution worker protocol gains{" "}
+                <code>stdin</code> / <code>stdin-close</code> requests
+                and a <code>stdin-requested</code> event, relayed
+                through the outer-inner worker pair. On the UI side a
+                new <code>StdinPane</code> surfaces as an Input tab
+                split off the Output stack via{" "}
+                <code>splitStackWithTab</code> the first time a running
+                program reads stdin; before that it isn't in the
+                layout at all. The code-runner store tracks
+                per-run <code>stdinOpen</code> / <code>stdinTranscript</code>
+                / <code>stdinEof</code> so a fresh Run clears state
+                without touching the user's layout.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Course index: info-callout icon per chapter, OOP + file-handling miniprojects, Enums + Why-use-OOP lessons."
+              >
+                Added an optional <code>additionalInfo</code> field to{" "}
+                <code>ChapterDef</code> and rendered it as a top-right info
+                icon with a hover popover on each chapter card in{" "}
+                <code>CourseRow</code>. Populated it on the User Input chapter
+                to call out that the console-input material isn't the FIRST
+                way to read inputs. Expanded the Object Oriented Programming
+                chapter with a "Why use OOP?" opener and an "Enums" closer.
+                Inserted two new chapters between advanced datatypes and the
+                final project: a miniproject refactoring the draw-a-field
+                game with classes, methods, and inheritance; and an
+                "Interacting with files" miniproject for tracking robot
+                issues (record, save, list).
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Tutor prompt overhaul, public lesson .md URLs, llms.txt v2.1, FAQ route, @learnrobotics/markdown package."
+              >
+                Extracted markdown handling into a new workspace package{" "}
+                <code>@learnrobotics/markdown</code> (prompt-bundle builders,{" "}
+                <code>MarkdownCopy</code>, MDX provider + components,{" "}
+                <code>html-to-markdown</code>) so the editor package stays
+                focused on the lesson surface and the plumbing has one home.
+                Replaced the opinionated reading/code prompts with ones that
+                reason instead of recite: a course index is inlined via a
+                new <code>CourseContext</code>, the lesson block is wrapped
+                in <code>&lt;lesson&gt;</code> XML attributes, the student's
+                level is framed as a default (not a gate), and the "stay a
+                tutor" rule is dropped so the model adapts when the user
+                turns out to be a mentor or an experienced dev. Each lesson
+                now has a public clean-markdown sibling URL at{" "}
+                <code>/units/.../lesson.md</code>, surfaced via{" "}
+                <code>&lt;link rel="alternate" type="text/markdown"&gt;</code>
+                . <code>/api/llms</code> was replaced by a spec-compliant
+                <code>/llms.txt</code> (Jeremy Howard v2.1), linked from the
+                root via <code>&lt;link rel="describedby"&gt;</code>. Added
+                a <code>conceptSummary</code> field to lesson meta that
+                flows into the llms.txt entry when the author populates it.
+                Added an FAQ route backed by MDX in{" "}
+                <code>content/faq/</code> with a Copy Markdown button and a
+                top-bar link. The <code>?for=copy</code> query toggle on the
+                tutor-bundle endpoint was retired — <code>/api/content/md</code>
+                always returns the full bundle now.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="CodeRunner: verbose Compile + Deps panels, auto-focus on phase transitions."
+              >
+                The code-runner worker was already emitting <code>timing</code>,{" "}
+                <code>memory</code>, and <code>error.failure</code> events, but
+                the store silently dropped them. Wired those through the store
+                (<code>timings</code>, <code>memoryBytes</code>,{" "}
+                <code>memoryPeakBytes</code>, <code>runFailure</code>,{" "}
+                <code>pipelinePhase</code>) and expanded the Compile pane to
+                show the current phase, per-run timings (
+                <code>teavm-compile</code>, <code>vm-run</code>,{" "}
+                <code>total</code>), wasm memory peak, and full run-failure
+                details (classification, elapsed ms, trap name/message/stack).
+                The Deps pane now surfaces the deps-stage breakdown —{" "}
+                <code>jdk-fetch</code>, <code>teavm-wasm-load</code>,{" "}
+                <code>teavm-sdk-load</code>, <code>teavm-instantiate</code>,{" "}
+                <code>ristretto-cores-fetch</code>,{" "}
+                <code>ristretto-instantiate</code> — beside its progress bar.
+                Auto-focus was extended so phase=<code>compiling</code> flips
+                the console to Compile and phase=<code>running</code> flips it
+                to Output; the existing sticky behaviour (user clicks a tab →
+                auto-promotion yields and badges-count instead) is preserved.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="TopBar: animate out of the way in fullscreen with a one-time opt-in prompt."
+              >
+                When the page enters fullscreen the top bar now slides
+                off-screen and reappears when the pointer approaches the
+                top of the viewport. Fullscreen detection goes through{" "}
+                <code>matchMedia("(display-mode: fullscreen)")</code> so
+                the same path covers both the TopBar's own fullscreen
+                button and native F11. Peek stickiness is derived
+                structurally from pointer Y against a zone sized as{" "}
+                <code>2× headerEl.offsetHeight</code>, which keeps the bar
+                revealed while the cursor moves down through an editor
+                toolbar (Format / Run / …) immediately beneath it. The
+                grid layout's auto row was swapped for{" "}
+                <code>var(--topbar-h, auto)</code>, and the CSS variable
+                collapses to <code>0px</code> only while the bar is
+                actually slid out — so the editor row below resizes in
+                step with the bar coming back. Added a new user-config
+                column <code>hide_topbar_in_fullscreen</code> (NULL =
+                never asked, <code>true</code> = hide, <code>false</code>{" "}
+                = keep shown), plumbed through the session summary, a{" "}
+                <code>setHideTopbarInFullscreen</code> server fn, and a
+                toggle in <code>/settings</code>. The first time a user
+                fullscreens without a stored preference, a one-time modal
+                asks "Do you want to see the top bar in fullscreen?" with
+                Hide / Show buttons; dismissing without choosing leaves
+                the pref NULL so the next fullscreen entry re-prompts.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Wire variant: tab-header dropdown menu for canvas actions."
+              >
+                The hardware canvas's background right-click menu was the
+                only entry point for canvas-wide actions (auto-wire,
+                auto-arrange, delete all), and auto-arrange's configure pane
+                was hidden behind a right-click on its toolbar button. Added
+                a three-dot <code>ActionsMenu</code> dropdown to the Wire
+                tab's header that renders the same action list, plus two new
+                entries — "Configure auto-arrange…" (moved off the toolbar
+                right-click) and "Copy hardware.json". Both surfaces source
+                from one <code>buildWireMenuActions()</code> builder inside{" "}
+                <code>HardwareCanvas</code>, exposed via a new{" "}
+                <code>onWireMenuActionsChange</code> prop, so the dropdown
+                and the background right-click never drift.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Extract @learnrobotics/metadata: shared lesson-tree primitives for bundle sizes, playground picker, and typed lesson links."
+              >
+                Three systems that each walked the{" "}
+                <code>content/units/&lt;NN-unit&gt;/&lt;NN-chapter&gt;/&lt;NN-lesson&gt;</code>{" "}
+                tree on their own — the Vite bundle-size manifest plugin, the
+                playground lesson dropdown, and the type-safe{" "}
+                <code>&lt;LessonLink&gt;</code> codegen — had duplicated the{" "}
+                <code>NN-slug</code> regex, the <code>LessonSizeManifest</code>{" "}
+                shape, and the three-deep <code>for unit → for chapter → for
+                lesson</code> walk across five call sites. Carved out a new
+                workspace package <code>@learnrobotics/metadata</code>{" "}
+                containing a generic <code>iterLessons</code> iterator, the
+                shared <code>parseSegment</code>/<code>stripOrderPrefix</code>{" "}
+                helpers, the manifest type shape, and the lesson-id codegen.
+                The glob-based content index still lives in{" "}
+                <code>@learnrobotics/content</code> (its{" "}
+                <code>import.meta.glob</code> calls can't move), but now
+                consumes <code>@learnrobotics/metadata</code> instead of
+                re-rolling its own primitives. The Vite plugin, offline
+                modal, playground picker, prefetcher, home route, and record
+                page all switched to the shared iterator.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Top bar: fullscreen toggle and HoverCard tooltips on icon buttons."
+              >
+                Added a fullscreen button alongside the GitHub and Offline
+                buttons in the top bar. Uses the Fullscreen API on{" "}
+                <code>document.documentElement</code>, swaps between the
+                enter/exit icon based on <code>fullscreenchange</code>, and
+                is hidden on mobile where the API is unreliable and the
+                browser UI already handles this. Each of the three icon
+                buttons is now wrapped in the shared{" "}
+                <code>HoverCard</code> (Tippy.js) primitive so the purpose
+                of each icon shows on hover/focus.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Placement flow: full-screen stepper that binds quiz questions to the lessons they place out of."
+              >
+                Added a <code>/placement</code> route and the authoring
+                surface behind it. A placement test (
+                <code>content/placement/*.ts</code>) lists{" "}
+                <code>definePlacementEntry(&#123; question, covers &#125;)</code>{" "}
+                records that pair an existing <code>QuizQuestion</code>{" "}
+                (named export from a lesson's <code>body.*.tsx</code>) with
+                the <code>LessonId</code>s it covers. The route renders
+                one question at a time on a full-screen card with a Skip
+                button, shows the covered lessons alongside each question,
+                and at the end submits the attempt to new{" "}
+                <code>placement_attempt</code> +{" "}
+                <code>placement_passed</code> tables — the latter joined
+                into <code>applyStatuses</code> so passed lessons render
+                as <em>Passed placement</em> everywhere lesson status is
+                shown. Server re-grades multiple-choice, drag-to-reorder,
+                and code-markdown answers so the client can't cheat its
+                way past lessons. The data layer is intentionally not
+                sharing <code>quiz_result</code> because the normal quiz
+                flow is slated to be rebuilt in this placement's shape
+                later.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
                 title="Typed cross-lesson links: new <LessonLink to=…/> MDX component backed by a codegen'd LessonId union."
               >
                 Added a way for lesson MDX to link to another lesson by

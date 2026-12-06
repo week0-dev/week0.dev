@@ -60,7 +60,11 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["tests/pipeline.test.ts", "tests/session-reuse.test.ts"],
+    include: [
+      "tests/pipeline.test.ts",
+      "tests/session-reuse.test.ts",
+      "tests/stdin.test.ts",
+    ],
     testTimeout: 120_000,
     hookTimeout: 120_000,
     browser: {

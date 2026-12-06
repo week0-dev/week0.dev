@@ -1,5 +1,11 @@
 import type { Plugin } from "vite";
 import type { OutputBundle, OutputChunk } from "rollup";
+import { stripOrderPrefix } from "@learnrobotics/metadata/naming";
+import type {
+  LessonSizeEntry,
+  LessonSizeManifest,
+  UnitSizeEntry,
+} from "@learnrobotics/metadata/sizes";
 
 // Walks the Rollup output after build, finds the chunk each lesson MDX
 // landed in (requires the lazy content glob in packages/content), and
@@ -11,29 +17,10 @@ import type { OutputBundle, OutputChunk } from "rollup";
 // per-locale chunk sizes differ slightly but are the same order of
 // magnitude, and users only load one locale.
 
-type LessonSizeEntry = {
-  slug: string;
-  bytes: number;
-  chunk: string;
-};
-
-type UnitSizeEntry = {
-  slug: string;
-  total: number;
-  lessons: LessonSizeEntry[];
-};
-
-export type LessonSizeManifest = {
-  units: UnitSizeEntry[];
-  total: number;
-};
-
 // Lesson bodies live at content/units/<unit>/<chapter>/<lesson>/body.en.mdx.
 // Each unit/chapter/lesson segment is `NN-slug`.
 const LESSON_PATH_RE =
   /\/content\/units\/(\d+-[^/]+)\/(\d+-[^/]+)\/(\d+-[^/]+)\/body\.en\.mdx$/;
-
-const stripOrderPrefix = (s: string) => s.replace(/^\d+-/, "");
 
 export function lessonSizeManifest(): Plugin {
   return {

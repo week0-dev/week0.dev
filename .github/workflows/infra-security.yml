@@ -1,7 +1,7 @@
 name: infra-security
 
 # Apply checked-in infrastructure-security policies to Cloudflare. Policies
-# live under infra/; today that's R2 bucket CORS, future home for other
+# live under web/infra/; today that's R2 bucket CORS, future home for other
 # bucket/zone/account-level rules we want versioned instead of
 # dashboard-only.
 #
@@ -15,7 +15,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "infra/**"
+      - "web/infra/**"
       - ".github/workflows/infra-security.yml"
 
 concurrency:
@@ -44,7 +44,7 @@ jobs:
         run: >-
           pnpm --filter learnrobotics-web exec wrangler r2 bucket cors set
           learn-robotics-dev-storage -y
-          --file ../infra/r2-cors-learn-robotics-dev-storage.json
+          --file ./infra/r2-cors-learn-robotics-dev-storage.json
 
       - name: Verify
         env:

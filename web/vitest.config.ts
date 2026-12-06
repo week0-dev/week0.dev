@@ -49,6 +49,7 @@ export default defineConfig({
             "tests/pipeline.test.ts",
             "tests/pipeline-bench.test.ts",
             "tests/session-reuse.test.ts",
+            "tests/stdin.test.ts",
           ],
         },
       },

@@ -10,6 +10,10 @@ import teavmSdkUrl from "@learnrobotics/teavm-compiler/compile-classlib-teavm.bi
 import coreUrl from "@learnrobotics/runtime/runtime.core.wasm?url";
 import core2Url from "@learnrobotics/runtime/runtime.core2.wasm?url";
 import core3Url from "@learnrobotics/runtime/runtime.core3.wasm?url";
+// Emitted by jco when `asyncImports` is set (our build has
+// `read-stdin` in that list). If a future jco version drops this
+// module, the CORES manifest guards against silent mismatch.
+import conditionalHostImportUrl from "@learnrobotics/runtime/runtime.conditional-host-import-0.wasm?url";
 import { CORES } from "@learnrobotics/runtime/cores.js";
 
 export const CORE_NAMES = CORES;
@@ -23,6 +27,7 @@ const coreUrls: Record<string, string> = {
   "runtime.core.wasm": coreUrl,
   "runtime.core2.wasm": core2Url,
   "runtime.core3.wasm": core3Url,
+  "runtime.conditional-host-import-0.wasm": conditionalHostImportUrl,
 };
 
 export async function readTeavmWasm(): Promise<Uint8Array> {

@@ -50,6 +50,12 @@ importers:
       '@learnrobotics/editor':
         specifier: workspace:*
         version: link:../packages/editor
+      '@learnrobotics/markdown':
+        specifier: workspace:*
+        version: link:../packages/markdown
+      '@learnrobotics/metadata':
+        specifier: workspace:*
+        version: link:../packages/metadata
       '@learnrobotics/themes':
         specifier: workspace:*
         version: link:../packages/themes
@@ -137,6 +143,9 @@ importers:
       '@learnrobotics/hardware':
         specifier: workspace:*
         version: link:../hardware
+      '@learnrobotics/markdown':
+        specifier: workspace:*
+        version: link:../markdown
       '@learnrobotics/ui':
         specifier: workspace:*
         version: link:../ui
@@ -152,6 +161,9 @@ importers:
       '@monaco-editor/loader':
         specifier: ^1.7.0
         version: 1.7.0
+      '@thisbeyond/solid-dnd':
+        specifier: ^0.7.5
+        version: 0.7.5(solid-js@1.9.19)
       marked:
         specifier: ^18.2.1
         version: 18.2.1
@@ -174,6 +186,9 @@ importers:
         specifier: ^0.5.4
         version: 0.5.4(solid-js@1.9.19)
     devDependencies:
+      '@types/prismjs':
+        specifier: ^1.26.6
+        version: 1.26.6
       '@vitest/browser':
         specifier: ^4.1.12
         version: 4.1.12(@types/node@22.20.5)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@28.1.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@7.3.8(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15))(vitest@4.1.12)
@@ -257,9 +272,18 @@ importers:
 
   packages/hardware:
     dependencies:
+      '@learnrobotics/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@learnrobotics/workbench':
+        specifier: workspace:*
+        version: link:../workbench
       libavoid-js:
         specifier: ^0.5.0
         version: 0.5.0
+      solid-icons:
+        specifier: 'catalog:'
+        version: https://codeload.github.com/KennanHunter/solid-icons/tar.gz/7f0bd98a3e33b74a61b53fcbba45a23456f2ff51(solid-js@1.9.19)
     devDependencies:
       solid-js:
         specifier: ^1.9.19
@@ -282,6 +306,34 @@ importers:
       tsx:
         specifier: ^4.20.0
         version: 4.23.15
+
+  packages/markdown:
+    dependencies:
+      prismjs:
+        specifier: ^1.30.0
+        version: 1.30.0
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261114.1
+        version: 5.20261114.1
+      '@types/prismjs':
+        specifier: ^1.26.6
+        version: 1.26.6
+      solid-icons:
+        specifier: 'catalog:'
+        version: https://codeload.github.com/KennanHunter/solid-icons/tar.gz/7f0bd98a3e33b74a61b53fcbba45a23456f2ff51(solid-js@1.9.19)
+      solid-js:
+        specifier: ^1.9.19
+        version: 1.9.19
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
+  packages/metadata:
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
 
   packages/themes:
     dependencies:
@@ -492,6 +544,12 @@ importers:
       '@learnrobotics/execution':
         specifier: workspace:*
         version: link:../packages/execution
+      '@learnrobotics/markdown':
+        specifier: workspace:*
+        version: link:../packages/markdown
+      '@learnrobotics/metadata':
+        specifier: workspace:*
+        version: link:../packages/metadata
       '@learnrobotics/runtime':
         specifier: workspace:*
         version: link:../packages/webassembly/runtime

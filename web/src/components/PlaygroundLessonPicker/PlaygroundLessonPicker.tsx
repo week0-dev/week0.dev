@@ -1,5 +1,6 @@
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { LessonArticlePane } from "@learnrobotics/editor";
+import { iterLessons } from "@learnrobotics/metadata/tree";
 import { getLocale } from "~/paraglide/runtime";
 import { getContentIndex } from "~/lib/content";
 import type { IndexedNonQuizLesson } from "~/lib/content";
@@ -12,19 +13,15 @@ type LessonOption = {
 
 function flattenLessonOptions(locale: string): LessonOption[] {
   const out: LessonOption[] = [];
-  const index = getContentIndex(locale as never);
-  for (const unit of index.units) {
-    for (const chapter of unit.chapters) {
-      for (const lesson of chapter.lessons) {
-        if (lesson.kind === "quiz") continue;
-        const key = `${unit.slug}/${chapter.slug}/${lesson.slug}`;
-        out.push({
-          key,
-          label: `${unit.title} · ${chapter.title} · ${lesson.title}`,
-          lesson: lesson as IndexedNonQuizLesson,
-        });
-      }
-    }
+  for (const { unit, chapter, lesson } of iterLessons(
+    getContentIndex(locale as never),
+  )) {
+    if (lesson.kind === "quiz") continue;
+    out.push({
+      key: `${unit.slug}/${chapter.slug}/${lesson.slug}`,
+      label: `${unit.title} · ${chapter.title} · ${lesson.title}`,
+      lesson: lesson as IndexedNonQuizLesson,
+    });
   }
   return out;
 }

@@ -1,19 +1,13 @@
-export type LessonSizeEntry = {
-  slug: string;
-  bytes: number;
-  chunk: string;
-};
+import type {
+  LessonSizeManifest,
+  UnitSizeEntry,
+} from "@learnrobotics/metadata/sizes";
 
-export type UnitSizeEntry = {
-  slug: string;
-  total: number;
-  lessons: LessonSizeEntry[];
-};
-
-export type LessonSizeManifest = {
-  units: UnitSizeEntry[];
-  total: number;
-};
+export type {
+  LessonSizeEntry,
+  LessonSizeManifest,
+  UnitSizeEntry,
+} from "@learnrobotics/metadata/sizes";
 
 const EMPTY: LessonSizeManifest = { units: [], total: 0 };
 
@@ -23,7 +17,15 @@ export function loadSizeManifest(): Promise<LessonSizeManifest> {
   if (typeof fetch === "undefined") return Promise.resolve(EMPTY);
   if (!cached) {
     cached = fetch("/lesson-sizes.json", { credentials: "same-origin" })
-      .then((r) => (r.ok ? (r.json() as Promise<LessonSizeManifest>) : EMPTY))
+      .then((r) => {
+        if (r.ok) return r.json() as Promise<LessonSizeManifest>;
+        if (r.status === 404 && import.meta.env.DEV) {
+          console.warn(
+            "[size-manifest] /lesson-sizes.json 404 — expected in dev; the manifest is only emitted by the production build (web/vite-plugins/lesson-size-manifest.ts).",
+          );
+        }
+        return EMPTY;
+      })
       .catch(() => EMPTY);
   }
   return cached;

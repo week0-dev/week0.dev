@@ -46,6 +46,7 @@ import {
 } from "@learnrobotics/events";
 import { getRecording } from "~/server/recordings";
 import { loadQuizState, saveQuizAttempt } from "~/server/quizzes";
+import { loadPlacementPassedIds } from "~/server/placement";
 import { ensureUserBoundProject } from "~/server/projects";
 import { ProjectPersist } from "~/components/StarterPicker";
 import { AutosaveIndicator } from "@learnrobotics/ui";
@@ -54,7 +55,10 @@ import { ProjectFilesPanel } from "~/components/ProjectFilesPanel/ProjectFilesPa
 import { TopBar } from "~/components/TopBar/TopBar";
 import { AiOutlineClose } from "solid-icons/ai/AiOutlineClose";
 import { AiOutlineMenuUnfold } from "solid-icons/ai/AiOutlineMenuUnfold";
-import { findAdjacentLessons } from "@learnrobotics/content";
+import {
+  findAdjacentLessons,
+  findNextMatchingLesson,
+} from "@learnrobotics/content";
 import { findLesson, getContentIndex } from "~/lib/content";
 import { resolveStarter } from "~/lib/starters";
 import { startAggressivePrefetch } from "~/offline/prefetcher";
@@ -74,14 +78,24 @@ export const Route = createFileRoute(
 )({
   validateSearch: (search) => v.parse(SearchSchema, search),
   staleTime: Infinity,
+  head: ({ params }) => ({
+    links: [
+      {
+        rel: "alternate",
+        type: "text/markdown",
+        href: `/units/${params.unitSlug}/${params.chapterSlug}/${params.lessonSlug}.md`,
+      },
+    ],
+  }),
   // Loader only re-runs when explicitly invalidated (by markLessonStarted /
   // markLessonFinished), not on every client-side mount.
   shouldReload: false,
   loader: async () => {
     try {
-      const [started, finished] = await Promise.all([
+      const [started, finished, placement] = await Promise.all([
         loadLessonsStarted(),
         loadLessonsFinished(),
+        loadPlacementPassedIds(),
       ]);
       return {
         startedEntries: started.map((r) => ({
@@ -92,11 +106,13 @@ export const Route = createFileRoute(
           lessonId: r.lessonId,
           finishedAt: r.createdAt,
         })),
+        placementPassedIds: placement.lessonIds,
       };
     } catch {
       return {
         startedEntries: [] as { lessonId: string; startedAt: number }[],
         finishedEntries: [] as { lessonId: string; finishedAt: number }[],
+        placementPassedIds: [] as string[],
       };
     }
   },
@@ -113,8 +129,15 @@ function LessonPage() {
       loaderData()?.finishedEntries ?? [],
     ),
   );
+  const placementPassed = createMemo(
+    () => new Set(loaderData()?.placementPassedIds ?? []),
+  );
   const index = createMemo(() =>
-    applyStatuses(getContentIndex(getLocale()), progress()),
+    applyStatuses(
+      getContentIndex(getLocale()),
+      progress(),
+      placementPassed(),
+    ),
   );
   const hit = () =>
     findLesson(
@@ -140,20 +163,38 @@ function LessonPage() {
       params().chapterSlug,
       params().lessonSlug,
     );
-  const neighborLink = (n?: {
-    unitSlug: string;
-    chapterSlug: string;
-    lessonSlug: string;
-    title: string;
-  }) =>
+  const neighborLink = (n?: ReturnType<typeof neighbors>["prev"]) =>
     n
       ? {
           href: localizeHref(
-            `/units/${n.unitSlug}/${n.chapterSlug}/${n.lessonSlug}`,
+            `/units/${n.unit.slug}/${n.chapter.slug}/${n.lesson.slug}`,
           ),
-          title: n.title,
+          title: n.lesson.title,
+          essential: n.lesson.importance === "essential",
         }
       : undefined;
+  // Skip-to-next-essential: only compute when the immediate next exists
+  // and is itself non-essential — otherwise LessonNav has nothing to skip
+  // past. Returns undefined when there's no later essential lesson.
+  const skipLink = () => {
+    const next = neighbors().next;
+    if (!next || next.lesson.importance === "essential") return undefined;
+    const hit = findNextMatchingLesson(
+      index(),
+      params().unitSlug,
+      params().chapterSlug,
+      params().lessonSlug,
+      (l) => l.importance === "essential",
+    );
+    if (!hit) return undefined;
+    return {
+      href: localizeHref(
+        `/units/${hit.unit.slug}/${hit.chapter.slug}/${hit.lesson.slug}`,
+      ),
+      title: hit.lesson.title,
+      essential: true,
+    };
+  };
   createEffect(() => {
     if (isServer) return;
     const h = hit();
@@ -244,6 +285,7 @@ function LessonPage() {
                 markdownUrl={markdownUrl()}
                 prev={neighborLink(neighbors().prev)}
                 next={neighborLink(neighbors().next)}
+                skip={skipLink()}
                 recordingId={
                   (hit()!.lesson as { recording?: string }).recording
                 }
@@ -283,6 +325,7 @@ function LessonPage() {
                 markdownUrl={markdownUrl()}
                 prev={neighborLink(neighbors().prev)}
                 next={neighborLink(neighbors().next)}
+                skip={skipLink()}
                 onMaybeFinished={fireMarkFinished}
               />
             </ErrorBoundary>
@@ -314,6 +357,7 @@ function LessonPage() {
                 markdownUrl={markdownUrl()}
                 prev={neighborLink(neighbors().prev)}
                 next={neighborLink(neighbors().next)}
+                skip={skipLink()}
                 onMaybeFinished={fireMarkFinished}
               />
             </ErrorBoundary>
@@ -329,6 +373,7 @@ function LessonPage() {
                 lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
                 prev={neighborLink(neighbors().prev)}
                 next={neighborLink(neighbors().next)}
+                skip={skipLink()}
               />
             </CompletionContext.Provider>
           </main>
@@ -345,6 +390,7 @@ function LessonPage() {
               markdownUrl={markdownUrl()}
               prev={neighborLink(neighbors().prev)}
               next={neighborLink(neighbors().next)}
+              skip={skipLink()}
               onMaybeFinished={fireMarkFinished}
             />
           </main>
@@ -363,7 +409,9 @@ function LessonPage() {
   );
 }
 
-type NeighborLink = { href: string; title: string } | undefined;
+type NeighborLink =
+  | { href: string; title: string; essential: boolean }
+  | undefined;
 
 function CodeLessonView(props: {
   /** Which workbench variant to mount. `code` is the Java toolchain
@@ -375,6 +423,7 @@ function CodeLessonView(props: {
   markdownUrl: string | undefined;
   prev: NeighborLink;
   next: NeighborLink;
+  skip: NeighborLink;
   onMaybeFinished: () => void;
 }) {
   const { effectiveTheme, favoriteLight, favoriteDark } = useTheme();
@@ -432,7 +481,9 @@ function CodeLessonView(props: {
     <LessonArticlePane
       Body={lesson.Body}
       markdownUrl={props.markdownUrl}
-      footer={<LessonNav prev={props.prev} next={props.next} />}
+      footer={
+        <LessonNav prev={props.prev} next={props.next} skip={props.skip} />
+      }
     />
   );
 
@@ -641,6 +692,7 @@ function WireLessonView(props: {
   lessonSlug: string;
   prev: NeighborLink;
   next: NeighborLink;
+  skip: NeighborLink;
 }) {
   const lesson = props.lesson;
   const starterId = (lesson as { starter?: string }).starter;
@@ -662,7 +714,9 @@ function WireLessonView(props: {
   const articleSlot = () => (
     <LessonArticlePane
       Body={lesson.Body}
-      footer={<LessonNav prev={props.prev} next={props.next} />}
+      footer={
+        <LessonNav prev={props.prev} next={props.next} skip={props.skip} />
+      }
     />
   );
 
@@ -748,6 +802,7 @@ function QuizLessonView(props: {
   markdownUrl: string | undefined;
   prev: NeighborLink;
   next: NeighborLink;
+  skip: NeighborLink;
   onMaybeFinished: () => void;
 }) {
   const { effectiveTheme, favoriteLight, favoriteDark } = useTheme();
@@ -788,6 +843,7 @@ function QuizLessonView(props: {
         markdownUrl={props.markdownUrl}
         prev={props.prev}
         next={props.next}
+        skip={props.skip}
         monacoTheme={monacoThemeName}
         registerThemes={registerThemes}
         onSubmit={async (result) => {
@@ -838,6 +894,7 @@ function ReadingLessonView(props: {
   markdownUrl?: string;
   prev?: ReturnType<typeof neighborLinkHelper>;
   next?: ReturnType<typeof neighborLinkHelper>;
+  skip?: ReturnType<typeof neighborLinkHelper>;
   recordingId?: string;
 }) {
   const [recording, setRecording] = createSignal<{
@@ -863,6 +920,7 @@ function ReadingLessonView(props: {
       markdownUrl={props.markdownUrl}
       prev={props.prev}
       next={props.next}
+      skip={props.skip}
       recording={recording() ?? undefined}
     />
   );
@@ -876,11 +934,13 @@ function neighborLinkHelper(n?: {
   chapterSlug: string;
   lessonSlug: string;
   title: string;
+  essential: boolean;
 }) {
   return n
     ? {
         href: `/units/${n.unitSlug}/${n.chapterSlug}/${n.lessonSlug}`,
         title: n.title,
+        essential: n.essential,
       }
     : undefined;
 }
