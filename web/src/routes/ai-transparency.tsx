@@ -129,6 +129,310 @@ function AITransparency() {
 
             <ul class="space-y-5">
               <TransparencyLogEntry
+                date="2026-12-06"
+                title="Snippet bundles: mainClassBundle, variablesAndMath, descriptions."
+              >
+                Split <code>content/snippets/java.ts</code> into a{" "}
+                <code>java/</code> folder with one file per topic
+                (<code>main-class</code>, <code>variables-math</code>,{" "}
+                <code>printf</code>) and an <code>index.ts</code> that
+                exposes only bundles — <code>mainClassBundle</code>,{" "}
+                <code>variablesAndMath</code>, and{" "}
+                <code>PrintfSnippetBundle</code>. Added a{" "}
+                <code>description</code> field to{" "}
+                <code>SnippetDef</code> and rendered it on{" "}
+                <code>SnippetCard</code> between the header and the
+                code; search also scores against it. Filled out the{" "}
+                <code>mainClass</code> snippet with a real{" "}
+                <code>public static void main</code> skeleton and added
+                a <code>println</code> snippet. Cascaded the bundles
+                through every code lesson in unit 02 by the point each
+                concept is first taught: <code>mainClassBundle</code>{" "}
+                from the syntax lesson onward,{" "}
+                <code>variablesAndMath</code> from the variables lesson
+                onward, <code>PrintfSnippetBundle</code> from the new
+                printf lesson onward.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Playground landing redesign + completed-projects as openable content."
+              >
+                The playground picker is now a four-tile grid: "Start a Java
+                project" (drills into the existing starter picker), "Start a
+                WPILib project" (disabled, coming-soon badge), "Open existing
+                project" (your lesson and playground work in one list), and
+                "Reference completed projects" (opens a clone of an example
+                into your workspace). Added a new <code>CompletedProjectDef</code>{" "}
+                content type, a <code>content/completed-projects/*/project.ts</code>{" "}
+                authoring pattern mirroring starters, and extended{" "}
+                <code>ContentIndex</code> with a <code>completedProjects</code>{" "}
+                map so <code>@learnrobotics/metadata</code>-driven consumers can
+                enumerate them. Icons use the project's{" "}
+                <code>solid-icons</code> fork. No lesson prose was touched.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Snippets panel: fuzzy search + PrintfSnippetBundle wired through the course."
+              >
+                The lesson snippets pane now has a search box above the
+                list with subsequence-based fuzzy matching across title,
+                language, and body text (consecutive-run and
+                word-boundary bonuses, title weighted heaviest). Added a
+                batch of basic Java snippets to{" "}
+                <code>content/snippets/java.ts</code> — integer and
+                double/float variables, arithmetic, casting between them,
+                and <code>printf</code> / <code>String.format</code>{" "}
+                padding (right-align, left-align, zero-pad, fixed
+                decimal places). The printf six are grouped as{" "}
+                <code>PrintfSnippetBundle</code>. Added a new "Using
+                printf to print numbers" code lesson right before the
+                drivetrain speed calculator table, and attached{" "}
+                <code>PrintfSnippetBundle</code> to every code lesson
+                from that point onward (31 lessons across units 07–17).
+                Lesson bodies were not touched — only the existing{" "}
+                <code>meta.en.ts</code> files gained a{" "}
+                <code>snippets:</code> wiring prop.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Wire-lesson replay: capture and play back circuit edits + camera."
+              >
+                Extended the replay pipeline so wire lessons play back
+                end-to-end. Two new event types in{" "}
+                <code>@learnrobotics/events</code>:{" "}
+                <code>wire:set-circuit</code> carries a full serialized
+                circuit (snapshot-only, no delta ops — the student side
+                never re-runs auto-routing or auto-placement) and{" "}
+                <code>wire:set-view</code> carries an{" "}
+                <code>{"{ x, y, w, h }"}</code> world-space viewBox that
+                SVG letterboxes into any viewport, so the author's view
+                fits on any form factor. Schema version bumped to 2.{" "}
+                <code>ReplayEngine</code> gained an optional{" "}
+                <code>wireSink</code> that it binary-searches on every
+                seek (pure state lookup, O(log n)), identity-compared
+                so a 60Hz clock tick doesn't spam the sink.{" "}
+                <code>HardwareCanvas</code> gained{" "}
+                <code>externalCircuit</code> / <code>externalCamera</code>{" "}
+                controlled props (reconciled via Solid store) plus a{" "}
+                <code>readonly</code> gate that strips editor chrome and
+                disables pointer events. The <code>Wire</code> variant
+                accepts a <code>recording</code> prop that wires an
+                audio clock through the engine and feeds the sink's
+                output into the canvas's controlled props. Admin
+                recorder emits the events on every circuit edit (via
+                the existing <code>onChange</code> boundary that skips
+                auto-router output) and on every user-initiated
+                pan/zoom, debounced at 200ms so smooth pans don't flood
+                the stream. Student-side <code>WireLessonView</code>{" "}
+                fetches the recording's bundle and threads it into
+                Wire, matching how code and reading lessons do it. New
+                vitest suite covers forward seek, backward seek,
+                identity dedup, and the pre-first-event fallback.
+                Long-form rationale at{" "}
+                <code>docs/agent-output/wire-replay-events-plan.md</code>.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Admin record page: Wire-lesson mode added."
+              >
+                <code>/dev/record</code> now has a third mode button next
+                to Code / Reading: <em>Wire</em>. Picking a wire lesson
+                mounts the <code>Wire</code> variant inside a worker-less{" "}
+                <code>CodeRunnerProvider</code> so the author narrates
+                while the hardware canvas is on-screen. The capture surface
+                uses the same audio + article-click-highlight shape as
+                reading-mode capture — circuit edits are intentionally{" "}
+                <em>not</em> captured as replay events in v1 (would need
+                new wire-shaped event types); the canvas just shows the
+                starter's seeded state. Starter resolution reuses the
+                metadata-driven path:{" "}
+                <code>lesson.starter</code> if declared, otherwise a
+                synthetic blank-<code>hardware.json</code> seed so wire
+                lessons that share a project via <code>project:</code> still
+                get a sensible seed. Published metadata gains a{" "}
+                <code>kind: "wire"</code> branch alongside{" "}
+                <code>code</code> / <code>reading</code>.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Terms of Service + Privacy Policy acceptance gate on first GitHub sign-in."
+              >
+                New users signing in with GitHub now see a blocking modal
+                before they can use the site: "I accept the Terms of
+                Service and Privacy Policy" with Accept and Cancel
+                buttons. Backdrop and <kbd>Esc</kbd> dismissal are
+                disabled so the modal only exits through one of those
+                two actions. Clicking <em>Cancel and delete account</em>{" "}
+                calls a new <code>declineTermsOfService</code> server
+                function that first re-reads <code>user_config</code> to
+                guard against a racing acceptance (two tabs), then{" "}
+                <code>removeUser(user.id)</code>s the row (cascades
+                through every FK) and lets <code>requireUser</code>{" "}
+                create a fresh anonymous session on the next request.
+                Implementation: new nullable{" "}
+                <code>user_config.terms_accepted_at</code> column
+                (migration <code>0022</code>) plumbed through{" "}
+                <code>SessionSummary</code>; a{" "}
+                <code>&lt;TermsGate /&gt;</code> component at{" "}
+                <code>web/src/components/TermsGate/</code> mounted in{" "}
+                <code>__root.tsx</code> opens the modal via{" "}
+                <code>showModal</code> when the session is non-anonymous
+                and the column is NULL. Existing GitHub-linked users
+                were pre-accepted via migration <code>0023</code> so the
+                modal only surfaces for genuinely new sign-ups going
+                forward.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="GitHub OAuth: stopped storing real email addresses."
+              >
+                Updated the better-auth GitHub provider at{" "}
+                <code>packages/db/src/auth.ts</code> to omit the default{" "}
+                <code>user:email</code> scope (only{" "}
+                <code>read:user</code> is requested now) and added a{" "}
+                <code>mapProfileToUser</code> that replaces whatever email
+                GitHub returns with a synthetic{" "}
+                <code>github-&lt;id&gt;@noreply.learnrobotics.dev</code>{" "}
+                placeholder before better-auth persists the row. Added a
+                data migration at{" "}
+                <code>web/drizzle/0021_wipe_github_emails.sql</code> that
+                rewrites existing stored emails to the same synthetic form
+                so older rows don't retain real addresses. Better Auth
+                requires a unique non-null email at the schema level — a
+                constraint I'm not touching for this change — hence the
+                synthetic value instead of <code>NULL</code>. The admin
+                users list will now show the synthetic address for
+                GitHub-linked accounts; names and the GitHub numeric id on
+                the account row still identify a user. Author also
+                updated the Privacy Policy to drop references to GitHub
+                email collection; I transcribed the new text into{" "}
+                <code>content/privacy_policy/body.en.mdx</code> at author
+                direction.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Settings: Export everything — single-zip download of all user data, built server-side."
+              >
+                Added an <em>Export everything</em> section to{" "}
+                <code>/settings</code>, the counterpart to the delete-account
+                flow. The button is a plain{" "}
+                <code>&lt;a href="/api/export" download&gt;</code> that hits a
+                new route handler at{" "}
+                <code>web/src/routes/api/export.ts</code>; the handler
+                authenticates via the existing session cookie and composes a{" "}
+                <code>.zip</code> in-memory with{" "}
+                <code>fflate.zipSync</code>. Contents: one directory per
+                project (source files unpacked at their stored paths, plus a{" "}
+                <code>_meta.json</code>) and JSON dumps of settings, lesson
+                progress, quiz results, custom themes, placement history, and
+                a trimmed account snapshot. OAuth access/refresh tokens, Better
+                Auth session rows, and admin-only recordings are deliberately
+                omitted — the archive is user-facing data, not credentials.
+                New data helpers{" "}
+                <code>listProjectsWithFiles</code>,{" "}
+                <code>listAllQuizResults</code>, and{" "}
+                <code>readOwnExport</code> live in{" "}
+                <code>packages/db/src/data/</code>. The Delete-account modal's
+                prose now points at this real button and fixes "irreversable"
+                → "irreversible."
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Terms of Service page added, drafted with AI assistance."
+              >
+                Added <code>/terms-of-service</code> (source at{" "}
+                <code>content/terms_of_service/body.en.mdx</code>,
+                plain-markdown mirror at <code>/terms-of-service.md</code>),
+                following the same pattern as the Privacy Policy page. Covers
+                acceptance, age/GitHub, the "you own your code, limited license
+                to me for storage" grant, content-licensing pointers back to{" "}
+                <code>/about</code>, acceptable-use rules,
+                suspension/termination, no-warranty and limitation-of-liability
+                boilerplate, indemnification, third-party services, FIRST
+                trademark disclaimer, governing law, and change notification.
+                Author dictated the ownership/license framing; AI drafted the
+                legal-boilerplate sections around it. Footer updated to link
+                both the Terms of Service and the Privacy Policy.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Settings: Delete account, with a confirmation modal and hard cascading delete."
+              >
+                Added a <em>Delete account</em> section to{" "}
+                <code>/settings</code>. Clicking <em>Delete account</em> opens
+                a modal confirming the action and pointing users at the
+                playground's <em>Export</em> button if they want to keep their
+                code; confirming calls a new <code>deleteOwnAccount</code>{" "}
+                server function that invokes{" "}
+                <code>removeUser(session.user.id)</code>. The delete is a hard
+                cascade — every foreign key on <code>user.id</code> is{" "}
+                <code>onDelete: "cascade"</code>, so sessions, OAuth accounts,
+                user config, projects, quiz results, lesson started/finished
+                markers, custom themes, and placement rows all go with it. The
+                client then signs out and bounces to the home page.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Privacy Policy page added, drafted with AI assistance."
+              >
+                Drafted <code>/privacy-policy</code> (source at{" "}
+                <code>content/privacy_policy/body.en.mdx</code>, plain-markdown
+                mirror at <code>/privacy-policy.md</code>) to formalize what the
+                FAQ already said about anonymous accounts, GitHub sign-in, and
+                COPPA, and to add the surrounding sections a privacy policy
+                legally needs — cookies, third parties (Cloudflare hosting and
+                its server-side analytics; GitHub for sign-in), retention,
+                export/delete rights, GDPR/CCPA rights, data transfers,
+                security, and change notification. The{" "}
+                <em>what we collect</em> wording was dictated by the author;
+                the structural scaffolding and the legal-category boilerplate
+                were drafted by AI and reviewed. Footer updated to link the
+                page.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Admin record page: metadata-driven starter, broader lesson picker, replay auto-focus fix."
+              >
+                <code>/dev/record</code> dropped the manual Starter dropdown —
+                every code-style lesson now resolves its starter the same way
+                the real lesson route does (<code>lesson.starter</code>, else
+                the <code>Main.java</code> default seed). The lesson picker
+                lists all non-quiz lessons grouped by{" "}
+                <code>unit · chapter</code> via{" "}
+                <code>&lt;optgroup&gt;</code>, and <code>#&lt;lessonId&gt;</code>{" "}
+                in the URL preselects on mount + stays in sync via{" "}
+                <code>replaceState</code>. The published stage shows an{" "}
+                <em>Uploaded to R2</em> confirmation with a ready-to-paste{" "}
+                <code>recording: "&lt;id&gt;",</code> snippet for the lesson's{" "}
+                <code>meta.&lt;locale&gt;.ts</code> alongside a copy button
+                for the bare id. Along the way, fixed a bug where the Replay
+                tab in record → edit could appear blank because a persisted
+                layout had the tab but a different one active — the shell now
+                refocuses Replay when the caller passes{" "}
+                <code>autoFocusRecording</code>, not just on first insert.
+                Separately, added the missing{" "}
+                <code>runtime.conditional-host-import-0.wasm</code>{" "}
+                <code>?url</code> import to <code>web/src/lib/providers.ts</code>{" "}
+                so the ristretto runtime loads cleanly after jco started
+                emitting a fourth core module.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-05"
+                title="Top bar profile menu now uses the shared HoverCard (Tippy.js) primitive."
+              >
+                The <code>ProfileMenu</code> dropdown was a hand-rolled{" "}
+                <code>absolute top-full</code> panel with its own document-click
+                and <kbd>Esc</kbd> listeners. It now reuses the same{" "}
+                <code>HoverCard</code> primitive the other top-bar affordances
+                use — portaled to <code>document.body</code>, flip/shift
+                constrained, outside-click dismissal handled by tippy. To
+                support a menu (vs. a tooltip), <code>HoverCard</code> gained a{" "}
+                <code>trigger: "hover" | "click"</code> prop and the{" "}
+                <code>content</code> render-prop now receives a{" "}
+                <code>close</code> callback so menu items can dismiss the
+                popover.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
                 date="2026-12-05"
                 title="Admin record page: hash-shareable URLs, chapter-grouped lesson picker, copy-paste snippet on publish."
               >
@@ -149,22 +453,6 @@ function AITransparency() {
                 <code>recording: "&lt;id&gt;",</code> snippet for the lesson's{" "}
                 <code>meta.&lt;locale&gt;.ts</code> alongside a copy button
                 for the bare id.
-              </TransparencyLogEntry>
-              <TransparencyLogEntry
-                date="2026-12-05"
-                title="Top bar profile menu now uses the shared HoverCard (Tippy.js) primitive."
-              >
-                The <code>ProfileMenu</code> dropdown was a hand-rolled{" "}
-                <code>absolute top-full</code> panel with its own document-click
-                and <kbd>Esc</kbd> listeners. It now reuses the same{" "}
-                <code>HoverCard</code> primitive the other top-bar affordances
-                use — portaled to <code>document.body</code>, flip/shift
-                constrained, outside-click dismissal handled by tippy. To
-                support a menu (vs. a tooltip), <code>HoverCard</code> gained a{" "}
-                <code>trigger: "hover" | "click"</code> prop and the{" "}
-                <code>content</code> render-prop now receives a{" "}
-                <code>close</code> callback so menu items can dismiss the
-                popover.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
