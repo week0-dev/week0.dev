@@ -27,6 +27,12 @@ export interface GenericProps {
    */
   hoveredPins?: ReadonlySet<string>;
   /**
+   * Pin ids that already have a cable attached. Rendered without a
+   * pointer cursor and with `onPinClick` suppressed — the editor's
+   * one-cable-per-pin rule is enforced visually here.
+   */
+  boundPins?: ReadonlySet<string>;
+  /**
    * Pin id currently armed as the start of a wire draft. Renders big
    * with a ring so the user can see what they're drawing from.
    */
@@ -112,6 +118,7 @@ export function Generic(props: GenericProps) {
             flipV={props.flipV}
             hovered={props.hoveredPins?.has(pin.id) ?? false}
             focused={props.focusedPin === pin.id}
+            bound={props.boundPins?.has(pin.id) ?? false}
             onClick={props.onPinClick}
           />
         )}
@@ -202,6 +209,7 @@ function PinGlyph(props: {
   flipV?: boolean;
   hovered: boolean;
   focused?: boolean;
+  bound?: boolean;
   onClick?: (pinId: string) => void;
 }) {
   const [pointerOver, setPointerOver] = createSignal(false);
@@ -215,7 +223,8 @@ function PinGlyph(props: {
     );
   const side = () => effectivePinSide(props.pin.side, props.flipH, props.flipV);
   const label = () => labelPlacement(localPos(), side());
-  const big = () => pointerOver() || props.focused;
+  const clickable = () => !!props.onClick && !props.bound;
+  const big = () => (pointerOver() && clickable()) || props.focused;
   const radius = () =>
     big() ? PIN_RADIUS_BIG : props.hovered ? PIN_RADIUS_HOVERED : PIN_RADIUS;
   const stroke = () => (big() ? 2.5 : props.hovered ? 2 : 1);
@@ -228,11 +237,11 @@ function PinGlyph(props: {
         fill={colour()}
         stroke={PIN_STROKE}
         stroke-width={stroke()}
-        style={{ cursor: props.onClick ? "pointer" : undefined }}
+        style={{ cursor: clickable() ? "pointer" : undefined }}
         onPointerEnter={() => setPointerOver(true)}
         onPointerLeave={() => setPointerOver(false)}
         onPointerDown={
-          props.onClick
+          clickable()
             ? (e) => {
                 // Don't let the element's drag handler grab this
                 // pointerdown — a pin click must stay a click.
@@ -241,7 +250,7 @@ function PinGlyph(props: {
             : undefined
         }
         onClick={
-          props.onClick
+          clickable()
             ? (e) => {
                 e.stopPropagation();
                 props.onClick!(props.pin.id);
@@ -262,20 +271,70 @@ function PinGlyph(props: {
         />
       </Show>
       <Show when={props.pin.label}>
-        {(label_) => (
-          <text
-            x={label().x}
-            y={label().y}
-            text-anchor={label().anchor}
-            dominant-baseline={label().baseline}
-            fill={PIN_LABEL_FILL}
-            font-size={`${PIN_LABEL_FONT_SIZE}`}
-            font-family="sans-serif"
-            pointer-events="none"
-          >
-            {label_()}
-          </text>
-        )}
+        {(label_) => {
+          const bubble = () => {
+            const text = label_();
+            const textWidth = text.length * PIN_LABEL_FONT_SIZE * 0.6;
+            const textHeight = PIN_LABEL_FONT_SIZE;
+            const padX = 4;
+            const padY = 2;
+            const w = textWidth + padX * 2;
+            const h = textHeight + padY * 2;
+            const lp = label();
+            let x: number;
+            switch (lp.anchor) {
+              case "start":
+                x = lp.x - padX;
+                break;
+              case "end":
+                x = lp.x - textWidth - padX;
+                break;
+              case "middle":
+                x = lp.x - w / 2;
+                break;
+            }
+            let y: number;
+            switch (lp.baseline) {
+              case "middle":
+                y = lp.y - h / 2;
+                break;
+              case "hanging":
+                y = lp.y - padY;
+                break;
+              case "auto":
+                y = lp.y - textHeight - padY;
+                break;
+            }
+            return { x, y, w, h, textY: y + h / 2 };
+          };
+          return (
+            <>
+              <rect
+                x={bubble().x}
+                y={bubble().y}
+                width={bubble().w}
+                height={bubble().h}
+                rx={bubble().h / 2}
+                fill={DEVICE_BODY_FILL}
+                stroke={DEVICE_BODY_STROKE}
+                stroke-width={0.5}
+                pointer-events="none"
+              />
+              <text
+                x={label().x}
+                y={bubble().textY}
+                text-anchor={label().anchor}
+                dominant-baseline="central"
+                fill={PIN_LABEL_FILL}
+                font-size={`${PIN_LABEL_FONT_SIZE}`}
+                font-family="sans-serif"
+                pointer-events="none"
+              >
+                {label_()}
+              </text>
+            </>
+          );
+        }}
       </Show>
       <title>{`${props.pin.id} (${props.pin.kind})`}</title>
     </g>

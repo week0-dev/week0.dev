@@ -278,6 +278,8 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
   };
 
   const handlePinClick = (pin: PinId) => {
+    const el = circuit.elements[pin.element];
+    if ((el?.connections[pin.pin]?.length ?? 0) > 0) return;
     const draft = wireDraft();
     if (!draft) {
       setWireDraft({ from: pin });

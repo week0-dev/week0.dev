@@ -411,6 +411,14 @@ function DraggableElement(props: DraggableElementProps) {
   let startPointer: WorldPosition | null = null;
   let startElement: WorldPosition | null = null;
 
+  const boundPins = () => {
+    const set = new Set<string>();
+    for (const [pin, cables] of Object.entries(props.element.connections)) {
+      if (cables.length > 0) set.add(pin);
+    }
+    return set;
+  };
+
   const toWorld = (clientX: number, clientY: number): WorldPosition | null => {
     const svg = props.svgRef();
     if (!svg) return null;
@@ -494,6 +502,7 @@ function DraggableElement(props: DraggableElementProps) {
         flipH={props.element.flipH}
         flipV={props.element.flipV}
         hoveredPins={props.hoveredPins}
+        boundPins={boundPins()}
         focusedPin={props.focusedPin}
         onPinClick={props.onPinClick}
         configValues={props.element.config}

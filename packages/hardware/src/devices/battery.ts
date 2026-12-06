@@ -10,14 +10,14 @@ export const battery: DeviceConfiguration = {
     {
       id: "pos",
       label: "+",
-      position: { x: -30, y: -40 },
+      position: { x: -35, y: -40 },
       side: "top",
       kind: "power",
     },
     {
       id: "neg",
       label: "-",
-      position: { x: 30, y: -40 },
+      position: { x: 35, y: -40 },
       side: "top",
       kind: "ground",
     },

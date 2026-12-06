@@ -552,13 +552,13 @@ export interface AutoLayoutParams {
 
 export const DEFAULT_AUTO_LAYOUT_PARAMS: AutoLayoutParams = {
   iterations: 200,
-  springK: 0.012,
-  pairSpringBoost: 60,
+  springK: 0.001,
+  pairSpringBoost: 94,
   repelK: 500_000,
   similarityK: 0.25,
-  gravityK: 0.001,
+  gravityK: 0.0083,
   maxStep: 40,
-  cool: 0.985,
+  cool: 0.9,
 };
 
 const LAYOUT_MIN_GAP = 10;

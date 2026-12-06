@@ -7,30 +7,33 @@ import { CAN_H_COLOUR, CAN_L_COLOUR } from "../caricatures/palette.js";
  * channels (each a +/- pair) zig-zag down the left and right sides.
  */
 
-const WIDTH = 280;
-const HEIGHT = 540;
+const WIDTH = 420;
+const HEIGHT = 740;
 const HALF_WIDTH = WIDTH / 2;
 const HALF_HEIGHT = HEIGHT / 2;
+
+const HEADER_STEP_X = 70;
+const HEADER_BASE_X = -HEADER_STEP_X * 2.5;
 
 const headerPins: PinConfiguration[] = [
   {
     id: "in+",
     label: "V+ Input",
-    position: { x: -120, y: -HALF_HEIGHT },
+    position: { x: HEADER_BASE_X + HEADER_STEP_X * 0, y: -HALF_HEIGHT },
     side: "top",
     kind: "power",
   },
   {
     id: "in-",
     label: "V- Input",
-    position: { x: -70, y: -HALF_HEIGHT },
+    position: { x: HEADER_BASE_X + HEADER_STEP_X * 1, y: -HALF_HEIGHT },
     side: "top",
     kind: "ground",
   },
   {
     id: "can-h-in",
     label: "CAN H",
-    position: { x: -20, y: -HALF_HEIGHT },
+    position: { x: HEADER_BASE_X + HEADER_STEP_X * 2, y: -HALF_HEIGHT },
     side: "top",
     kind: "can",
     color: CAN_H_COLOUR,
@@ -38,7 +41,7 @@ const headerPins: PinConfiguration[] = [
   {
     id: "can-l-in",
     label: "CAN L",
-    position: { x: 20, y: -HALF_HEIGHT },
+    position: { x: HEADER_BASE_X + HEADER_STEP_X * 3, y: -HALF_HEIGHT },
     side: "top",
     kind: "can",
     color: CAN_L_COLOUR,
@@ -46,7 +49,7 @@ const headerPins: PinConfiguration[] = [
   {
     id: "can-h-out",
     label: "CAN H",
-    position: { x: 70, y: -HALF_HEIGHT },
+    position: { x: HEADER_BASE_X + HEADER_STEP_X * 4, y: -HALF_HEIGHT },
     side: "top",
     kind: "can",
     color: CAN_H_COLOUR,
@@ -54,16 +57,16 @@ const headerPins: PinConfiguration[] = [
   {
     id: "can-l-out",
     label: "CAN L",
-    position: { x: 110, y: -HALF_HEIGHT },
+    position: { x: HEADER_BASE_X + HEADER_STEP_X * 5, y: -HALF_HEIGHT },
     side: "top",
     kind: "can",
     color: CAN_L_COLOUR,
   },
 ];
 
-const OUTPUT_START_Y = -HALF_HEIGHT + 90;
-const CHANNEL_STEP_Y = 18;
-const PAIR_HALF = 6;
+const OUTPUT_START_Y = -HALF_HEIGHT + 100;
+const CHANNEL_STEP_Y = 26;
+const PAIR_HALF = 10;
 
 const outputPins: PinConfiguration[] = [];
 for (let channel = 0; channel < 24; channel++) {

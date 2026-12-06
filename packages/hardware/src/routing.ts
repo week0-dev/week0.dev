@@ -68,7 +68,7 @@ export interface RoutingParams {
 
 export const DEFAULT_ROUTING_PARAMS: RoutingParams = {
   shapeBufferDistance: 30,
-  idealNudgingDistance: 15,
+  idealNudgingDistance: 20,
   stubLength: 15,
   forceDirection: true,
 };
