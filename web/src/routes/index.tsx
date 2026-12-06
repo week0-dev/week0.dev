@@ -1,16 +1,26 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { createMemo, For, Show } from "solid-js";
 import { NoHydration } from "solid-js/web";
-import { iterLessons } from "@learnrobotics/metadata/tree";
+import { iterLessons, type LessonLocation } from "@learnrobotics/metadata/tree";
 import { useEnvironment } from "~/lib/environment-context";
 import * as v from "valibot";
 import { CourseRow } from "~/components/CourseRow/CourseRow";
-import { FIRST } from "@learnrobotics/ui";
+import {
+  FIRST,
+  showModal,
+  StartLearningModal,
+  type StartLearningColumn,
+} from "@learnrobotics/ui";
 import { Footer } from "~/components/Footer/Footer";
 import { Note } from "@learnrobotics/ui";
 import { StatusIcon, statusLabel, type StatusLabels } from "@learnrobotics/ui";
 import { TopBar } from "~/components/TopBar/TopBar";
 import type { LessonStatus } from "~/lib/content";
+import type {
+  IndexedChapter,
+  IndexedLesson,
+  IndexedUnit,
+} from "~/lib/content";
 import { getContentIndex } from "~/lib/content";
 import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
 import {
@@ -96,14 +106,139 @@ function Landing() {
       placementPassed(),
     ),
   );
-  const resumeAnchor = () => {
-    const locs = [...iterLessons(index())];
-    const resume = locs.find((loc) => loc.lesson.status !== "done") ?? locs[0];
-    return resume
-      ? localizeHref(
-          `/units/${resume.unit.slug}/${resume.chapter.slug}/${resume.lesson.slug}`,
-        )
-      : "#";
+  type Loc = LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson>;
+  const locHref = (loc: Loc) =>
+    localizeHref(
+      `/units/${loc.unit.slug}/${loc.chapter.slug}/${loc.lesson.slug}`,
+    );
+  const isComplete = (l: IndexedLesson) =>
+    l.status === "done" || l.status === "placement-passed";
+
+  const locs = createMemo<Loc[]>(() => [...iterLessons(index())]);
+  const firstLoc = () => locs()[0];
+  const firstIncomplete = () => locs().find((l) => !isComplete(l.lesson));
+  const firstIncompleteEssential = () =>
+    locs().find(
+      (l) => !isComplete(l.lesson) && l.lesson.importance === "essential",
+    );
+  const mostRecent = () => {
+    let best: Loc | undefined;
+    let bestAt = -Infinity;
+    for (const loc of locs()) {
+      const at = loc.lesson.startedAt;
+      if (at != null && at > bestAt) {
+        bestAt = at;
+        best = loc;
+      }
+    }
+    return best;
+  };
+  const continueRecent = () => {
+    const r = mostRecent();
+    return r && !isComplete(r.lesson) ? r : undefined;
+  };
+  const nextAfterRecent = () => {
+    const r = mostRecent();
+    if (!r) return undefined;
+    const list = locs();
+    const idx = list.findIndex((l) => l.lesson.id === r.lesson.id);
+    return idx >= 0 ? list[idx + 1] : undefined;
+  };
+
+  const startDirectHref = () => {
+    const first = firstLoc();
+    return first ? locHref(first) : "#";
+  };
+  const shouldPromptOnStart = () => {
+    const first = firstLoc();
+    return !!first && isComplete(first.lesson);
+  };
+  const buildColumns = (): StartLearningColumn[] => {
+    const first = firstLoc();
+    const incomplete = firstIncomplete();
+    const essential = firstIncompleteEssential();
+    const essentialDiffersFromIncomplete =
+      essential != null && essential.lesson.id !== incomplete?.lesson.id;
+    const recent = continueRecent();
+    const next = nextAfterRecent();
+    return [
+      {
+        heading: m.home_start_col_review(),
+        options: first
+          ? [
+              {
+                label: m.home_start_from_beginning(),
+                href: locHref(first),
+              },
+            ]
+          : [],
+      },
+      {
+        heading: m.home_start_col_fill_gaps(),
+        options: [
+          ...(incomplete
+            ? [
+                {
+                  label: m.home_start_first_incomplete({
+                    name: incomplete.lesson.title,
+                  }),
+                  href: locHref(incomplete),
+                },
+              ]
+            : []),
+          ...(essentialDiffersFromIncomplete && essential
+            ? [
+                {
+                  label: m.home_start_first_incomplete_essential({
+                    name: essential.lesson.title,
+                  }),
+                  href: locHref(essential),
+                },
+              ]
+            : []),
+        ],
+      },
+      {
+        heading: m.home_start_col_continue(),
+        options: [
+          ...(recent
+            ? [
+                {
+                  label: m.home_start_continue_recent({
+                    name: recent.lesson.title,
+                  }),
+                  href: locHref(recent),
+                },
+              ]
+            : []),
+          ...(next
+            ? [
+                {
+                  label: m.home_start_next_after_recent({
+                    name: next.lesson.title,
+                  }),
+                  href: locHref(next),
+                },
+              ]
+            : []),
+        ],
+      },
+    ];
+  };
+
+  const onStartClick = (e: MouseEvent) => {
+    if (!shouldPromptOnStart()) return;
+    e.preventDefault();
+    const columns = buildColumns();
+    showModal(
+      () => (
+        <StartLearningModal
+          title={m.home_start_modal_title()}
+          columns={columns}
+        />
+      ),
+      { size: "lg", anchor: "center" },
+    );
   };
 
   return (
@@ -177,7 +312,8 @@ function Landing() {
                 {m.home_cta_placement()}
               </a>
               <a
-                href={resumeAnchor()}
+                href={startDirectHref()}
+                onClick={onStartClick}
                 class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
               >
                 {m.home_cta_start()}
@@ -222,3 +358,4 @@ function Landing() {
     </>
   );
 }
+

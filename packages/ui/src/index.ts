@@ -44,6 +44,12 @@ export {
 export { TransparencyLogEntry } from "./TransparencyLogEntry/TransparencyLogEntry";
 export { useConfirm, type ConfirmOptions } from "./ConfirmDialog/ConfirmDialog";
 export {
+  StartLearningModal,
+  type StartLearningColumn,
+  type StartLearningModalProps,
+  type StartLearningOption,
+} from "./StartLearningModal/StartLearningModal";
+export {
   StatusIcon,
   statusLabel,
   defaultStatusLabels,
