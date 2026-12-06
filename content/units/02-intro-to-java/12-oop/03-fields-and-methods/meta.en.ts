@@ -1,0 +1,12 @@
+import { defineLesson } from "../../../../lib/define";
+
+export const meta = defineLesson({
+  id: "fields-and-methods",
+  title: "Fields and methods",
+  kind: "code",
+  estMinutes: 18,
+  difficulty: 3,
+  importance: "essential",
+  starter: "oop-skeleton",
+  showFileTree: true,
+});

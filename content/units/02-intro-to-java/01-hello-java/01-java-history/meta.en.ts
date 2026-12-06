@@ -7,4 +7,6 @@ export const meta = defineLesson({
   estMinutes: 10,
   difficulty: 1,
   importance: "niche",
+  conceptSummary:
+    "CPUs, instruction sets, and the write-once-run-anywhere problem Java was built to solve in the 1990s.",
 });

@@ -34,8 +34,15 @@ export const writeMarkdown = defineQuestion({
   kind: "code-markdown",
   prompt: (
     <>
-      Write a <code>simple markdown file</code> that explains your reasoning for
-      wanting to code.
+      <p>
+        This is a text entry question. Usually it'll require writing a bit of code
+        to do something.
+      </p>
+      <p>
+        For now, try writing a simple markdown file that explains your reasoning
+        for wanting to code. This is entirely for fun, any answer counts, and we never look
+        at them.
+      </p>
     </>
   ),
   test: (content) => {

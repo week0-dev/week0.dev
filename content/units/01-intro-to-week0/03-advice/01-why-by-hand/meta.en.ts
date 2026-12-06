@@ -7,4 +7,6 @@ export const meta = defineLesson({
     estMinutes: 6,
     difficulty: 1,
     importance: "niche",
+    conceptSummary:
+        "The case for hand-writing code in the age of AI: verification, systems thinking, understanding what you built, and the joy of connecting with other programmers over work that's really yours.",
 });
