@@ -1,4 +1,5 @@
 import { defineLesson } from "../../../../lib/define";
+import { mainClassBundle, variablesAndMath } from "../../../../snippets/java";
 
 export const meta = defineLesson({
   id: "constants",
@@ -8,4 +9,5 @@ export const meta = defineLesson({
   difficulty: 2,
   importance: "useful",
   starter: "variables-skeleton",
+  snippets: [...mainClassBundle, ...variablesAndMath],
 });

@@ -38,6 +38,7 @@ export type LessonId =
   | "intro-to-java/control-flow/if-statements"
   | "intro-to-java/control-flow/for-loops"
   | "intro-to-java/control-flow/while-loops"
+  | "intro-to-java/drivetrain-speed-pt2/using-printf"
   | "intro-to-java/drivetrain-speed-pt2/for-loops-expansion"
   | "intro-to-java/drive-to-point/while-true-loops"
   | "intro-to-java/drive-to-point/simulating-movement"
@@ -137,6 +138,7 @@ export const LESSON_IDS: readonly LessonId[] = [
   "intro-to-java/control-flow/if-statements",
   "intro-to-java/control-flow/for-loops",
   "intro-to-java/control-flow/while-loops",
+  "intro-to-java/drivetrain-speed-pt2/using-printf",
   "intro-to-java/drivetrain-speed-pt2/for-loops-expansion",
   "intro-to-java/drive-to-point/while-true-loops",
   "intro-to-java/drive-to-point/simulating-movement",

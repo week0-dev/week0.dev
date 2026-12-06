@@ -1,5 +1,5 @@
 import { defineLesson } from "../../../../lib/define";
-
+import { mainClassBundle, variablesAndMath, PrintfSnippetBundle } from "../../../../snippets/java";
 export const meta = defineLesson({
   id: "multiplayer-with-inheritance",
   title: "Make it multiplayer with inheritance",
@@ -8,4 +8,5 @@ export const meta = defineLesson({
   difficulty: 4,
   importance: "useful",
   showFileTree: true,
+  snippets: [...mainClassBundle, ...variablesAndMath, ...PrintfSnippetBundle],
 });

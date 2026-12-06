@@ -1,5 +1,5 @@
 import { defineLesson } from "../../../../lib/define";
-
+import { mainClassBundle, variablesAndMath, PrintfSnippetBundle } from "../../../../snippets/java";
 export const meta = defineLesson({
   id: "recording-a-match",
   title: "Recording a match",
@@ -9,4 +9,5 @@ export const meta = defineLesson({
   difficulty: 3,
   importance: "essential",
   showFileTree: true,
+  snippets: [...mainClassBundle, ...variablesAndMath, ...PrintfSnippetBundle],
 });

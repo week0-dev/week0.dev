@@ -1,5 +1,5 @@
 import { defineLesson } from "../../../../lib/define";
-
+import { mainClassBundle, variablesAndMath, PrintfSnippetBundle } from "../../../../snippets/java";
 export const meta = defineLesson({
   id: "fields-and-methods",
   title: "Fields and methods",
@@ -9,4 +9,5 @@ export const meta = defineLesson({
   importance: "essential",
   starter: "oop-skeleton",
   showFileTree: true,
+  snippets: [...mainClassBundle, ...variablesAndMath, ...PrintfSnippetBundle],
 });

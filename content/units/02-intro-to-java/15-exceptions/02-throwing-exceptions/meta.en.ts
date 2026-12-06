@@ -1,5 +1,5 @@
 import { defineLesson } from "../../../../lib/define";
-
+import { mainClassBundle, variablesAndMath, PrintfSnippetBundle } from "../../../../snippets/java";
 export const meta = defineLesson({
   id: "throwing-exceptions",
   title: "Throwing exceptions",
@@ -8,4 +8,5 @@ export const meta = defineLesson({
   difficulty: 2,
   importance: "essential",
   showFileTree: true,
+  snippets: [...mainClassBundle, ...variablesAndMath, ...PrintfSnippetBundle],
 });

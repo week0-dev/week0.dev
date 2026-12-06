@@ -1,4 +1,5 @@
 import { defineLesson } from "../../../../lib/define";
+import { mainClassBundle, variablesAndMath } from "../../../../snippets/java";
 
 export const meta = defineLesson({
   id: "if-statements",
@@ -7,4 +8,5 @@ export const meta = defineLesson({
   estMinutes: 12,
   difficulty: 2,
   importance: "essential",
+  snippets: [...mainClassBundle, ...variablesAndMath],
 });

@@ -1,4 +1,5 @@
 import { defineLesson } from "../../../../lib/define";
+import { mainClassBundle, variablesAndMath } from "../../../../snippets/java";
 
 export const meta = defineLesson({
     id: "basics-mini-project",
@@ -8,4 +9,5 @@ export const meta = defineLesson({
     difficulty: 3,
     importance: "essential",
     starter: "tip-calculator",
+  snippets: [...mainClassBundle, ...variablesAndMath],
 });

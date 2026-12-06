@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { Show, createSignal } from "solid-js";
 import Prism from "prismjs";
 import "prismjs/components/prism-java";
 import "prismjs/components/prism-markup";
@@ -8,6 +8,7 @@ import { AiOutlineCheck } from "solid-icons/ai/AiOutlineCheck";
 
 export type SnippetCardProps = {
   title: string;
+  description?: string;
   language: "java" | "markdown";
   body: readonly string[];
   tabSize: number;
@@ -83,6 +84,11 @@ export function SnippetCard(props: SnippetCardProps) {
           <span>{copied() ? "Copied" : "Copy"}</span>
         </button>
       </header>
+      <Show when={props.description}>
+        <p class="border-b border-background-offset px-3 py-2 text-xs text-foreground-muted">
+          {props.description}
+        </p>
+      </Show>
       <pre class="overflow-x-auto bg-background-offset px-3 py-2 text-xs leading-relaxed">
         <code
           class={`font-mono language-${props.language}`}
