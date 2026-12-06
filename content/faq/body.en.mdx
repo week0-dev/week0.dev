@@ -1,3 +1,6 @@
+import { LessonLink } from "@learnrobotics/content/components/LessonLink";
+import { Info } from "@learnrobotics/ui";
+
 # Questions
 
 ## I've never coded before. Where do I start?
@@ -10,27 +13,145 @@ Honestly it depends, this course is structured such that while you're already le
 Java, you start to learn some of the harder parts that arn't immediately necessary.
 When designing this my question wasn't "what's the bare minimum java" but instead
 "how do I best prepare students for writing robots". Even if you don't want to do the
-mini-projects,
+mini-projects, skimming the lessons will prepare you a little bit for the actual robot
+courses, and you can always come back.
 
 ## Why Java? Isn't Python easier? What about C++?
+
+See <LessonLink to="intro-to-week0/orientation/why-java" />.
+
 ## Can I learn without a robot?
+
+Yes! All code runs in your browser. At some point you'll want a robot to test your
+skills on. If you want to practice outside of meetings you can always do some lessons here,
+work on a real robot during meetings, then come back and do more lessons.
+
 ## Does this work on a school Chromebook?
+
+It should! Some of the later lessons require running a lot of code. Chromebooks might
+struggle to keep up with "real time". Even if they do struggle, the simulations are set
+up to account for that, and even if it looks a little slow, your code still runs correctly.
+
 ## Can't I just have ChatGPT write the robot code?
+
+Maybe. But when you're at a competition, and you don't have internet, you're going to want
+to remember how to change your code. Even if you go on to use AI coding tools, getting
+through a course by hand will help you use those tools more effectively.
+
+See <LessonLink to="intro-to-week0/advice/why-by-hand" /> for more.
+
 ## Command-based or TimedRobot: which should I learn?
-## I'm on an FTC team using Blocks or OnBot Java. Why should I learn WPILib?
+
+We start with TimedRobot. Commands are complicated and don't make a lot of sense until
+you learn a few concepts namely state machines. There will be a commands course.
+
 ## Will what I learn here still work with Systemcore?
+
+Yes! This course is explicitly designed for post 2027 systemcore changes.
+
 ## Do programmers need to learn electrical?
+
+For some teams yes, for some teams only a little bit. When an issue happens on the robot
+and you need to figure out if a wire is flipped the wrong way or your math is wrong, being
+able to understand both sides is very important. On large teams that already have people
+dedicated to electrical, you can usually get away without it.
+
 ## I'm a mentor, but I'm not a programmer. Can I still run our programming subteam with this?
+
+Yes! This course is designed to be self directed. If you're a mentor, go through it yourself!
+The more programmers we have in the world the better. If you don't want to learn, recommending
+the site and tracking student progress, talking with them about AI use rules, and being the
+adult in the room to make sure the silly variables names don't get too out of hand
+is still useful.
+
+Also take a look at the resources in FIRST resources such as "Zero to Robot" for other
+resources you can use.
+
 ## How long does it take to get a rookie programmer competition-ready?
+
+This is a hard question, because competition-ready can mean a lot of things. I would hope
+a few hours a week through this course could get a student to a working basic tank drive
+or mechanum drive robot within a few weeks, but always remember you're here to learn and that
+competitions are merely a side effect. If you have a student going through this course
+give them the time to learn fundamentals and understand that every competition, even
+ones you flounder at are learning opportunities.
+
 ## Our only programmer is graduating. How do we keep from losing everything?
+
+Make sure that all their code is tracked somewhere. We teach how to use Git and GitHub,
+but throwing the files into google drive works just as well. While they're here, use them
+to bounce questions off as you or your students go through resources like this and the
+official resources described in <LessonLink to="intro-to-week0/resources/FIRST-resources" />.
+
 ## How does Week0 compare to the WPILib docs, Zero to Robot, gm0, and other training resources?
+
+### WPILib docs
+
+The WPILib docs have everything, but that's precisely why they're difficult to read.
+We link regularly to specific pages and highly recommend reading through them, but
+when it comes to becoming a developer from the beginning, they jump really fast into
+the hard stuff. They're much more useful for people who have prior experience.
+
+### Zero to Robot
+
+[Zero to robot](https://www.chiefdelphi.com/t/from-0-to-robot-how-to-teach-programming-to-beginners/470542)
+is a great teaching overview for if you are a mentor and want to direct
+discussions to teach programming. At the same time it seems to require having a dedicated
+knowledgable mentor to run those lessons. I hope this course can be a good supplement for
+teams that have
+
+### gm0
+
+I love gm0, and learned so much the iste when I was a student. Unfortunately it's a little bit out
+of date and works much like WPILib as a documentation/overview instead of a course. If
+you're interested in FTC hardware it's still a great resource to look through, and all
+of the controls docs are pretty great<Info>I even wrote the Gravity Based Feedforward section!</Info>.
+
 ## I'm a mentor. Can I see my students' progress?
+
+As a mentor an effective way to use this could is to go through the lessons,
+what they learned and what they wrote as they worked through this site.
+Currently the only way to do that is by sitting down next to them with their
+account pulled up. I'm considering adding team management in the future.
+
 ## Can I use Week0 in a class or adapt it for my team's training?
+
+Yes!
+
 ## Is Week0 written by AI?
+
+All lessons are hand written. See [AI transparency](/ai-transparency).
+
 ## Is it safe for young students? What data do you collect?
-## Who moderates the Discord?
+
+If a user doesn't log in they are given an "anonymous account". If you are over 13
+I recommend making a GitHub account. That provides us with the following data:
+your email, your username, and all of our course progress.
+
 ## How much time does this take?
-## Does it cost anything? Do I need to buy a robot or a laptop?
+
+The goal of this course is not to be something you sit down and do in a day. Learn
+some concepts, use them, and come back. If you want, this course might take your full
+length of participation in FIRST to get to the very end, or maybe you decide the later
+lessons arn't relevant for your team and never even complete it. Thats the curriculum
+working as intended.
+
+## Does it cost anything? Do I need to buy a robot?
+
+The site is free! At some point having a real robot is important to test what you learned
+here in a environment with real hardware, but on an individual student level, you should
+be completely self sufficient with just your browser.
+
 ## Is Week0 official or run by FIRST?
+
+Nope! We are completely independent.
+
 ## What does "pre-alpha" mean
+
+It means that things might break. You should export your code every once in awhile if you
+really like it. If you see yourself programming long term, being able to read the code you
+wrote a long time ago is a lot of fun, so I highly recommend it.
+
 ## Why is the simulator in slow motion?
+
+If your computer is struggling to run the simulator at full speed, that's normal.

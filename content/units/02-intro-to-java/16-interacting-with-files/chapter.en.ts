@@ -4,5 +4,5 @@ export default defineChapter({
   id: "interacting-with-files",
   title: "Interacting with files",
   description:
-    "Miniproject: Track issues with your robot — record, save, and list issues using the file system.",
+    "Miniproject: Track issues with your robot - record, save, and list issues using the file system.",
 });
