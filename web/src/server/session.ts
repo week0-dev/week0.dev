@@ -5,6 +5,7 @@ import {
   summarizeSession,
   writeCodeSystemPrompt,
   writeFavoriteTheme,
+  writeHideTopbarInFullscreen,
   writeShowMarkdownCopy,
   writeSystemPrompt,
   writeTabSize,
@@ -92,6 +93,27 @@ export const setShowMarkdownCopy = createServerFn({ method: "POST" })
     );
     await writeShowMarkdownCopy(user.id, data.showMarkdownCopy);
     return { showMarkdownCopy: data.showMarkdownCopy };
+  });
+
+const SetHideTopbarInFullscreenSchema = v.object({
+  hideTopbarInFullscreen: v.nullable(v.boolean()),
+});
+
+export const setHideTopbarInFullscreen = createServerFn({ method: "POST" })
+  .validator((data: unknown) =>
+    v.parse(SetHideTopbarInFullscreenSchema, data),
+  )
+  .handler(async ({ data }) => {
+    const user = await requireUser();
+    log.info(
+      {
+        userId: user.id,
+        hideTopbarInFullscreen: data.hideTopbarInFullscreen,
+      },
+      "setHideTopbarInFullscreen: persisting fullscreen top-bar visibility",
+    );
+    await writeHideTopbarInFullscreen(user.id, data.hideTopbarInFullscreen);
+    return { hideTopbarInFullscreen: data.hideTopbarInFullscreen };
   });
 
 // Caps the stored override so a pasted megabyte of text can't balloon the

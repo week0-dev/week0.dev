@@ -94,6 +94,11 @@ export const userConfig = sqliteTable("user_config", {
   tabSize: integer("tab_size"),
   // Show the "Copy Markdown" button in lesson headers. NULL = default (true).
   showMarkdownCopy: integer("show_markdown_copy", { mode: "boolean" }),
+  // Hide the top bar when the page is in fullscreen (peek on hover).
+  // NULL = default (true).
+  hideTopbarInFullscreen: integer("hide_topbar_in_fullscreen", {
+    mode: "boolean",
+  }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });

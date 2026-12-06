@@ -1,0 +1,1 @@
+ALTER TABLE `user_config` ADD `hide_topbar_in_fullscreen` integer;

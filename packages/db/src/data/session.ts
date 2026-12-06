@@ -26,6 +26,7 @@ export type SessionSummary = {
   codeSystemPrompt: string | null;
   tabSize: number | null;
   showMarkdownCopy: boolean | null;
+  hideTopbarInFullscreen: boolean | null;
   favoriteLightTheme: string | null;
   favoriteDarkTheme: string | null;
 } | null;
@@ -104,6 +105,7 @@ export async function summarizeSession(
       codeSystemPrompt: userConfig.codeSystemPrompt,
       tabSize: userConfig.tabSize,
       showMarkdownCopy: userConfig.showMarkdownCopy,
+      hideTopbarInFullscreen: userConfig.hideTopbarInFullscreen,
       favoriteLightTheme: userConfig.favoriteLightTheme,
       favoriteDarkTheme: userConfig.favoriteDarkTheme,
       adminAccountId: account.id,
@@ -133,6 +135,10 @@ export async function summarizeSession(
       : null;
   const showMarkdownCopy =
     typeof row?.showMarkdownCopy === "boolean" ? row.showMarkdownCopy : null;
+  const hideTopbarInFullscreen =
+    typeof row?.hideTopbarInFullscreen === "boolean"
+      ? row.hideTopbarInFullscreen
+      : null;
   const favoriteLightTheme =
     typeof row?.favoriteLightTheme === "string" ? row.favoriteLightTheme : null;
   const favoriteDarkTheme =
@@ -149,6 +155,7 @@ export async function summarizeSession(
     codeSystemPrompt,
     tabSize,
     showMarkdownCopy,
+    hideTopbarInFullscreen,
     favoriteLightTheme,
     favoriteDarkTheme,
   };
@@ -250,6 +257,26 @@ export async function writeShowMarkdownCopy(
     .onConflictDoUpdate({
       target: userConfig.userId,
       set: { showMarkdownCopy, updatedAt: now },
+    });
+}
+
+export async function writeHideTopbarInFullscreen(
+  userId: string,
+  hideTopbarInFullscreen: boolean | null,
+) {
+  const db = getDb();
+  const now = new Date();
+  await db
+    .insert(userConfig)
+    .values({
+      userId,
+      hideTopbarInFullscreen,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: userConfig.userId,
+      set: { hideTopbarInFullscreen, updatedAt: now },
     });
 }
 

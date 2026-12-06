@@ -25,7 +25,7 @@ export function HoverCard(props: HoverCardProps) {
 
     const contentEl = document.createElement("div");
     contentEl.className =
-      "rounded border border-background-offset bg-background px-3 py-2 text-left text-xs leading-snug text-foreground shadow-lg max-w-xs";
+      "rounded border border-background-offset/20 bg-background px-3 py-2 text-left text-xs leading-snug text-foreground shadow-lg max-w-xs";
     const dispose = solidRender(() => props.content(), contentEl);
 
     const instance = tippy(target, {
@@ -37,6 +37,19 @@ export function HoverCard(props: HoverCardProps) {
       trigger: "mouseenter focus",
       arrow: false,
       hideOnClick: false,
+      onCreate(i) {
+        const box = i.popper.querySelector(
+          ".tippy-box",
+        ) as HTMLElement | null;
+        if (box) {
+          box.style.background = "transparent";
+          box.style.borderRadius = "0";
+        }
+        const content = i.popper.querySelector(
+          ".tippy-content",
+        ) as HTMLElement | null;
+        if (content) content.style.padding = "0";
+      },
       popperOptions: {
         modifiers: [
           { name: "flip", options: { padding: 8 } },
