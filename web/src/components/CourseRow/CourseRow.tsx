@@ -69,11 +69,12 @@ export function CourseRow(props: { course: IndexedUnit }) {
 
   const progress = () => {
     const lessons = props.course.chapters.flatMap((c) => c.lessons);
-    const done = lessons.filter(
-      (l) => l.status === "done" || l.status === "placement-passed",
-    ).length;
+    const done = lessons.filter((l) => l.status === "done").length;
     const started = lessons.filter((l) => l.status === "in-progress").length;
-    return { done, started, total: lessons.length };
+    const placedOut = lessons.filter(
+      (l) => l.status === "placement-passed",
+    ).length;
+    return { done, started, placedOut, total: lessons.length };
   };
 
   return (
@@ -96,6 +97,7 @@ export function CourseRow(props: { course: IndexedUnit }) {
             <CourseProgress
               done={progress().done}
               started={progress().started}
+              placedOut={progress().placedOut}
               total={progress().total}
             />
             <OfflineBadge
@@ -168,21 +170,30 @@ function OfflineBadge(props: {
 function CourseProgress(props: {
   done: number;
   started: number;
+  placedOut: number;
   total: number;
 }) {
   const donePct = () =>
     props.total === 0 ? 0 : (props.done / props.total) * 100;
   const startedPct = () =>
     props.total === 0 ? 0 : (props.started / props.total) * 100;
+  const placedOutPct = () =>
+    props.total === 0 ? 0 : (props.placedOut / props.total) * 100;
+  const completed = () =>
+    props.total > 0 && props.done + props.placedOut === props.total;
   return (
     <div class="flex w-full items-center gap-3 md:ml-auto md:w-1/2">
       <div
         class="flex h-2 flex-1 overflow-hidden rounded-full bg-background-offset"
         role="progressbar"
-        aria-valuenow={props.done}
+        aria-valuenow={props.done + props.placedOut}
         aria-valuemin="0"
         aria-valuemax={props.total}
       >
+        <div
+          class="h-full bg-diagnostic-info transition-all"
+          style={{ width: `${placedOutPct()}%` }}
+        />
         <div
           class="h-full bg-diagnostic-success transition-all"
           style={{ width: `${donePct()}%` }}
@@ -195,13 +206,12 @@ function CourseProgress(props: {
       <span
         class="w-14 shrink-0 whitespace-nowrap text-right font-mono text-sm tabular-nums text-foreground-muted"
         classList={{
-          "text-diagnostic-success":
-            props.total > 0 && props.done === props.total,
+          "text-diagnostic-success": completed(),
         }}
       >
         <Show
-          when={props.total > 0 && props.done === props.total}
-          fallback={<>{props.done} / {props.total}</>}
+          when={completed()}
+          fallback={<>{props.done + props.placedOut} / {props.total}</>}
         >
           Completed!
         </Show>
