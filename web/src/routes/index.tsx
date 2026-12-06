@@ -149,6 +149,9 @@ function Landing() {
     const first = firstLoc();
     return first ? locHref(first) : "#";
   };
+  const hasProgress = () =>
+    (loaderData().startedEntries?.length ?? 0) > 0 ||
+    (loaderData().finishedEntries?.length ?? 0) > 0;
   const shouldPromptOnStart = () => {
     const first = firstLoc();
     return !!first && isComplete(first.lesson);
@@ -316,7 +319,7 @@ function Landing() {
                 onClick={onStartClick}
                 class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
               >
-                {m.home_cta_start()}
+                {hasProgress() ? m.home_cta_continue() : m.home_cta_start()}
               </a>
             </div>
           </section>

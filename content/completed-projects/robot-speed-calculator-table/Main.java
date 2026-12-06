@@ -4,7 +4,7 @@ class Main {
     System.out.println("| Ratio | Diameter | Speed (rpm) | Speed (in/s) |");
     System.out.println("-------------------------------------------------");
 
-    for (int gear_ratio_input = 0; gear_ratio_input < 8; gear_ratio_input++) {
+    for (int gear_ratio_input = 1; gear_ratio_input < 8; gear_ratio_input++) {
       double motor_rpm = 5000;
       double gear_ratio = gear_ratio_input / 1;
       double diameter_in = 3.0;
@@ -16,7 +16,7 @@ class Main {
       double wheel_inch_per_second = wheel_inch_per_min / 60;
 
       System.out.printf(
-          "| %3d%n:1 | %6d%nin | %8d%ninrpm | %8d%ninin/s |",
+          "| %3d:1 | %5.0f in | %7.0f rpm | %7.0f in/s | \n",
           gear_ratio_input, diameter_in, motor_rpm_after_gear_ratio, wheel_inch_per_second);
     }
 

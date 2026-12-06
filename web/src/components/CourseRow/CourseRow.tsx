@@ -150,7 +150,8 @@ function OfflineBadge(props: {
       <span
         class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider"
         classList={{
-          "border-diagnostic-success text-diagnostic-success": props.state === "all",
+          "border-diagnostic-success text-diagnostic-success":
+            props.state === "all",
           "border-foreground-muted text-foreground-muted":
             props.state === "partial",
         }}
@@ -182,7 +183,7 @@ function CourseProgress(props: {
   const completed = () =>
     props.total > 0 && props.done + props.placedOut === props.total;
   return (
-    <div class="flex w-full items-center gap-3 md:ml-auto md:w-1/2">
+    <div class="flex w-full align-middle items-center gap-3 md:ml-auto md:w-1/2">
       <div
         class="flex h-2 flex-1 overflow-hidden rounded-full bg-background-offset"
         role="progressbar"
@@ -211,9 +212,13 @@ function CourseProgress(props: {
       >
         <Show
           when={completed()}
-          fallback={<>{props.done + props.placedOut} / {props.total}</>}
+          fallback={
+            <>
+              {props.done + props.placedOut} / {props.total}
+            </>
+          }
         >
-          Completed!
+          Done!
         </Show>
       </span>
     </div>
