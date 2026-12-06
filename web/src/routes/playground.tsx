@@ -12,13 +12,15 @@ import {
 import { registerAllThemes, resolvePaletteId } from "@learnrobotics/themes";
 import { useTabSize, useTheme } from "@learnrobotics/db";
 import { m } from "~/paraglide/messages";
-import { resolveStarter } from "~/lib/starters";
+import { resolvePlaygroundSource } from "~/lib/starters";
 import { PlaygroundLessonPicker } from "~/components/PlaygroundLessonPicker";
 import {
   StarterPicker,
   ProjectPersist,
   DRAFT_STORAGE_PREFIX,
 } from "~/components/StarterPicker";
+import { PlaygroundLanding } from "~/components/PlaygroundLanding";
+import { CompletedProjectsPicker } from "~/components/CompletedProjectsPicker";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
 import { getUserProject } from "~/server/projects";
 import { AutosaveIndicator } from "@learnrobotics/ui";
@@ -26,9 +28,12 @@ import { ProjectFilesPanel } from "~/components/ProjectFilesPanel";
 import { EditorActionsMenu } from "~/components/EditorActionsMenu";
 import { zipSync } from "fflate";
 
+const PickSchema = v.picklist(["java", "open", "completed"]);
+
 const SearchSchema = v.object({
   s: v.optional(v.string()),
   project: v.optional(v.string()),
+  pick: v.optional(PickSchema),
 });
 
 export const Route = createFileRoute("/playground")({
@@ -66,18 +71,38 @@ function Playground() {
     });
   const tabSize = useTabSize();
 
+  const pickScreen = () => {
+    const p = search().pick;
+    if (p === "java") return <StarterPicker view="starters" />;
+    if (p === "open") return <StarterPicker view="projects" />;
+    if (p === "completed") return <CompletedProjectsPicker />;
+    return (
+      <PlaygroundLanding
+        onStartJava={() =>
+          navigate({ to: "/playground", search: { pick: "java" } })
+        }
+        onOpenExisting={() =>
+          navigate({ to: "/playground", search: { pick: "open" } })
+        }
+        onReferenceCompleted={() =>
+          navigate({ to: "/playground", search: { pick: "completed" } })
+        }
+      />
+    );
+  };
+
   return (
     <>
       <TopBar />
       <main class="h-[calc(100vh-56px)] min-h-0">
-        <Show when={search().s} fallback={<StarterPicker />}>
+        <Show when={search().s} fallback={pickScreen()}>
           {(starterId) => {
-            const resolved = resolveStarter(starterId());
+            const resolved = resolvePlaygroundSource(starterId());
             if (!resolved) {
               return (
                 <div class="mx-auto max-w-2xl px-6 py-16 text-center">
                   <p class="text-sm text-foreground-muted">
-                    Starter "{starterId()}" not found.
+                    Project "{starterId()}" not found.
                   </p>
                   <button
                     type="button"
@@ -153,7 +178,7 @@ function Playground() {
 }
 
 function PlaygroundShell(props: {
-  resolved: ReturnType<typeof resolveStarter> & {};
+  resolved: ReturnType<typeof resolvePlaygroundSource> & {};
   initialProjectId: string | null;
   initialSeed: SeededStarter;
   monacoThemeName: () => string;
@@ -223,7 +248,7 @@ function PlaygroundShell(props: {
                 }
                 class="text-xs text-foreground-muted hover:text-foreground"
               >
-                ← All starters
+                ← Playground
               </button>
               <span class="truncate text-sm font-semibold tracking-tight">
                 {props.resolved.title}

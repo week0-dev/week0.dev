@@ -8,6 +8,7 @@ import {
 } from "@learnrobotics/metadata/tree";
 import type {
   ChapterDef,
+  CompletedProjectDef,
   LessonDef,
   QuizLessonDef,
   QuizQuestion,
@@ -56,9 +57,15 @@ export type IndexedStarter = StarterDef & {
   contents: Record<string, string>;
 };
 
+export type IndexedCompletedProject = CompletedProjectDef & {
+  /** path (basename) → raw file content, loaded via ?raw at build time. */
+  contents: Record<string, string>;
+};
+
 export type ContentIndex = {
   units: IndexedUnit[];
   starters: Record<string, IndexedStarter>;
+  completedProjects: Record<string, IndexedCompletedProject>;
 };
 
 // All globs below are symmetric: sidecar `.<locale>.ts` files for metadata
@@ -99,6 +106,15 @@ const starterModules = import.meta.glob<StarterDef>(
 );
 const starterFiles = import.meta.glob<string>(
   "../starters/*/*.{java,md,json,txt}",
+  { eager: true, query: "?raw", import: "default" },
+);
+
+const completedProjectModules = import.meta.glob<CompletedProjectDef>(
+  "../completed-projects/*/project.ts",
+  { eager: true, import: "default" },
+);
+const completedProjectFiles = import.meta.glob<string>(
+  "../completed-projects/*/*.{java,md,json,txt}",
   { eager: true, query: "?raw", import: "default" },
 );
 
@@ -294,13 +310,32 @@ function buildIndex(
     };
   }
 
+  const completedProjects: Record<string, IndexedCompletedProject> = {};
+  const completedContentsByDir = new Map<string, Record<string, string>>();
+  for (const [path, content] of Object.entries(completedProjectFiles)) {
+    const m = path.match(/\/completed-projects\/([^/]+)\/([^/]+)$/);
+    if (!m) continue;
+    const [, dirName, fileName] = m;
+    const map = completedContentsByDir.get(dirName!) ?? {};
+    map[fileName!] = content;
+    completedContentsByDir.set(dirName!, map);
+  }
+  for (const [path, def] of Object.entries(completedProjectModules)) {
+    const m = path.match(/\/completed-projects\/([^/]+)\/project\.ts$/);
+    const dirName = m?.[1] ?? def.id;
+    completedProjects[def.id] = {
+      ...def,
+      contents: completedContentsByDir.get(dirName) ?? {},
+    };
+  }
+
   const units = [...unitsByDir.values()].sort((a, b) => a.order - b.order);
   for (const u of units) {
     u.chapters.sort((a, b) => a.order - b.order);
     for (const c of u.chapters) c.lessons.sort((a, b) => a.order - b.order);
   }
 
-  return { units, starters };
+  return { units, starters, completedProjects };
 }
 
 export function createContentRegistry(opts: { baseLocale: string }) {

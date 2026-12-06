@@ -1,0 +1,42 @@
+plugins {
+    id 'com.diffplug.spotless' version '7.0.2' apply false
+}
+
+subprojects {
+    apply plugin: 'application'
+    apply plugin: 'com.diffplug.spotless'
+
+    repositories {
+        mavenCentral()
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+
+    sourceSets {
+        main {
+            java {
+                srcDirs = [projectDir]
+                excludes = ['build/**', '.gradle/**']
+            }
+            resources.srcDirs = []
+        }
+    }
+
+    application {
+        mainClass = 'Main'
+    }
+
+    spotless {
+        java {
+            target fileTree(projectDir) {
+                include '**/*.java'
+                exclude 'build/**', '.gradle/**', 'bin/**'
+            }
+            googleJavaFormat('1.22.0')
+        }
+    }
+}

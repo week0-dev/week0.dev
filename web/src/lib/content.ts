@@ -11,6 +11,7 @@ export type {
   IndexedChapter,
   IndexedUnit,
   IndexedStarter,
+  IndexedCompletedProject,
   ContentIndex,
 } from "@learnrobotics/content";
 export { findLesson } from "@learnrobotics/content";

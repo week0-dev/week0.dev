@@ -64,6 +64,7 @@ export type SnippetLanguage = "java" | "markdown";
 
 export type SnippetDef = {
   title: string;
+  description?: string;
   language?: SnippetLanguage;
   body: readonly string[];
 };
@@ -130,6 +131,15 @@ export type UnitDef = {
 export type StarterDef = {
   id: string;
   title: string;
+  language: string;
+  activeFile: string;
+  files: readonly string[];
+};
+
+export type CompletedProjectDef = {
+  id: string;
+  title: string;
+  blurb: string;
   language: string;
   activeFile: string;
   files: readonly string[];

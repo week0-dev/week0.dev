@@ -1,0 +1,5 @@
+rootProject.name = 'completed-projects'
+
+include 'robot-speed-calculator'
+include 'robot-speed-calculator-table'
+include 'scouting-app'
