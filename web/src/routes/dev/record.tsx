@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import {
+  createEffect,
   createSignal,
   For,
   Match,
+  onCleanup,
+  onMount,
   Show,
   Switch,
-  onCleanup,
   type Component,
   type JSX,
 } from "solid-js";
@@ -57,7 +59,7 @@ type Stage =
       events: ReplayEvent[];
       audioBlob: Blob | null;
     }
-  | { kind: "published"; id: string };
+  | { kind: "published"; id: string; session: RecorderSession };
 
 type RecorderSession =
   | {
@@ -136,7 +138,9 @@ function RecordPage() {
                     initialEvents={s.events}
                     audioBlob={s.audioBlob}
                     session={s.session}
-                    onPublished={(id) => setStage({ kind: "published", id })}
+                    onPublished={(id) =>
+                      setStage({ kind: "published", id, session: s.session })
+                    }
                     onBack={() => setStage({ kind: "setup" })}
                   />
                 );
@@ -145,7 +149,7 @@ function RecordPage() {
             <Match when={stage().kind === "published"}>
               {(_) => {
                 const s = stage() as Extract<Stage, { kind: "published" }>;
-                return <PublishedStage id={s.id} />;
+                return <PublishedStage id={s.id} session={s.session} />;
               }}
             </Match>
           </Switch>
@@ -157,41 +161,45 @@ function RecordPage() {
 
 /* ------------------------------ Stage 1 ------------------------------ */
 
-type LessonEntry =
-  | {
-      kind: "code";
-      lessonId: string;
-      lessonTitle: string;
-      starterId: string;
-      Body?: Component;
-    }
-  | {
-      kind: "reading";
-      lessonId: string;
-      lessonTitle: string;
-      Body: Component;
-    };
+type LessonEntry = {
+  kind: "code" | "reading";
+  lessonId: string;
+  lessonTitle: string;
+  unitTitle: string;
+  chapterTitle: string;
+  /** Group key for `<optgroup>` so the picker clusters by chapter without
+   * nesting (HTML doesn't allow nested optgroups). */
+  groupLabel: string;
+  /** Code-mode only: auto-selected when present. Absent for code/sim/wire/
+   * simulate lessons whose meta omits `starter` (they share a project via
+   * `project:`) — the author picks a starter manually. */
+  starterId?: string;
+  Body: Component;
+};
 
 function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
   const index = getContentIndex(getLocale());
   const lessons = (): LessonEntry[] => {
     const out: LessonEntry[] = [];
-    for (const { lesson } of iterLessons(index)) {
-      if (lesson.kind === "code" || lesson.kind === "sim") {
-        if (!lesson.starter) continue;
+    for (const { unit, chapter, lesson } of iterLessons(index)) {
+      // Quizzes aren't recordable — the student-facing UI is interactive,
+      // not a timeline the author narrates.
+      if (lesson.kind === "quiz") continue;
+      const base = {
+        lessonId: lesson.id,
+        lessonTitle: lesson.title,
+        unitTitle: unit.title,
+        chapterTitle: chapter.title,
+        groupLabel: `${unit.title} · ${chapter.title}`,
+        Body: lesson.Body,
+      };
+      if (lesson.kind === "reading") {
+        out.push({ ...base, kind: "reading" });
+      } else {
         out.push({
+          ...base,
           kind: "code",
-          lessonId: lesson.id,
-          lessonTitle: lesson.title,
-          starterId: lesson.starter,
-          Body: "Body" in lesson ? lesson.Body : undefined,
-        });
-      } else if (lesson.kind === "reading" && "Body" in lesson) {
-        out.push({
-          kind: "reading",
-          lessonId: lesson.id,
-          lessonTitle: lesson.title,
-          Body: lesson.Body,
+          starterId: "starter" in lesson ? lesson.starter : undefined,
         });
       }
     }
@@ -208,15 +216,53 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
   const chosenLesson = (): LessonEntry | undefined =>
     lessons().find((l) => l.lessonId === lessonChoice());
 
-  const codeLessonList = () =>
-    lessons().filter(
-      (l): l is Extract<LessonEntry, { kind: "code" }> => l.kind === "code",
-    );
-  const readingLessonList = () =>
-    lessons().filter(
-      (l): l is Extract<LessonEntry, { kind: "reading" }> =>
-        l.kind === "reading",
-    );
+  const codeLessonList = () => lessons().filter((l) => l.kind === "code");
+  const readingLessonList = () => lessons().filter((l) => l.kind === "reading");
+
+  // Group a lesson list into chapter buckets for <optgroup>. Preserves the
+  // iteration order from `iterLessons`, which already sorts unit → chapter →
+  // lesson.
+  const grouped = (list: LessonEntry[]) => {
+    const groups: { label: string; lessons: LessonEntry[] }[] = [];
+    for (const l of list) {
+      const last = groups[groups.length - 1];
+      if (last && last.label === l.groupLabel) last.lessons.push(l);
+      else groups.push({ label: l.groupLabel, lessons: [l] });
+    }
+    return groups;
+  };
+
+  // Hash routing: `/dev/record#<lessonId>` preselects a lesson, flips the
+  // mode to match its kind, and (for code) pins the starter. Keeps the
+  // hash in sync as the author tweaks the picker so the URL in the bar
+  // is always a shareable link to the current selection.
+  //
+  // Read synchronously during component init (not in onMount) so the
+  // sync-back effect below starts from the correct state and doesn't
+  // clobber the hash on first paint.
+  if (typeof window !== "undefined") {
+    const initialHash = window.location.hash.slice(1);
+    if (initialHash) {
+      const match = lessons().find((l) => l.lessonId === initialHash);
+      if (match) {
+        setMode(match.kind);
+        setLessonChoice(match.lessonId);
+        if (match.kind === "code" && match.starterId) {
+          setStarterId(match.starterId);
+        }
+      }
+    }
+  }
+
+  createEffect(() => {
+    if (typeof window === "undefined") return;
+    const id = lessonChoice();
+    const current = window.location.hash.slice(1);
+    if (current === id) return;
+    const url =
+      window.location.pathname + window.location.search + (id ? `#${id}` : "");
+    history.replaceState(null, "", url);
+  });
 
   const canContinue = () => {
     if (mode() === "reading") {
@@ -250,6 +296,18 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
     });
   };
 
+  const renderGroupedOptions = (list: LessonEntry[]) => (
+    <For each={grouped(list)}>
+      {(group) => (
+        <optgroup label={group.label}>
+          <For each={group.lessons}>
+            {(l) => <option value={l.lessonId}>{l.lessonTitle}</option>}
+          </For>
+        </optgroup>
+      )}
+    </For>
+  );
+
   return (
     <div class="mx-auto max-w-2xl px-6 py-10">
       <h1 class="text-xl font-semibold tracking-tight">Record a lesson</h1>
@@ -267,7 +325,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
             }}
             classList={{
               "rounded border px-3 py-1.5": true,
-              "border-primary bg-primary/10 font-medium": mode() === "code",
+              "border-primary bg-interactive-active font-medium": mode() === "code",
               "border-background-offset hover:bg-background-offset":
                 mode() !== "code",
             }}
@@ -282,7 +340,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
             }}
             classList={{
               "rounded border px-3 py-1.5": true,
-              "border-primary bg-primary/10 font-medium": mode() === "reading",
+              "border-primary bg-interactive-active font-medium": mode() === "reading",
               "border-background-offset hover:bg-background-offset":
                 mode() !== "reading",
             }}
@@ -301,17 +359,11 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
                 const id = e.currentTarget.value;
                 setLessonChoice(id);
                 const match = codeLessonList().find((l) => l.lessonId === id);
-                if (match) setStarterId(match.starterId);
+                if (match?.starterId) setStarterId(match.starterId);
               }}
             >
               <option value="">— none —</option>
-              <For each={codeLessonList()}>
-                {(l) => (
-                  <option value={l.lessonId}>
-                    {l.lessonTitle} ({l.starterId})
-                  </option>
-                )}
-              </For>
+              {renderGroupedOptions(codeLessonList())}
             </select>
           </label>
 
@@ -338,9 +390,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
               onChange={(e) => setLessonChoice(e.currentTarget.value)}
             >
               <option value="">— pick one —</option>
-              <For each={readingLessonList()}>
-                {(l) => <option value={l.lessonId}>{l.lessonTitle}</option>}
-              </For>
+              {renderGroupedOptions(readingLessonList())}
             </select>
           </label>
         </Show>
@@ -1022,23 +1072,60 @@ function ScrubRow(props: {
 
 /* ----------------------------- Published ----------------------------- */
 
-function PublishedStage(props: { id: string }) {
-  const [copied, setCopied] = createSignal(false);
+function PublishedStage(props: { id: string; session: RecorderSession }) {
+  const lessonTitle = () => props.session.lessonTitle;
+  const snippet = () => `recording: "${props.id}",`;
+
   return (
     <div class="mx-auto max-w-2xl px-6 py-10">
-      <h2 class="text-lg font-semibold">Published</h2>
+      <h2 class="text-lg font-semibold">Uploaded to R2</h2>
       <p class="mt-2 text-sm text-foreground-muted">
-        Paste this id into the lesson's <code>recording:</code> frontmatter:
+        <Show
+          when={lessonTitle()}
+          fallback={<>Recording id:</>}
+        >
+          Recording for <span class="font-medium">{lessonTitle()}</span>. Paste
+          the line below into that lesson's <code>meta.&lt;locale&gt;.ts</code>:
+        </Show>
       </p>
-      <div class="mt-4 flex items-center gap-2 rounded border border-background-offset bg-background-offset/30 px-3 py-2">
-        <code class="flex-1 truncate font-mono text-xs">{props.id}</code>
+
+      <CopyRow label="Snippet" value={snippet()} mono multiline />
+      <CopyRow label="Id only" value={props.id} mono />
+    </div>
+  );
+}
+
+function CopyRow(props: {
+  label: string;
+  value: string;
+  mono?: boolean;
+  multiline?: boolean;
+}) {
+  const [copied, setCopied] = createSignal(false);
+  return (
+    <div class="mt-4">
+      <div class="mb-1 font-mono text-[10px] uppercase tracking-widest text-foreground-subtle">
+        {props.label}
+      </div>
+      <div class="flex items-stretch gap-2 rounded border border-background-offset bg-background-offset">
+        <code
+          classList={{
+            "flex-1 px-3 py-2 text-xs": true,
+            "font-mono": !!props.mono,
+            truncate: !props.multiline,
+            "whitespace-pre-wrap break-all": !!props.multiline,
+          }}
+        >
+          {props.value}
+        </code>
         <button
           type="button"
           onClick={async () => {
-            await navigator.clipboard.writeText(props.id);
+            await navigator.clipboard.writeText(props.value);
             setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
           }}
-          class="rounded border border-background-offset px-2 py-1 text-xs hover:bg-background"
+          class="shrink-0 border-l border-background-offset px-3 text-xs hover:bg-background"
         >
           {copied() ? "Copied" : "Copy"}
         </button>
