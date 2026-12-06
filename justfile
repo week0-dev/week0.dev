@@ -9,7 +9,7 @@ install:
 # Regenerate derived content/* sources (lesson id union, etc). Cheap;
 # re-run whenever a lesson folder is added or renamed.
 codegen:
-    pnpm --filter @learnrobotics/content codegen
+    pnpm --filter @learnrobotics/metadata codegen
 
 # Rust tests. `runtime`'s component glue can't be instantiated by the default
 # test harness (its WIT `host::log` import is unsatisfied), so tests live in
