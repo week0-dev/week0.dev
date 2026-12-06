@@ -55,12 +55,23 @@ export function Workbench(props: WorkbenchProps) {
       | { sourceStackId?: string; tabId?: string }
       | undefined;
     if (!drop || !data?.sourceStackId || !data?.tabId) {
+      console.log("[Workbench] tab-drag cancelled", {
+        tabId: data?.tabId,
+        sourceStackId: data?.sourceStackId,
+      });
       setActiveDrop(null);
       return;
     }
     const next = applyDrop(props.layout, data.sourceStackId, data.tabId, {
       stackId: drop.stackId,
       zone: drop.zone,
+    });
+    console.log("[Workbench] tab-drop", {
+      tabId: data.tabId,
+      sourceStackId: data.sourceStackId,
+      targetStackId: drop.stackId,
+      zone: drop.zone,
+      applied: next !== props.layout,
     });
     if (next !== props.layout) emit(next);
     setActiveDrop(null);
@@ -98,35 +109,57 @@ export function Workbench(props: WorkbenchProps) {
     // Already in the layout — focus instead of duplicating.
     const existingStack = findStackContainingTab(props.layout, id);
     if (existingStack) {
+      console.log("[Workbench] openPanel refocus", {
+        tabId: id,
+        stackId: existingStack.id,
+      });
       emit(focusTab(props.layout, id));
       return;
     }
     const target = options?.stackId ?? pickDefaultStack(props.layout);
-    if (!target) return; // empty layout — nowhere to insert
+    if (!target) {
+      console.log("[Workbench] openPanel no-target", { tabId: id });
+      return;
+    }
     const targetStack = findStackById(props.layout, target);
     const index = targetStack ? targetStack.tabs.length : 0;
     const next = insertTab(props.layout, target, id, index, {
       activate: options?.activate ?? true,
+    });
+    console.log("[Workbench] openPanel insert", {
+      tabId: id,
+      stackId: target,
+      index,
+      activate: options?.activate ?? true,
+      registered: !!options?.entry,
     });
     if (next !== props.layout) emit(next);
   };
 
   const closePanel = (id: string): void => {
     let working = props.layout;
-    // The tab can live in exactly one stack (insertTab guards dupes),
-    // but close is idempotent — loop defensively in case external
-    // callers inserted the same id into multiple stacks.
+    let removedFrom = 0;
     for (;;) {
       const owner = findStackContainingTab(working, id);
       if (!owner) break;
+      removedFrom++;
       working = removeTab(working, owner.id, id);
     }
     working = normalizeLayout(working);
+    console.log("[Workbench] closePanel", {
+      tabId: id,
+      removedFrom,
+      applied: working !== props.layout,
+    });
     if (working !== props.layout) emit(working);
   };
 
   const focusPanel = (id: string): void => {
     const next = focusTab(props.layout, id);
+    console.log("[Workbench] focusPanel", {
+      tabId: id,
+      applied: next !== props.layout,
+    });
     if (next !== props.layout) emit(next);
   };
 

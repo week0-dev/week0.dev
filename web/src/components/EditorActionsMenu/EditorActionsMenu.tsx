@@ -23,20 +23,39 @@ export function EditorActionsMenu(props: EditorActionsMenuProps) {
   const confirm = useConfirm();
 
   const resetToStarter = () => {
-    const current = Object.keys(store.files());
-    const nextKeys = new Set(Object.keys(props.starter.files));
-    // Drop keys that exist today but aren't in the starter.
-    for (const path of current) {
-      if (!nextKeys.has(path)) store.deleteFile(path);
+    const currentFiles = store.files();
+    const currentKeys = Object.keys(currentFiles);
+    const starterKeys = Object.keys(props.starter.files);
+    const nextKeys = new Set(starterKeys);
+    const removed: string[] = [];
+    const overwritten: string[] = [];
+    const added: string[] = [];
+    for (const path of currentKeys) {
+      if (!nextKeys.has(path)) {
+        store.deleteFile(path);
+        removed.push(path);
+      }
     }
-    // Overwrite / create keys from the starter.
     for (const [path, content] of Object.entries(props.starter.files)) {
+      (currentKeys.includes(path) ? overwritten : added).push(path);
       store.setFileContent(path, content);
     }
     store.setActiveFile(props.starter.activeFile);
+    console.log("[editor-actions] reset applied", {
+      starterId: props.starter.id,
+      activeFile: props.starter.activeFile,
+      removed,
+      overwritten,
+      added,
+    });
   };
 
   const onReset = () => {
+    console.log("[editor-actions] reset requested", {
+      starterId: props.starter.id,
+      starterTitle: props.starter.title,
+      currentFileCount: Object.keys(store.files()).length,
+    });
     confirm({
       title: "Reset to starter?",
       description: (
@@ -54,12 +73,18 @@ export function EditorActionsMenu(props: EditorActionsMenuProps) {
   };
 
   const onExport = () => {
-    // Logs only for now — a real download hook will land alongside the
-    // existing ExportButton behavior.
+    const files = store.files();
+    const fileKeys = Object.keys(files);
+    const totalBytes = fileKeys.reduce(
+      (sum, path) => sum + (files[path]?.length ?? 0),
+      0,
+    );
     console.log("[editor-actions] export", {
       starterId: props.starter.id,
       activeFile: store.activeFile(),
-      fileKeys: Object.keys(store.files()),
+      fileKeys,
+      fileCount: fileKeys.length,
+      totalBytes,
     });
   };
 

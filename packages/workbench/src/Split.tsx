@@ -113,6 +113,14 @@ export function Split(props: SplitProps) {
       const final = liveSizes();
       setLiveSizes(null);
       if (final) {
+        console.log("[Split] resize commit", {
+          splitId: props.node.id,
+          direction: props.node.direction,
+          handleIndex,
+          before: startSizes.map((n) => Math.round(n * 10) / 10),
+          after: final.map((n) => Math.round(n * 10) / 10),
+          type: e.type,
+        });
         ctx.applyLayout(
           setSizesInTree(ctx.layout(), props.node.id, final),
         );

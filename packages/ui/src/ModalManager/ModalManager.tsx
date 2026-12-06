@@ -221,12 +221,22 @@ export function ModalManagerProvider(props: {
   const [opts, setOpts] = createSignal<OverlayOptions>({});
 
   const open = (render: Component, options: OverlayOptions = {}) => {
+    console.log("[ModalManager] open", {
+      variant: options.variant ?? "modal",
+      size: options.size ?? "md",
+      anchor: options.anchor ?? "center",
+      replacing: content() !== null,
+    });
     setOpts(options);
     setContent(() => render);
   };
   const close = () => {
     const o = opts();
     if (content() === null) return;
+    console.log("[ModalManager] close", {
+      variant: o.variant ?? "modal",
+      anchor: o.anchor ?? "center",
+    });
     setContent(null);
     o.onClose?.();
   };

@@ -119,6 +119,11 @@ export function TabStack(props: TabStackProps) {
     else if (e.key === "End") next = tabs[tabs.length - 1];
     if (next !== null) {
       e.preventDefault();
+      console.log("[TabStack] activate (keyboard)", {
+        stackId: props.node.id,
+        key: e.key,
+        tabId: next,
+      });
       ctx.applyLayout(setActiveTab(ctx.layout(), props.node.id, next));
     }
   };
@@ -149,11 +154,18 @@ export function TabStack(props: TabStackProps) {
               tabId={tabId}
               stackId={props.node.id}
               active={tabId === props.node.active}
-              onActivate={() =>
+              onActivate={() => {
+                if (tabId !== props.node.active) {
+                  console.log("[TabStack] activate (click)", {
+                    stackId: props.node.id,
+                    tabId,
+                    from: props.node.active,
+                  });
+                }
                 ctx.applyLayout(
                   setActiveTab(ctx.layout(), props.node.id, tabId),
-                )
-              }
+                );
+              }}
             />
           )}
         </For>
