@@ -138,12 +138,10 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
   const [menu, setMenu] = createSignal<MenuState | undefined>(undefined);
   const [hoveredCableId, setHoveredCableId] = createSignal<Uuid | undefined>();
   const [paletteOpen, setPaletteOpen] = createSignal(true);
-  const [layoutParams, setLayoutParams] = createSignal<AutoLayoutParams>(
-    loadLayoutParams(),
-  );
-  const [routingParams, setRoutingParams] = createSignal<RoutingParams>(
-    loadRoutingParams(),
-  );
+  const [layoutParams, setLayoutParams] =
+    createSignal<AutoLayoutParams>(loadLayoutParams());
+  const [routingParams, setRoutingParams] =
+    createSignal<RoutingParams>(loadRoutingParams());
   const updateRoutingParams = (next: RoutingParams) => {
     setRoutingParams(next);
     saveRoutingParams(next);
@@ -370,9 +368,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
       from.x === to.x || from.y === to.y
         ? [from, to]
         : [from, { x: to.x, y: from.y }, to];
-    applyUserEdit(
-      connectCable(circuit, draft.from, pin, waypoints).circuit,
-    );
+    applyUserEdit(connectCable(circuit, draft.from, pin, waypoints).circuit);
     setWireDraft(undefined);
     scheduleRoute();
   };
@@ -593,7 +589,9 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
           background: CHROME.surface,
         }}
       >
-        <div style={{ flex: 1, position: "relative", "pointer-events": "none" }}>
+        <div
+          style={{ flex: 1, position: "relative", "pointer-events": "none" }}
+        >
           <CircuitPreview
             circuit={circuit}
             registry={props.registry}
@@ -631,9 +629,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
           camera={activeCamera()}
           onCameraChange={userSetCamera}
           onBackgroundClick={handleBackgroundClick}
-          backgroundCursor={
-            armed() || wireDraft() ? "crosshair" : undefined
-          }
+          backgroundCursor={armed() || wireDraft() ? "crosshair" : undefined}
           onElementDragCommit={handleElementDragCommit}
           onElementContextMenu={handleElementContextMenu}
           onElementConfigChange={handleElementConfigChange}
@@ -665,7 +661,12 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
           }}
         >
           <HoverCard content={() => <span>Auto-wire</span>}>
-            {(ref) => <AutoWireButton onWire={handleAutoWire} ref={ref as (el: HTMLButtonElement) => void} />}
+            {(ref) => (
+              <AutoWireButton
+                onWire={handleAutoWire}
+                ref={ref as (el: HTMLButtonElement) => void}
+              />
+            )}
           </HoverCard>
           <HoverCard content={() => <span>Auto-arrange</span>}>
             {(ref) => (
@@ -676,7 +677,12 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
             )}
           </HoverCard>
           <HoverCard content={() => <span>Snap to fit</span>}>
-            {(ref) => <FocusButton onFocus={handleFocus} ref={ref as (el: HTMLButtonElement) => void} />}
+            {(ref) => (
+              <FocusButton
+                onFocus={handleFocus}
+                ref={ref as (el: HTMLButtonElement) => void}
+              />
+            )}
           </HoverCard>
         </div>
         <Show when={paramsPanelOpen()}>
@@ -886,7 +892,9 @@ function HamburgerButton(props: { open: boolean; onToggle: () => void }) {
     <button
       type="button"
       onClick={props.onToggle}
-      aria-label={props.open ? "Hide component palette" : "Show component palette"}
+      aria-label={
+        props.open ? "Hide component palette" : "Show component palette"
+      }
       aria-expanded={props.open}
       title={props.open ? "Hide palette" : "Show palette"}
       style={{
@@ -1179,6 +1187,7 @@ function ContextMenu(props: {
               background: "transparent",
               border: "none",
               color: action.destructive ? CHROME.danger : CHROME.text,
+              "font-weight": action.destructive ? "bolder" : "normal",
               "text-align": "left",
               cursor: "pointer",
               "border-radius": "4px",
@@ -1269,21 +1278,22 @@ const ROUTING_FIELDS: Array<keyof RoutingParams> = [
  * scale the slider should feel useful on. The text field still accepts
  * values outside this range if you really want to push.
  */
-const PARAM_RANGE: Record<string, { min: number; max: number; step: number }> = {
-  // AutoLayoutParams
-  iterations: { min: 50, max: 500, step: 10 },
-  springK: { min: 0.001, max: 0.1, step: 0.001 },
-  pairSpringBoost: { min: 0, max: 200, step: 1 },
-  repelK: { min: 10_000, max: 2_000_000, step: 10_000 },
-  similarityK: { min: 0, max: 2, step: 0.01 },
-  gravityK: { min: 0, max: 0.02, step: 0.0001 },
-  maxStep: { min: 5, max: 200, step: 1 },
-  cool: { min: 0.9, max: 1, step: 0.001 },
-  // RoutingParams
-  shapeBufferDistance: { min: 5, max: 100, step: 1 },
-  idealNudgingDistance: { min: 1, max: 60, step: 1 },
-  stubLength: { min: 1, max: 60, step: 1 },
-};
+const PARAM_RANGE: Record<string, { min: number; max: number; step: number }> =
+  {
+    // AutoLayoutParams
+    iterations: { min: 50, max: 500, step: 10 },
+    springK: { min: 0.001, max: 0.1, step: 0.001 },
+    pairSpringBoost: { min: 0, max: 200, step: 1 },
+    repelK: { min: 10_000, max: 2_000_000, step: 10_000 },
+    similarityK: { min: 0, max: 2, step: 0.01 },
+    gravityK: { min: 0, max: 0.02, step: 0.0001 },
+    maxStep: { min: 5, max: 200, step: 1 },
+    cool: { min: 0.9, max: 1, step: 0.001 },
+    // RoutingParams
+    shapeBufferDistance: { min: 5, max: 100, step: 1 },
+    idealNudgingDistance: { min: 1, max: 60, step: 1 },
+    stubLength: { min: 1, max: 60, step: 1 },
+  };
 
 function AutoLayoutParamsPanel(props: {
   layout: AutoLayoutParams;
@@ -1425,7 +1435,13 @@ function AutoLayoutParamsPanel(props: {
         }}
       >
         Congrats! This is a dev panel for adjusting auto place. Have fun!{" "}
-        <span style={{ display: "block", "margin-top": "6px", color: CHROME.textSubtle }}>
+        <span
+          style={{
+            display: "block",
+            "margin-top": "6px",
+            color: CHROME.textSubtle,
+          }}
+        >
           This panel will close when the hardware editor is unmounted. Your
           configuration changes will be saved in your browser.
         </span>
@@ -1522,10 +1538,7 @@ function AutoLayoutParamsPanel(props: {
   );
 }
 
-function ParamsSection(props: {
-  title: string;
-  children: JSX.Element;
-}) {
+function ParamsSection(props: { title: string; children: JSX.Element }) {
   return (
     <>
       <div

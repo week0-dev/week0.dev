@@ -8,6 +8,8 @@ export {
   findStackContainingTab,
   focusTab,
   insertTab,
+  removeTab,
+  normalizeLayout,
   splitStackWithTab,
 } from "./tree";
 export type {
