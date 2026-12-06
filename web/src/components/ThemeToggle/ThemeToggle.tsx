@@ -56,7 +56,6 @@ export function ThemeToggle() {
     <button
       type="button"
       aria-label={label()}
-      title={label()}
       class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
       onClick={toggle}
     >

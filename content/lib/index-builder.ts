@@ -1,4 +1,11 @@
 import type { Component } from "solid-js";
+import { parseSegment } from "@learnrobotics/metadata/naming";
+import {
+  iterLessons,
+  findLesson,
+  findAdjacentLessons,
+  findNextMatchingLesson,
+} from "@learnrobotics/metadata/tree";
 import type {
   ChapterDef,
   LessonDef,
@@ -7,6 +14,9 @@ import type {
   StarterDef,
   UnitDef,
 } from "./types";
+
+export { iterLessons, findLesson, findAdjacentLessons, findNextMatchingLesson };
+export type { LessonLocation } from "@learnrobotics/metadata/tree";
 
 type NonQuizLessonDef = Exclude<LessonDef, QuizLessonDef>;
 
@@ -91,12 +101,6 @@ const starterFiles = import.meta.glob<string>(
   "../starters/*/*.{java,md,json,txt}",
   { eager: true, query: "?raw", import: "default" },
 );
-
-function parsePrefixed(seg: string): { order: number; slug: string } {
-  const m = seg.match(/^(\d+)-(.+)$/);
-  if (!m) throw new Error(`content: expected NN-slug, got "${seg}"`);
-  return { order: Number(m[1]!), slug: m[2]! };
-}
 
 function parseLocaleFile(
   name: string,
@@ -187,7 +191,7 @@ function collectBuckets(): {
   for (const [path, def] of Object.entries(lessonMetas)) {
     const parts = segments(path);
     const { locale } = parseLocaleFile(parts[3]!, "meta");
-    const { order, slug } = parsePrefixed(parts[2]!);
+    const { order, slug } = parseSegment(parts[2]!);
     const key = `${parts[0]}/${parts[1]}/${slug}`;
     const b = lessons.get(key) ?? {
       unitDir: parts[0]!,
@@ -238,14 +242,14 @@ function buildIndex(
 
   for (const b of buckets.units.values()) {
     const def = pick(b.byLocale, locale, baseLocale);
-    const { order, slug } = parsePrefixed(b.dir);
+    const { order, slug } = parseSegment(b.dir);
     unitsByDir.set(b.dir, { ...def, order, slug, chapters: [] });
   }
 
   const chaptersByKey = new Map<string, IndexedChapter>();
   for (const b of buckets.chapters.values()) {
     const def = pick(b.byLocale, locale, baseLocale);
-    const { order, slug } = parsePrefixed(b.dir);
+    const { order, slug } = parseSegment(b.dir);
     const chapter: IndexedChapter = { ...def, order, slug, lessons: [] };
     const unit = unitsByDir.get(b.unitDir)!;
     unit.chapters.push(chapter);
@@ -315,60 +319,3 @@ export function createContentRegistry(opts: { baseLocale: string }) {
   return { getContentIndex, findLesson };
 }
 
-export function findLesson(
-  index: ContentIndex,
-  unitSlug: string,
-  chapterSlug: string,
-  lessonSlug: string,
-):
-  | { unit: IndexedUnit; chapter: IndexedChapter; lesson: IndexedLesson }
-  | undefined {
-  const unit = index.units.find((u) => u.slug === unitSlug);
-  if (!unit) return undefined;
-  const chapter = unit.chapters.find((c) => c.slug === chapterSlug);
-  if (!chapter) return undefined;
-  const lesson = chapter.lessons.find((l) => l.slug === lessonSlug);
-  if (!lesson) return undefined;
-  return { unit, chapter, lesson };
-}
-
-export type LessonNeighbor = {
-  unitSlug: string;
-  chapterSlug: string;
-  lessonSlug: string;
-  title: string;
-};
-
-function flattenLessons(index: ContentIndex): LessonNeighbor[] {
-  const out: LessonNeighbor[] = [];
-  for (const unit of index.units) {
-    for (const chapter of unit.chapters) {
-      for (const lesson of chapter.lessons) {
-        out.push({
-          unitSlug: unit.slug,
-          chapterSlug: chapter.slug,
-          lessonSlug: lesson.slug,
-          title: lesson.title,
-        });
-      }
-    }
-  }
-  return out;
-}
-
-export function findAdjacentLessons(
-  index: ContentIndex,
-  unitSlug: string,
-  chapterSlug: string,
-  lessonSlug: string,
-): { prev?: LessonNeighbor; next?: LessonNeighbor } {
-  const flat = flattenLessons(index);
-  const i = flat.findIndex(
-    (l) =>
-      l.unitSlug === unitSlug &&
-      l.chapterSlug === chapterSlug &&
-      l.lessonSlug === lessonSlug,
-  );
-  if (i < 0) return {};
-  return { prev: flat[i - 1], next: flat[i + 1] };
-}

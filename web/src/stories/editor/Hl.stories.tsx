@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Hl } from "@learnrobotics/editor/mdx";
+import { Hl } from "@learnrobotics/markdown/mdx";
 
 const meta = {
   component: Hl,

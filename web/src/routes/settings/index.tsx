@@ -11,7 +11,7 @@ import { Dynamic } from "solid-js/web";
 import {
   DEFAULT_CODE_SYSTEM_PROMPT,
   DEFAULT_SYSTEM_PROMPT,
-} from "@learnrobotics/editor";
+} from "@learnrobotics/markdown";
 import { TopBar } from "~/components/TopBar/TopBar";
 import {
   LANGUAGES,
@@ -23,6 +23,7 @@ import { useSession } from "@learnrobotics/db";
 import {
   setCodeSystemPrompt,
   setFavoriteTheme,
+  setHideTopbarInFullscreen,
   setShowMarkdownCopy,
   setSystemPrompt,
   setTabSize,
@@ -308,6 +309,8 @@ function Settings() {
         <TabSizeSection session={session} />
 
         <MarkdownCopySection session={session} />
+
+        <FullscreenTopbarSection session={session} />
 
         <LessonProgressSection />
 
@@ -644,6 +647,72 @@ function MarkdownCopySection(props: {
           />
         </span>
         <span>{enabled() ? "Shown" : "Hidden"}</span>
+      </button>
+    </section>
+  );
+}
+
+function FullscreenTopbarSection(props: {
+  session: () =>
+    | { hideTopbarInFullscreen: boolean | null }
+    | null
+    | undefined;
+}) {
+  const router = useRouter();
+  // NULL = never asked → default (hide). Explicit boolean reflects their pick.
+  const enabled = (): boolean =>
+    props.session()?.hideTopbarInFullscreen ?? true;
+  const [pending, setPending] = createSignal(false);
+
+  async function toggle() {
+    const next = !enabled();
+    log.info({ from: enabled(), to: next }, "hide topbar in fullscreen toggle");
+    setPending(true);
+    try {
+      await setHideTopbarInFullscreen({
+        data: { hideTopbarInFullscreen: next },
+      });
+      await router.invalidate();
+    } catch (err) {
+      log.error({ err }, "setHideTopbarInFullscreen failed");
+      throw err;
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <section id="fullscreen-topbar" class="scroll-mt-20">
+      <h2 class="text-xl font-medium mb-3">Hide top bar in fullscreen</h2>
+      <p class="mb-3 text-sm text-foreground-muted">
+        When the page is fullscreened, slide the top bar out of the way. Hover
+        near the top of the screen to peek it back.
+      </p>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={enabled()}
+        disabled={pending()}
+        onClick={toggle}
+        class="inline-flex items-center gap-3 rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset disabled:opacity-60"
+      >
+        <span
+          aria-hidden="true"
+          class="relative inline-block h-5 w-9 rounded-full transition-colors"
+          classList={{
+            "bg-primary": enabled(),
+            "bg-background-offset": !enabled(),
+          }}
+        >
+          <span
+            class="absolute top-0.5 h-4 w-4 rounded-full bg-background transition-all"
+            classList={{
+              "left-4": enabled(),
+              "left-0.5": !enabled(),
+            }}
+          />
+        </span>
+        <span>{enabled() ? "Hidden in fullscreen" : "Always shown"}</span>
       </button>
     </section>
   );

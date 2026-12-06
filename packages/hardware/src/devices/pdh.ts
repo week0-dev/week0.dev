@@ -92,6 +92,7 @@ export const pdh: DeviceConfiguration = {
   displayName: "Power Distribution",
   description:
     "Splits battery power across 24 fused output channels. Reports current draw over the CAN bus.",
+  flippable: false,
   size: { width: WIDTH, height: HEIGHT },
   pins: [...headerPins, ...outputPins],
   configFields: [

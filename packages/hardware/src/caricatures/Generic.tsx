@@ -7,6 +7,7 @@ import type {
 } from "../types.js";
 import { effectivePinLocal, effectivePinSide } from "../circuit.js";
 import {
+  CHROME,
   DEVICE_BODY_FILL,
   DEVICE_BODY_STROKE,
   DEVICE_LABEL_FILL,
@@ -44,6 +45,13 @@ export interface GenericProps {
    * that lives in the caller; this callback just reports the pin id.
    */
   onPinClick?: (pinId: string) => void;
+  /**
+   * Small informational lines rendered inside the body under the
+   * display name. Caller computes them (e.g. "Controlled by:
+   * SystemCore · Smart IO 3" from the circuit's wiring). No layout —
+   * lines stack top-down from `y = labelFontSize/2 + 10`.
+   */
+  annotations?: readonly string[];
 }
 
 const PIN_RADIUS = 5;
@@ -52,6 +60,7 @@ const PIN_RADIUS_BIG = 12;
 const PIN_LABEL_OFFSET = 10;
 const LABEL_FONT_SIZE = 16;
 const PIN_LABEL_FONT_SIZE = 13;
+const ANNOTATION_FONT_SIZE = 10;
 
 export function Generic(props: GenericProps) {
   const halfWidth = () => props.configuration.size.width / 2;
@@ -79,6 +88,22 @@ export function Generic(props: GenericProps) {
       >
         {props.configuration.displayName}
       </text>
+      <For each={props.annotations ?? []}>
+        {(line, i) => (
+          <text
+            x={0}
+            y={LABEL_FONT_SIZE / 2 + 10 + i() * (ANNOTATION_FONT_SIZE + 2)}
+            text-anchor="middle"
+            dominant-baseline="middle"
+            fill={PIN_LABEL_FILL}
+            font-size={`${ANNOTATION_FONT_SIZE}`}
+            font-family="sans-serif"
+            pointer-events="none"
+          >
+            {line}
+          </text>
+        )}
+      </For>
       <For each={props.configuration.pins}>
         {(pin) => (
           <PinGlyph
@@ -127,7 +152,7 @@ function ConfigFieldPanel(props: {
           padding: "6px",
           "font-family": "sans-serif",
           "font-size": `${CONFIG_FONT_SIZE}px`,
-          color: "#e2e8f0",
+          color: CHROME.text,
         }}
         onPointerDown={(e) => e.stopPropagation()}
         onContextMenu={(e) => e.stopPropagation()}
@@ -155,10 +180,10 @@ function ConfigFieldPanel(props: {
                   flex: "1",
                   "min-width": "0",
                   padding: "4px 6px",
-                  background: "#0f172a",
-                  border: "1px solid #334155",
+                  background: CHROME.surface,
+                  border: `1px solid ${CHROME.border}`,
                   "border-radius": "4px",
-                  color: "#e2e8f0",
+                  color: CHROME.text,
                   "font-size": `${CONFIG_FONT_SIZE}px`,
                   "font-family": "sans-serif",
                 }}
@@ -182,7 +207,12 @@ function PinGlyph(props: {
   const [pointerOver, setPointerOver] = createSignal(false);
   const colour = () => props.pin.color ?? PIN_KIND_COLOUR[props.pin.kind];
   const localPos = () =>
-    effectivePinLocal(props.pin.position, props.flipH, props.flipV);
+    effectivePinLocal(
+      props.pin.position,
+      props.pin.side,
+      props.flipH,
+      props.flipV,
+    );
   const side = () => effectivePinSide(props.pin.side, props.flipH, props.flipV);
   const label = () => labelPlacement(localPos(), side());
   const big = () => pointerOver() || props.focused;

@@ -1,4 +1,14 @@
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
+import {
+  closestCenter,
+  createSortable,
+  DragDropProvider,
+  DragDropSensors,
+  SortableProvider,
+  useDragDropContext,
+  type CollisionDetector,
+  type DragEvent as DndDragEvent,
+} from "@thisbeyond/solid-dnd";
 import type { DragReorderQuestion } from "@learnrobotics/content/types";
 import { useQuiz } from "./quiz-store";
 
@@ -9,7 +19,6 @@ export function DragReorderPane(props: { question: DragReorderQuestion }) {
   const [order, setOrder] = createSignal<number[]>(
     quiz.shuffledOrderFor(props.question.id, props.question.items.length),
   );
-  const [dragging, setDragging] = createSignal<number | null>(null);
   const [moved, setMoved] = createSignal(false);
 
   // Re-shuffle whenever the quiz returns to the in-progress state
@@ -45,9 +54,27 @@ export function DragReorderPane(props: { question: DragReorderQuestion }) {
     !locked() &&
     props.question.hint !== undefined;
 
-  const moveTo = (fromSlot: number, toSlot: number) => {
-    if (fromSlot === toSlot) return;
+  // closestCenter includes the active draggable in its search. Because
+  // SortableProvider slides the active item's droppable layout toward its
+  // sorted position, the dragged item's own droppable often wins "closest"
+  // mid-transition — creating phantom gaps where no neighbour registers.
+  // Excluding the active draggable before delegating fixes it.
+  const collisionDetector: CollisionDetector = (draggable, droppables, ctx) =>
+    closestCenter(
+      draggable,
+      droppables.filter((d) => d.id !== draggable.id),
+      ctx,
+    );
+
+  const onDragEnd = (event: DndDragEvent) => {
+    if (!event.draggable || !event.droppable) return;
+    const fromId = event.draggable.id;
+    const toId = event.droppable.id;
+    if (fromId === toId) return;
     setOrder((prev) => {
+      const fromSlot = prev.indexOf(fromId as number);
+      const toSlot = prev.indexOf(toId as number);
+      if (fromSlot === -1 || toSlot === -1) return prev;
       const next = [...prev];
       const [picked] = next.splice(fromSlot, 1);
       next.splice(toSlot, 0, picked!);
@@ -58,59 +85,41 @@ export function DragReorderPane(props: { question: DragReorderQuestion }) {
 
   return (
     <div class="flex flex-col gap-3">
-      <div class="prose-sm max-w-none text-sm">{props.question.prompt}</div>
+      <div class="prose max-w-none text-sm">{props.question.prompt}</div>
       <p class="text-xs text-foreground-muted">
         Drag the items into the correct order.
       </p>
-      <ol class="flex flex-col gap-2">
-        <For each={order()}>
-          {(originalIndex, slot) => {
-            const isCorrectSlot = () => originalIndex === slot();
-            const graded = () => result() !== undefined;
-            const classes = () => {
-              const base =
-                "flex items-center gap-3 rounded border px-3 py-2 text-sm";
-              if (!graded()) {
-                return `${base} cursor-grab border-background-offset bg-background hover:bg-background-offset active:cursor-grabbing`;
-              }
-              return isCorrectSlot()
-                ? `${base} border-diagnostic-success bg-diagnostic-success/10`
-                : `${base} border-diagnostic-error bg-diagnostic-error/10`;
-            };
-            return (
-              <li
-                draggable={!locked()}
-                onDragStart={() => setDragging(slot())}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const from = dragging();
-                  if (from !== null) moveTo(from, slot());
-                  setDragging(null);
-                }}
-                onDragEnd={() => setDragging(null)}
-                class={classes()}
-              >
-                <span
-                  class="font-mono text-xs text-foreground-muted"
-                  aria-hidden="true"
-                >
-                  {slot() + 1}
-                </span>
-                <span class="flex-1">
-                  {props.question.items[originalIndex]}
-                </span>
-                <Show when={!locked()}>
-                  <span class="text-foreground-muted">⠿</span>
-                </Show>
-              </li>
-            );
-          }}
-        </For>
-      </ol>
+      <DragDropProvider
+        onDragEnd={onDragEnd}
+        collisionDetector={collisionDetector}
+      >
+        <DragDropSensors />
+        <SortableProvider ids={order()}>
+          <ol class="flex flex-col gap-2">
+            <For each={order()}>
+              {(originalIndex, slot) => (
+                <ReorderRow
+                  originalIndex={originalIndex}
+                  slot={slot()}
+                  item={props.question.items[originalIndex]!}
+                  locked={locked()}
+                  graded={result() !== undefined}
+                  correctSlot={originalIndex === slot()}
+                />
+              )}
+            </For>
+          </ol>
+        </SortableProvider>
+      </DragDropProvider>
       <Show when={result()}>
         {(r) => (
-          <p class={r().correct ? "text-xs text-diagnostic-success" : "text-xs text-diagnostic-error"}>
+          <p
+            class={
+              r().correct
+                ? "text-xs text-diagnostic-success"
+                : "text-xs text-diagnostic-error"
+            }
+          >
             {r().correct ? "Correct." : "Incorrect."}
           </p>
         )}
@@ -127,5 +136,57 @@ export function DragReorderPane(props: { question: DragReorderQuestion }) {
         </aside>
       </Show>
     </div>
+  );
+}
+
+function ReorderRow(props: {
+  originalIndex: number;
+  slot: number;
+  item: import("solid-js").JSX.Element;
+  locked: boolean;
+  graded: boolean;
+  correctSlot: boolean;
+}) {
+  const sortable = props.locked ? null : createSortable(props.originalIndex);
+  const [dnd] = useDragDropContext()!;
+  const anyDragging = () => dnd.active.draggableId !== null;
+  const setRef = (el: HTMLLIElement) => {
+    if (sortable) sortable(el);
+  };
+
+  const classes = () => {
+    const base = "flex items-center gap-3 rounded border px-3 py-2 text-sm";
+    if (props.graded) {
+      return props.correctSlot
+        ? `${base} border-diagnostic-success bg-diagnostic-success/10`
+        : `${base} border-diagnostic-error bg-diagnostic-error/10`;
+    }
+    const grab = props.locked
+      ? ""
+      : " cursor-grab active:cursor-grabbing touch-none";
+    // Peers slide to their new positions; the active draggable must
+    // follow the pointer frame-by-frame, so it opts out of the transition.
+    const slide = sortable?.isActiveDraggable
+      ? " opacity-50"
+      : " transition-transform duration-200 ease-out";
+    // Suppress hover while any row is being dragged — the pointer sweeps
+    // across neighbours and the hover background flickers otherwise.
+    const hover = anyDragging() ? "" : " hover:bg-background-offset";
+    return `${base} border-background-offset bg-background${hover}${grab}${slide}`;
+  };
+
+  return (
+    <li ref={setRef} class={classes()}>
+      <span
+        class="font-mono text-xs text-foreground-muted"
+        aria-hidden="true"
+      >
+        {props.slot + 1}
+      </span>
+      <span class="flex-1">{props.item}</span>
+      <Show when={!props.locked}>
+        <span class="text-foreground-muted">⠿</span>
+      </Show>
+    </li>
   );
 }

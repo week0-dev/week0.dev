@@ -2,6 +2,7 @@ import { createMemo, Show, type JSX } from "solid-js";
 import type { EventDispatcher } from "@learnrobotics/events";
 import type { PanelEntry } from "@learnrobotics/workbench";
 import type { MonacoEditorProps } from "../../CodeEditor";
+import type { ReplayController } from "../../replay";
 import {
   CodeWorkbenchShell,
   activeFileMode,
@@ -11,6 +12,7 @@ import {
 } from "../_shared";
 import { useCodeRunner } from "./code-runner-store";
 import { StdoutPane } from "./panes/StdoutPane";
+import { StdinPane } from "./panes/StdinPane";
 import { CompilePane } from "./panes/CompilePane";
 import { DepsPane } from "./panes/DepsPane";
 
@@ -42,6 +44,12 @@ export type CodeRunnerProps = {
   toolbarLeft?: () => JSX.Element;
   toolbarRight?: () => JSX.Element;
   recording?: RecordingPlayback;
+  /** Fired when the replay editor pane mounts and hands up its controller.
+   * Callers that drive their own playback UI (e.g. the dev recorder's
+   * EditStage) capture it here. */
+  onReplayReady?: (controller: ReplayController) => void;
+  /** When true, the Replay tab is focused on mount instead of the editor. */
+  autoFocusRecording?: boolean;
   editorActions?: () => JSX.Element;
   editorTitleLeading?: () => JSX.Element;
   filesActions?: () => JSX.Element;
@@ -57,6 +65,7 @@ export type CodeRunnerProps = {
     stdoutTab?: string;
     compileTab?: string;
     depsTab?: string;
+    stdinTab?: string;
     run?: string;
     stop?: string;
     downloading?: string;
@@ -113,6 +122,15 @@ export function CodeRunner(props: CodeRunnerProps) {
         content: () => <DepsPane />,
       };
     }
+    // Only register the Input panel once the running program has
+    // actually asked for stdin. The shell's effect then splits it off
+    // the Output stack on the same tick.
+    if (store.stdinOpen()) {
+      entries.stdin = {
+        title: L().stdinTab ?? "Input",
+        content: () => <StdinPane />,
+      };
+    }
     return entries;
   });
 
@@ -120,7 +138,6 @@ export function CodeRunner(props: CodeRunnerProps) {
     defaultCodeShellLayout({
       withArticle: Boolean(props.articleSlot),
       withFiles: Boolean(props.filesSlot),
-      withRecording: Boolean(props.recording),
       withSnippets: Boolean(props.snippetsSlot),
       consoleTabs: (props.capabilities ?? DEFAULT_CAPABILITIES).filter(
         (c) => c === "output" || c === "compile" || c === "deps",
@@ -174,6 +191,8 @@ export function CodeRunner(props: CodeRunnerProps) {
       snippetsSlot={props.snippetsSlot}
       filesSlot={props.filesSlot}
       recording={props.recording}
+      onReplayReady={props.onReplayReady}
+      autoFocusRecording={props.autoFocusRecording}
       toolbarLeft={props.toolbarLeft}
       toolbarRight={props.toolbarRight}
       toolbarCenterExtras={toolbarCenterExtras}

@@ -1,15 +1,36 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToStringAsync } from "solid-js/web";
 import {
-  buildIndexableLesson,
   buildReadingCopyBundle,
-} from "@learnrobotics/editor";
-import { MarkdownRenderContext } from "@learnrobotics/editor/mdx";
+  buildCodePromptBundle,
+  htmlToMarkdown,
+  type CourseContext,
+} from "@learnrobotics/markdown";
+import { MarkdownRenderContext } from "@learnrobotics/markdown/mdx";
 import { CitationList, CitationsProvider } from "@learnrobotics/ui";
-import { requireUser, summarizeSession } from "@learnrobotics/db/data";
+import {
+  listLessonsFinished,
+  requireUser,
+  summarizeSession,
+} from "@learnrobotics/db/data";
+import { iterLessons } from "@learnrobotics/metadata/tree";
 import { findLesson, getContentIndex } from "~/lib/content";
-import { htmlToMarkdown } from "~/lib/html-to-markdown";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
+
+function buildCompactCourseIndex(locale: string): string {
+  const index = getContentIndex(locale as never);
+  const lines: string[] = [];
+  for (const { lesson } of iterLessons(index)) {
+    const summary = lesson.conceptSummary?.trim();
+    const importance = lesson.importance;
+    lines.push(
+      summary
+        ? `- ${lesson.title} [${importance}]: ${summary}`
+        : `- ${lesson.title} [${importance}]`,
+    );
+  }
+  return lines.join("\n");
+}
 
 const handler = async ({
   request,
@@ -18,8 +39,9 @@ const handler = async ({
   request: Request;
   params: { unitSlug: string; chapterSlug: string; lessonSlug: string };
 }) => {
+  const locale = getLocale();
   const hit = findLesson(
-    getContentIndex(getLocale()),
+    getContentIndex(locale),
     params.unitSlug,
     params.chapterSlug,
     params.lessonSlug,
@@ -44,27 +66,55 @@ const handler = async ({
   const lessonMarkdown = await htmlToMarkdown(html);
 
   const url = new URL(request.url);
-  const mode = url.searchParams.get("for");
   const lessonPath = localizeHref(
     `/units/${params.unitSlug}/${params.chapterSlug}/${params.lessonSlug}`,
   );
   const lessonUrl = `${url.origin}${lessonPath}`;
 
-  let payload: string;
-  if (mode === "copy") {
-    const summary = await summarizeSession(await requireUser());
-    payload = buildReadingCopyBundle({
-      lessonTitle: hit.lesson.title,
-      lessonMarkdown,
-      systemPrompt: summary?.systemPrompt ?? null,
-    });
-  } else {
-    payload = buildIndexableLesson({
-      lessonTitle: hit.lesson.title,
-      lessonMarkdown,
-      lessonUrl,
-    });
+  const user = await requireUser();
+  const [summary, finished] = await Promise.all([
+    summarizeSession(user),
+    listLessonsFinished(user.id),
+  ]);
+
+  const completedLessons: string[] = [];
+  for (const { lesson, unit, chapter } of iterLessons(
+    getContentIndex(locale),
+  )) {
+    const id = `${unit.slug}/${chapter.slug}/${lesson.slug}`;
+    if (finished.some((r) => r.lessonId === id)) {
+      completedLessons.push(lesson.title);
+    }
   }
+
+  const ctx: CourseContext = {
+    courseIndex: buildCompactCourseIndex(locale),
+    lessonUrl,
+    importance: hit.lesson.importance,
+    llmsTxtUrl: `${url.origin}/llms.txt`,
+    faqUrl: `${url.origin}/faq.md`,
+    completedLessons,
+  };
+
+  const isCode =
+    hit.lesson.kind === "code" ||
+    hit.lesson.kind === "wire" ||
+    hit.lesson.kind === "simulate" ||
+    hit.lesson.kind === "sim";
+
+  const payload = isCode
+    ? buildCodePromptBundle({
+        lessonTitle: hit.lesson.title,
+        lessonMarkdown,
+        systemPrompt: summary?.codeSystemPrompt ?? null,
+        ...ctx,
+      })
+    : buildReadingCopyBundle({
+        lessonTitle: hit.lesson.title,
+        lessonMarkdown,
+        systemPrompt: summary?.systemPrompt ?? null,
+        ...ctx,
+      });
 
   return new Response(payload, {
     status: 200,

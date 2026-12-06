@@ -134,6 +134,20 @@
       "when": 1796127900000,
       "tag": "0018_rename_monaco_theme",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1796473304204,
+      "tag": "0019_cuddly_kid_colt",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796506807695,
+      "tag": "0020_keen_mole_man",
+      "breakpoints": true
     }
   ]
 }

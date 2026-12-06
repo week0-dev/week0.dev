@@ -28,7 +28,9 @@ type InnerIn =
       ristrettoModules: Record<string, WebAssembly.Module>;
       jdk: { mountPath: string; classpath: string[]; tree: FsNode };
     }
-  | { type: "run"; files: Record<string, string>; activeFile?: string };
+  | { type: "run"; files: Record<string, string>; activeFile?: string }
+  | { type: "stdin"; bytes: Uint8Array }
+  | { type: "stdin-close" };
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 const post = (event: ExecutionEvent) => ctx.postMessage(event);
@@ -51,6 +53,7 @@ function ensureSession(): Promise<Session> {
           onTiming: (timing) => post({ type: "timing", timing }),
         },
       });
+      s.onStdinRequested(() => post({ type: "stdin-requested" }));
       session = s;
       post({ type: "deps-ready" });
       return s;
@@ -168,6 +171,19 @@ ctx.addEventListener("message", (event: MessageEvent<InnerIn>) => {
 
   if (msg.type === "run") {
     void handleRun(msg);
+    return;
+  }
+
+  if (msg.type === "stdin") {
+    // Push bytes into the active session's stdin queue. A no-op if
+    // the session hasn't been created yet (user can't type before a
+    // run starts anyway).
+    session?.pushStdin(msg.bytes);
+    return;
+  }
+
+  if (msg.type === "stdin-close") {
+    session?.closeStdin();
     return;
   }
 });

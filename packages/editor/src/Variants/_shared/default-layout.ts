@@ -14,11 +14,14 @@ import { split, stack, type PanelLayout } from "@learnrobotics/workbench";
  * `consoleTabs` is the registry's live set of console-tab ids. An empty set
  * drops the console stack entirely so capability-less variants (e.g. a
  * read-only snippet) don't show an empty panel.
+ *
+ * The Replay tab is **not** declared here — `CodeWorkbenchShell` attaches it
+ * to the `editor` stack imperatively when `props.recording` is set so it
+ * works regardless of what the persisted layout already contains.
  */
 export type CodeShellLayoutOpts = {
   readonly withArticle: boolean;
   readonly withFiles: boolean;
-  readonly withRecording: boolean;
   /** If true, the article column's stack carries both `article` and
    * `snippets` tabs so users can switch between the lesson body and the
    * reference snippets without leaving the sidebar. */
@@ -54,18 +57,7 @@ function lessonLayout(opts: CodeShellLayoutOpts): PanelLayout {
     sizes.push(12);
   }
 
-  const editorNode: PanelLayout = opts.withRecording
-    ? split(
-        "horizontal",
-        [
-          stack(["editor"], "editor", "editor"),
-          stack(["replay-editor"], "replay-editor", "replay-editor"),
-        ],
-        [55, 45],
-        "editor-col",
-      )
-    : stack(["editor"], "editor", "editor");
-  columns.push(editorNode);
+  columns.push(stack(["editor"], "editor", "editor"));
 
   const consoleNode = consoleStack(opts, "console-col");
   if (consoleNode) columns.push(consoleNode);
@@ -84,32 +76,11 @@ function lessonLayout(opts: CodeShellLayoutOpts): PanelLayout {
 
 function playgroundLayout(opts: CodeShellLayoutOpts): PanelLayout {
   const editorStack = stack(["editor"], "editor", "editor");
-  const replayStack = stack(
-    ["replay-editor"],
-    "replay-editor",
-    "replay-editor",
-  );
   const consoleNode = consoleStack(opts, "console");
 
-  const mainColumn: PanelLayout = (() => {
-    const children: PanelLayout[] = [editorStack];
-    const sizes: number[] = [];
-    if (opts.withRecording) {
-      children.push(replayStack);
-    }
-    if (consoleNode) {
-      children.push(consoleNode);
-    }
-    if (children.length === 1) return children[0];
-    if (opts.withRecording && consoleNode) {
-      sizes.push(40, 30, 30);
-    } else if (consoleNode) {
-      sizes.push(65, 35);
-    } else if (opts.withRecording) {
-      sizes.push(55, 45);
-    }
-    return split("vertical", children, sizes, "main");
-  })();
+  const mainColumn: PanelLayout = consoleNode
+    ? split("vertical", [editorStack, consoleNode], [65, 35], "main")
+    : editorStack;
 
   if (!opts.withFiles) return mainColumn;
 

@@ -21,12 +21,14 @@ export function buildProgress(
 }
 
 /** Returns a new ContentIndex with `status` + `startedAt` / `finishedAt`
- * decorated from the per-user progress map. `finished` wins over `started`
- * ("done" trumps "in-progress"). Preserves pre-existing `placement-passed`.
+ * decorated from the per-user progress map. `placementPassed` wins over
+ * everything; `finished` beats `started`; authored `placement-passed`
+ * in the content index is also preserved.
  */
 export function applyStatuses(
   index: ContentIndex,
   progress: LessonProgress,
+  placementPassed: ReadonlySet<string> = new Set(),
 ): ContentIndex {
   return {
     ...index,
@@ -37,16 +39,23 @@ export function applyStatuses(
         lessons: chapter.lessons.map((lesson): IndexedLesson => {
           const id = `${unit.slug}/${chapter.slug}/${lesson.slug}`;
           const entry = progress.get(id);
-          if (!entry) return lesson;
+          const isPlacementPassed =
+            lesson.status === "placement-passed" || placementPassed.has(id);
+          if (!entry && !isPlacementPassed) return lesson;
           let decorated = {
             ...lesson,
-            startedAt: entry.startedAt,
-            finishedAt: entry.finishedAt,
+            startedAt: entry?.startedAt,
+            finishedAt: entry?.finishedAt,
           } as IndexedLesson;
-          if (lesson.status === "placement-passed") return decorated;
-          if (entry.finishedAt != null) {
+          if (isPlacementPassed) {
+            return {
+              ...decorated,
+              status: "placement-passed",
+            } as IndexedLesson;
+          }
+          if (entry?.finishedAt != null) {
             decorated = { ...decorated, status: "done" } as IndexedLesson;
-          } else if (entry.startedAt != null) {
+          } else if (entry?.startedAt != null) {
             decorated = {
               ...decorated,
               status: "in-progress",

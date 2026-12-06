@@ -1,4 +1,4 @@
-import { createMemo, onMount, Show, type JSX } from "solid-js";
+import { createMemo, createSignal, onMount, Show, type JSX } from "solid-js";
 import {
   Workbench,
   createPersistedLayout,
@@ -11,7 +11,9 @@ import {
   fromJSON,
   toJSON,
   type Circuit,
+  type WireMenuAction,
 } from "@learnrobotics/hardware";
+import { ActionsMenu } from "@learnrobotics/ui";
 import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { defaultWireLayout } from "./layout";
 
@@ -80,6 +82,10 @@ export function Wire(props: WireProps) {
     store.vfs.write(HARDWARE_FILE, toJSON(next));
   };
 
+  const [wireMenuActions, setWireMenuActions] = createSignal<WireMenuAction[]>(
+    [],
+  );
+
   const registry = createMemo<PanelRegistry>(() => {
     const entries: PanelRegistry = {
       wire: {
@@ -89,7 +95,20 @@ export function Wire(props: WireProps) {
             registry={DEVICES}
             initial={initialCircuit()}
             onChange={onCircuitChange}
+            onWireMenuActionsChange={setWireMenuActions}
           />
+        ),
+        headerActions: () => (
+          <Show when={wireMenuActions().length > 0}>
+            <ActionsMenu
+              label="Wire canvas actions"
+              items={wireMenuActions().map((a) => ({
+                id: a.id,
+                label: a.label,
+                run: a.run,
+              }))}
+            />
+          </Show>
         ),
       },
     };

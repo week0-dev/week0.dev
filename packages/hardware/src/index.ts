@@ -24,7 +24,11 @@ export { DEVICES } from "./registry.js";
 export { newUuid } from "./uuid.js";
 
 export {
+  DEFAULT_AUTO_LAYOUT_PARAMS,
   autoLayoutCircuit,
+  autoWireCircuit,
+  type AutoLayoutParams,
+  cableBetween,
   canonicalEndpoints,
   canonicalizeWaypoints,
   connectCable,
@@ -55,10 +59,12 @@ export {
 export { fromJSON, toJSON, type ParseResult } from "./serialize.js";
 
 export {
+  DEFAULT_ROUTING_PARAMS,
   avoidReady,
   loadAvoid,
   routeCircuit,
   routeNewCable,
+  type RoutingParams,
 } from "./routing.js";
 
 export {
@@ -77,4 +83,5 @@ export {
   Palette,
   type HardwareCanvasProps,
   type PaletteProps,
+  type WireMenuAction,
 } from "./editor/index.js";

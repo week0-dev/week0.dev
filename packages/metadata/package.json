@@ -1,0 +1,19 @@
+{
+  "name": "@learnrobotics/metadata",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./naming": "./src/naming.mjs",
+    "./sizes": "./src/sizes.ts",
+    "./tree": "./src/tree.ts",
+    "./ids": "./src/lesson-ids.generated.ts"
+  },
+  "scripts": {
+    "codegen": "node scripts/gen-lesson-ids.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

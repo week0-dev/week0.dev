@@ -13,6 +13,15 @@ interface host {
     stdout: func(message: string);
     /// User program stderr — fd 2, same shape as stdout.
     stderr: func(message: string);
+    /// Fired exactly once per `run` the first time the guest reads
+    /// stdin. The host uses it to open an Input panel split off the
+    /// Output pane. The guest resumes immediately — this is a
+    /// notification, not a round-trip.
+    stdin-requested: func();
+    /// Pull up to `max` bytes of stdin from the host. JS returns a
+    /// Promise; under JSPI the guest suspends until it resolves. An
+    /// empty list means EOF — Scanner stops cleanly.
+    read-stdin: func(max: u32) -> list<u8>;
 }
 
 world runtime {

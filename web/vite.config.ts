@@ -29,7 +29,7 @@ export default defineConfig({
       enforce: "pre",
       ...mdx({
         jsx: true,
-        providerImportSource: "@learnrobotics/editor/mdx-provider",
+        providerImportSource: "@learnrobotics/markdown/mdx-provider",
       }),
     },
     solid({ ssr: true, extensions: [".mdx"] }),
@@ -116,6 +116,7 @@ export default defineConfig({
       "@learnrobotics/db",
       "@learnrobotics/editor",
       "@learnrobotics/events",
+      "@learnrobotics/markdown",
       "@learnrobotics/ui",
       "@learnrobotics/vfs",
       "@learnrobotics/workbench",

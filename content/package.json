@@ -8,15 +8,17 @@
     "./types": "./lib/types.ts",
     "./define": "./lib/define.ts",
     "./placement": "./lib/placement.ts",
+    "./placement-registry": "./lib/placement-registry.ts",
     "./index-builder": "./lib/index-builder.ts",
     "./components/MarkCompletion": "./lib/components/MarkCompletion/MarkCompletion.tsx",
     "./components/LessonLink": "./lib/components/LessonLink/LessonLink.tsx",
+    "./components/PlacementQuestion": "./lib/components/PlacementQuestion/PlacementQuestion.tsx",
     "./completion": "./lib/completion.ts",
     "./lesson-link": "./lib/lesson-link.ts",
-    "./lesson-ids": "./lib/lesson-ids.generated.ts"
+    "./faq": "./faq/body.en.mdx"
   },
   "scripts": {
-    "codegen": "node scripts/gen-lesson-ids.mjs",
+    "codegen": "pnpm --filter @learnrobotics/metadata codegen",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
@@ -24,6 +26,8 @@
   },
   "dependencies": {
     "@learnrobotics/editor": "workspace:*",
+    "@learnrobotics/markdown": "workspace:*",
+    "@learnrobotics/metadata": "workspace:*",
     "@learnrobotics/themes": "workspace:*",
     "@learnrobotics/ui": "workspace:*",
     "chart.js": "^4.6.1",

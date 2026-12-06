@@ -118,7 +118,6 @@ export function Simulate(props: SimulateProps) {
     defaultCodeShellLayout({
       withArticle: Boolean(props.articleSlot),
       withFiles: Boolean(props.filesSlot),
-      withRecording: Boolean(props.recording),
       withSnippets: Boolean(props.snippetsSlot),
       consoleTabs: (props.capabilities ?? DEFAULT_CAPABILITIES).filter(
         (c) => c === "output" || c === "compile" || c === "deps",

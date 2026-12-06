@@ -20,6 +20,9 @@ type UserDataCtx = {
   favoriteDark: () => string | null;
   tabSize: () => number;
   showMarkdownCopy: () => boolean;
+  /** Raw stored value. NULL = never set (no explicit choice yet — the
+   *  TopBar prompts on first fullscreen). true = hide, false = show. */
+  hideTopbarInFullscreen: () => boolean | null;
 };
 
 export const DEFAULT_TAB_SIZE = 4;
@@ -76,6 +79,11 @@ export function UserDataProvider(props: {
     return typeof v === "boolean" ? v : true;
   };
 
+  const hideTopbarInFullscreen = (): boolean | null => {
+    const v = props.session()?.hideTopbarInFullscreen;
+    return typeof v === "boolean" ? v : null;
+  };
+
   return (
     <UserDataContext.Provider
       value={{
@@ -86,6 +94,7 @@ export function UserDataProvider(props: {
         favoriteDark,
         tabSize,
         showMarkdownCopy,
+        hideTopbarInFullscreen,
       }}
     >
       {props.children}
@@ -120,4 +129,8 @@ export function useTabSize(): () => number {
 
 export function useShowMarkdownCopy(): () => boolean {
   return useUserData().showMarkdownCopy;
+}
+
+export function useHideTopbarInFullscreen(): () => boolean | null {
+  return useUserData().hideTopbarInFullscreen;
 }

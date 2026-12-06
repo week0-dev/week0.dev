@@ -11,7 +11,8 @@ import { CitationsProvider, CitationList } from "@learnrobotics/ui";
 import { useCompletion } from "@learnrobotics/content/completion";
 import { HighlightOverlay, ReplayControls } from "../../Panels";
 import { createReadingReplayHost, type ReadingReplayHost } from "../../replay";
-import { LessonNav, MarkdownCopy, type LessonNavLink } from "../../Shared";
+import { MarkdownCopy } from "@learnrobotics/markdown/copy";
+import { LessonNav, type LessonNavLink } from "../../Shared";
 
 export type ReadingRecording = {
   events: readonly ReplayEvent[];
@@ -28,6 +29,8 @@ export type ReadingLessonProps = {
   prev?: LessonNavLink;
   /** Next lesson link; omit when at the end of the course. */
   next?: LessonNavLink;
+  /** Skip-to-next-essential target; see `LessonNav`. */
+  skip?: LessonNavLink;
   /** Optional replay dispatcher; omitted = no replay. */
   dispatcher?: EventDispatcher;
   /** When present, the lesson mounts a hidden audio element + ReplayControls
@@ -140,7 +143,7 @@ export function ReadingLesson(props: ReadingLessonProps) {
         <CitationList />
       </CitationsProvider>
       <ImplicitCompletionSentinel />
-      <LessonNav prev={props.prev} next={props.next} />
+      <LessonNav prev={props.prev} next={props.next} skip={props.skip} />
       <p class="-mt-2 text-center text-[11px] text-foreground-muted">
         Use <kbd class="font-mono">←</kbd> and <kbd class="font-mono">→</kbd> to
         move between lessons.

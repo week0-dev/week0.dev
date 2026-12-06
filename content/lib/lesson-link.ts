@@ -1,5 +1,5 @@
 import { createContext, useContext } from "solid-js";
-import type { LessonId } from "./lesson-ids.generated";
+import type { LessonId } from "@learnrobotics/metadata/ids";
 
 export type ResolvedLessonLink = {
   href: string;

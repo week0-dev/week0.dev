@@ -41,9 +41,15 @@ export function ThemePicker(props: ThemePickerProps): JSX.Element {
 
   return (
     <div class="flex flex-col gap-6" data-testid="theme-picker">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-semibold">Themes</h2>
-        <Show when={props.headerActions}>{props.headerActions!()}</Show>
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">Themes</h2>
+          <Show when={props.headerActions}>{props.headerActions!()}</Show>
+        </div>
+        <p class="text-xs text-foreground-muted">
+          Themes besides week0 official ones are experimental, they might not
+          look great in every environment. Monokai is my personal favorite.
+        </p>
       </div>
 
       <For

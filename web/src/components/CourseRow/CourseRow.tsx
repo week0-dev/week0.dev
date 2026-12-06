@@ -1,7 +1,8 @@
 import { createSignal, For, Show } from "solid-js";
 import { AiOutlineRight } from "solid-icons/ai/AiOutlineRight";
 import { AiOutlineCloudDownload } from "solid-icons/ai/AiOutlineCloudDownload";
-import { StatusIcon } from "@learnrobotics/ui";
+import { AiOutlineInfoCircle } from "solid-icons/ai/AiOutlineInfoCircle";
+import { HoverCard, StatusIcon } from "@learnrobotics/ui";
 import type {
   IndexedChapter,
   IndexedLesson,
@@ -213,9 +214,31 @@ function ChapterBox(props: { unit: IndexedUnit; chapter: IndexedChapter }) {
   return (
     <div
       id={`chapter-${props.chapter.id}`}
-      class="scroll-mt-20 rounded-lg border border-background-offset p-5"
+      class="relative scroll-mt-20 rounded-lg border border-background-offset p-5"
     >
-      <h3 class="text-xs font-semibold uppercase tracking-wider text-foreground-muted">
+      <Show when={props.chapter.additionalInfo}>
+        {(info) => (
+          <div class="absolute right-4 top-4">
+            <HoverCard
+              content={() => (
+                <span class="block text-foreground-muted">{info()}</span>
+              )}
+            >
+              {(ref) => (
+                <button
+                  ref={ref}
+                  type="button"
+                  aria-label="More info"
+                  class="text-foreground-muted hover:text-primary focus:text-primary focus:outline-none"
+                >
+                  <AiOutlineInfoCircle class="h-6 w-6" />
+                </button>
+              )}
+            </HoverCard>
+          </div>
+        )}
+      </Show>
+      <h3 class="pr-8 text-xs font-semibold uppercase tracking-wider text-foreground-muted">
         {props.chapter.title}
       </h3>
       <p class="mb-5 mt-1 text-sm text-foreground-muted">

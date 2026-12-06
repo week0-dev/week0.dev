@@ -6,6 +6,7 @@ import {
   Show,
   type JSX,
 } from "solid-js";
+import { Portal } from "solid-js/web";
 import { MdFillMore_vert } from "solid-icons/md/MdFillMore_vert";
 
 export type ActionsMenuItem = {
@@ -28,10 +29,23 @@ export type ActionsMenuProps = {
  */
 export function ActionsMenu(props: ActionsMenuProps) {
   const [open, setOpen] = createSignal(false);
+  const [anchor, setAnchor] = createSignal<{ top: number; right: number }>({
+    top: 0,
+    right: 0,
+  });
   let triggerRef!: HTMLButtonElement;
   let menuRef: HTMLDivElement | undefined;
 
   const close = () => setOpen(false);
+
+  // Position via a portal so the floating menu escapes ancestor
+  // `overflow-hidden` (e.g. the workbench tab-strip clips any
+  // `absolute top-full` child). Coordinates are viewport-relative.
+  const openMenu = () => {
+    const r = triggerRef.getBoundingClientRect();
+    setAnchor({ top: r.bottom, right: window.innerWidth - r.right });
+    setOpen(true);
+  };
 
   const onDocPointer = (e: PointerEvent) => {
     if (!open()) return;
@@ -45,13 +59,23 @@ export function ActionsMenu(props: ActionsMenuProps) {
     if (e.key === "Escape" && open()) close();
   };
 
+  const onReflow = () => {
+    if (!open()) return;
+    const r = triggerRef.getBoundingClientRect();
+    setAnchor({ top: r.bottom, right: window.innerWidth - r.right });
+  };
+
   onMount(() => {
     document.addEventListener("pointerdown", onDocPointer);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onReflow, true);
+    window.addEventListener("resize", onReflow);
   });
   onCleanup(() => {
     document.removeEventListener("pointerdown", onDocPointer);
     document.removeEventListener("keydown", onKey);
+    window.removeEventListener("scroll", onReflow, true);
+    window.removeEventListener("resize", onReflow);
   });
 
   return (
@@ -62,39 +86,47 @@ export function ActionsMenu(props: ActionsMenuProps) {
         aria-haspopup="menu"
         aria-expanded={open()}
         aria-label={props.label ?? "More actions"}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => (open() ? close() : openMenu())}
         class="inline-flex h-5 w-5 items-center justify-center rounded text-foreground-muted hover:bg-background-offset hover:text-foreground"
       >
         <MdFillMore_vert />
       </button>
       <Show when={open()}>
-        <div
-          ref={(el) => (menuRef = el)}
-          role="menu"
-          class="absolute right-0 top-full z-50 mt-1 min-w-[180px] rounded-md border border-background-offset bg-background py-1 text-xs shadow-lg"
-        >
-          <For each={props.items}>
-            {(item) => (
-              <button
-                type="button"
-                role="menuitem"
-                disabled={item.disabled}
-                onClick={() => {
-                  close();
-                  item.run();
-                }}
-                class="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-background-offset disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Show when={item.icon}>
-                  <span class="inline-flex h-3.5 w-3.5 items-center justify-center text-foreground-subtle">
-                    {item.icon}
-                  </span>
-                </Show>
-                <span>{item.label}</span>
-              </button>
-            )}
-          </For>
-        </div>
+        <Portal>
+          <div
+            ref={(el) => (menuRef = el)}
+            role="menu"
+            style={{
+              position: "fixed",
+              top: `${anchor().top + 4}px`,
+              right: `${anchor().right}px`,
+              "z-index": 50,
+            }}
+            class="min-w-[180px] rounded-md border border-background-offset bg-background py-1 text-xs shadow-lg"
+          >
+            <For each={props.items}>
+              {(item) => (
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={item.disabled}
+                  onClick={() => {
+                    close();
+                    item.run();
+                  }}
+                  class="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-background-offset disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Show when={item.icon}>
+                    <span class="inline-flex h-3.5 w-3.5 items-center justify-center text-foreground-subtle">
+                      {item.icon}
+                    </span>
+                  </Show>
+                  <span>{item.label}</span>
+                </button>
+              )}
+            </For>
+          </div>
+        </Portal>
       </Show>
     </div>
   );

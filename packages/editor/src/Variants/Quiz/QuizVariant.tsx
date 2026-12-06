@@ -9,8 +9,8 @@ import {
 } from "solid-js";
 import type { QuizQuestion } from "@learnrobotics/content/types";
 import type { MonacoEditorProps } from "../../CodeEditor";
+import { MarkdownCopy } from "@learnrobotics/markdown/copy";
 import { LessonNav, type LessonNavLink } from "../../Shared";
-import { MarkdownCopy } from "../../Shared/MarkdownCopy";
 import { MultipleChoicePane } from "./MultipleChoicePane";
 import { DragReorderPane } from "./DragReorderPane";
 import { CodeQuestionStub } from "./CodeQuestionStub";
@@ -28,6 +28,7 @@ export type QuizLessonProps = {
   markdownUrl?: string;
   prev?: LessonNavLink;
   next?: LessonNavLink;
+  skip?: LessonNavLink;
   /** Optional intro content (JSX, no MDX dep). */
   intro?: JSX.Element;
   monacoTheme?: () => string;
@@ -56,7 +57,7 @@ export function QuizLesson(props: QuizLessonProps) {
       >
         <QuizBody {...props} />
       </Show>
-      <LessonNav prev={props.prev} next={props.next} />
+      <LessonNav prev={props.prev} next={props.next} skip={props.skip} />
     </article>
   );
 }

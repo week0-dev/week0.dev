@@ -3,6 +3,23 @@
 Terse pointers for agent work. The user-facing readme lives in `readme.md`;
 this file is agent-only.
 
+## Multi-agent workflow
+
+You are one of several agents working in this repo concurrently. The
+working tree may contain uncommitted changes you did not make — from
+the user or from another agent mid-task. Treat those changes as
+someone else's in-progress work.
+
+- Don't touch active changes that aren't part of your task. Don't
+  "fix", revert, reformat, reorganize, or clean them up in passing.
+- Never run `git stash` (or any variant — `stash push/pop/apply/drop`,
+  `stash -u`). It silently hides another agent's work and can lose it.
+  Same goes for `git reset --hard`, `git checkout -- <file>`,
+  `git clean`, or overwriting a file that has unstaged edits.
+- If unrelated in-progress changes block your task: **stop and
+  report** — which files, what you see, what you were about to do —
+  and wait. Don't invent a workaround.
+
 ## Commits
 
 Don't add Claude (or any AI assistant) to the committers list. Commit
@@ -74,7 +91,10 @@ break in dark mode or non-default palettes. Reach for:
   `text-foreground-muted`, `text-foreground-subtle`, `border-background-offset`.
 - Semantic: `text-accent-primary` (primary action/link), `text-accent-danger`
   (destructive), `text-diagnostic-{error,warning,info,hint,success}`.
-- Editor/token roles: `bg-editor-background`, `text-token-keyword`, etc.
+- Editor/token roles: `bg-editor-background`, `text-token-keyword`,
+  `text-token-string`, `text-token-number`, `text-token-comment`,
+  `text-token-function`, `text-token-type`, `text-token-variable`,
+  `text-token-operator`.
 
 `@theme { --color-*: initial; }` deliberately wipes the entire color
 namespace, so Tailwind's built-in color utilities (`bg-black`, `shadow-black/50`,
@@ -101,11 +121,14 @@ behind absent aliases (`red`/`blue`/`green` were removed as ambiguous).
   Paraglide origin, and the pnpm patch on `@tanstack/start-client-core` all
   assume it. If 5173 is busy, free it (find the existing dev server) rather
   than running on a different port.
-- `crates/ristretto/` is a git submodule. Edits there are allowed but must
-  be clearly motivated in chat first (what needs to change in the VM
-  specifically, and why the fix can't live in `crates/runtime/` or on the
-  JS side). Prefer upstreaming or working around when possible; the
-  submodule tracking a fork is a maintenance cost.
+- `crates/ristretto/` is a git submodule pointing at **our fork** of
+  ristretto. Treat it as read-only by default: **verify with the user
+  before changing anything in it**, and avoid changes when at all
+  possible — every patch we carry against upstream is maintenance cost.
+  If a change seems unavoidable, make the case in chat first (what
+  needs to change in the VM specifically, why the fix can't live in
+  `crates/runtime/` or on the JS side, whether it can be upstreamed
+  instead), and wait for approval before editing.
 - `vendor/vscode/` is a shallow reference-only git submodule of
   `microsoft/vscode`. **Do not import from it at build/runtime.** Pure
   utilities (fuzzy match, keybinding parsing, URI, path) may be vendored
@@ -128,6 +151,34 @@ behind absent aliases (`red`/`blue`/`green` were removed as ambiguous).
   by `packages/bundling` (`just build-teavm`). Workspace package
   `@learnrobotics/teavm-compiler`. No `build` script of its own — the
   justfile drives staging from R2 via the bundling CLI.
+- `packages/execution/`: `@learnrobotics/execution`. The compile/run
+  pipeline that wires `@learnrobotics/runtime` (ristretto) and
+  `@learnrobotics/teavm-compiler` to a VFS. Owns the Web Worker entry
+  (`./worker`), `spawn-inner`, and the bench harness (`./bench`).
+- `packages/editor/`: `@learnrobotics/editor`. The lesson-editor surface
+  — `CodeEditor` (Monaco wrapper), `Mdx` provider, `Panels`, and the
+  per-variant UIs (`reading`, `code-runner`, `quiz`, `wire`, `simulate`).
+  Composes `@learnrobotics/workbench`, `ui`, `vfs`, `hardware`,
+  `execution`, `events`.
+- `packages/workbench/`: `@learnrobotics/workbench`. The shared
+  resizable-pane/tab shell every variant renders inside. Headless-ish
+  (context + types) + its own Storybook on port 6007.
+- `packages/hardware/`: `@learnrobotics/hardware`. Circuit data model,
+  canvas, device caricatures, wire routing (`libavoid-js`). Backs the
+  Wire and Simulate variants.
+- `packages/metadata/`: `@learnrobotics/metadata`. Codegen'd lesson
+  metadata — IDs, naming, sizes, lesson tree. `pnpm --filter
+  @learnrobotics/metadata codegen` regenerates
+  `src/lesson-ids.generated.ts`. Replaces the old
+  `content/scripts/gen-lesson-ids.mjs`.
+- `packages/db/`: `@learnrobotics/db`. Drizzle schema, data access,
+  and the better-auth server glue. **The schema lives here**
+  (`src/schema/*`), but `drizzle.config.ts` and the generated
+  migration SQL both live in `web/` (`web/drizzle/`, pointed at
+  `../packages/db/src/schema/index.ts`), because `wrangler d1
+migrations apply` has to run against `web/wrangler.jsonc`. Edit
+  schema in this package, then run `pnpm db:generate` + `pnpm
+db:migrate` from `web/`.
 - `web/`: TanStack **Solid** Start app on Cloudflare Workers (not React).
 
 ## First-run
@@ -166,13 +217,16 @@ From `web/`:
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm dev`                          | Vite dev server + Cloudflare Workers runtime (workerd). Port 5173.                                                          |
 | `pnpm build`                        | Vite build; outputs `dist/client` + `dist/server`.                                                                          |
-| `pnpm typecheck`                    | `tsc --noEmit`. **Currently fails** on a TS 7 `baseUrl` config error unrelated to current work.                             |
+| `pnpm typecheck`                    | `tsc --noEmit`.                                                                                                             |
 | `pnpm test`                         | Vitest, runs tests in `tests/**/*.test.ts` under the Cloudflare miniflare env. Also runs the storybook project (see below). |
+| `pnpm test:pipeline`                | Browser-mode Vitest (Playwright + Chromium) that exercises the real compile/run pipeline — same Vite graph as the Web Worker bundle. JDK tarball served locally via `/__fixtures__/jdk/...`; run once online to warm `web/.cache/bundles/`. |
+| `pnpm test:bench`                   | Same browser-mode setup as `test:pipeline` but iterates benchmark workloads; slower. `--browser.headless=false` lets you attach DevTools and read `lr:exec:*` performance marks.                      |
 | `pnpm test:e2e`                     | Playwright against the dev server. See e2e section.                                                                         |
 | `pnpm test:e2e:ui`                  | Playwright UI runner.                                                                                                       |
 | `pnpm deploy` / `deploy:production` | `pnpm build && wrangler deploy [--env production]`.                                                                         |
-| `pnpm db:generate`                  | Drizzle Kit generates migrations.                                                                                           |
+| `pnpm db:generate`                  | Drizzle Kit generates migrations. Schema source: `packages/db/src/schema/index.ts`; migrations out: `web/drizzle/`.         |
 | `pnpm db:migrate`                   | `wrangler d1 migrations apply learnrobotics --local`.                                                                       |
+| `pnpm db:migrate:remote`            | `wrangler d1 migrations apply learnrobotics --remote --env preview`. Hits the real preview D1 — only run when you mean to. |
 | `pnpm storybook`                    | Storybook dev on port 6006.                                                                                                 |
 
 ## Environments & local R2
@@ -230,18 +284,26 @@ as its mount point. Requires the pnpm patch on `@tanstack/start-client-core`
 ## Storybook
 
 - Framework: `storybook-solidjs-vite`.
-- Config: `web/.storybook/{main.ts,preview.tsx}`. Stories glob:
-  `src/**/*.stories.{ts,tsx,...}`.
+- Config: `web/.storybook/{main.ts,preview.tsx}`. Stories are picked up
+  from `web/src/**`, `packages/ui/src/**`, `packages/hardware/src/**`,
+  and `packages/workbench/src/**` — the web Storybook is the shared
+  surface for all of them. `packages/workbench` also has its own
+  Storybook on port 6007 (`pnpm --filter @learnrobotics/workbench
+storybook`).
 - Addons currently wired: `@chromatic-com/storybook`,
-  `@storybook/addon-vitest`, `@storybook/addon-a11y`, `@storybook/addon-docs`,
-  `@storybook/addon-mcp`.
+  `@storybook/addon-vitest`, `@storybook/addon-a11y`,
+  `@storybook/addon-mcp`, `@storybook/addon-themes`.
+- `@storybook/addon-docs` is **deliberately omitted** — it globally
+  hooks `.mdx` in Storybook's Vite dev server and double-compiles
+  lesson content that's eager-imported through
+  `@learnrobotics/content`. See the comment in `main.ts` before
+  re-adding it.
 - Vitest is configured with a **second project** (`storybook`) via
   `@storybook/addon-vitest/vitest-plugin`, running in a Playwright-backed
   browser. That's why `pnpm test` sometimes shows storybook failures
   alongside miniflare tests — they're independent suites in the same run.
-- Known failure right now: the sample `src/stories/Button.tsx` hits
-  `Client-only API called on the server side` from `solid-js/web`. Related
-  to the server-vs-client Solid build condition — see
+- Context on the Solid server-vs-client build condition that bit an
+  earlier Button story:
   [docs/agent-output/vite-cloudflare-solid-jsx-bug.md](docs/agent-output/vite-cloudflare-solid-jsx-bug.md).
 
 ## Playwright (e2e)

@@ -97,8 +97,8 @@ export const Route = createRootRoute({
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      // LLM-friendly index of all lessons. Served as text/markdown.
-      { rel: "describedby", href: "/api/llms", type: "text/markdown" },
+      // LLM-friendly index of all lessons, per the llms.txt v2.1 convention.
+      { rel: "describedby", href: "/llms.txt", type: "text/plain" },
     ],
   }),
   beforeLoad: async () => {
@@ -212,6 +212,16 @@ function RootDocument() {
       class={explicitKind() ?? undefined}
     >
       <head>
+        {/* Must run before any ESM module loads: Prism's auto-highlighter
+            fires on DOMContentLoaded and will wipe SSR'd `<code
+            class="language-…">` spans for any grammar whose component
+            module hasn't finished loading yet (python, apl race-lose to
+            java). Setting `window.Prism = { manual: true }` here makes
+            Prism read `manual: true` during its own module init, so the
+            auto-highlighter never schedules. Our `CodeTag` in
+            `@learnrobotics/markdown/mdx-provider` still highlights
+            explicitly. */}
+        <script innerHTML="window.Prism={manual:true};" />
         <HydrationScript />
         <HeadContent />
         <style

@@ -20,6 +20,10 @@ type LessonBase = {
   estMinutes?: number;
   difficulty: LessonDifficulty;
   importance: LessonImportance;
+  /** One short, author-written sentence describing what this lesson teaches.
+   * Surfaced in /llms.txt and inlined into tutor prompt bundles as part of
+   * the course index. Optional: author fills in as time allows. */
+  conceptSummary?: string;
   status?: LessonStatus;
   /** UX-only: ms epoch when the signed-in user first visited this lesson.
    * Set by `applyStatuses` at render time, not authored content. */
@@ -111,6 +115,10 @@ export type ChapterDef = {
   id: string;
   title: string;
   description: string;
+  /** Optional callout shown via an info icon on the index page. Use for
+   * context the learner needs *before* starting the chapter (e.g. a
+   * disclaimer that the material isn't FIRST-specific). */
+  additionalInfo?: string;
 };
 
 export type UnitDef = {

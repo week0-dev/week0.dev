@@ -9,7 +9,15 @@ import {
 } from "solid-js";
 import type { VFS } from "@learnrobotics/vfs";
 import { createVFSStore } from "@learnrobotics/vfs-solid";
-import type { Diagnostic, RunEvent, RunRequest } from "./protocol";
+import type {
+  Diagnostic,
+  PipelinePhase,
+  RunEvent,
+  RunFailureDetails,
+  RunRequest,
+  Timing,
+  TimingPhase,
+} from "./protocol";
 
 export type ConsoleTab = "stdout" | "compile" | "deps";
 export type BundleState = "unknown" | "fetching" | "ready" | "failed";
@@ -48,6 +56,18 @@ export type CodeRunnerStore = {
   runState: Accessor<RunState>;
   /** Seconds since the current run started. 0 when idle. */
   runElapsedSeconds: Accessor<number>;
+  /** Fine-grained pipeline phase from the worker — null before first run. */
+  pipelinePhase: Accessor<PipelinePhase | null>;
+  /** All timing samples observed this session, keyed by the latest value for
+   * each phase (later samples overwrite earlier ones). */
+  timings: Accessor<Partial<Record<TimingPhase, number>>>;
+  /** Latest wasm linear-memory sample in bytes; null when idle or when the
+   * runtime doesn't export memory. */
+  memoryBytes: Accessor<number | null>;
+  /** Highest memory sample observed during the current run. */
+  memoryPeakBytes: Accessor<number | null>;
+  /** Failure details from the last error event with stage="run". */
+  runFailure: Accessor<RunFailureDetails | null>;
 
   activeConsoleTab: Accessor<ConsoleTab>;
   setActiveConsoleTab: (id: ConsoleTab) => void;
@@ -57,6 +77,18 @@ export type CodeRunnerStore = {
   onRun: () => void;
   onStop: () => void;
   retryDeps: () => void;
+
+  /** True from the first `stdin-requested` event until the next Run. The
+   * shell watches this to split a new "Input" tab off the Output stack. */
+  stdinOpen: Accessor<boolean>;
+  /** Lines the user has submitted to the running program so far. */
+  stdinTranscript: Accessor<string[]>;
+  /** True after the user (or the shell) sends EOF to the program. */
+  stdinEof: Accessor<boolean>;
+  /** Send one line (newline appended automatically) to the program's stdin. */
+  submitStdin: (line: string) => void;
+  /** Send EOF so `Scanner.hasNextLine()` can return false. */
+  closeStdin: () => void;
 };
 
 const CodeRunnerContext = createContext<CodeRunnerStore>();
@@ -136,6 +168,25 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
   const [bundleState, setBundleState] = createSignal<BundleState>("unknown");
   const [runState, setRunState] = createSignal<RunState>("idle");
   const [runElapsedSeconds, setRunElapsedSeconds] = createSignal(0);
+  const [pipelinePhase, setPipelinePhase] = createSignal<PipelinePhase | null>(
+    null,
+  );
+  const [timings, setTimings] = createSignal<
+    Partial<Record<TimingPhase, number>>
+  >({});
+  const [memoryBytes, setMemoryBytes] = createSignal<number | null>(null);
+  const [memoryPeakBytes, setMemoryPeakBytes] = createSignal<number | null>(
+    null,
+  );
+  const [runFailure, setRunFailure] = createSignal<RunFailureDetails | null>(
+    null,
+  );
+  // Stdin state is per-run. `stdinOpen` flips to true on the first
+  // `stdin-requested` event from the worker and back to false on each
+  // new run; the shell watches it to split an Input panel off Output.
+  const [stdinOpen, setStdinOpen] = createSignal(false);
+  const [stdinTranscript, setStdinTranscript] = createSignal<string[]>([]);
+  const [stdinEof, setStdinEof] = createSignal(false);
   let runStartedAt: number | null = null;
   let elapsedTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -197,13 +248,16 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
       const msg = event.data;
       switch (msg.type) {
         case "phase":
+          setPipelinePhase(msg.phase);
           if (msg.phase === "fetching-deps") {
             setBundleState("fetching");
             autoPromote("deps");
           } else if (msg.phase === "compiling") {
             setRunState("compiling");
+            autoPromote("compile");
           } else if (msg.phase === "running") {
             setRunState("running");
+            autoPromote("stdout");
           }
           break;
         case "deps-ready":
@@ -223,12 +277,27 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
           setDiagnostics(msg.diagnostics);
           autoPromote("compile");
           break;
+        case "timing":
+          setTimings((prev) => ({
+            ...prev,
+            [msg.timing.phase]: msg.timing.ms,
+          }));
+          break;
+        case "memory":
+          setMemoryBytes(msg.bytes);
+          setMemoryPeakBytes((prev) =>
+            prev == null ? msg.bytes : Math.max(prev, msg.bytes),
+          );
+          break;
         case "error":
           if (msg.stage === "fetch-deps") {
             setBundleState("failed");
             autoPromote("deps");
           } else {
             setCompileError(msg.message);
+            if (msg.stage === "run" && msg.failure) {
+              setRunFailure(msg.failure);
+            }
             autoPromote("compile");
           }
           setRunState("idle");
@@ -243,6 +312,9 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
           // byte caches so the next Run is warm. UI returns to idle.
           setRunState("idle");
           stopElapsedTimer();
+          break;
+        case "stdin-requested":
+          setStdinOpen(true);
           break;
       }
     });
@@ -276,9 +348,15 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     setStdout("");
     setCompileError(null);
     setDiagnostics([]);
+    setRunFailure(null);
+    setMemoryBytes(null);
+    setMemoryPeakBytes(null);
     stickyActive = false;
     sawFirstLogThisRun = false;
     setTabBadges({ stdout: 0, compile: 0, deps: 0 });
+    setStdinOpen(false);
+    setStdinTranscript([]);
+    setStdinEof(false);
     if (bundleState() !== "ready") setBundleState("fetching");
     startElapsedTimer();
     // "Main.java" is the fixed entrypoint for the editor — regardless of
@@ -301,6 +379,21 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     worker?.postMessage({ type: "stop" } satisfies RunRequest);
     setRunState("idle");
     stopElapsedTimer();
+  }
+
+  function submitStdin(line: string) {
+    if (stdinEof()) return;
+    setStdinTranscript((prev) => [...prev, line]);
+    // The program reads lines via Scanner — append a newline so
+    // `nextLine()` finds a terminator.
+    const bytes = new TextEncoder().encode(line + "\n");
+    worker?.postMessage({ type: "stdin", bytes } satisfies RunRequest);
+  }
+
+  function closeStdin() {
+    if (stdinEof()) return;
+    setStdinEof(true);
+    worker?.postMessage({ type: "stdin-close" } satisfies RunRequest);
   }
 
   function retryDeps() {
@@ -330,6 +423,11 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     bundleState,
     runState,
     runElapsedSeconds,
+    pipelinePhase,
+    timings,
+    memoryBytes,
+    memoryPeakBytes,
+    runFailure,
     activeConsoleTab,
     setActiveConsoleTab,
     tabBadges,
@@ -337,6 +435,11 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     onRun,
     onStop,
     retryDeps,
+    stdinOpen,
+    stdinTranscript,
+    stdinEof,
+    submitStdin,
+    closeStdin,
   };
 
   return (

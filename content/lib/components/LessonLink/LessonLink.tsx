@@ -14,11 +14,12 @@ import {
 export function LessonLink(props: { to: LessonId }) {
   const resolver = useLessonLinkResolver();
 
+  // No resolver → we're outside a lesson route (e.g. the markdown-projection
+  // render used by /api/content/md/.../?for=copy). Fall back to a plain
+  // anchor so htmlToMarkdown emits a normal `[text](href)` link.
   if (!resolver) {
-    throw new Error(
-      `<LessonLink to="${props.to}"> rendered without a LessonLinkContext provider. ` +
-        `Wrap the route in <LessonLinkContext.Provider value={...}>.`,
-    );
+    const href = `/units/${props.to}`;
+    return <a href={href}>{props.to}</a>;
   }
 
   const link = resolver.resolve(props.to);

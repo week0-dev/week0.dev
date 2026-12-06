@@ -1,0 +1,117 @@
+/* Prism token colors mapped to the project's palette. Values reference
+   `--color-*` vars from the app's `@theme` block, so palette swaps repaint
+   without a stylesheet rebuild.
+
+   Token coverage mirrors the classes Prism actually emits for the
+   languages wired up in `provider.tsx` (java, markup, markdown, python,
+   apl) plus the common ones (property, attr-name, regex, diff, etc.) so
+   lesson code blocks don't fall back to the inherited prose color. */
+
+code[class*="language-"],
+pre[class*="language-"] {
+  color: var(--color-primary);
+  font-family: inherit;
+  text-align: left;
+  white-space: pre;
+  tab-size: 2;
+  hyphens: none;
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--palette-token-comment);
+  font-style: italic;
+}
+
+.token.punctuation {
+  color: var(--color-foreground-muted);
+}
+
+.token.keyword,
+.token.boolean,
+.token.null,
+.token.important,
+.token.atrule,
+.token.rule,
+.token.selector {
+  color: var(--palette-token-keyword);
+  font-weight: 600;
+}
+
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex {
+  color: var(--palette-token-string);
+}
+
+.token.number,
+.token.symbol,
+.token.constant {
+  color: var(--palette-token-number);
+}
+
+.token.function,
+.token.function-variable,
+.token.method {
+  color: var(--palette-token-function);
+}
+
+.token.class-name,
+.token.builtin,
+.token.tag,
+.token.title,
+.token.generics,
+.token.generic-function {
+  color: var(--palette-token-type);
+}
+
+.token.operator,
+.token.entity,
+.token.url {
+  color: var(--palette-token-operator);
+}
+
+.token.variable,
+.token.property,
+.token.parameter,
+.token.attr-name {
+  color: var(--palette-token-variable);
+}
+
+/* Java `@Override`, Python `@decorator`. Prism aliases `annotation` to
+   `punctuation` so the DOM class list is `token annotation punctuation`
+   — this rule comes after `.token.punctuation` on purpose so it wins
+   at equal specificity. */
+.token.annotation,
+.token.decorator {
+  color: var(--palette-token-type);
+  font-weight: 600;
+}
+
+.token.namespace {
+  color: var(--color-foreground-muted);
+  opacity: 0.7;
+}
+
+.token.inserted {
+  color: var(--color-diagnostic-success);
+}
+
+.token.deleted {
+  color: var(--color-diagnostic-error);
+}
+
+.token.bold {
+  font-weight: 700;
+}
+
+.token.italic {
+  font-style: italic;
+}
+
+.token.code-snippet {
+  color: var(--palette-token-comment);
+}

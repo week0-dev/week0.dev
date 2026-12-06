@@ -250,6 +250,13 @@ export function startExecutionWorker(options: StartOptions): void {
         return;
       }
 
+      if (req.type === "stdin" || req.type === "stdin-close") {
+        // Forward straight through to the inner. Harmless if no run
+        // is in flight — the inner's session will drop it.
+        inner?.postMessage(req);
+        return;
+      }
+
       if (req.type !== "run") return;
 
       let w: Worker;

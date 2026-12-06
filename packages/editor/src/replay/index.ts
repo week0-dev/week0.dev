@@ -6,3 +6,4 @@ export {
   type ReadingReplayHost,
 } from "./createReadingReplayHost";
 export { bindAudioToEngine, type AudioBindings } from "./audio-plumbing";
+export { ReplayTimeline, type ReplayTimelineProps } from "./Timeline";

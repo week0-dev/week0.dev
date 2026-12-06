@@ -101,15 +101,41 @@ function asElement(
     }
     connections[pin] = ids as string[];
   }
-  return {
-    ok: true,
-    element: {
-      kind: value.kind as HardwareElement["kind"],
-      position: position.value,
-      config: {},
-      connections,
-    },
+  // Config is optional on disk (lean JSON when empty). When present it
+  // must be a Record<string, string> — numbers get stringified on write
+  // and parsed back by the caller.
+  const config: Record<string, string> = {};
+  if (value.config !== undefined) {
+    if (!isObject(value.config)) {
+      return { ok: false, error: "element.config must be an object" };
+    }
+    for (const [key, raw] of Object.entries(value.config)) {
+      if (typeof raw !== "string") {
+        return { ok: false, error: `config[${key}] must be a string` };
+      }
+      config[key] = raw;
+    }
+  }
+  // flipH / flipV are optional booleans; omitted when false (default).
+  const element: HardwareElement = {
+    kind: value.kind as HardwareElement["kind"],
+    position: position.value,
+    config,
+    connections,
   };
+  if (value.flipH !== undefined) {
+    if (typeof value.flipH !== "boolean") {
+      return { ok: false, error: "element.flipH must be a boolean" };
+    }
+    if (value.flipH) element.flipH = true;
+  }
+  if (value.flipV !== undefined) {
+    if (typeof value.flipV !== "boolean") {
+      return { ok: false, error: "element.flipV must be a boolean" };
+    }
+    if (value.flipV) element.flipV = true;
+  }
+  return { ok: true, element };
 }
 
 function asCable(
@@ -180,12 +206,25 @@ function normalizeElement(el: HardwareElement) {
   for (const key of Object.keys(el.connections).sort()) {
     connections[key] = [...el.connections[key]!].sort();
   }
-  return {
+  const config: Record<string, string> = {};
+  for (const key of Object.keys(el.config).sort()) {
+    config[key] = el.config[key]!;
+  }
+  // Emit flipH / flipV only when truthy — the on-disk shape stays lean
+  // for the common unflipped case and survives deterministic sort
+  // (flipH between config and connections, flipV after kind).
+  const out: Record<string, unknown> = {
+    config,
+    connections,
     kind: el.kind,
     position: roundPosition(el.position),
-    config: {},
-    connections,
   };
+  if (el.flipH) out.flipH = true;
+  if (el.flipV) out.flipV = true;
+  // Resort to keep keys alphabetical even when flip* were inserted.
+  const sorted: Record<string, unknown> = {};
+  for (const key of Object.keys(out).sort()) sorted[key] = out[key];
+  return sorted;
 }
 
 function normalizeCable(cable: Cable) {

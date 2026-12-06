@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { MarkdownCopy } from "@learnrobotics/editor";
+import { MarkdownCopy } from "@learnrobotics/markdown/copy";
 
 const meta = {
   component: MarkdownCopy,

@@ -1,4 +1,5 @@
 import type { AnyRouter } from "@tanstack/solid-router";
+import { iterLessons } from "@learnrobotics/metadata/tree";
 import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale } from "~/paraglide/runtime";
 import { logger } from "~/lib/logger";
@@ -27,18 +28,15 @@ const keyOf = (t: LessonTriple) =>
   `${t.unitSlug}/${t.chapterSlug}/${t.lessonSlug}`;
 
 function listAllLessons(): LessonTriple[] {
-  const idx = getContentIndex(getLocale());
   const out: LessonTriple[] = [];
-  for (const unit of idx.units) {
-    for (const chapter of unit.chapters) {
-      for (const lesson of chapter.lessons) {
-        out.push({
-          unitSlug: unit.slug,
-          chapterSlug: chapter.slug,
-          lessonSlug: lesson.slug,
-        });
-      }
-    }
+  for (const { unit, chapter, lesson } of iterLessons(
+    getContentIndex(getLocale()),
+  )) {
+    out.push({
+      unitSlug: unit.slug,
+      chapterSlug: chapter.slug,
+      lessonSlug: lesson.slug,
+    });
   }
   return out;
 }

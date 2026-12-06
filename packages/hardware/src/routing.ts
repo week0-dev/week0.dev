@@ -28,16 +28,50 @@ import {
  * from the pin edge before any obstacle avoidance kicks in.
  */
 
-const STUB_LENGTH = 15;
 /**
- * libavoid keeps wires at least this far from any device body. Must
- * stay larger than `IDEAL_NUDGING_DISTANCE` — otherwise libavoid
- * produces diagonal joins where a nudged connector can't fit in the
- * shape buffer channel.
+ * Tunable parameters for `routeCircuit` / `routeNewCable`. User-facing
+ * via the hardware editor's dev panel.
  */
-const SHAPE_BUFFER_DISTANCE = 15;
-/** Minimum separation between parallel wires. */
-const IDEAL_NUDGING_DISTANCE = 10;
+export interface RoutingParams {
+  /**
+   * Minimum distance libavoid keeps wires from any device body.
+   * Should stay larger than `idealNudgingDistance` or libavoid may
+   * produce diagonal joins in corridors too narrow for nudged runs.
+   */
+  shapeBufferDistance: number;
+  /**
+   * Minimum separation between parallel wires. One global value —
+   * libavoid doesn't expose per-connector nudging; pair bundling is
+   * approximated via the router's "shared path" options, not by
+   * running a separate router.
+   */
+  idealNudgingDistance: number;
+  /**
+   * Mandatory perpendicular stub coming out of each pin ("jutout").
+   * When `forceDirection` is `true` this can be smaller than
+   * `shapeBufferDistance` — the direction constraint still forces
+   * libavoid to escape the owning device's buffer along the stub
+   * axis. When `forceDirection` is `false`, keep stub > buffer or
+   * libavoid will cut through the device body.
+   */
+  stubLength: number;
+  /**
+   * "Auto-orient" — force libavoid to leave each stub endpoint in
+   * the direction perpendicular to the pin's device edge. `true`
+   * gives clean perpendicular exits (and lets stub be short); `false`
+   * uses `ConnDirAll` so libavoid picks any orthogonal direction at
+   * the stub endpoint, trading clean exits for shorter total wire
+   * length on awkward layouts.
+   */
+  forceDirection: boolean;
+}
+
+export const DEFAULT_ROUTING_PARAMS: RoutingParams = {
+  shapeBufferDistance: 30,
+  idealNudgingDistance: 15,
+  stubLength: 15,
+  forceDirection: true,
+};
 
 let loadPromise: Promise<void> | null = null;
 
@@ -60,25 +94,109 @@ export function avoidReady(): boolean {
  * router with nudging. Devices become obstacles; existing cable
  * waypoints are discarded. Returns a new Circuit; `elements` and cable
  * endpoints are unchanged, only `cables[*].waypoints` is rewritten.
+ *
+ * Single global nudging distance — libavoid doesn't expose
+ * per-connector tuning. Earlier revisions tried a two-router
+ * pair/singleton split but the cross-router unawareness introduced
+ * visual collisions that weren't worth the gain.
  */
 export async function routeCircuit(
   circuit: Circuit,
   registry: DeviceRegistry,
   wasmUrl?: string,
+  params?: Partial<RoutingParams>,
 ): Promise<Circuit> {
   if (!avoidReady()) await loadAvoid(wasmUrl);
   const Avoid = AvoidLib.getInstance();
+  const rp: RoutingParams = { ...DEFAULT_ROUTING_PARAMS, ...params };
 
+  const router = buildRouter(Avoid, rp);
+  try {
+    for (const el of Object.values(circuit.elements)) {
+      const def = registry[el.kind];
+      if (!def) continue;
+      router.addShape({
+        x: el.position.x - def.size.width / 2,
+        y: el.position.y - def.size.height / 2,
+        width: def.size.width,
+        height: def.size.height,
+      });
+    }
+
+    interface PendingCable {
+      cableId: Uuid;
+      pinA: WorldPosition;
+      sideA: PinSide | undefined;
+      pinB: WorldPosition;
+      sideB: PinSide | undefined;
+      conn: ReturnType<typeof router.addConnector>;
+    }
+
+    const pending: PendingCable[] = [];
+    for (const [cableId, cable] of Object.entries(circuit.cables)) {
+      const endA = resolveStub(circuit, registry, cable.left, rp.stubLength);
+      const endB = resolveStub(circuit, registry, cable.right, rp.stubLength);
+      if (!endA || !endB) continue;
+      const conn = router.addConnector(
+        {
+          x: endA.stub.x,
+          y: endA.stub.y,
+          directions: sideToConnDir(Avoid, endA.side, rp.forceDirection),
+        },
+        {
+          x: endB.stub.x,
+          y: endB.stub.y,
+          directions: sideToConnDir(Avoid, endB.side, rp.forceDirection),
+        },
+      );
+      pending.push({
+        cableId,
+        pinA: endA.pin,
+        sideA: endA.side,
+        pinB: endB.pin,
+        sideB: endB.side,
+        conn,
+      });
+    }
+
+    router.processTransaction();
+
+    const nextCables: Record<Uuid, Cable> = { ...circuit.cables };
+    for (const pc of pending) {
+      const route = pc.conn.displayRoute();
+      let waypoints: WorldPosition[] = [
+        pc.pinA,
+        ...route.map((pt) => ({ x: pt.x, y: pt.y })),
+        pc.pinB,
+      ];
+      waypoints = snapStubOrthogonal(waypoints, "left", pc.sideA);
+      waypoints = snapStubOrthogonal(waypoints, "right", pc.sideB);
+      const cable = nextCables[pc.cableId];
+      if (!cable) continue;
+      nextCables[pc.cableId] = {
+        ...cable,
+        waypoints: canonicalizeWaypoints(waypoints),
+      };
+    }
+    return { ...circuit, cables: nextCables };
+  } finally {
+    router.delete();
+  }
+}
+
+function buildRouter(
+  Avoid: ReturnType<typeof AvoidLib.getInstance>,
+  rp: RoutingParams,
+) {
   const router = new Avoid.Router(Avoid.RouterFlag.OrthogonalRouting);
   router.setRoutingParameter(
     Avoid.RoutingParameter.shapeBufferDistance,
-    SHAPE_BUFFER_DISTANCE,
+    rp.shapeBufferDistance,
   );
   router.setRoutingParameter(
     Avoid.RoutingParameter.idealNudgingDistance,
-    IDEAL_NUDGING_DISTANCE,
+    rp.idealNudgingDistance,
   );
-  // Nudge parallel runs apart so two wires never share a channel.
   router.setRoutingOption(
     Avoid.RoutingOption.nudgeOrthogonalSegmentsConnectedToShapes,
     true,
@@ -99,88 +217,7 @@ export async function routeCircuit(
     Avoid.RoutingOption.penaliseOrthogonalSharedPathsAtConnEnds,
     true,
   );
-
-  try {
-    // Add every element as an obstacle so wires route around it.
-    for (const el of Object.values(circuit.elements)) {
-      const def = registry[el.kind];
-      if (!def) continue;
-      router.addShape({
-        x: el.position.x - def.size.width / 2,
-        y: el.position.y - def.size.height / 2,
-        width: def.size.width,
-        height: def.size.height,
-      });
-    }
-
-    interface PendingCable {
-      cableId: Uuid;
-      cable: Cable;
-      pinA: WorldPosition;
-      stubA: WorldPosition;
-      sideA: PinSide | undefined;
-      pinB: WorldPosition;
-      stubB: WorldPosition;
-      sideB: PinSide | undefined;
-      conn: ReturnType<typeof router.addConnector>;
-    }
-
-    const pending: PendingCable[] = [];
-    for (const [cableId, cable] of Object.entries(circuit.cables)) {
-      const endA = resolveStub(circuit, registry, cable.left);
-      const endB = resolveStub(circuit, registry, cable.right);
-      if (!endA || !endB) continue; // dangling — leave cable unchanged below
-      const conn = router.addConnector(
-        {
-          x: endA.stub.x,
-          y: endA.stub.y,
-          directions: sideToConnDir(Avoid, endA.side),
-        },
-        {
-          x: endB.stub.x,
-          y: endB.stub.y,
-          directions: sideToConnDir(Avoid, endB.side),
-        },
-      );
-      pending.push({
-        cableId,
-        cable,
-        pinA: endA.pin,
-        stubA: endA.stub,
-        sideA: endA.side,
-        pinB: endB.pin,
-        stubB: endB.stub,
-        sideB: endB.side,
-        conn,
-      });
-    }
-
-    router.processTransaction();
-
-    const nextCables: Record<Uuid, Cable> = { ...circuit.cables };
-    for (const p of pending) {
-      const route = p.conn.displayRoute();
-      // route is [stubA, ..., stubB] — prepend the actual pin position
-      // on each side so the committed polyline starts/ends at the pin.
-      let waypoints: WorldPosition[] = [
-        p.pinA,
-        ...route.map((pt) => ({ x: pt.x, y: pt.y })),
-        p.pinB,
-      ];
-      // libavoid nudges free-point endpoints by small fractional offsets
-      // perpendicular to the connector direction — this slants the first
-      // and last segments off the stub axis. Snap them back to orthogonal
-      // using the pin side as the axis hint.
-      waypoints = snapStubOrthogonal(waypoints, "left", p.sideA);
-      waypoints = snapStubOrthogonal(waypoints, "right", p.sideB);
-      const canonical = canonicalizeWaypoints(waypoints);
-      nextCables[p.cableId] = { ...p.cable, waypoints: canonical };
-    }
-
-    return { ...circuit, cables: nextCables };
-  } finally {
-    router.delete();
-  }
+  return router;
 }
 
 /**
@@ -195,45 +232,18 @@ export async function routeNewCable(
   from: PinId,
   to: PinId,
   wasmUrl?: string,
+  params?: Partial<RoutingParams>,
 ): Promise<WorldPosition[]> {
   if (!avoidReady()) await loadAvoid(wasmUrl);
   const Avoid = AvoidLib.getInstance();
+  const rp: RoutingParams = { ...DEFAULT_ROUTING_PARAMS, ...params };
 
   const { left, right, swapped } = canonicalEndpoints(from, to);
-  const endA = resolveStub(circuit, registry, left);
-  const endB = resolveStub(circuit, registry, right);
+  const endA = resolveStub(circuit, registry, left, rp.stubLength);
+  const endB = resolveStub(circuit, registry, right, rp.stubLength);
   if (!endA || !endB) return [];
 
-  const router = new Avoid.Router(Avoid.RouterFlag.OrthogonalRouting);
-  router.setRoutingParameter(
-    Avoid.RoutingParameter.shapeBufferDistance,
-    SHAPE_BUFFER_DISTANCE,
-  );
-  router.setRoutingParameter(
-    Avoid.RoutingParameter.idealNudgingDistance,
-    IDEAL_NUDGING_DISTANCE,
-  );
-  // Nudge parallel runs apart so two wires never share a channel.
-  router.setRoutingOption(
-    Avoid.RoutingOption.nudgeOrthogonalSegmentsConnectedToShapes,
-    true,
-  );
-  router.setRoutingOption(
-    Avoid.RoutingOption.nudgeOrthogonalTouchingColinearSegments,
-    true,
-  );
-  router.setRoutingOption(
-    Avoid.RoutingOption.nudgeSharedPathsWithCommonEndPoint,
-    true,
-  );
-  router.setRoutingOption(
-    Avoid.RoutingOption.performUnifyingNudgingPreprocessingStep,
-    true,
-  );
-  router.setRoutingOption(
-    Avoid.RoutingOption.penaliseOrthogonalSharedPathsAtConnEnds,
-    true,
-  );
+  const router = buildRouter(Avoid, rp);
 
   try {
     for (const el of Object.values(circuit.elements)) {
@@ -248,12 +258,20 @@ export async function routeNewCable(
     }
 
     for (const cable of Object.values(circuit.cables)) {
-      const a = resolveStub(circuit, registry, cable.left);
-      const b = resolveStub(circuit, registry, cable.right);
+      const a = resolveStub(circuit, registry, cable.left, rp.stubLength);
+      const b = resolveStub(circuit, registry, cable.right, rp.stubLength);
       if (!a || !b) continue;
       router.addConnector(
-        { x: a.stub.x, y: a.stub.y, directions: sideToConnDir(Avoid, a.side) },
-        { x: b.stub.x, y: b.stub.y, directions: sideToConnDir(Avoid, b.side) },
+        {
+          x: a.stub.x,
+          y: a.stub.y,
+          directions: sideToConnDir(Avoid, a.side, rp.forceDirection),
+        },
+        {
+          x: b.stub.x,
+          y: b.stub.y,
+          directions: sideToConnDir(Avoid, b.side, rp.forceDirection),
+        },
       );
     }
 
@@ -261,12 +279,12 @@ export async function routeNewCable(
       {
         x: endA.stub.x,
         y: endA.stub.y,
-        directions: sideToConnDir(Avoid, endA.side),
+        directions: sideToConnDir(Avoid, endA.side, rp.forceDirection),
       },
       {
         x: endB.stub.x,
         y: endB.stub.y,
-        directions: sideToConnDir(Avoid, endB.side),
+        directions: sideToConnDir(Avoid, endB.side, rp.forceDirection),
       },
     );
 
@@ -279,14 +297,7 @@ export async function routeNewCable(
       endB.pin,
     ];
     const canonical = canonicalizeWaypoints(waypoints);
-    // canonical is in left→right order already because we routed from
-    // the canonicalized `left` to `right`. If the caller passed args in
-    // the opposite order, they get canonical order back — connectCable
-    // reorders anyway, so this is fine either way.
-    if (swapped) {
-      // Caller's original "from" was our "right"; return in their order.
-      return canonical.slice().reverse();
-    }
+    if (swapped) return canonical.slice().reverse();
     return canonical;
   } finally {
     router.delete();
@@ -305,6 +316,7 @@ function resolveStub(
   circuit: Circuit,
   registry: DeviceRegistry,
   ref: PinId,
+  stubLength: number,
 ): ResolvedStub | null {
   const pin = pinWorldPosition(circuit, registry, ref);
   if (!pin) return null;
@@ -314,7 +326,7 @@ function resolveStub(
     | PinConfiguration
     | undefined;
   const side = effectivePinSide(pinDef?.side, el.flipH, el.flipV);
-  const stub = stubPosition(pin, side);
+  const stub = stubPosition(pin, side, stubLength);
   return { pin, stub, side };
 }
 
@@ -351,16 +363,17 @@ function snapStubOrthogonal(
 function stubPosition(
   pin: WorldPosition,
   side: PinSide | undefined,
+  stubLength: number,
 ): WorldPosition {
   switch (side) {
     case "left":
-      return { x: pin.x - STUB_LENGTH, y: pin.y };
+      return { x: pin.x - stubLength, y: pin.y };
     case "right":
-      return { x: pin.x + STUB_LENGTH, y: pin.y };
+      return { x: pin.x + stubLength, y: pin.y };
     case "top":
-      return { x: pin.x, y: pin.y - STUB_LENGTH };
+      return { x: pin.x, y: pin.y - stubLength };
     case "bottom":
-      return { x: pin.x, y: pin.y + STUB_LENGTH };
+      return { x: pin.x, y: pin.y + stubLength };
     default:
       return { x: pin.x, y: pin.y };
   }
@@ -369,7 +382,16 @@ function stubPosition(
 function sideToConnDir(
   Avoid: ReturnType<typeof AvoidLib.getInstance>,
   side: PinSide | undefined,
+  forceDirection: boolean,
 ): number {
+  if (!forceDirection) return Avoid.ConnDirFlag.ConnDirAll;
+  // Force libavoid to leave the stub endpoint perpendicular to the
+  // device edge. Paired with a short stub (half the shape buffer),
+  // this is what actually escapes the owning device's buffer zone —
+  // the stub endpoint sits inside the buffer, so a free direction
+  // would let libavoid route through the body. The direction flag
+  // forces it to continue outward until it clears the buffer, then
+  // libavoid picks the shortest orthogonal turn.
   switch (side) {
     case "left":
       return Avoid.ConnDirFlag.ConnDirLeft;

@@ -25,8 +25,14 @@ import {
   CodeRunner,
   CodeRunnerProvider,
 } from "@learnrobotics/editor/variants/code-runner";
-import { LessonArticlePane, ReadingLesson } from "@learnrobotics/editor";
+import {
+  LessonArticlePane,
+  ReadingLesson,
+  ReplayTimeline,
+  type ReplayController,
+} from "@learnrobotics/editor";
 import { TopBar } from "~/components/TopBar/TopBar";
+import { iterLessons } from "@learnrobotics/metadata/tree";
 import { getContentIndex } from "~/lib/content";
 import { resolveStarter, type ResolvedStarter } from "~/lib/starters";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
@@ -170,27 +176,23 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
   const index = getContentIndex(getLocale());
   const lessons = (): LessonEntry[] => {
     const out: LessonEntry[] = [];
-    for (const unit of index.units) {
-      for (const chapter of unit.chapters) {
-        for (const lesson of chapter.lessons) {
-          if (lesson.kind === "code" || lesson.kind === "sim") {
-            if (!lesson.starter) continue;
-            out.push({
-              kind: "code",
-              lessonId: lesson.id,
-              lessonTitle: lesson.title,
-              starterId: lesson.starter,
-              Body: "Body" in lesson ? lesson.Body : undefined,
-            });
-          } else if (lesson.kind === "reading" && "Body" in lesson) {
-            out.push({
-              kind: "reading",
-              lessonId: lesson.id,
-              lessonTitle: lesson.title,
-              Body: lesson.Body,
-            });
-          }
-        }
+    for (const { lesson } of iterLessons(index)) {
+      if (lesson.kind === "code" || lesson.kind === "sim") {
+        if (!lesson.starter) continue;
+        out.push({
+          kind: "code",
+          lessonId: lesson.id,
+          lessonTitle: lesson.title,
+          starterId: lesson.starter,
+          Body: "Body" in lesson ? lesson.Body : undefined,
+        });
+      } else if (lesson.kind === "reading" && "Body" in lesson) {
+        out.push({
+          kind: "reading",
+          lessonId: lesson.id,
+          lessonTitle: lesson.title,
+          Body: lesson.Body,
+        });
       }
     }
     return out;
@@ -669,7 +671,12 @@ function EditStage(props: {
   const [publishing, setPublishing] = createSignal(false);
   const [publishError, setPublishError] = createSignal<string | null>(null);
   const [highlightTarget, setHighlightTarget] = createSignal("editor:line:1");
-  const [scrubMs, setScrubMs] = createSignal(0);
+  const [controller, setController] = createSignal<ReplayController | null>(
+    null,
+  );
+  /** Current playback position — the source of truth is the ReplayController
+   * once mounted. Author inserts land at the playhead via this accessor. */
+  const scrubMs = () => controller()?.currentMs() ?? 0;
   const [tStart, setTStart] = createSignal(0);
   const [tEnd, setTEnd] = createSignal(
     props.initialEvents.length > 0
@@ -849,6 +856,8 @@ function EditStage(props: {
                   tabSize={tabSize}
                   registerThemes={registerThemes}
                   recording={{ events: events(), audioUrl: url() }}
+                  onReplayReady={setController}
+                  autoFocusRecording
                   toolbarLeft={() => (
                     <span class="truncate text-sm font-semibold">
                       Student preview ·{" "}
@@ -884,15 +893,24 @@ function EditStage(props: {
             </span>
           </div>
 
+          <Show when={audioUrl}>
+            {(url) => (
+              <div class="mt-3 rounded border border-background-offset p-2">
+                <ReplayTimeline
+                  controller={controller}
+                  audioUrl={url()}
+                  events={events()}
+                />
+              </div>
+            )}
+          </Show>
+
           <div class="mt-3 grid gap-3 md:grid-cols-2">
             <div class="space-y-2 rounded border border-background-offset p-3">
-              <div class="font-medium">Markers @ scrubber</div>
-              <ScrubRow
-                label="Scrubber"
-                value={scrubMs()}
-                max={duration()}
-                onInput={setScrubMs}
-              />
+              <div class="font-medium">Markers @ playhead</div>
+              <div class="font-mono text-foreground-muted">
+                t = {(scrubMs() / 1000).toFixed(2)}s
+              </div>
               <div class="flex flex-wrap items-end gap-2">
                 <input
                   type="text"

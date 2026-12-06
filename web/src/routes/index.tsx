@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { createMemo, For, Show } from "solid-js";
 import { NoHydration } from "solid-js/web";
+import { iterLessons } from "@learnrobotics/metadata/tree";
 import { useEnvironment } from "~/lib/environment-context";
 import * as v from "valibot";
 import { CourseRow } from "~/components/CourseRow/CourseRow";
@@ -16,6 +17,7 @@ import {
   loadLessonsStarted,
   loadLessonsFinished,
 } from "~/server/lesson-started";
+import { loadPlacementPassedIds } from "~/server/placement";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 
@@ -48,9 +50,10 @@ export const Route = createFileRoute("/")({
   shouldReload: false,
   loader: async () => {
     try {
-      const [started, finished] = await Promise.all([
+      const [started, finished, placement] = await Promise.all([
         loadLessonsStarted(),
         loadLessonsFinished(),
+        loadPlacementPassedIds(),
       ]);
       return {
         startedEntries: started.map((r) => ({
@@ -61,11 +64,13 @@ export const Route = createFileRoute("/")({
           lessonId: r.lessonId,
           finishedAt: r.createdAt,
         })),
+        placementPassedIds: placement.lessonIds,
       };
     } catch {
       return {
         startedEntries: [] as { lessonId: string; startedAt: number }[],
         finishedEntries: [] as { lessonId: string; finishedAt: number }[],
+        placementPassedIds: [] as string[],
       };
     }
   },
@@ -81,27 +86,22 @@ function Landing() {
       loaderData().finishedEntries ?? [],
     ),
   );
+  const placementPassed = createMemo(
+    () => new Set(loaderData().placementPassedIds ?? []),
+  );
   const index = createMemo(() =>
-    applyStatuses(getContentIndex(getLocale()), progress()),
+    applyStatuses(
+      getContentIndex(getLocale()),
+      progress(),
+      placementPassed(),
+    ),
   );
   const resumeAnchor = () => {
-    for (const unit of index().units) {
-      for (const chapter of unit.chapters) {
-        for (const lesson of chapter.lessons) {
-          if (lesson.status !== "done") {
-            return localizeHref(
-              `/units/${unit.slug}/${chapter.slug}/${lesson.slug}`,
-            );
-          }
-        }
-      }
-    }
-    const first = index().units[0]?.chapters[0]?.lessons[0];
-    const firstUnit = index().units[0];
-    const firstChapter = firstUnit?.chapters[0];
-    return first && firstUnit && firstChapter
+    const locs = [...iterLessons(index())];
+    const resume = locs.find((loc) => loc.lesson.status !== "done") ?? locs[0];
+    return resume
       ? localizeHref(
-          `/units/${firstUnit.slug}/${firstChapter.slug}/${first.slug}`,
+          `/units/${resume.unit.slug}/${resume.chapter.slug}/${resume.lesson.slug}`,
         )
       : "#";
   };

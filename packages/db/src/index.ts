@@ -26,6 +26,7 @@ export {
   useTheme,
   useTabSize,
   useShowMarkdownCopy,
+  useHideTopbarInFullscreen,
   DEFAULT_TAB_SIZE,
 } from "./contexts/user";
 export { EditorDataProvider, useEditor } from "./contexts/editor";

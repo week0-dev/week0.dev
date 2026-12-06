@@ -116,6 +116,45 @@ describe("serialize", () => {
     expect(r.ok).toBe(false);
   });
 
+  it("round-trips flipH, flipV, and config values on elements", () => {
+    const g = idGen("f");
+    let c = createCircuit();
+    ({ circuit: c } = placeElement(c, "pdh", { x: 0, y: 0 }, g));
+    // Set flipH + a config value directly — placeElement defaults
+    // don't exercise these fields.
+    c = {
+      ...c,
+      elements: {
+        ...c.elements,
+        "f-0": {
+          ...c.elements["f-0"]!,
+          flipH: true,
+          flipV: true,
+          config: { canId: "7" },
+        },
+      },
+    };
+    const json = toJSON(c);
+    expect(json).toContain('"flipH": true');
+    expect(json).toContain('"flipV": true');
+    expect(json).toContain('"canId": "7"');
+    const parsed = fromJSON(json, DEVICES);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) throw new Error("unreachable");
+    expect(parsed.circuit.elements["f-0"]!.flipH).toBe(true);
+    expect(parsed.circuit.elements["f-0"]!.flipV).toBe(true);
+    expect(parsed.circuit.elements["f-0"]!.config).toEqual({ canId: "7" });
+  });
+
+  it("omits flipH / flipV when false (keeps on-disk shape lean)", () => {
+    const g = idGen("o");
+    let c = createCircuit();
+    ({ circuit: c } = placeElement(c, "battery", { x: 0, y: 0 }, g));
+    const json = toJSON(c);
+    expect(json).not.toContain("flipH");
+    expect(json).not.toContain("flipV");
+  });
+
   it("returns ok=true with issues when a parseable circuit contains validation errors", () => {
     const parseable = JSON.stringify({
       version: 1,

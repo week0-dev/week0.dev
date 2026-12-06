@@ -1,12 +1,20 @@
-import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
+import { Portal } from "solid-js/web";
+import { useRouter } from "@tanstack/solid-router";
 import { AiFillGithub } from "solid-icons/ai/AiFillGithub";
 import { AiOutlineInfoCircle } from "solid-icons/ai/AiOutlineInfoCircle";
 import { AiOutlineCloudDownload } from "solid-icons/ai/AiOutlineCloudDownload";
+import { AiOutlineFullscreen } from "solid-icons/ai/AiOutlineFullscreen";
+import { AiOutlineFullscreenExit } from "solid-icons/ai/AiOutlineFullscreenExit";
 import { authClient } from "~/lib/auth-client";
-import { useSession } from "@learnrobotics/db";
+import {
+  useHideTopbarInFullscreen,
+  useSession,
+} from "@learnrobotics/db";
+import { setHideTopbarInFullscreen } from "~/server/session";
 import { m } from "~/paraglide/messages";
 import { localizeHref } from "~/paraglide/runtime";
-import { Logo, LogoSquare } from "@learnrobotics/ui";
+import { HoverCard, Logo, LogoSquare } from "@learnrobotics/ui";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle";
 import { AppThemePickerButton } from "../ThemePicker/AppThemePickerButton";
 import { ProfileMenu } from "../ProfileMenu/ProfileMenu";
@@ -17,7 +25,12 @@ import { registerInstallPromptListeners } from "~/offline/install-prompt-store";
 
 export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
   const session = useSession();
+  const router = useRouter();
+  const hidePref = useHideTopbarInFullscreen();
   const [offlineOpen, setOfflineOpen] = createSignal(false);
+  const [isFullscreen, setIsFullscreen] = createSignal(false);
+  const [peeking, setPeeking] = createSignal(false);
+  const [promptOpen, setPromptOpen] = createSignal(false);
 
   async function onGithub() {
     await authClient.signIn.social({
@@ -26,30 +39,87 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
     });
   }
 
-  let headerEl: HTMLElement | undefined;
+  async function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await document.documentElement.requestFullscreen();
+    }
+  }
+
+  const shouldHide = () => isFullscreen() && hidePref() === true;
+
+  async function chooseHidePref(hide: boolean) {
+    setPromptOpen(false);
+    try {
+      await setHideTopbarInFullscreen({
+        data: { hideTopbarInFullscreen: hide },
+      });
+      await router.invalidate();
+    } catch {
+      // On failure the pref stays NULL, so next fullscreen will reprompt.
+    }
+  }
+
+  onMount(() => {
+    // One detection path for both button-initiated fullscreen
+    // (requestFullscreen → display-mode: fullscreen) and native F11
+    // (browser chrome collapses → display-mode: fullscreen). Reusing the
+    // media query here means we don't need a second listener for F11.
+    const mq = window.matchMedia("(display-mode: fullscreen)");
+    const sync = () => {
+      const fs = mq.matches;
+      setIsFullscreen(fs);
+      if (!fs) {
+        setPeeking(false);
+        setPromptOpen(false);
+      }
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    onCleanup(() => mq.removeEventListener("change", sync));
+  });
+
+  // Open the one-time prompt when the user enters fullscreen with no
+  // stored preference. Dismissing without choosing leaves the pref NULL,
+  // so the next fullscreen entry will prompt again.
+  createEffect(() => {
+    if (isFullscreen() && hidePref() === null) setPromptOpen(true);
+  });
+
   onMount(() => {
     // beforeinstallprompt only fires once per visit — stash it on first
     // render so the OfflineModal can prompt later even if the event
     // arrives before the user opens the modal.
     registerInstallPromptListeners();
-    if (!headerEl) return;
-    const update = () => {
-      document.documentElement.style.setProperty(
-        "--topbar-h",
-        `${headerEl!.offsetHeight}px`,
-      );
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(headerEl);
-    onCleanup(() => {
-      ro.disconnect();
-      document.documentElement.style.removeProperty("--topbar-h");
-    });
   });
 
+  // Peek: the whole bar sits inside a collapsing grid-row wrapper, so
+  // when hidden it genuinely occupies 0 space. A thin hover strip at
+  // viewport-top is the only overlay we need to let the user poke the
+  // bar back into the layout; pointer leaving the wrapper puts it back.
+
   return (
-    <header ref={headerEl} class="border-b border-background-offset">
+    <>
+      <Show when={shouldHide() && !peeking()}>
+        <div
+          aria-hidden="true"
+          class="fixed inset-x-0 top-0 z-50 h-2"
+          onPointerEnter={() => setPeeking(true)}
+        />
+      </Show>
+      <div
+        class="grid transition-[grid-template-rows] duration-200 ease-out"
+        classList={{
+          "grid-rows-[0fr]": shouldHide() && !peeking(),
+          "grid-rows-[1fr]": !shouldHide() || peeking(),
+        }}
+        onPointerLeave={() => shouldHide() && setPeeking(false)}
+      >
+        <div class="min-h-0 overflow-hidden">
+      <header
+        class="border-b border-background-offset"
+      >
       <div class="flex items-center justify-between gap-2.5 px-3 py-1.5">
         <div class="flex items-center gap-3">
           <a href={localizeHref("/")} class="block text-inherit">
@@ -73,6 +143,12 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
                   {m.nav_discord()}
                 </a>
                 <a
+                  href={localizeHref("/faq")}
+                  class="text-xs hover:underline"
+                >
+                  {m.nav_faq()}
+                </a>
+                <a
                   href={localizeHref("/about")}
                   class="text-xs hover:underline"
                 >
@@ -88,25 +164,79 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
           <EnvironmentBadge />
         </div>
         <div class="flex items-center gap-2.5">
-          <a
-            href="https://github.com/week0-dev/week0.dev"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="View source on GitHub"
-            class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
+          <HoverCard content={() => <>View the source code on GitHub.</>}>
+            {(ref) => (
+              <a
+                ref={ref as (el: HTMLAnchorElement) => void}
+                href="https://github.com/week0-dev/week0.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="View source on GitHub"
+                class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
+              >
+                <AiFillGithub />
+              </a>
+            )}
+          </HoverCard>
+          <HoverCard
+            content={() => <>Install this site for offline access.</>}
           >
-            <AiFillGithub />
-          </a>
-          <button
-            type="button"
-            aria-label="Offline access"
-            onClick={() => setOfflineOpen(true)}
-            class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
+            {(ref) => (
+              <button
+                ref={ref}
+                type="button"
+                aria-label="Offline access"
+                onClick={() => setOfflineOpen(true)}
+                class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
+              >
+                <AiOutlineCloudDownload />
+              </button>
+            )}
+          </HoverCard>
+          <HoverCard
+            content={() => (
+              <>
+                {isFullscreen()
+                  ? "Exit fullscreen."
+                  : "Expand the page to fill the whole screen."}
+              </>
+            )}
           >
-            <AiOutlineCloudDownload />
-          </button>
-          <ThemeToggle />
-          <AppThemePickerButton />
+            {(ref) => (
+              <button
+                ref={ref}
+                type="button"
+                aria-label={
+                  isFullscreen() ? "Exit fullscreen" : "Enter fullscreen"
+                }
+                onClick={toggleFullscreen}
+                class="hidden rounded border border-background-offset p-1 text-base hover:bg-background-offset sm:inline-flex"
+              >
+                <Show
+                  when={isFullscreen()}
+                  fallback={<AiOutlineFullscreen />}
+                >
+                  <AiOutlineFullscreenExit />
+                </Show>
+              </button>
+            )}
+          </HoverCard>
+          <HoverCard
+            content={() => <>Toggle between light and dark mode.</>}
+          >
+            {(ref) => (
+              <span ref={ref} class="inline-flex">
+                <ThemeToggle />
+              </span>
+            )}
+          </HoverCard>
+          <HoverCard content={() => <>Pick a color theme.</>}>
+            {(ref) => (
+              <span ref={ref} class="inline-flex">
+                <AppThemePickerButton />
+              </span>
+            )}
+          </HoverCard>
           <Show
             when={session() && !session()!.isAnonymous}
             fallback={
@@ -162,6 +292,69 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
         open={offlineOpen()}
         onClose={() => setOfflineOpen(false)}
       />
-    </header>
+      </header>
+        </div>
+      </div>
+      <FullscreenTopbarPrompt
+        open={promptOpen()}
+        onDismiss={() => setPromptOpen(false)}
+        onChoose={chooseHidePref}
+      />
+    </>
+  );
+}
+
+function FullscreenTopbarPrompt(props: {
+  open: boolean;
+  onDismiss: () => void;
+  onChoose: (hide: boolean) => void;
+}) {
+  return (
+    <Show when={props.open}>
+      <Portal>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Top bar in fullscreen"
+          class="fixed inset-0 z-[60] flex items-center justify-center p-4"
+          style={{ "background-color": "rgba(0, 0, 0, 0.6)" }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) props.onDismiss();
+          }}
+        >
+          <div
+            class="w-full max-w-md rounded-lg border border-background-offset bg-background p-5"
+            style={{
+              "box-shadow":
+                "0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 10px 20px -5px rgba(0, 0, 0, 0.4)",
+            }}
+          >
+            <h2 class="text-base font-semibold tracking-tight">
+              Do you want to see the top bar in fullscreen?
+            </h2>
+            <p class="mt-2 text-sm text-foreground-muted">
+              You will only see this once. This can be changed at any time in
+              settings.
+            </p>
+            <div class="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                class="rounded border border-background-offset px-3 py-1.5 text-sm hover:bg-background-offset"
+                onClick={() => props.onChoose(false)}
+              >
+                Show top bar
+              </button>
+              <button
+                type="button"
+                class="rounded border border-primary bg-primary px-3 py-1.5 text-sm text-background hover:bg-primary/90"
+                onClick={() => props.onChoose(true)}
+              >
+                Hide top bar
+              </button>
+            </div>
+          </div>
+        </div>
+      </Portal>
+    </Show>
   );
 }

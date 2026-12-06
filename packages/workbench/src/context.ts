@@ -1,9 +1,31 @@
 import { createContext, useContext, type Accessor } from "solid-js";
-import type { DropZone, PanelLayout, PanelRegistry } from "./types";
+import type {
+  DropZone,
+  PanelEntry,
+  PanelLayout,
+  PanelRegistry,
+} from "./types";
 
 export type ActiveDrop = {
   readonly stackId: string;
   readonly zone: DropZone;
+};
+
+/**
+ * Options for `openPanel`. Omit all to use the defaults ("current
+ * active stack", "activate on insert").
+ */
+export type OpenPanelOptions = {
+  /** Target stack id. Defaults to the one holding the active tab. */
+  readonly stackId?: string;
+  /**
+   * Register this entry under `id` before opening. Shortcut for
+   * `registerPanel(id, entry); openPanel(id)`. Returns no disposer —
+   * if you need unregistration, call `registerPanel` yourself.
+   */
+  readonly entry?: PanelEntry;
+  /** Make the newly inserted tab active. Defaults to `true`. */
+  readonly activate?: boolean;
 };
 
 export type WorkbenchContextValue = {
@@ -19,6 +41,32 @@ export type WorkbenchContextValue = {
   /** Written by the hovered TabStack, read by the top-level dragEnd handler. */
   readonly activeDrop: Accessor<ActiveDrop | null>;
   readonly setActiveDrop: (next: ActiveDrop | null) => void;
+
+  // ---- Imperative panel API --------------------------------------------
+  // These four methods take ids only and are idempotent. They form the
+  // *replay surface* for a future `@learnrobotics/events` WorkbenchSink —
+  // playback can call them with just a `{ id }` payload, no closures.
+  // Entry registration is deliberately separate from opening so the app
+  // shell can register panels at boot and replay can resolve ids
+  // afterward.
+
+  /**
+   * Register a dynamic panel entry under `id`. Returns a disposer that
+   * unregisters. Replacing an existing dynamic id updates the entry
+   * (useful during HMR); static prop-registry entries always win on id
+   * collision, so persisted layouts stay deterministic.
+   */
+  readonly registerPanel: (id: string, entry: PanelEntry) => () => void;
+  /**
+   * Insert a tab referencing `id` into a stack and focus it. No-op if
+   * the id is already present — focuses instead of duplicating.
+   * Optionally registers the entry inline via `options.entry`.
+   */
+  readonly openPanel: (id: string, options?: OpenPanelOptions) => void;
+  /** Remove every occurrence of `id` from the layout. Entry stays registered. */
+  readonly closePanel: (id: string) => void;
+  /** Focus an existing tab. No-op if `id` isn't in the layout. */
+  readonly focusPanel: (id: string) => void;
 };
 
 export const WorkbenchContext = createContext<WorkbenchContextValue | null>(
@@ -33,4 +81,13 @@ export function useWorkbench(): WorkbenchContextValue {
     );
   }
   return ctx;
+}
+
+/**
+ * Non-throwing variant. Returns `null` when no `<Workbench>` ancestor
+ * is mounted. Use from components that may render either inside a
+ * workbench (full integration) or standalone (fall back to local UI).
+ */
+export function useOptionalWorkbench(): WorkbenchContextValue | null {
+  return useContext(WorkbenchContext);
 }

@@ -5,6 +5,7 @@ import {
   computeContentBounds,
   type Camera,
 } from "./CircuitPreview.jsx";
+import { CHROME } from "./palette.js";
 import { DEVICES } from "../registry.js";
 import { basicDrivetrain } from "../fixtures.js";
 import { createCircuit } from "../circuit.js";
@@ -18,7 +19,7 @@ const meta = {
       computeContentBounds(args.circuit, args.registry),
     );
     return (
-      <div style={{ width: "100vw", height: "100vh", background: "#0b1120" }}>
+      <div style={{ width: "100vw", height: "100vh", background: CHROME.surface }}>
         <CircuitPreview {...args} camera={camera()} onCameraChange={setCamera} />
       </div>
     );

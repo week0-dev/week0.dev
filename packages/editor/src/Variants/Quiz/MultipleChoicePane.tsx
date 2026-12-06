@@ -100,7 +100,7 @@ export function MultipleChoicePane(props: {
 
   return (
     <div class="flex flex-col gap-3">
-      <div id={promptId} class="prose-sm max-w-none text-sm">
+      <div id={promptId} class="prose max-w-none text-sm">
         {props.question.prompt}
       </div>
       <ol

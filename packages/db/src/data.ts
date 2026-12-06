@@ -9,6 +9,7 @@ export {
   writeCodeSystemPrompt,
   writeTabSize,
   writeShowMarkdownCopy,
+  writeHideTopbarInFullscreen,
   writeFavoriteTheme,
 } from "./data/session";
 export {
@@ -60,3 +61,17 @@ export {
   disableAllLessonsFinished,
 } from "./data/lesson-finished";
 export type { LessonFinishedRecord } from "./data/lesson-finished";
+export {
+  savePlacementAttempt,
+  listPlacementAttempts,
+  recordPlacementPassed,
+  listPlacementPassed,
+  listPlacementPassedLessonIds,
+} from "./data/placement";
+export type {
+  PlacementAnswer,
+  StoredPlacementAttempt,
+  PlacementAttemptRecord,
+  PlacementPassedRecord,
+  PlacementPassedInsert,
+} from "./data/placement";

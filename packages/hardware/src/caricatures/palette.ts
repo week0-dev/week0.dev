@@ -6,38 +6,71 @@ import type {
   PinKind,
 } from "../types.js";
 
-// Caricature palette. Per `docs/agent-output/plans/README.md`, palette
-// files are the only place `#` literals live. These are v0 defaults —
-// swap for `@learnrobotics/themes` CSS vars once a stable pin-colour
-// surface is exposed from that package.
+// Hardware builder palette. Every value is a `var(--palette-*)`
+// reference into the global theme — the same CSS custom properties
+// that `@learnrobotics/themes` writes under `[data-palette="…"]` and
+// that `web/src/styles.css` exposes via Tailwind role utilities. No
+// raw hex literals here (or anywhere in the hardware package). Add a
+// new role in `styles.css` + themes before inventing a one-off.
+//
+// Role picks for the pin kinds lean on the diagnostic family, which
+// has conventional light/dark pairs:
+//   power    → error      (red: supply)
+//   ground   → foregroundSubtle (muted: common return)
+//   can      → warning    (yellow: default CAN L, CAN H overridden to success)
+//   pwm      → info       (blue: data/signal)
+//   motor    → accent.danger (orange-ish red: downstream power)
+//   signal   → accent.primary
 
-export const DEVICE_BODY_FILL = "#1f2937"; // slate-800
-export const DEVICE_BODY_STROKE = "#64748b"; // slate-500
-export const DEVICE_LABEL_FILL = "#e2e8f0"; // slate-200
+export const DEVICE_BODY_FILL = "var(--palette-app-backgroundOffset)";
+export const DEVICE_BODY_STROKE = "var(--palette-app-border)";
+export const DEVICE_LABEL_FILL = "var(--palette-app-foreground)";
 
-export const WIRE_STROKE = "#94a3b8"; // slate-400
-export const PIN_STROKE = "#0f172a"; // slate-900
+export const WIRE_STROKE = "var(--palette-app-foregroundMuted)";
+export const PIN_STROKE = "var(--palette-app-background)";
 
 export const PIN_KIND_COLOUR: Record<PinKind, string> = {
-  power: "#ef4444", // red-500
-  ground: "#0f172a", // slate-900
-  can: "#eab308", // yellow-500 (CAN L default; CAN H overrides)
-  pwm: "#22c55e", // green-500
-  motor: "#f97316", // orange-500
-  signal: "#60a5fa", // blue-400
+  power: "var(--palette-diagnostic-errorForeground)",
+  ground: "var(--palette-app-foregroundSubtle)",
+  can: "var(--palette-diagnostic-warningForeground)",
+  pwm: "var(--palette-diagnostic-infoForeground)",
+  motor: "var(--palette-diagnostic-warningForeground)",
+  signal: "var(--palette-accent-primary)",
 };
 
-// Conventional CAN wire colours — real-world robotics harnesses use
-// green for CAN H and yellow for CAN L. Exported so device files can
-// set `PinConfiguration.color` without inlining hex literals.
-export const CAN_H_COLOUR = "#22c55e"; // green-500
-export const CAN_L_COLOUR = "#eab308"; // yellow-500
+// Pin-colour overrides for the H/L convention on CAN wires — green for
+// CAN H, yellow for CAN L — kept distinct from the `can` kind default
+// so the two wires in a pair stay telegraphically different.
+export const CAN_H_COLOUR = "var(--palette-diagnostic-successForeground)";
+export const CAN_L_COLOUR = "var(--palette-diagnostic-warningForeground)";
 
-// PWM signal wire — white/light on the dark canvas so it reads as an
-// active signal and doesn't collide with the CAN green/yellow pair.
-export const PWM_COLOUR = "#f1f5f9"; // slate-100
+// PWM signal line — foreground colour so it reads as a "live wire" on
+// either theme (bright on dark, dark on light).
+export const PWM_COLOUR = "var(--palette-app-foreground)";
 
-export const PIN_LABEL_FILL = "#cbd5e1"; // slate-300
+export const PIN_LABEL_FILL = "var(--palette-app-foregroundMuted)";
+
+// Chrome colour tokens for the builder shell (palette/canvas/buttons/
+// menus/banners). Same palette as the SVG scene, grouped so the editor
+// files don't duplicate `var(--palette-…)` strings. Hover tints use
+// `color-mix()` so they track the active palette instead of being
+// hard-coded dark-theme opacities.
+export const CHROME = {
+  surface: "var(--palette-app-background)",
+  surfaceOffset: "var(--palette-app-backgroundOffset)",
+  border: "var(--palette-app-border)",
+  text: "var(--palette-app-foreground)",
+  textMuted: "var(--palette-app-foregroundMuted)",
+  textSubtle: "var(--palette-app-foregroundSubtle)",
+  accent: "var(--palette-accent-primary)",
+  danger: "var(--palette-accent-danger)",
+  accentSoft:
+    "color-mix(in srgb, var(--palette-accent-primary) 20%, transparent)",
+  hoverNeutral:
+    "color-mix(in srgb, var(--palette-app-foreground) 10%, transparent)",
+  hoverDanger:
+    "color-mix(in srgb, var(--palette-accent-danger) 25%, transparent)",
+} as const;
 
 /**
  * Resolve the stroke colour for a cable: look up the left endpoint's

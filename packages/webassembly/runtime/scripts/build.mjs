@@ -35,6 +35,11 @@ const { files } = await transpileBytes(readFileSync(wasmPath), {
   // threads the suspension up through here so the JS caller sees a
   // single Promise it can await.
   asyncExports: ["run"],
+  // Mark our custom host imports that may need to await a JS
+  // Promise before returning. `read-stdin` suspends the guest while
+  // the host waits for the user to type in the Input panel —
+  // without this, jco bakes in a sync call and discards the Promise.
+  asyncImports: ["learnrobotics:runtime/host#read-stdin"],
   wasiShim: true,
   nodejsCompat: false,
   base64Cutoff: 0,
@@ -47,17 +52,19 @@ for (const [name, bytes] of Object.entries(files)) {
   writeFileSync(out, bytes);
 }
 
-// Emit a manifest of the core wasm module names so consumers don't have
-// to hard-code `runtime.core.wasm` / `runtime.core2.wasm` / ... — jco may
-// change the count on dep bumps and we want a loud build error, not a
-// silent `unknown core module` at instantiate time. Shipped as both a
-// .js (frozen array default export) and .d.ts so plain TS consumers
-// pick it up without `resolveJsonModule`.
+// Emit a manifest of the wasm core module names so consumers don't
+// have to hard-code `runtime.core.wasm` / `runtime.core2.wasm` / ...
+// — jco may change the count on dep bumps (and emits auxiliary wasm
+// like `runtime.conditional-host-import-*.wasm` when asyncImports is
+// set) and we want a loud build error, not a silent `unknown core
+// module` at instantiate time. Shipped as both a .js (frozen array
+// default export) and .d.ts so plain TS consumers pick it up without
+// `resolveJsonModule`.
 const coreNames = Object.keys(files)
-  .filter((name) => /^runtime\.core\d*\.wasm$/.test(name))
+  .filter((name) => name.endsWith(".wasm"))
   .sort();
 if (coreNames.length === 0) {
-  throw new Error("transpile emitted no runtime.core*.wasm — build is broken");
+  throw new Error("transpile emitted no .wasm modules — build is broken");
 }
 writeFileSync(
   join(dist, "cores.js"),
