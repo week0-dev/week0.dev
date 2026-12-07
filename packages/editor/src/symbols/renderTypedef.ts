@@ -33,7 +33,10 @@ const KIND_KEYWORD: Record<string, string> = {
 export function renderTypedef(entry: ClassEntry): string {
   const header = buildHeader(entry);
   const footer = entry.source === "user" ? "user-defined" : "classlib";
-  return ["```java", header, "```", `*${footer}*`].join("\n");
+  const parts = ["```java", header, "```"];
+  if (entry.javadoc) parts.push("", entry.javadoc);
+  parts.push(`*${footer}*`);
+  return parts.join("\n");
 }
 
 function buildHeader(entry: ClassEntry): string {
@@ -42,44 +45,55 @@ function buildHeader(entry: ClassEntry): string {
   if (entry.kind) tokens.push(KIND_KEYWORD[entry.kind] ?? "class");
   tokens.push(entry.fqcn);
 
-  // Prefer the decoded Signature when present — it carries generics
-  // (e.g. `ArrayList<E> extends AbstractList<E>`). Fall back to the
-  // raw internal supertype / interfaces when the class has no generic
-  // super.
-  const decoded = entry.signatureRaw
-    ? decodeClassSignature(entry.signatureRaw)
-    : null;
-
+  // Three sources, in order of preference:
+  //   1. extendsSource / implementsSource — from the tree-sitter user
+  //      source walk; carries source-form generics verbatim.
+  //   2. decoded Signature attribute — classfile-side, decodes to
+  //      source-form with internal→source name mapping.
+  //   3. superInternal / interfacesInternal — classfile-side when the
+  //      class has no generic signature.
   let paramsClause = "";
   let extendsClause = "";
   let implementsClause = "";
 
-  if (decoded) {
-    if (decoded.typeParameters.length > 0) {
-      paramsClause = `<${decoded.typeParameters.map(renderTypeParameter).join(", ")}>`;
+  if (entry.extendsSource || entry.implementsSource) {
+    if (entry.extendsSource) {
+      extendsClause = ` extends ${entry.extendsSource}`;
     }
-    if (
-      decoded.superclass &&
-      !(
-        decoded.superclass.kind === "class" &&
-        decoded.superclass.internalName === "java/lang/Object"
-      )
-    ) {
-      extendsClause = ` extends ${renderJavaType(decoded.superclass)}`;
-    }
-    if (decoded.superinterfaces.length > 0) {
-      implementsClause = ` implements ${decoded.superinterfaces
-        .map(renderJavaType)
-        .join(", ")}`;
+    if (entry.implementsSource && entry.implementsSource.length > 0) {
+      implementsClause = ` implements ${entry.implementsSource.join(", ")}`;
     }
   } else {
-    if (entry.superInternal) {
-      extendsClause = ` extends ${internalToSource(entry.superInternal)}`;
-    }
-    if (entry.interfacesInternal && entry.interfacesInternal.length > 0) {
-      implementsClause = ` implements ${entry.interfacesInternal
-        .map(internalToSource)
-        .join(", ")}`;
+    const decoded = entry.signatureRaw
+      ? decodeClassSignature(entry.signatureRaw)
+      : null;
+    if (decoded) {
+      if (decoded.typeParameters.length > 0) {
+        paramsClause = `<${decoded.typeParameters.map(renderTypeParameter).join(", ")}>`;
+      }
+      if (
+        decoded.superclass &&
+        !(
+          decoded.superclass.kind === "class" &&
+          decoded.superclass.internalName === "java/lang/Object"
+        )
+      ) {
+        extendsClause = ` extends ${renderJavaType(decoded.superclass)}`;
+      }
+      if (decoded.superinterfaces.length > 0) {
+        implementsClause = ` implements ${decoded.superinterfaces
+          .map(renderJavaType)
+          .join(", ")}`;
+      }
+    } else {
+      if (entry.superInternal) {
+        extendsClause = ` extends ${internalToSource(entry.superInternal)}`;
+      }
+      if (entry.interfacesInternal && entry.interfacesInternal.length > 0) {
+        implementsClause = ` implements ${entry.interfacesInternal
+          .map(internalToSource)
+          .join(", ")}`;
+      }
     }
   }
 

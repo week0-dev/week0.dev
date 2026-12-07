@@ -1,6 +1,6 @@
 {
   "name": "week0.dev Dark",
-  "description": "The default dark theme — tuned for week0.dev's chrome.",
+  "description": "The default dark theme tuned for week0.dev.",
   "kind": "dark",
   "monacoBase": "vs-dark",
   "source": "owner",

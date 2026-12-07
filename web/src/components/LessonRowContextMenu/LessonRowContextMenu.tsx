@@ -90,14 +90,20 @@ function LessonRowContextMenu(props: {
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") props.onClose();
   };
+  const onScroll = () => props.onClose();
 
   onMount(() => {
     document.addEventListener("mousedown", onDocMouseDown);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, {
+      capture: true,
+      passive: true,
+    });
   });
   onCleanup(() => {
     document.removeEventListener("mousedown", onDocMouseDown);
     document.removeEventListener("keydown", onKey);
+    window.removeEventListener("scroll", onScroll, { capture: true });
   });
 
   const run = (fn: () => void) => () => {

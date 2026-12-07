@@ -1,6 +1,8 @@
 import {
   createContext,
+  createEffect,
   createSignal,
+  on,
   onCleanup,
   onMount,
   useContext,
@@ -19,6 +21,7 @@ import type {
   TimingPhase,
 } from "./protocol";
 import { createSymbolStore, type SymbolStore } from "../../symbols";
+import { extractUserClasses } from "../../symbols/parseSource";
 
 export type ConsoleTab = "stdout" | "compile" | "deps";
 export type BundleState = "unknown" | "fetching" | "ready" | "failed";
@@ -348,6 +351,38 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     // Worker-less mounts (e.g. Wire variant) skip the prefetch entirely.
     ensureWorker()?.postMessage({ type: "prefetch" } satisfies RunRequest);
   });
+
+  // Debounced tree-sitter reparse of every .java file on edit. Feeds
+  // the symbol store with full user-class metadata (kind, modifiers,
+  // extends/implements, Javadoc) so autocomplete + hover reflect
+  // newly-typed classes without waiting for a successful compile.
+  // The compiled-event path still fires on Run; both share the "user"
+  // layer and last-write-wins. In practice the parse-ahead version
+  // overrides immediately after any edit.
+  let parseTimer: ReturnType<typeof setTimeout> | null = null;
+  let parseGen = 0;
+  createEffect(
+    on(files, (snapshot) => {
+      if (parseTimer) clearTimeout(parseTimer);
+      const gen = ++parseGen;
+      parseTimer = setTimeout(async () => {
+        try {
+          const entries = await extractUserClasses(snapshot);
+          // Drop if a newer edit queued another parse while this was
+          // in flight — only the most recent snapshot wins.
+          if (gen !== parseGen) return;
+          console.log(
+            "[symbols] user-source parsed",
+            entries.length,
+            entries.map((e) => e.internalName),
+          );
+          symbolStore.setUserClassEntries(entries);
+        } catch (err) {
+          console.warn("[symbols] user-source parse failed", err);
+        }
+      }, 200);
+    }),
+  );
 
   onCleanup(() => {
     worker?.terminate();

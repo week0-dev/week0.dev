@@ -78,6 +78,7 @@ enough to warrant one.
 | 5   | Output / problems panel                                     | [`05-output-panel.md`](./05-output-panel.md)           | planned | 1, 2                        |
 | 6   | Preferences UI                                              | [`06-preferences.md`](./06-preferences.md)             | planned | 1 (+ 3 for keybinding link) |
 | 7   | Variant migration onto workbench                            | [`07-variant-migration.md`](./07-variant-migration.md) | planned | 1, 2                        |
+| 8   | `@week0/offline` package + build-time asset graph           | [`08-offline-package.md`](./08-offline-package.md)     | planned | —                           |
 
 ## Dependency diagram
 

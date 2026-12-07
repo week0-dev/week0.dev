@@ -35,6 +35,31 @@ export type ClassEntry = {
   readonly interfacesInternal?: readonly string[];
   /** Raw generic signature string (JVMS §4.7.9.1). */
   readonly signatureRaw?: string;
+  /** For user-source entries: the extends-clause text, source-form
+   *  (e.g. `ArrayList<String>`). Preferred by the renderer over
+   *  `superInternal` when present — carries generics the classfile
+   *  path has to decode from `signatureRaw`. */
+  readonly extendsSource?: string;
+  /** For user-source entries: each implements-clause element, source-
+   *  form. Preferred by the renderer over `interfacesInternal` when
+   *  present. */
+  readonly implementsSource?: readonly string[];
+  /** First paragraph of the Javadoc-style Javadoc above the declaration.
+   *  User-source entries populate this via the tree-sitter pass;
+   *  classlib entries don't carry Javadoc (stripped at compile) and
+   *  leave it undefined until phase 3's Javadoc index lands. */
+  readonly javadoc?: string;
+};
+
+export type UserClassMetadata = {
+  internalName: string;
+  simpleName: string;
+  packageName: string;
+  kind: ClassKind;
+  modifiers: readonly string[];
+  extendsSource?: string;
+  implementsSource?: readonly string[];
+  javadoc?: string;
 };
 
 export type SymbolStore = {
@@ -55,8 +80,16 @@ export type SymbolStore = {
    *  skipped (names should always be seeded first). */
   setClasslibEntries(entries: readonly ClasslibEntryMetadata[]): void;
   /** Merge in user-compiled class names. Replaces the prior "user"
-   *  set wholesale (each successful compile is the latest truth). */
+   *  set wholesale (each successful compile is the latest truth).
+   *  Callers that have richer data from a source parse should call
+   *  `setUserClassEntries` instead — this method exists for the
+   *  compile-event path which carries names only. */
   setUserClassNames(internalNames: readonly string[]): void;
+  /** Merge in parsed user-source entries with full metadata. Shares
+   *  the same "user" layer as `setUserClassNames` — latest write
+   *  wins. Preferred over `setUserClassNames` when the caller has
+   *  parsed source (richer typedef rendering). */
+  setUserClassEntries(entries: readonly UserClassMetadata[]): void;
   /** Called on session reset — drops the user set, keeps classlib. */
   clearUserClasses(): void;
 };
@@ -166,6 +199,26 @@ export function createSymbolStore(opts?: {
           );
         }
       }
+      rebuild();
+    },
+    setUserClassEntries(entries) {
+      const next = new Map<string, ClassEntry>();
+      for (const meta of entries) {
+        next.set(meta.internalName, {
+          fqcn: meta.packageName
+            ? `${meta.packageName}.${meta.simpleName}`
+            : meta.simpleName,
+          simpleName: meta.simpleName,
+          packageName: meta.packageName,
+          source: "user",
+          kind: meta.kind,
+          modifiers: meta.modifiers,
+          extendsSource: meta.extendsSource,
+          implementsSource: meta.implementsSource,
+          javadoc: meta.javadoc,
+        });
+      }
+      user = next;
       rebuild();
     },
     setUserClassNames(names) {

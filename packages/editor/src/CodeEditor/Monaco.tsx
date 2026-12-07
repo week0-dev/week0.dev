@@ -46,6 +46,7 @@ import type { LoaderParams } from "./types";
 import type { SymbolStore } from "../symbols/store";
 import { registerJavaCompletion } from "./javaCompletion";
 import { registerJavaHover } from "./javaHover";
+import "./monaco.css";
 
 const viewStates = new Map<
   string | undefined,

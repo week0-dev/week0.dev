@@ -1,0 +1,27 @@
+/* Clamp Monaco widget widths for a ~500 px editor. Monaco's defaults
+ * assume a desktop VS Code window; the docs-panel beside the suggest
+ * list overflows our pane by hundreds of pixels without this.
+ *
+ * Only touch the docs panel + hover tooltip — don't style the main
+ * suggest widget or its list container, because Monaco reuses those
+ * for the "No suggestions" message and a width clamp wraps that
+ * message into a tall multi-line block. */
+
+.monaco-editor .monaco-hover,
+.monaco-hover {
+  max-width: 340px !important;
+}
+
+.monaco-editor .suggest-widget .details {
+  max-width: 220px !important;
+}
+
+/* Tighter line-height inside hover so the typedef code block + Javadoc
+ * paragraph don't inflate vertically for no reason. */
+.monaco-editor .monaco-hover .markdown-hover .hover-contents {
+  line-height: 1.35;
+}
+
+.monaco-editor .monaco-hover .markdown-hover pre {
+  margin: 4px 0;
+}
