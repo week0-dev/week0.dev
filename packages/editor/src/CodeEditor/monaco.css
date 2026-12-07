@@ -5,15 +5,20 @@
  * Only touch the docs panel + hover tooltip — don't style the main
  * suggest widget or its list container, because Monaco reuses those
  * for the "No suggestions" message and a width clamp wraps that
- * message into a tall multi-line block. */
+ * message into a tall multi-line block.
+ *
+ * NO `!important` — Monaco sets inline styles for widget positioning
+ * (flipping hover left/right when it would overflow). `!important`
+ * defeats that logic; without it, Monaco's dynamic layout wins when
+ * it matters and our cap applies when Monaco doesn't override. */
 
 .monaco-editor .monaco-hover,
 .monaco-hover {
-  max-width: 340px !important;
+  max-width: 340px;
 }
 
 .monaco-editor .suggest-widget .details {
-  max-width: 220px !important;
+  max-width: 220px;
 }
 
 /* Tighter line-height inside hover so the typedef code block + Javadoc

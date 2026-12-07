@@ -91,10 +91,8 @@ export function BreadcrumbPanel(props: {
               selected={activeUnit().slug === unit.slug}
               current={props.crumbs.unit.slug === unit.slug}
               progress={unitProgress(unit)}
-              onSelect={() => {
-                setActiveUnitSlug(unit.slug);
-                setActiveChapterSlug(unit.chapters[0]?.slug ?? "");
-              }}
+              href={localizeHref(`/units/${unit.slug}`)}
+              onSelect={props.onNavigate}
             />
           )}
         </For>

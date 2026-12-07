@@ -90,6 +90,13 @@ export type SymbolStore = {
    *  wins. Preferred over `setUserClassNames` when the caller has
    *  parsed source (richer typedef rendering). */
   setUserClassEntries(entries: readonly UserClassMetadata[]): void;
+  /** Replace the per-file import map wholesale. Keys are source file
+   *  paths; values are FQCN import lists (static filtered, wildcards
+   *  preserved as `"java.util.*"`). */
+  setFileImports(imports: Record<string, readonly string[]>): void;
+  /** Imports declared in `path`. Reactive: subscribes to the signal
+   *  that `setFileImports` updates. */
+  importsForFile(path: string): readonly string[];
   /** Called on session reset — drops the user set, keeps classlib. */
   clearUserClasses(): void;
 };
@@ -142,6 +149,9 @@ export function createSymbolStore(opts?: {
   let user = new Map<string, ClassEntry>();
 
   const [snapshot, setSnapshot] = createSignal<readonly ClassEntry[]>([]);
+  const [fileImports, setFileImportsSignal] = createSignal<
+    Record<string, readonly string[]>
+  >({});
 
   const rebuild = () => {
     const combined: ClassEntry[] = [];
@@ -227,8 +237,15 @@ export function createSymbolStore(opts?: {
       user = next;
       rebuild();
     },
+    setFileImports(imports) {
+      setFileImportsSignal(imports);
+    },
+    importsForFile(path) {
+      return fileImports()[path] ?? [];
+    },
     clearUserClasses() {
       user = new Map();
+      setFileImportsSignal({});
       rebuild();
     },
   };

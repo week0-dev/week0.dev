@@ -4,7 +4,7 @@ import { NoHydration } from "solid-js/web";
 import { iterLessons, type LessonLocation } from "@week0/metadata/tree";
 import { useEnvironment } from "~/lib/environment-context";
 import * as v from "valibot";
-import { CourseRow } from "~/components/CourseRow/CourseRow";
+import { CourseCard } from "~/components/CourseCard/CourseCard";
 import {
   FIRST,
   LessonLink,
@@ -14,9 +14,7 @@ import {
 } from "@week0/ui";
 import { Footer } from "~/components/Footer/Footer";
 import { Info, Note } from "@week0/ui";
-import { StatusIcon, statusLabel, type StatusLabels } from "@week0/ui";
 import { TopBar } from "~/components/TopBar/TopBar";
-import type { LessonStatus } from "~/lib/content";
 import type { IndexedChapter, IndexedLesson, IndexedUnit } from "~/lib/content";
 import { getContentIndex } from "~/lib/content";
 import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
@@ -25,24 +23,8 @@ import {
   loadLessonsFinished,
 } from "~/server/lesson-started";
 import { loadPlacementPassedIds } from "~/server/placement";
-import { loadCollapsedCourses } from "~/server/collapsed-courses";
-import { CollapsedCoursesProvider } from "~/components/CourseRow/collapsed-context";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
-
-const localizedStatusLabels = (): StatusLabels => ({
-  todo: m.lesson_status_todo(),
-  "in-progress": m.lesson_status_in_progress(),
-  done: m.lesson_status_done(),
-  "placement-passed": m.lesson_status_placement_passed(),
-});
-
-const legendOrder: LessonStatus[] = [
-  "todo",
-  "in-progress",
-  "done",
-  "placement-passed",
-];
 
 const SearchSchema = v.object({});
 
@@ -59,13 +41,11 @@ export const Route = createFileRoute("/")({
   shouldReload: false,
   loader: async () => {
     try {
-      const [started, finished, placement, collapsedCourses] =
-        await Promise.all([
-          loadLessonsStarted(),
-          loadLessonsFinished(),
-          loadPlacementPassedIds(),
-          loadCollapsedCourses(),
-        ]);
+      const [started, finished, placement] = await Promise.all([
+        loadLessonsStarted(),
+        loadLessonsFinished(),
+        loadPlacementPassedIds(),
+      ]);
       return {
         startedEntries: started.map((r) => ({
           lessonId: r.lessonId,
@@ -76,14 +56,12 @@ export const Route = createFileRoute("/")({
           finishedAt: r.createdAt,
         })),
         placementPassedIds: placement.lessonIds,
-        collapsedCourses,
       };
     } catch {
       return {
         startedEntries: [] as { lessonId: string; startedAt: number }[],
         finishedEntries: [] as { lessonId: string; finishedAt: number }[],
         placementPassedIds: [] as string[],
-        collapsedCourses: [] as string[],
       };
     }
   },
@@ -332,27 +310,11 @@ function Landing() {
             </div>
           </section>
 
-          <div class="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-2 text-xs text-foreground-muted border-b border-background-offset mb-4">
-            <ul class="flex flex-wrap items-center gap-x-5 gap-y-1">
-              <For each={legendOrder}>
-                {(status) => (
-                  <li class="flex items-center gap-1.5">
-                    <StatusIcon status={status} />
-                    <span>{statusLabel(status, localizedStatusLabels())}</span>
-                  </li>
-                )}
-              </For>
-            </ul>
-            <Info size="inline">{m.lesson_legend_right_click_hint()}</Info>
-          </div>
-
-          <CollapsedCoursesProvider
-            initial={loaderData().collapsedCourses ?? []}
-          >
+          <div class="flex flex-col">
             <For each={index().units}>
-              {(course) => <CourseRow course={course} />}
+              {(course) => <CourseCard course={course} />}
             </For>
-          </CollapsedCoursesProvider>
+          </div>
 
           <section class="mt-8 space-y-3 pt-6 text-center">
             <h2 class="text-lg font-semibold tracking-tight text-foreground-muted">

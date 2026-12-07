@@ -85,6 +85,11 @@ export interface MonacoEditorProps {
    *  read reactively from the store so autocomplete picks up new
    *  user-compiled classes without re-registration. */
   symbolStore?: SymbolStore;
+  /** Reactive accessor for the lesson's anticipated imports (FQCNs).
+   *  Read inside the completion provider on every request. Empty
+   *  list = nothing anticipated; dropdown shows only
+   *  `java.lang.*` + user classes + already-imported in the file. */
+  anticipatedImports?: () => readonly string[];
 }
 
 export function MonacoEditor(inputProps: MonacoEditorProps) {
@@ -137,7 +142,11 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
         console.log("[MonacoEditor] Ctrl+S intercepted");
       });
       if (props.symbolStore) {
-        javaCompletionDisposable = registerJavaCompletion(m, props.symbolStore);
+        javaCompletionDisposable = registerJavaCompletion(
+          m,
+          props.symbolStore,
+          { anticipatedImports: inputProps.anticipatedImports },
+        );
         javaHoverDisposable = registerJavaHover(m, props.symbolStore);
       }
 

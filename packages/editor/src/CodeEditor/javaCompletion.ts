@@ -1,16 +1,22 @@
-// Monaco completion provider for the `java` language. Pulls every
-// known class from the SymbolStore and surfaces it as a Class / Enum /
-// Interface / Struct completion item depending on `kind`.
+// Monaco completion provider for the `java` language. Filters classes
+// to a visible set (anticipated imports + already-imported + java.lang
+// + user-defined) and emits `additionalTextEdits` so picking a class
+// also inserts its `import …;` at the top of the file.
 //
-// v1 scope:
-// - identifier-position completion only (no member completion on `.`)
-// - no auto-import (inserts the simple name; student writes the
-//   import themselves)
-// - documentation markdown shared with the hover provider
+// Filter + edit logic lives in `./javaImports` as pure helpers for
+// node-mode unit tests. This file is the Monaco adapter.
 
 import type * as monacoEditor from "monaco-editor";
 import type { SymbolStore, ClassEntry } from "../symbols/store";
 import { renderTypedef } from "../symbols/renderTypedef";
+import { buildVisibleFqcnSet, buildAutoImportEdit } from "./javaImports";
+
+export type JavaCompletionOptions = {
+  /** Reactive accessor for the lesson-declared anticipated imports.
+   *  Called on every completion request so prop updates take effect
+   *  without re-registering. Empty array when no list is configured. */
+  anticipatedImports?: () => readonly string[];
+};
 
 function kindToMonacoKind(
   entry: ClassEntry,
@@ -33,7 +39,9 @@ function kindToMonacoKind(
 export function registerJavaCompletion(
   monaco: typeof monacoEditor,
   store: SymbolStore,
+  options: JavaCompletionOptions = {},
 ): monacoEditor.IDisposable {
+  let firstInvocation = true;
   return monaco.languages.registerCompletionItemProvider("java", {
     triggerCharacters: ["."],
     provideCompletionItems(model, position) {
@@ -45,25 +53,57 @@ export function registerJavaCompletion(
         endColumn: word.endColumn,
       };
       const entries = store.entries();
-      const suggestions: monacoEditor.languages.CompletionItem[] = entries.map(
-        (entry) => ({
+      const fileImports = store.importsForFile(model.uri.path);
+      const anticipated = options.anticipatedImports?.() ?? [];
+      const userClassFqcns = entries
+        .filter((e) => e.source === "user")
+        .map((e) => e.fqcn);
+      const allFqcns = entries.map((e) => e.fqcn);
+      const visible = buildVisibleFqcnSet({
+        anticipatedImports: anticipated,
+        fileImports,
+        userClassFqcns,
+        allFqcns,
+      });
+
+      if (firstInvocation) {
+        firstInvocation = false;
+        console.log("[javaCompletion] first invocation", {
+          entries: entries.length,
+          anticipated: anticipated.length,
+          fileImports: fileImports.length,
+          userClasses: userClassFqcns.length,
+          visible: visible.size,
+          uri: model.uri.path,
+        });
+      }
+
+      const modelText = model.getValue();
+      const suggestions: monacoEditor.languages.CompletionItem[] = [];
+      for (const entry of entries) {
+        if (!visible.has(entry.fqcn)) continue;
+        const edit = buildAutoImportEdit({
+          fqcn: entry.fqcn,
+          fileImports,
+          modelText,
+        });
+        const additionalTextEdits = edit
+          ? [{ range: edit.range, text: edit.text }]
+          : undefined;
+        suggestions.push({
           label: entry.simpleName,
           kind: kindToMonacoKind(entry, monaco),
           detail: entry.fqcn,
-          // `documentation` renders in the dropdown's expanded docs
-          // panel — opens on Ctrl+Space with the dropdown visible,
-          // or whenever the user's `editor.suggest.showDocumentation`
-          // is on.
           documentation: { value: renderTypedef(entry) },
           insertText: entry.simpleName,
-          // User-authored classes sort above same-prefix classlib hits.
           sortText:
             entry.source === "user"
               ? `0${entry.simpleName}`
               : `1${entry.simpleName}`,
           range,
-        }),
-      );
+          additionalTextEdits,
+        });
+      }
       return { suggestions };
     },
   });

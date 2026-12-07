@@ -189,14 +189,38 @@ function extractPackage(root: Node): string {
   return "";
 }
 
-/** Parse every `.java` file in `files` and return user-class entries.
- *  Safe to call on every debounced edit — parsing one 20KB file is
- *  sub-millisecond. */
-export async function extractUserClasses(
+/** Walk top-level `import_declaration` nodes. Static imports are
+ *  dropped; wildcards are preserved as `"java.util.*"`. */
+function extractFileImports(root: Node): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < root.namedChildCount; i++) {
+    const child = root.namedChild(i);
+    if (child?.type !== "import_declaration") continue;
+    const text = child.text.trim();
+    // Match `import [static] FQCN[.*];`
+    const m = /^import\s+(static\s+)?([\w.]+(?:\.\*)?)\s*;/.exec(text);
+    if (!m) continue;
+    if (m[1]) continue;
+    out.push(m[2]);
+  }
+  return out;
+}
+
+export type UserSymbols = {
+  classes: UserClassEntry[];
+  /** FQCN imports per file path (static filtered, wildcards kept). */
+  imports: Record<string, string[]>;
+};
+
+/** Parse every `.java` file in `files` and return user classes + each
+ *  file's imports. Safe to call on every debounced edit — parsing one
+ *  20KB file is sub-millisecond. */
+export async function extractUserSymbols(
   files: Record<string, string>,
-): Promise<UserClassEntry[]> {
+): Promise<UserSymbols> {
   const parser = await initUserParser();
-  const out: UserClassEntry[] = [];
+  const classes: UserClassEntry[] = [];
+  const imports: Record<string, string[]> = {};
   const seen = new Set<string>();
   for (const [path, content] of Object.entries(files)) {
     if (!path.endsWith(".java")) continue;
@@ -204,14 +228,15 @@ export async function extractUserClasses(
     if (!tree) continue;
     try {
       const pkg = extractPackage(tree.rootNode);
+      imports[path] = extractFileImports(tree.rootNode);
       walkProgram(tree.rootNode, pkg, (entry) => {
         if (seen.has(entry.internalName)) return;
         seen.add(entry.internalName);
-        out.push(entry);
+        classes.push(entry);
       });
     } finally {
       tree.delete();
     }
   }
-  return out;
+  return { classes, imports };
 }

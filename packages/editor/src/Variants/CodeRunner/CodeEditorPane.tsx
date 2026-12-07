@@ -8,6 +8,7 @@ import {
 import { Dynamic } from "solid-js/web";
 import { bindRecorder } from "../../CodeEditor/bind-recorder";
 import { getOrCreateModel } from "../../CodeEditor/utils";
+import { bindJavaDiagnostics } from "../../CodeEditor/javaDiagnostics";
 import type { EventDispatcher } from "@week0/events";
 import type { MonacoEditorProps } from "../../CodeEditor";
 import { useCodeRunner } from "./code-runner-store";
@@ -73,6 +74,7 @@ export function CodeEditorPane(props: CodeEditorPaneProps) {
         path={store.activeFile()}
         registerThemes={props.registerThemes}
         symbolStore={store.symbolStore}
+        anticipatedImports={store.anticipatedImports}
         onChange={(val: string) => store.setSource(val)}
         onMount={(m, ed) => {
           // Pre-populate a model per file so later path switches reuse
@@ -87,6 +89,10 @@ export function CodeEditorPane(props: CodeEditorPaneProps) {
               fileOf: () => store.activeFile(),
             });
           }
+          // Red-underline every compile diagnostic in its source file.
+          // Reactive: effect re-runs whenever `store.diagnostics` changes,
+          // including the next Run (clears old markers, adds new ones).
+          bindJavaDiagnostics(m, store.diagnostics);
         }}
         options={{
           minimap: { enabled: false },

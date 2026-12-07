@@ -191,3 +191,51 @@ describe("renderTypedef", () => {
     expect(iface).toContain("public interface x.I");
   });
 });
+
+describe("SymbolStore file imports", () => {
+  it("returns empty list for unknown path", () => {
+    createRoot((dispose) => {
+      const store = createSymbolStore();
+      expect(store.importsForFile("Main.java")).toEqual([]);
+      dispose();
+    });
+  });
+
+  it("round-trips a per-file import map", () => {
+    createRoot((dispose) => {
+      const store = createSymbolStore();
+      store.setFileImports({
+        "Main.java": ["java.util.Scanner", "java.util.*"],
+        "Helper.java": ["java.io.IOException"],
+      });
+      expect(store.importsForFile("Main.java")).toEqual([
+        "java.util.Scanner",
+        "java.util.*",
+      ]);
+      expect(store.importsForFile("Helper.java")).toEqual([
+        "java.io.IOException",
+      ]);
+      expect(store.importsForFile("Nope.java")).toEqual([]);
+      dispose();
+    });
+  });
+
+  it("imports in one file don't leak to another", () => {
+    createRoot((dispose) => {
+      const store = createSymbolStore();
+      store.setFileImports({ "A.java": ["java.util.Scanner"] });
+      expect(store.importsForFile("B.java")).toEqual([]);
+      dispose();
+    });
+  });
+
+  it("clearUserClasses also clears per-file imports", () => {
+    createRoot((dispose) => {
+      const store = createSymbolStore();
+      store.setFileImports({ "Main.java": ["java.util.Scanner"] });
+      store.clearUserClasses();
+      expect(store.importsForFile("Main.java")).toEqual([]);
+      dispose();
+    });
+  });
+});

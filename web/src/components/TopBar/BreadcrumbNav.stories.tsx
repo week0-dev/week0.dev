@@ -61,6 +61,7 @@ function unit(
   title: string,
   chapters: IndexedChapter[],
 ): IndexedUnit {
+  const lessonCount = chapters.reduce((n, c) => n + c.lessons.length, 0);
   return {
     id: slug,
     order,
@@ -68,6 +69,7 @@ function unit(
     title,
     blurb: `${title} unit`,
     chapters,
+    totals: { lessonCount, estMinutes: undefined },
   };
 }
 

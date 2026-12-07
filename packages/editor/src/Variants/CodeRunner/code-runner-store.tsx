@@ -21,7 +21,7 @@ import type {
   TimingPhase,
 } from "./protocol";
 import { createSymbolStore, type SymbolStore } from "../../symbols";
-import { extractUserClasses } from "../../symbols/parseSource";
+import { extractUserSymbols } from "../../symbols/parseSource";
 
 export type ConsoleTab = "stdout" | "compile" | "deps";
 export type BundleState = "unknown" | "fetching" | "ready" | "failed";
@@ -98,6 +98,11 @@ export type CodeRunnerStore = {
    *  last successful user compile. Feeds Monaco's completion + hover
    *  providers via `symbolStore` prop in Monaco.tsx. */
   symbolStore: SymbolStore;
+  /** Lesson-declared anticipated imports (FQCNs). Monaco's completion
+   *  provider reads this on every request and filters the dropdown to
+   *  anticipated + already-imported + `java.lang.*` + user classes.
+   *  Empty when the lesson doesn't declare any. */
+  anticipatedImports: Accessor<readonly string[]>;
 };
 
 const CodeRunnerContext = createContext<CodeRunnerStore>();
@@ -116,6 +121,10 @@ export type CodeRunnerProviderProps = {
    * `runState`/`bundleState`/`diagnostics` signals stay at their idle
    * defaults. */
   createWorker?: () => Worker;
+  /** FQCNs the lesson expects the student to use. Threads straight
+   *  through to Monaco's completion provider; see `anticipatedImports`
+   *  on the store. */
+  anticipatedImports?: readonly string[];
   children: JSX.Element;
 };
 
@@ -367,20 +376,41 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
       const gen = ++parseGen;
       parseTimer = setTimeout(async () => {
         try {
-          const entries = await extractUserClasses(snapshot);
+          const { classes, imports } = await extractUserSymbols(snapshot);
           // Drop if a newer edit queued another parse while this was
           // in flight — only the most recent snapshot wins.
           if (gen !== parseGen) return;
-          console.log(
-            "[symbols] user-source parsed",
-            entries.length,
-            entries.map((e) => e.internalName),
-          );
-          symbolStore.setUserClassEntries(entries);
+          symbolStore.setUserClassEntries(classes);
+          symbolStore.setFileImports(imports);
         } catch (err) {
           console.warn("[symbols] user-source parse failed", err);
         }
       }, 200);
+    }),
+  );
+
+  // Debounced compile-on-edit — fires teavm (fast, ~100-500ms) without
+  // ristretto (slow, seconds). Diagnostics stream back as the existing
+  // "diagnostics" event, which code-runner's bindJavaDiagnostics
+  // translates into Monaco markers. Students see red squigglies as
+  // they type, not only after clicking Run.
+  //
+  // Skip the compile fire while a run is in flight — session is
+  // mutex'd on teavm's compiler object; inner will return `skipped`
+  // anyway, but why bother asking.
+  let compileTimer: ReturnType<typeof setTimeout> | null = null;
+  createEffect(
+    on(files, (snapshot) => {
+      if (compileTimer) clearTimeout(compileTimer);
+      compileTimer = setTimeout(() => {
+        if (runState() !== "idle") return;
+        if (bundleState() !== "ready") return;
+        ensureWorker()?.postMessage({
+          type: "compile",
+          files: snapshot,
+          activeFile: activeFile(),
+        } satisfies RunRequest);
+      }, 400);
     }),
   );
 
@@ -492,6 +522,7 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     submitStdin,
     closeStdin,
     symbolStore,
+    anticipatedImports: () => props.anticipatedImports ?? [],
   };
 
   return (

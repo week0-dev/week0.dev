@@ -623,6 +623,10 @@ function CodeLessonView(props: {
               : starterSeed
           }
           createWorker={createCodeRunnerWorker}
+          anticipatedImports={
+            (lesson as { anticipatedImports?: readonly string[] })
+              .anticipatedImports
+          }
         >
           <Show when={project()}>
             {(row) => (

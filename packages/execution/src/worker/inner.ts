@@ -29,6 +29,7 @@ type InnerIn =
       jdk: { mountPath: string; classpath: string[]; tree: FsNode };
     }
   | { type: "run"; files: Record<string, string>; activeFile?: string }
+  | { type: "compile"; files: Record<string, string>; activeFile?: string }
   | { type: "stdin"; bytes: Uint8Array }
   | { type: "stdin-close" };
 
@@ -93,6 +94,32 @@ function stopMemorySampling(): void {
     clearInterval(memoryInterval);
     memoryInterval = undefined;
   }
+}
+
+// Compile-on-edit gen counter. If a newer compile request arrives
+// while the current one is in flight (session.run or session.compile
+// both hold the session mutex, so overlap is sequential but the next
+// invocation may fire fresh teavm output based on stale source),
+// we drop the stale result so markers only reflect the latest edit.
+let compileGen = 0;
+
+async function handleCompile(msg: {
+  files: Record<string, string>;
+  activeFile?: string;
+}): Promise<void> {
+  const sess = session ?? (await sessionPromise?.catch(() => undefined));
+  if (!sess) return; // not initialised yet — next edit triggers another compile
+  const gen = ++compileGen;
+  const result = await sess.compile({
+    files: msg.files,
+    activeFile: msg.activeFile,
+  });
+  if (gen !== compileGen) return;
+  if ("skipped" in result && result.skipped) return; // busy with a run
+  // Always post diagnostics so Monaco markers clear when the error
+  // set empties out. Empty array = clear.
+  const diagnostics = "diagnostics" in result ? result.diagnostics : [];
+  post({ type: "diagnostics", diagnostics });
 }
 
 async function handleRun(msg: {
@@ -193,6 +220,11 @@ ctx.addEventListener("message", (event: MessageEvent<InnerIn>) => {
 
   if (msg.type === "run") {
     void handleRun(msg);
+    return;
+  }
+
+  if (msg.type === "compile") {
+    void handleCompile(msg);
     return;
   }
 

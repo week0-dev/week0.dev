@@ -6,6 +6,7 @@ const config: StorybookConfig = {
     "../../packages/ui/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     "../../packages/hardware/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     "../../packages/workbench/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    "../../packages/alu-74181/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
   ],
   addons: [
     "@chromatic-com/storybook",

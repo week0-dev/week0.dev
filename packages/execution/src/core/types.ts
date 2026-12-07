@@ -113,6 +113,11 @@ export type RunFailureDetails = {
 export type ExecutionRequest =
   | { type: "run"; files: SourceMap; activeFile?: string }
   | { type: "prefetch" }
+  /** Compile-only: runs teavm on the current source set and posts
+   *  `diagnostics` back. Does NOT invoke ristretto. Debounced by the
+   *  editor on every edit so compile errors surface as Monaco markers
+   *  without waiting for a Run click. */
+  | { type: "compile"; files: SourceMap; activeFile?: string }
   /** Terminate the active run but keep cached byte sources + compiled
    *  Modules so the next run is still warm. Fires a `stopped` event. */
   | { type: "stop" }
@@ -178,3 +183,13 @@ export type PipelineResult =
       stdout: string;
       failure: RunFailureDetails;
     };
+
+/** Result of `Session.compile` — compile-only, no run. Used by
+ *  compile-on-edit to drive Monaco markers without paying ristretto's
+ *  per-run cost. Diagnostics (if any) are always included: on success
+ *  as warnings/info, on failure as the error set that prevented
+ *  classfile emission. */
+export type CompileResult =
+  | { ok: true; classes: CompiledClass[]; diagnostics: Diagnostic[] }
+  | { ok: false; diagnostics: Diagnostic[] }
+  | { ok: false; skipped: true };

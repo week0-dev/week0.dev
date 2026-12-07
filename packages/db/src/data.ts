@@ -68,11 +68,6 @@ export {
 } from "./data/lesson-started";
 export type { LessonStartedRecord } from "./data/lesson-started";
 export {
-  listCollapsedCourses,
-  markCourseCollapsed,
-  markCourseExpanded,
-} from "./data/collapsed-course";
-export {
   recordLessonFinished,
   listLessonsFinished,
   disableAllLessonsFinished,

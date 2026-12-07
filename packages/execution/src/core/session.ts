@@ -20,6 +20,7 @@ import { withTiming, withTimingSync } from "./timings";
 import { lineBufferedStream } from "./pipeline-internals";
 import type {
   CompiledClass,
+  CompileResult,
   Diagnostic,
   PipelineHooks,
   PipelineInput,
@@ -36,6 +37,12 @@ import { extractClasslibEntries } from "./classlib/entries";
 
 export type Session = {
   run(input: PipelineInput, hooks?: PipelineHooks): Promise<PipelineResult>;
+  /** Compile-only: runs teavm on `input.files` and returns diagnostics
+   *  + emitted classfiles. Does not invoke ristretto. Returns
+   *  `{ ok: false, skipped: true }` if the session is busy with a
+   *  concurrent run or compile — the caller is expected to send
+   *  another compile on the next debounced edit. */
+  compile(input: PipelineInput, hooks?: PipelineHooks): Promise<CompileResult>;
   /** Discard the session. Instances become unusable after this. */
   dispose(): void;
   /**
@@ -353,77 +360,108 @@ export async function createSession(
   initHooks?.onTiming?.({ phase: "ristretto-cores-fetch", ms: coresMs });
 
   let disposed = false;
+  // Shared mutex between `run` and `compile` — both drive the same
+  // teavm compiler object, which is stateful across its
+  // clear/add/compile/listOutputFiles API. Overlapping calls would
+  // trash the compiler's input set mid-walk.
+  let busy = false;
+
+  /** Run the teavm compile step on `input.files`. Shared between
+   *  `run` (which then invokes ristretto) and `compile` (which
+   *  returns here). Assumes the caller holds `busy`. */
+  function runCompile(
+    input: PipelineInput,
+    hooks: PipelineHooks | undefined,
+  ): { ok: true; classes: CompiledClass[]; diagnostics: Diagnostic[] } | {
+    ok: false;
+    diagnostics: Diagnostic[];
+  } {
+    const javaEntries = Object.entries(input.files).filter(([n]) =>
+      n.endsWith(".java"),
+    );
+    if (javaEntries.length === 0) {
+      return { ok: false, diagnostics: [] };
+    }
+    const diagnostics: Diagnostic[] = [];
+    currentDiagnostics = diagnostics;
+    let compileOk = false;
+    try {
+      compileOk = withTimingSync(hooks, "teavm-compile", () => {
+        compiler.clearSourceFiles();
+        compiler.clearInputClassFiles();
+        compiler.clearOutputFiles();
+        for (const [name, content] of javaEntries) {
+          compiler.addSourceFile(name, content);
+        }
+        return compiler.compile();
+      });
+    } finally {
+      currentDiagnostics = null;
+    }
+    if (!compileOk) return { ok: false, diagnostics };
+    const classes: CompiledClass[] = compiler.listOutputFiles().map((name) => {
+      const bytes = compiler.getOutputFile(name);
+      if (!bytes)
+        throw new Error(
+          `teavm listed ${name} but getOutputFile returned null`,
+        );
+      return {
+        name,
+        bytes: new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+      };
+    });
+    return { ok: true, classes, diagnostics };
+  }
 
   return {
-    async run(input, hooks) {
+    async compile(input, hooks) {
       if (disposed) throw new Error("session disposed");
-      const totalStart = performance.now();
+      if (busy) return { ok: false, skipped: true };
+      busy = true;
       try {
-        const javaEntries = Object.entries(input.files).filter(([n]) =>
-          n.endsWith(".java"),
-        );
-        if (javaEntries.length === 0) {
+        const result = runCompile(input, hooks);
+        if (result.ok) {
           return {
-            ok: false,
-            stage: "compile",
-            error: "no .java sources to compile",
-            diagnostics: [],
-            stdout: "",
+            ok: true,
+            classes: result.classes,
+            diagnostics: result.diagnostics,
           };
         }
-
+        return { ok: false, diagnostics: result.diagnostics };
+      } finally {
+        busy = false;
+      }
+    },
+    async run(input, hooks) {
+      if (disposed) throw new Error("session disposed");
+      if (busy) throw new Error("session busy");
+      busy = true;
+      const totalStart = performance.now();
+      try {
         hooks?.onPhase?.("compiling");
-        const diagnostics: Diagnostic[] = [];
-        currentDiagnostics = diagnostics;
-        let compileOk = false;
-        try {
-          compileOk = withTimingSync(hooks, "teavm-compile", () => {
-            compiler.clearSourceFiles();
-            compiler.clearInputClassFiles();
-            compiler.clearOutputFiles();
-            for (const [name, content] of javaEntries) {
-              compiler.addSourceFile(name, content);
-            }
-            return compiler.compile();
-          });
-        } finally {
-          currentDiagnostics = null;
-        }
-
-        if (!compileOk) {
+        const compileResult = runCompile(input, hooks);
+        if (!compileResult.ok) {
           const error =
-            diagnostics
+            compileResult.diagnostics
               .map(
                 (d) =>
                   `${d.fileName}:${d.lineNumber}${d.columnNumber ? ":" + d.columnNumber : ""} ${d.severity}: ${d.message}`,
               )
-              .join("\n") || "compile failed (no diagnostics)";
+              .join("\n") ||
+            (Object.keys(input.files).filter((n) => n.endsWith(".java"))
+              .length === 0
+              ? "no .java sources to compile"
+              : "compile failed (no diagnostics)");
           return {
             ok: false,
             stage: "compile",
             error,
-            diagnostics,
+            diagnostics: compileResult.diagnostics,
             stdout: "",
           };
         }
-
-        const classes: CompiledClass[] = compiler
-          .listOutputFiles()
-          .map((name) => {
-            const bytes = compiler.getOutputFile(name);
-            if (!bytes)
-              throw new Error(
-                `teavm listed ${name} but getOutputFile returned null`,
-              );
-            return {
-              name,
-              bytes: new Uint8Array(
-                bytes.buffer,
-                bytes.byteOffset,
-                bytes.byteLength,
-              ),
-            };
-          });
+        const classes = compileResult.classes;
+        const diagnostics = compileResult.diagnostics;
 
         const mainClass = pickMainClass(classes, input.activeFile);
         if (!mainClass) {
@@ -492,6 +530,7 @@ export async function createSession(
           mainClass,
         };
       } finally {
+        busy = false;
         hooks?.onTiming?.({
           phase: "total",
           ms: performance.now() - totalStart,

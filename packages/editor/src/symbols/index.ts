@@ -6,7 +6,8 @@ export {
 } from "./store";
 export { renderTypedef } from "./renderTypedef";
 export {
-  extractUserClasses,
+  extractUserSymbols,
   initUserParser,
   type UserClassEntry,
+  type UserSymbols,
 } from "./parseSource";

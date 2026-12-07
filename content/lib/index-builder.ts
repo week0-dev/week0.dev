@@ -50,6 +50,17 @@ export type IndexedUnit = UnitDef & {
   order: number;
   slug: string;
   chapters: IndexedChapter[];
+  /** Optional unit preview — rendered on the course detail page. Resolved
+   * from a sibling `preview.<locale>.mdx` next to `unit.<locale>.ts`.
+   * Author populates however they like (prose, snippets, screenshots). */
+  Preview?: Component;
+  /** Static aggregates, pre-computed so renderers don't re-sum per frame. */
+  totals: {
+    lessonCount: number;
+    /** Sum of all lessons' `estMinutes`; `undefined` iff no lesson in the
+     * unit carries an estimate at all. Partial coverage sums what it has. */
+    estMinutes: number | undefined;
+  };
 };
 
 export type IndexedStarter = StarterDef & {
@@ -75,6 +86,13 @@ const unitModules = import.meta.glob<UnitDef>("../units/*/unit.*.ts", {
   eager: true,
   import: "default",
 });
+
+// Optional per-unit preview body for the course detail page. Sibling of
+// `unit.<locale>.ts`. Free-form MDX — same provider as lesson bodies.
+const unitPreviews = import.meta.glob<Component>(
+  "../units/*/preview.*.mdx",
+  { eager: true, import: "default" },
+);
 const chapterModules = import.meta.glob<ChapterDef>(
   "../units/*/*/chapter.*.ts",
   { eager: true, import: "default" },
@@ -120,7 +138,7 @@ const completedProjectFiles = import.meta.glob<string>(
 
 function parseLocaleFile(
   name: string,
-  prefix: "unit" | "chapter" | "meta" | "body",
+  prefix: "unit" | "chapter" | "meta" | "body" | "preview",
 ): { locale: string; ext: "ts" | "mdx" | "tsx" } {
   const m = name.match(new RegExp(`^${prefix}\\.([a-z-]+)\\.(ts|mdx|tsx)$`));
   if (!m)
@@ -140,6 +158,7 @@ function segments(path: string): string[] {
 type UnitBucket = {
   dir: string;
   byLocale: Map<string, UnitDef>;
+  previewsByLocale: Map<string, Component>;
 };
 type ChapterBucket = {
   dir: string;
@@ -170,8 +189,24 @@ function collectBuckets(): {
   for (const [path, def] of Object.entries(unitModules)) {
     const parts = segments(path);
     const { locale } = parseLocaleFile(parts[1]!, "unit");
-    const b = units.get(parts[0]!) ?? { dir: parts[0]!, byLocale: new Map() };
+    const b = units.get(parts[0]!) ?? {
+      dir: parts[0]!,
+      byLocale: new Map(),
+      previewsByLocale: new Map<string, Component>(),
+    };
     b.byLocale.set(locale, def);
+    units.set(parts[0]!, b);
+  }
+
+  for (const [path, Preview] of Object.entries(unitPreviews)) {
+    const parts = segments(path);
+    const { locale } = parseLocaleFile(parts[1]!, "preview");
+    const b = units.get(parts[0]!) ?? {
+      dir: parts[0]!,
+      byLocale: new Map(),
+      previewsByLocale: new Map<string, Component>(),
+    };
+    b.previewsByLocale.set(locale, Preview);
     units.set(parts[0]!, b);
   }
 
@@ -259,7 +294,18 @@ function buildIndex(
   for (const b of buckets.units.values()) {
     const def = pick(b.byLocale, locale, baseLocale);
     const { order, slug } = parseSegment(b.dir);
-    unitsByDir.set(b.dir, { ...def, order, slug, chapters: [] });
+    // Preview is optional — fall back through locale → baseLocale → undefined.
+    const Preview =
+      b.previewsByLocale.get(locale) ?? b.previewsByLocale.get(baseLocale);
+    unitsByDir.set(b.dir, {
+      ...def,
+      order,
+      slug,
+      chapters: [],
+      Preview,
+      // Placeholder; filled after lessons attach.
+      totals: { lessonCount: 0, estMinutes: undefined },
+    });
   }
 
   const chaptersByKey = new Map<string, IndexedChapter>();
@@ -333,6 +379,18 @@ function buildIndex(
   for (const u of units) {
     u.chapters.sort((a, b) => a.order - b.order);
     for (const c of u.chapters) c.lessons.sort((a, b) => a.order - b.order);
+    const allLessons = u.chapters.flatMap((c) => c.lessons);
+    const withEstimate = allLessons.filter(
+      (l): l is typeof l & { estMinutes: number } =>
+        typeof l.estMinutes === "number",
+    );
+    u.totals = {
+      lessonCount: allLessons.length,
+      estMinutes:
+        withEstimate.length === 0
+          ? undefined
+          : withEstimate.reduce((sum, l) => sum + l.estMinutes, 0),
+    };
   }
 
   return { units, starters, completedProjects };

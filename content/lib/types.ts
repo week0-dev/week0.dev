@@ -49,6 +49,13 @@ export type CodeLessonDef = LessonBase & {
   /** Decides what counts as "finished" for this code lesson. Default is
    * `{ kind: "finish" }` — run once + scroll through the article. */
   completionCondition?: CodeCompletionCondition;
+  /** FQCNs the lesson anticipates the student to use. Narrows Monaco's
+   *  completion dropdown to these + `java.lang.*` + classes the student
+   *  already imports in the active file. Picking one from the dropdown
+   *  auto-inserts the matching `import …;` at the top of the file.
+   *  Authors compose this from shared constants in
+   *  `content/lib/anticipatedImports.ts`. */
+  anticipatedImports?: readonly string[];
 };
 
 /** Discriminated union so we can add richer completion kinds later

@@ -130,6 +130,41 @@ function AITransparency() {
             <ul class="space-y-5">
               <TransparencyLogEntry
                 date="2026-12-07"
+                title="74181 ALU is a proper workspace package with a Simple/Advanced split."
+              >
+                The dropped-in <code>ti74181-solid-js</code> nested monorepo was
+                flattened into <code>@week0/alu-74181</code>. The component now
+                renders inside a <code>@week0/workbench</code> shell: schematic
+                on one side, a tab stack on the other with a new{" "}
+                <strong>Simple</strong> tab (quick NOT/AND/OR primer and a{" "}
+                preset <em>1 + 2 = three</em> readout) alongside the{" "}
+                <strong>Advanced</strong> tab that keeps the existing number /
+                bit-checkbox controls. A <code>ResizeObserver</code> flips the
+                workbench split to vertical below ~720&nbsp;px so the piece
+                reads sensibly on phones, and the top-right-most NOT gate in
+                the schematic is drawn dashed-red as a pedagogical "ignore the
+                scary complexity, even this one's broken" marker.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-07"
+                title="Courses have a dedicated detail page; landing uses a card grid."
+              >
+                The home page used to expand each unit inline to show its
+                chapters and lessons, stored a per-user collapse state in D1,
+                and had no standalone course URL. Each unit now has a{" "}
+                <code>/units/&lt;slug&gt;</code> page with a header
+                (course number, title, progress, duration), an optional
+                author-controlled MDX preview beside the chapters, and the
+                full chapter-sectioned lesson list. The landing page is now a
+                two-column grid of <code>CourseCard</code> components that
+                link into those pages. The collapse-state table and server
+                functions were dropped. <code>CourseProgress</code> and{" "}
+                <code>LessonRow</code> were extracted into their own
+                components so the card and the course page share one
+                rendering of them.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-07"
                 title="Reading lessons now render the site footer at the end of the article."
               >
                 The reading-lesson route previously ended at the{" "}

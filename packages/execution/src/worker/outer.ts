@@ -254,6 +254,25 @@ export function startExecutionWorker(options: StartOptions): void {
         return;
       }
 
+      if (req.type === "compile") {
+        // Compile-on-edit: fire-and-forget to the inner. If the inner
+        // isn't up yet, drop — the editor will debounce another
+        // compile on the next keystroke anyway.
+        if (!inner) {
+          try {
+            await ensureInner();
+          } catch {
+            return;
+          }
+        }
+        inner?.postMessage({
+          type: "compile",
+          files: req.files,
+          activeFile: req.activeFile,
+        });
+        return;
+      }
+
       if (req.type !== "run") return;
 
       let w: Worker;
