@@ -3,7 +3,7 @@ import {
   type EventDispatcher,
   type MonacoChange,
   type MonacoRange,
-} from "@learnrobotics/events";
+} from "@week0/events";
 
 export type Disposer = () => void;
 

@@ -65,6 +65,8 @@ The biggest need we have is translations, particularly for languages often used 
 
 ## AI
 
+All content, including lesson prose, sample code, starter code, and final projects are hand written. AI is used for development. AI is used for scoped "widgets" throughout the lessons, but not as a substitution for author voice.
+
 This codebase is total slop right now as I push towards getting a feel for exactly what actual content needs. When I'm confident I know the real requirements of the system I intend to unslop module by module, particularly editor, compiler, and runtime parts, as those are already clearly abstracted out in ways to support the migration.
 
 # Licensing

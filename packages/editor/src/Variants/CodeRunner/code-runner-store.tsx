@@ -7,8 +7,8 @@ import {
   type Accessor,
   type JSX,
 } from "solid-js";
-import type { VFS } from "@learnrobotics/vfs";
-import { createVFSStore } from "@learnrobotics/vfs-solid";
+import type { VFS } from "@week0/vfs";
+import { createVFSStore } from "@week0/vfs-solid";
 import type {
   Diagnostic,
   PipelinePhase,
@@ -18,6 +18,7 @@ import type {
   Timing,
   TimingPhase,
 } from "./protocol";
+import { createSymbolStore, type SymbolStore } from "../../symbols";
 
 export type ConsoleTab = "stdout" | "compile" | "deps";
 export type BundleState = "unknown" | "fetching" | "ready" | "failed";
@@ -89,6 +90,11 @@ export type CodeRunnerStore = {
   submitStdin: (line: string) => void;
   /** Send EOF so `Scanner.hasNextLine()` can return false. */
   closeStdin: () => void;
+
+  /** Per-session symbol index populated from classlib bundles + the
+   *  last successful user compile. Feeds Monaco's completion + hover
+   *  providers via `symbolStore` prop in Monaco.tsx. */
+  symbolStore: SymbolStore;
 };
 
 const CodeRunnerContext = createContext<CodeRunnerStore>();
@@ -160,6 +166,7 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
   });
   const [stdout, setStdout] = createSignal("");
   const [diagnostics, setDiagnostics] = createSignal<Diagnostic[]>([]);
+  const symbolStore = createSymbolStore();
   const [compileError, setCompileError] = createSignal<string | null>(null);
   const [depsProgress, setDepsProgress] = createSignal<{
     received: number;
@@ -316,6 +323,15 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
         case "stdin-requested":
           setStdinOpen(true);
           break;
+        case "classlib-names":
+          symbolStore.setClasslibNames(msg.classNames);
+          break;
+        case "classlib-entries":
+          symbolStore.setClasslibEntries(msg.entries);
+          break;
+        case "compiled":
+          symbolStore.setUserClassNames(msg.classNames);
+          break;
       }
     });
     w.addEventListener("error", (event: ErrorEvent) => {
@@ -440,6 +456,7 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     stdinEof,
     submitStdin,
     closeStdin,
+    symbolStore,
   };
 
   return (

@@ -1,8 +1,5 @@
-import { LessonLink as HeadlessLessonLink } from "@learnrobotics/ui";
-import {
-  useLessonLinkResolver,
-  type LessonId,
-} from "../../lesson-link";
+import { LessonLink as HeadlessLessonLink } from "@week0/ui";
+import { useLessonLinkResolver, type LessonId } from "../../lesson-link";
 
 /**
  * Cross-reference another lesson from within authored content. The `to`

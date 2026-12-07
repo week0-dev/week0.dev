@@ -287,7 +287,11 @@ export function CircuitPreview(props: CircuitPreviewProps) {
           height={GRID_MAJOR}
           patternUnits="userSpaceOnUse"
         >
-          <rect width={GRID_MAJOR} height={GRID_MAJOR} fill="url(#hw-grid-minor)" />
+          <rect
+            width={GRID_MAJOR}
+            height={GRID_MAJOR}
+            fill="url(#hw-grid-minor)"
+          />
           <path
             d={`M ${GRID_MAJOR} 0 L 0 0 0 ${GRID_MAJOR}`}
             fill="none"
@@ -346,8 +350,7 @@ export function CircuitPreview(props: CircuitPreviewProps) {
               }}
               onContextMenu={
                 props.onCableContextMenu
-                  ? ({ screen }) =>
-                      props.onCableContextMenu!({ id, screen })
+                  ? ({ screen }) => props.onCableContextMenu!({ id, screen })
                   : undefined
               }
             />

@@ -42,7 +42,8 @@ export const printfFloatPrecision = defineSnippet({
 
 export const printfFloatPad = defineSnippet({
   title: "Printf: pad float with precision",
-  description: "Combine width and precision: %W.Nf - W total characters, N decimals.",
+  description:
+    "Combine width and precision: %W.Nf - W total characters, N decimals.",
   language: "java",
   body: [
     'System.out.printf("%8.2f \\n", 3.14159);  // "    3.14 "',

@@ -11,7 +11,7 @@ import {
   type Component,
   type JSX,
 } from "solid-js";
-import { useSession } from "@learnrobotics/db";
+import { useSession } from "@week0/db";
 import {
   EventDispatcher,
   encodeBundle,
@@ -22,29 +22,29 @@ import {
   insertHighlight,
   insertHighlightClear,
   type ReplayEvent,
-} from "@learnrobotics/events";
+} from "@week0/events";
 import {
   CodeRunner,
   CodeRunnerProvider,
-} from "@learnrobotics/editor/variants/code-runner";
-import { Wire } from "@learnrobotics/editor/variants/wire";
-import type { Camera } from "@learnrobotics/hardware";
+} from "@week0/editor/variants/code-runner";
+import { Wire } from "@week0/editor/variants/wire";
+import type { Camera } from "@week0/hardware";
 import {
   LessonArticlePane,
   ReadingLesson,
   ReplayTimeline,
   type ReplayController,
-} from "@learnrobotics/editor";
+} from "@week0/editor";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { iterLessons } from "@learnrobotics/metadata/tree";
+import { iterLessons } from "@week0/metadata/tree";
 import { getContentIndex } from "~/lib/content";
 import { resolveStarter, type ResolvedStarter } from "~/lib/starters";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
 import {
   registerAllThemes as registerThemes,
   resolvePaletteId,
-} from "@learnrobotics/themes";
-import { useTabSize, useTheme } from "@learnrobotics/db";
+} from "@week0/themes";
+import { useTabSize, useTheme } from "@week0/db";
 import { getLocale } from "~/paraglide/runtime";
 import { uploadRecordingAsset } from "~/server/recordings";
 
@@ -269,9 +269,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
       return resolveStarter(l.starterId ?? DEFAULT_CODE_STARTER_ID);
     }
     if (l.kind === "wire") {
-      return l.starterId
-        ? resolveStarter(l.starterId)
-        : SYNTHETIC_WIRE_STARTER;
+      return l.starterId ? resolveStarter(l.starterId) : SYNTHETIC_WIRE_STARTER;
     }
     return null;
   };
@@ -433,8 +431,8 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
           </label>
           <Show when={chosenLesson() && !chosenLesson()!.starterId}>
             <p class="text-xs text-foreground-muted">
-              This lesson doesn't declare a starter in its metadata;
-              recording against <code>{DEFAULT_CODE_STARTER_ID}</code>.
+              This lesson doesn't declare a starter in its metadata; recording
+              against <code>{DEFAULT_CODE_STARTER_ID}</code>.
             </p>
           </Show>
         </Show>
@@ -467,8 +465,8 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
           </label>
           <Show when={chosenLesson() && !chosenLesson()!.starterId}>
             <p class="text-xs text-foreground-muted">
-              This lesson doesn't declare a starter; recording against a
-              blank <code>hardware.json</code> seed.
+              This lesson doesn't declare a starter; recording against a blank{" "}
+              <code>hardware.json</code> seed.
             </p>
           </Show>
         </Show>
@@ -1388,7 +1386,9 @@ function EditStage(props: {
           </div>
 
           <Show when={publishError()}>
-            <div class="mt-2 text-diagnostic-error">Error: {publishError()}</div>
+            <div class="mt-2 text-diagnostic-error">
+              Error: {publishError()}
+            </div>
           </Show>
         </div>
       </div>
@@ -1431,10 +1431,7 @@ function PublishedStage(props: { id: string; session: RecorderSession }) {
     <div class="mx-auto max-w-2xl px-6 py-10">
       <h2 class="text-lg font-semibold">Uploaded to R2</h2>
       <p class="mt-2 text-sm text-foreground-muted">
-        <Show
-          when={lessonTitle()}
-          fallback={<>Recording id:</>}
-        >
+        <Show when={lessonTitle()} fallback={<>Recording id:</>}>
           Recording for <span class="font-medium">{lessonTitle()}</span>. Paste
           the line below into that lesson's <code>meta.&lt;locale&gt;.ts</code>:
         </Show>

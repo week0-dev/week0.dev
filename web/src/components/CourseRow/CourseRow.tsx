@@ -1,17 +1,18 @@
-import { createSignal, For, Show } from "solid-js";
+import { For, Show } from "solid-js";
 import { AiOutlineRight } from "solid-icons/ai/AiOutlineRight";
 import { AiOutlineCloudDownload } from "solid-icons/ai/AiOutlineCloudDownload";
 import { AiOutlineInfoCircle } from "solid-icons/ai/AiOutlineInfoCircle";
-import { HoverCard, StatusIcon } from "@learnrobotics/ui";
+import { HoverCard, ImportanceBadge, StatusIcon } from "@week0/ui";
 import type {
   IndexedChapter,
   IndexedLesson,
   IndexedUnit,
-  LessonImportance,
   LessonKind,
 } from "~/lib/content";
 import { localizeHref } from "~/paraglide/runtime";
 import { createUnitDownloadedStatus } from "~/offline/status";
+import { useCollapsedCourses } from "./collapsed-context";
+import { createLessonRowContextMenu } from "~/components/LessonRowContextMenu/LessonRowContextMenu";
 
 const kindLabel: Record<LessonKind, string> = {
   reading: "Read",
@@ -22,49 +23,9 @@ const kindLabel: Record<LessonKind, string> = {
   simulate: "Sim",
 };
 
-const importanceLabel: Record<LessonImportance, string> = {
-  essential: "Essential",
-  useful: "Useful",
-  niche: "Niche",
-};
-
-const importanceClass: Record<LessonImportance, string> = {
-  essential: "border-foreground-muted text-primary",
-  useful: "border-foreground-subtle text-foreground-muted",
-  niche: "border-foreground-subtle text-foreground-subtle",
-};
-
-const COLLAPSED_STORAGE_KEY = "courseRow:collapsed";
-
-function readCollapsed(): Set<string> {
-  if (typeof localStorage === "undefined") return new Set();
-  try {
-    const raw = localStorage.getItem(COLLAPSED_STORAGE_KEY);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    return new Set(Array.isArray(parsed) ? parsed : []);
-  } catch {
-    return new Set();
-  }
-}
-
-const [collapsedSlugs, setCollapsedSlugs] =
-  createSignal<Set<string>>(readCollapsed());
-
-function toggleCollapsed(slug: string) {
-  setCollapsedSlugs((prev) => {
-    const next = new Set(prev);
-    if (next.has(slug)) next.delete(slug);
-    else next.add(slug);
-    if (typeof localStorage !== "undefined") {
-      localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify([...next]));
-    }
-    return next;
-  });
-}
-
 export function CourseRow(props: { course: IndexedUnit }) {
-  const expanded = () => !collapsedSlugs().has(props.course.slug);
+  const collapsed = useCollapsedCourses();
+  const expanded = () => !collapsed.isCollapsed(props.course.slug);
   const offline = createUnitDownloadedStatus(() => props.course.slug);
 
   const progress = () => {
@@ -81,7 +42,7 @@ export function CourseRow(props: { course: IndexedUnit }) {
     <section class="py-4">
       <button
         type="button"
-        onClick={() => toggleCollapsed(props.course.slug)}
+        onClick={() => collapsed.toggle(props.course.slug)}
         aria-expanded={expanded()}
         class="group flex w-full items-start gap-5 text-left"
       >
@@ -180,6 +141,8 @@ function CourseProgress(props: {
     props.total === 0 ? 0 : (props.started / props.total) * 100;
   const placedOutPct = () =>
     props.total === 0 ? 0 : (props.placedOut / props.total) * 100;
+  const notStarted = () =>
+    Math.max(0, props.total - props.done - props.started - props.placedOut);
   const completed = () =>
     props.total > 0 && props.done + props.placedOut === props.total;
   return (
@@ -204,23 +167,51 @@ function CourseProgress(props: {
           style={{ width: `${startedPct()}%` }}
         />
       </div>
-      <span
-        class="w-14 shrink-0 whitespace-nowrap text-right font-mono text-sm tabular-nums text-foreground-muted"
-        classList={{
-          "text-diagnostic-success": completed(),
-        }}
+      <HoverCard
+        content={() => (
+          <div class="flex flex-col gap-0.5 text-xs">
+            <Show when={props.placedOut > 0}>
+              <div>
+                <span class="font-mono tabular-nums">{props.placedOut}</span>{" "}
+                <span class="text-foreground-muted">Lessons placed out</span>
+              </div>
+            </Show>
+            <div>
+              <span class="font-mono tabular-nums">{props.done}</span>{" "}
+              <span class="text-foreground-muted">Lessons completed</span>
+            </div>
+            <div>
+              <span class="font-mono tabular-nums">{props.started}</span>{" "}
+              <span class="text-foreground-muted">Lessons in-progress</span>
+            </div>
+            <div>
+              <span class="font-mono tabular-nums">{notStarted()}</span>{" "}
+              <span class="text-foreground-muted">Lessons not started</span>
+            </div>
+          </div>
+        )}
       >
-        <Show
-          when={completed()}
-          fallback={
-            <>
-              {props.done + props.placedOut} / {props.total}
-            </>
-          }
-        >
-          Done!
-        </Show>
-      </span>
+        {(ref) => (
+          <span
+            ref={ref}
+            class="w-14 shrink-0 whitespace-nowrap text-right font-mono text-sm tabular-nums text-foreground-muted cursor-help"
+            classList={{
+              "text-diagnostic-success": completed(),
+            }}
+          >
+            <Show
+              when={completed()}
+              fallback={
+                <>
+                  {props.done + props.placedOut} / {props.total}
+                </>
+              }
+            >
+              Done!
+            </Show>
+          </span>
+        )}
+      </HoverCard>
     </div>
   );
 }
@@ -283,11 +274,15 @@ function LessonRow(props: {
     localizeHref(
       `/units/${props.unit.slug}/${props.chapter.slug}/${props.lesson.slug}`,
     );
+  const lessonId = () =>
+    `${props.unit.slug}/${props.chapter.slug}/${props.lesson.slug}`;
+  const { onContextMenu, Menu } = createLessonRowContextMenu(href, lessonId);
 
   return (
     <li>
       <a
         href={href()}
+        onContextMenu={onContextMenu}
         class="-mx-2 flex items-center gap-2 rounded px-2 py-1 text-sm transition-colors hover:bg-background-offset"
       >
         <StatusIcon status={props.lesson.status ?? "todo"} />
@@ -295,17 +290,14 @@ function LessonRow(props: {
           {kindLabel[props.lesson.kind]}
         </span>
         <span class="min-w-0 flex-1 truncate">{props.lesson.title}</span>
-        <span
-          class={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${importanceClass[props.lesson.importance]}`}
-        >
-          {importanceLabel[props.lesson.importance]}
-        </span>
+        <ImportanceBadge importance={props.lesson.importance} />
         <span class="min-w-5 shrink-0 text-right font-mono text-xs text-foreground-subtle">
           <Show when={props.lesson.estMinutes != null}>
             {props.lesson.estMinutes}m
           </Show>
         </span>
       </a>
+      <Menu />
     </li>
   );
 }

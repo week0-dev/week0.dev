@@ -185,9 +185,7 @@ export function splitStackWithTab(
     edge === "left" || edge === "right" ? "horizontal" : "vertical";
   const newStack = stack([movingTabId], movingTabId);
   const children: PanelLayout[] =
-    edge === "left" || edge === "top"
-      ? [newStack, target]
-      : [target, newStack];
+    edge === "left" || edge === "top" ? [newStack, target] : [target, newStack];
   const newSplit = split(direction, children, [50, 50]);
   return replaceNode(layout, targetStackId, newSplit);
 }
@@ -201,7 +199,9 @@ function replaceNode(
     return layout.id === id ? replacement : layout;
   }
   if (layout.id === id) return replacement;
-  const nextChildren = layout.children.map((c) => replaceNode(c, id, replacement));
+  const nextChildren = layout.children.map((c) =>
+    replaceNode(c, id, replacement),
+  );
   const changed = nextChildren.some((c, i) => c !== layout.children[i]);
   return changed
     ? { ...layout, children: nextChildren as readonly PanelLayout[] }
@@ -270,19 +270,13 @@ export function applyDrop(
   },
 ): PanelLayout {
   // No-op: dragging a tab back onto its own stack's center is identity.
-  if (
-    target.zone.kind === "center" &&
-    sourceStackId === target.stackId
-  ) {
+  if (target.zone.kind === "center" && sourceStackId === target.stackId) {
     return layout;
   }
 
   // Reorder within the same stack: translate to remove-then-insert, but keep
   // the index correct when the removed tab sits before the drop index.
-  if (
-    target.zone.kind === "reorder" &&
-    sourceStackId === target.stackId
-  ) {
+  if (target.zone.kind === "reorder" && sourceStackId === target.stackId) {
     const srcStack = findStackById(layout, sourceStackId);
     if (!srcStack) return layout;
     const currentIndex = srcStack.tabs.indexOf(tabId);
@@ -291,9 +285,7 @@ export function applyDrop(
     if (currentIndex < insertAt) insertAt -= 1;
     if (insertAt === currentIndex) return layout;
     const removed = removeTab(layout, sourceStackId, tabId);
-    return normalizeLayout(
-      insertTab(removed, sourceStackId, tabId, insertAt),
-    );
+    return normalizeLayout(insertTab(removed, sourceStackId, tabId, insertAt));
   }
 
   const removed = removeTab(layout, sourceStackId, tabId);
@@ -307,9 +299,7 @@ export function applyDrop(
   if (target.zone.kind === "center") {
     const dest = findStackById(removed, target.stackId);
     const insertAt = dest ? dest.tabs.length : 0;
-    return normalizeLayout(
-      insertTab(removed, target.stackId, tabId, insertAt),
-    );
+    return normalizeLayout(insertTab(removed, target.stackId, tabId, insertAt));
   }
 
   // Edge split.
@@ -322,4 +312,164 @@ export function applyDrop(
 export function collectStackIds(layout: PanelLayout): string[] {
   if (layout.kind === "stack") return [layout.id];
   return layout.children.flatMap(collectStackIds);
+}
+
+// --- Layout-tab DnD helpers ------------------------------------------------
+
+/**
+ * Return the node (split or stack) with the given id, or null. Unlike
+ * `findStackById`, this matches splits too — needed by the Layout tab's
+ * tree view so it can resolve drop targets that are splits.
+ */
+export function findNodeById(
+  layout: PanelLayout,
+  id: string,
+): PanelLayout | null {
+  if (layout.id === id) return layout;
+  if (layout.kind === "stack") return null;
+  for (const child of layout.children) {
+    const hit = findNodeById(child, id);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/**
+ * Return the parent split (and index within its children array) that
+ * holds `childId`. The root has no parent, so this returns null when
+ * `childId` is the root or not found.
+ */
+export function findParentOf(
+  layout: PanelLayout,
+  childId: string,
+): { parent: SplitNode; index: number } | null {
+  if (layout.kind === "stack") return null;
+  for (let i = 0; i < layout.children.length; i++) {
+    const c = layout.children[i];
+    if (c.id === childId) return { parent: layout, index: i };
+    const deeper = findParentOf(c, childId);
+    if (deeper) return deeper;
+  }
+  return null;
+}
+
+/**
+ * True when `candidateId` is `ancestorId` or lives in its subtree.
+ * Used to reject drag moves that would create a cycle (dropping a node
+ * into itself or its own descendant).
+ */
+export function isDescendant(
+  layout: PanelLayout,
+  ancestorId: string,
+  candidateId: string,
+): boolean {
+  const ancestor = findNodeById(layout, ancestorId);
+  if (!ancestor) return false;
+  return containsId(ancestor, candidateId);
+}
+
+function containsId(node: PanelLayout, id: string): boolean {
+  if (node.id === id) return true;
+  if (node.kind === "stack") return false;
+  return node.children.some((c) => containsId(c, id));
+}
+
+/**
+ * Move a split-or-stack subtree so it becomes the `targetIndex`th child
+ * of the split identified by `targetParentId`. Returns the same
+ * reference on a no-op (same slot) or illegal move (root, cycle, bad
+ * target). Sizes are re-balanced to even — the Layout tab is a coarse
+ * tool, and preserving pre-move proportions across reparents would
+ * mis-attribute space; the resizer can fine-tune afterward.
+ */
+export function moveNode(
+  layout: PanelLayout,
+  sourceId: string,
+  targetParentId: string,
+  targetIndex: number,
+): PanelLayout {
+  if (sourceId === targetParentId) return layout;
+  if (layout.id === sourceId) return layout;
+  if (isDescendant(layout, sourceId, targetParentId)) return layout;
+
+  const source = findNodeById(layout, sourceId);
+  if (!source) return layout;
+  const sourceParentRec = findParentOf(layout, sourceId);
+  if (!sourceParentRec) return layout;
+  const targetParent = findNodeById(layout, targetParentId);
+  if (!targetParent || targetParent.kind !== "split") return layout;
+
+  if (sourceParentRec.parent.id === targetParentId) {
+    const siblings = sourceParentRec.parent.children;
+    const srcIndex = sourceParentRec.index;
+    let insertAt = Math.max(0, Math.min(targetIndex, siblings.length));
+    // targetIndex is expressed pre-removal: drop AFTER current slot = +1.
+    if (insertAt > srcIndex) insertAt -= 1;
+    if (insertAt === srcIndex) return layout;
+    const nextChildren = [...siblings];
+    nextChildren.splice(srcIndex, 1);
+    nextChildren.splice(insertAt, 0, source);
+    const updated: SplitNode = {
+      ...sourceParentRec.parent,
+      children: nextChildren,
+      sizes: evenSizes(nextChildren.length),
+    };
+    return normalizeLayout(replaceNode(layout, updated.id, updated));
+  }
+
+  const srcParentKids = [...sourceParentRec.parent.children];
+  srcParentKids.splice(sourceParentRec.index, 1);
+  const sourceParentUpdated: SplitNode = {
+    ...sourceParentRec.parent,
+    children: srcParentKids,
+    sizes: evenSizes(Math.max(1, srcParentKids.length)),
+  };
+  let working = replaceNode(
+    layout,
+    sourceParentRec.parent.id,
+    sourceParentUpdated,
+  );
+
+  const targetParentFresh = findNodeById(working, targetParentId);
+  if (!targetParentFresh || targetParentFresh.kind !== "split") {
+    return normalizeLayout(working);
+  }
+  const kids = [...targetParentFresh.children];
+  const insertAt = Math.max(0, Math.min(targetIndex, kids.length));
+  kids.splice(insertAt, 0, source);
+  const updatedTarget: SplitNode = {
+    ...targetParentFresh,
+    children: kids,
+    sizes: evenSizes(kids.length),
+  };
+  working = replaceNode(working, targetParentFresh.id, updatedTarget);
+  return normalizeLayout(working);
+}
+
+/**
+ * Move an individual tab to another stack (or reorder within its own
+ * stack) by tab id. The source stack is inferred from the tab.
+ * No-ops when the tab doesn't exist, the target stack doesn't exist,
+ * or the effective destination equals the current slot.
+ */
+export function moveTabToStack(
+  layout: PanelLayout,
+  tabId: string,
+  targetStackId: string,
+  targetIndex: number,
+): PanelLayout {
+  const source = findStackContainingTab(layout, tabId);
+  if (!source) return layout;
+  const target = findStackById(layout, targetStackId);
+  if (!target) return layout;
+
+  let insertAt = targetIndex;
+  if (source.id === targetStackId) {
+    const srcIndex = source.tabs.indexOf(tabId);
+    insertAt = Math.max(0, Math.min(targetIndex, source.tabs.length));
+    if (insertAt > srcIndex) insertAt -= 1;
+    if (insertAt === srcIndex) return layout;
+  }
+  const removed = removeTab(layout, source.id, tabId);
+  return normalizeLayout(insertTab(removed, targetStackId, tabId, insertAt));
 }

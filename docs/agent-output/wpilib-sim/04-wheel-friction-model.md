@@ -66,18 +66,22 @@ Each wheel every substep:
      and can't be commanded to spin-up usefully.
 
 4. **Compute tire forces.** Pacejka Magic Formula, single-term form:
+
    ```
    F = D · sin(C · atan(B · slip − E · (B · slip − atan(B · slip))))
    ```
+
    Where `slip` is κ for longitudinal, tan(α) for lateral; `B`, `C`,
    `D`, `E` are surface + tire-dependent coefficients; and `D = μ · F_z`
    for the peak force.
 
    At tractable fidelity: use a simplified form,
+
    ```
    F_long = F_z · μ · smooth_sat(κ, κ_peak)
    F_lat  = F_z · μ · smooth_sat(tan(α), α_peak)
    ```
+
    where `smooth_sat(x, x_peak)` is `x / (1 + |x / x_peak|^2)^0.5`, a
    cheap sigmoid that saturates at 1 as |x| grows. This gives us the
    Pacejka shape (linear near zero, peak around `x_peak`, slight falloff
@@ -85,6 +89,7 @@ Each wheel every substep:
 
 5. **Enforce the friction circle.** The combined force vector can't
    exceed `μ · F_z`:
+
    ```
    F_total = sqrt(F_long² + F_lat²)
    if F_total > μ · F_z:
@@ -92,6 +97,7 @@ Each wheel every substep:
        F_long *= scale
        F_lat *= scale
    ```
+
    This is what makes "braking while turning" realistic: a hard turn
    eats the friction budget and locks the wheels longer than they
    would on a straight-line brake.
@@ -124,6 +130,7 @@ the pile, outside wheels during a right-angle turn briefly experience
 lower lateral μ than their own longitudinal μ — asymmetric scrub.
 
 Values for FRC carpet (measured in literature, not canonical):
+
 ```
 Standard pneumatic wheel on FRC carpet:
   mu_long ≈ 1.1    (rolling)
@@ -144,6 +151,7 @@ Surface instances are per-level. Carpet is default for FRC.
 ## Motor torque → wheel
 
 The wheel speed `ω` evolves from motor torque:
+
 ```
 I_wheel · dω/dt = τ_motor · gear_ratio − τ_reaction
 ```
@@ -151,11 +159,13 @@ I_wheel · dω/dt = τ_motor · gear_ratio − τ_reaction
 `τ_motor` depends on motor type, voltage, and current speed. For CIM
 (common FRC motor, soon deprecated but fine for sim), stall torque is
 2.42 N·m at 12 V, free speed 5330 RPM. At speed ω_motor:
+
 ```
 τ_motor = stall_torque · (1 − ω_motor / free_speed) · (V / 12.0)
 ```
 
 `V` is applied voltage, which depends on:
+
 - Commanded motor output (`-1.0..1.0` from Java)
 - Battery voltage — sags under load; v1 model it as
   `V_bat = 12.5 - 0.5 · total_current`
@@ -163,6 +173,7 @@ I_wheel · dω/dt = τ_motor · gear_ratio − τ_reaction
 - Current limiting if the student enables it (`.setSmartCurrentLimit`).
 
 `τ_reaction` is the sum of:
+
 - Friction from the ground (`F_long · r`, opposing wheel spin)
 - Bearing + gearbox losses (small constant; v1 ignores)
 

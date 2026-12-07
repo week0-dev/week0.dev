@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { eq } from "drizzle-orm";
-import { getAuth, getDb, project, user } from "@learnrobotics/db/server";
+import { getAuth, getDb, project, user } from "@week0/db/server";
 import {
   createProject,
   deleteProject,
@@ -8,7 +8,7 @@ import {
   listProjects,
   migrateProjectsOwner,
   updateProject,
-} from "@learnrobotics/db/data/projects";
+} from "@week0/db/data/projects";
 
 async function anonUserId(): Promise<string> {
   const result = await getAuth().api.signInAnonymous({

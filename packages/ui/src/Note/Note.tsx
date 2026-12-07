@@ -22,17 +22,14 @@ type VariantStyle = {
 
 const VARIANTS: Record<NoteVariant, VariantStyle> = {
   normal: {
-    container:
-      "border-l-app-border bg-background-offset text-foreground",
+    container: "border-l-app-border bg-background-offset text-foreground",
     icon: () => <></>,
     defaultTitle: "",
     titleClass: "text-foreground",
   },
   info: {
     container: "border-l-diagnostic-info bg-background-offset text-foreground",
-    icon: () => (
-      <AiOutlineInfoCircle class="h-4 w-4 text-diagnostic-info" />
-    ),
+    icon: () => <AiOutlineInfoCircle class="h-4 w-4 text-diagnostic-info" />,
     defaultTitle: "Info",
     titleClass: "text-diagnostic-info",
   },

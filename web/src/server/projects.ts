@@ -8,13 +8,13 @@ import {
   listProjects,
   requireUser,
   updateProject,
-} from "@learnrobotics/db/data";
-import type { ProjectRecord, ProjectSummary } from "@learnrobotics/db";
+} from "@week0/db/data";
+import type { ProjectRecord, ProjectSummary } from "@week0/db";
 import {
   MAX_PATH_LENGTH,
   VFSValidationError,
   validateSourceMap,
-} from "@learnrobotics/vfs";
+} from "@week0/vfs";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "projects" });

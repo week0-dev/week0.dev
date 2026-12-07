@@ -13,8 +13,8 @@ import {
   writeSystemPrompt,
   writeTabSize,
   writeThemeKind,
-} from "@learnrobotics/db/data";
-import type { SessionSummary } from "@learnrobotics/db";
+} from "@week0/db/data";
+import type { SessionSummary } from "@week0/db";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "session" });

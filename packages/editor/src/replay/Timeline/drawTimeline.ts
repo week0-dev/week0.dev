@@ -1,4 +1,4 @@
-import type { ReplayEvent } from "@learnrobotics/events";
+import type { ReplayEvent } from "@week0/events";
 
 const BAR_HEIGHT = 56;
 

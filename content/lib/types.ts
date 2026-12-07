@@ -1,12 +1,7 @@
 import type { JSX } from "solid-js";
 
 export type LessonKind =
-  | "reading"
-  | "code"
-  | "sim"
-  | "quiz"
-  | "wire"
-  | "simulate";
+  "reading" | "code" | "sim" | "quiz" | "wire" | "simulate";
 
 export type LessonImportance = "essential" | "useful" | "niche";
 

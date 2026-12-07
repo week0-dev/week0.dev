@@ -1,8 +1,8 @@
 import { Show, type Component, type JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import type { EventDispatcher } from "@learnrobotics/events";
+import type { EventDispatcher } from "@week0/events";
 import { HighlightOverlay } from "./HighlightOverlay";
-import { MarkdownCopy } from "@learnrobotics/markdown/copy";
+import { MarkdownCopy } from "@week0/markdown/copy";
 import { ImplicitCompletionSentinel } from "../Shared/CompletionSentinel/CompletionSentinel";
 
 export type LessonArticlePaneProps = {

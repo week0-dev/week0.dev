@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { MarkdownCopy } from "@learnrobotics/markdown/copy";
-import PrivacyPolicyBody from "@learnrobotics/content/privacy-policy";
+import { MarkdownCopy } from "@week0/markdown/copy";
+import PrivacyPolicyBody from "@week0/content/privacy-policy";
 import { TopBar } from "~/components/TopBar/TopBar";
 
 export const Route = createFileRoute("/privacy-policy")({

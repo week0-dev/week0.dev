@@ -4,16 +4,16 @@
 // now also caches the parsed preopen tree in-memory so re-runs skip
 // gunzip + parseTar.
 
-import teavmWasmUrl from "@learnrobotics/teavm-compiler/compiler.wasm?url";
-import teavmSdkUrl from "@learnrobotics/teavm-compiler/compile-classlib-teavm.bin?url";
-import coreUrl from "@learnrobotics/runtime/runtime.core.wasm?url";
-import core2Url from "@learnrobotics/runtime/runtime.core2.wasm?url";
-import core3Url from "@learnrobotics/runtime/runtime.core3.wasm?url";
-import conditionalHostImport0Url from "@learnrobotics/runtime/runtime.conditional-host-import-0.wasm?url";
-import { CORES as coresManifest } from "@learnrobotics/runtime/cores.js";
+import teavmWasmUrl from "@week0/teavm-compiler/compiler.wasm?url";
+import teavmSdkUrl from "@week0/teavm-compiler/compile-classlib-teavm.bin?url";
+import coreUrl from "@week0/runtime/runtime.core.wasm?url";
+import core2Url from "@week0/runtime/runtime.core2.wasm?url";
+import core3Url from "@week0/runtime/runtime.core3.wasm?url";
+import conditionalHostImport0Url from "@week0/runtime/runtime.conditional-host-import-0.wasm?url";
+import { CORES as coresManifest } from "@week0/runtime/cores.js";
 
 import { ensureBundle } from "~/lib/bundles";
-import type { Providers } from "@learnrobotics/execution";
+import type { Providers } from "@week0/execution";
 
 const coreUrls: Record<string, string> = {
   "runtime.core.wasm": coreUrl,
@@ -28,7 +28,7 @@ const coreUrls: Record<string, string> = {
 for (const name of coresManifest as readonly string[]) {
   if (!(name in coreUrls)) {
     throw new Error(
-      `@learnrobotics/runtime emits "${name}" but web/src/lib/providers.ts has no ?url import for it — add one.`,
+      `@week0/runtime emits "${name}" but web/src/lib/providers.ts has no ?url import for it — add one.`,
     );
   }
 }

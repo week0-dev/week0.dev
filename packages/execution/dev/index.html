@@ -5,55 +5,205 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>execution profiler</title>
     <style>
-      * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; height: 100%; font: 14px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; background: #0b0d10; color: #d6dade; }
-      body { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 16px; height: 100vh; }
-      header { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; }
-      header h1 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #8b96a3; }
-      header .spacer { flex: 1; }
-      button { font: inherit; background: #1f6feb; color: white; border: none; border-radius: 4px; padding: 6px 14px; cursor: pointer; }
-      button:hover { background: #2a7cff; }
-      button:disabled { background: #30363d; color: #8b96a3; cursor: not-allowed; }
-      button.secondary { background: #30363d; }
-      button.secondary:hover { background: #3a4049; }
-      .tag { font-size: 10px; color: #8b96a3; text-transform: uppercase; letter-spacing: 0.04em; margin-left: 2px; }
-      .timings td.muted { color: #4a5159; }
-      textarea { width: 100%; height: 100%; font: inherit; background: #15181c; color: #d6dade; border: 1px solid #22262c; border-radius: 4px; padding: 10px; resize: none; tab-size: 2; }
-      textarea:focus { outline: none; border-color: #1f6feb; }
-      .panel { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-      .panel h2 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8b96a3; }
-      .output { flex: 1; overflow: auto; min-height: 0; }
-      .timings { background: #15181c; border: 1px solid #22262c; border-radius: 4px; padding: 8px; font-variant-numeric: tabular-nums; }
-      .timings table { width: 100%; border-collapse: collapse; }
-      .timings th, .timings td { text-align: left; padding: 3px 8px; }
-      .timings th { color: #8b96a3; font-weight: 600; font-size: 11px; border-bottom: 1px solid #22262c; }
-      .timings td.num { text-align: right; }
-      .timings tr.total td { border-top: 1px solid #22262c; font-weight: 600; color: #f0b429; }
-      .timings tr.phase-dominant td.num { color: #ef4444; }
-      .log { background: #15181c; border: 1px solid #22262c; border-radius: 4px; padding: 8px; white-space: pre-wrap; word-break: break-all; flex: 1; overflow: auto; min-height: 0; }
-      .status { font-size: 12px; color: #8b96a3; }
-      .status.error { color: #ef4444; }
-      .status.ok { color: #22c55e; }
-      .hint { font-size: 11px; color: #8b96a3; }
-      kbd { background: #1f232a; border: 1px solid #2a2f37; border-bottom-width: 2px; border-radius: 3px; padding: 1px 4px; font-size: 11px; }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        font:
+          14px/1.4 ui-monospace,
+          "SFMono-Regular",
+          Menlo,
+          Consolas,
+          monospace;
+        background: #0b0d10;
+        color: #d6dade;
+      }
+      body {
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto 1fr;
+        gap: 16px;
+        height: 100vh;
+      }
+      header {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #8b96a3;
+      }
+      header .spacer {
+        flex: 1;
+      }
+      button {
+        font: inherit;
+        background: #1f6feb;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 6px 14px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #2a7cff;
+      }
+      button:disabled {
+        background: #30363d;
+        color: #8b96a3;
+        cursor: not-allowed;
+      }
+      button.secondary {
+        background: #30363d;
+      }
+      button.secondary:hover {
+        background: #3a4049;
+      }
+      .tag {
+        font-size: 10px;
+        color: #8b96a3;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-left: 2px;
+      }
+      .timings td.muted {
+        color: #4a5159;
+      }
+      textarea {
+        width: 100%;
+        height: 100%;
+        font: inherit;
+        background: #15181c;
+        color: #d6dade;
+        border: 1px solid #22262c;
+        border-radius: 4px;
+        padding: 10px;
+        resize: none;
+        tab-size: 2;
+      }
+      textarea:focus {
+        outline: none;
+        border-color: #1f6feb;
+      }
+      .panel {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+      }
+      .panel h2 {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8b96a3;
+      }
+      .output {
+        flex: 1;
+        overflow: auto;
+        min-height: 0;
+      }
+      .timings {
+        background: #15181c;
+        border: 1px solid #22262c;
+        border-radius: 4px;
+        padding: 8px;
+        font-variant-numeric: tabular-nums;
+      }
+      .timings table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .timings th,
+      .timings td {
+        text-align: left;
+        padding: 3px 8px;
+      }
+      .timings th {
+        color: #8b96a3;
+        font-weight: 600;
+        font-size: 11px;
+        border-bottom: 1px solid #22262c;
+      }
+      .timings td.num {
+        text-align: right;
+      }
+      .timings tr.total td {
+        border-top: 1px solid #22262c;
+        font-weight: 600;
+        color: #f0b429;
+      }
+      .timings tr.phase-dominant td.num {
+        color: #ef4444;
+      }
+      .log {
+        background: #15181c;
+        border: 1px solid #22262c;
+        border-radius: 4px;
+        padding: 8px;
+        white-space: pre-wrap;
+        word-break: break-all;
+        flex: 1;
+        overflow: auto;
+        min-height: 0;
+      }
+      .status {
+        font-size: 12px;
+        color: #8b96a3;
+      }
+      .status.error {
+        color: #ef4444;
+      }
+      .status.ok {
+        color: #22c55e;
+      }
+      .hint {
+        font-size: 11px;
+        color: #8b96a3;
+      }
+      kbd {
+        background: #1f232a;
+        border: 1px solid #2a2f37;
+        border-bottom-width: 2px;
+        border-radius: 3px;
+        padding: 1px 4px;
+        font-size: 11px;
+      }
     </style>
   </head>
   <body>
     <header>
       <h1>execution profiler</h1>
-      <span class="hint">firefox: devtools → performance → record → click run</span>
+      <span class="hint"
+        >firefox: devtools → performance → record → click run</span
+      >
       <span class="spacer"></span>
       <span id="session-info" class="status">session: cold</span>
       <span id="memory-info" class="status"></span>
       <span id="status" class="status">idle</span>
       <button id="stop" type="button" class="secondary" disabled>Stop</button>
       <button id="reset" type="button" class="secondary">Reset</button>
-      <button id="run" type="button">Run (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>)</button>
+      <button id="run" type="button">
+        Run (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>)
+      </button>
     </header>
 
     <div class="panel">
       <h2>Main.java</h2>
-      <textarea id="src" spellcheck="false">class Main {
+      <textarea id="src" spellcheck="false">
+class Main {
   public static void main(String[] args) {
     System.out.println("Hello, robot!");
   }

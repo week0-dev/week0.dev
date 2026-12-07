@@ -3,7 +3,7 @@
 
 /* Palette-driven Tailwind color roles. Mirrors `web/src/styles.css` but
    trimmed to what the workbench components actually use. `applyPalette`
-   from @learnrobotics/themes writes `[data-palette="…"]` blocks at
+   from @week0/themes writes `[data-palette="…"]` blocks at
    runtime; the baseline fallback below keeps the first paint sane in the
    decorator-less case. */
 @theme {

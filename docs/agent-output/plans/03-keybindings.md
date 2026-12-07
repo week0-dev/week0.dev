@@ -1,4 +1,4 @@
-# Phase 3 — `@learnrobotics/keybindings`
+# Phase 3 — `@week0/keybindings`
 
 **Status:** planned
 **Depends on:** phase 0 (`vendor/vscode` submodule)
@@ -55,7 +55,7 @@ attribution header, no behavior changes.
 
 Any transitively-required pure utilities (`platform.ts`, `arrays.ts`,
 `strings.ts`, `event.ts`) get pulled in alongside. Keep the vendored subtree
-self-contained — no imports back into `@learnrobotics/*`.
+self-contained — no imports back into `@week0/*`.
 
 ## Package shape
 

@@ -3,9 +3,15 @@ import { useEnvironment, type Environment } from "~/lib/environment-context";
 import { m } from "~/paraglide/messages";
 
 const STYLES: Record<Environment, { bg: string; label: () => string }> = {
-  development: { bg: "bg-accent-danger", label: () => m.env_badge_development() },
+  development: {
+    bg: "bg-accent-danger",
+    label: () => m.env_badge_development(),
+  },
   preview: { bg: "bg-accent-primary", label: () => m.env_badge_preview() },
-  production: { bg: "bg-diagnostic-success", label: () => m.env_badge_production() },
+  production: {
+    bg: "bg-diagnostic-success",
+    label: () => m.env_badge_production(),
+  },
 };
 
 export function EnvironmentBadge() {

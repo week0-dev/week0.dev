@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { FIRST } from "@learnrobotics/ui";
+import { FIRST } from "@week0/ui";
 import { Footer } from "~/components/Footer/Footer";
-import { Note } from "@learnrobotics/ui";
+import { Note } from "@week0/ui";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { TransparencyLogEntry } from "@learnrobotics/ui";
+import { TransparencyLogEntry } from "@week0/ui";
 
 export const Route = createFileRoute("/ai-transparency")({
   component: AITransparency,
@@ -129,146 +129,316 @@ function AITransparency() {
 
             <ul class="space-y-5">
               <TransparencyLogEntry
+                date="2026-12-07"
+                title="Reading lessons now render the site footer at the end of the article."
+              >
+                The reading-lesson route previously ended at the{" "}
+                <code>LessonNav</code> arrows — users scrolling past the bottom
+                hit a dead space before the next-lesson link. The shared site{" "}
+                <code>&lt;Footer /&gt;</code> (contact, license, legal links)
+                now renders inside the reading main scroll region, matching the
+                other prose pages (FAQ, About, Discord).
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-07"
+                title="Lesson footer Prev/Next buttons now surface the target lesson's importance."
+              >
+                The Previous and Next cards in the lesson footer now include an{" "}
+                <em>Essential</em> / <em>Useful</em> / <em>Niche</em> badge next
+                to the title, using the same pill the course index shows. The
+                badge was factored out of <code>CourseRow</code> into a headless{" "}
+                <code>ImportanceBadge</code> in <code>@week0/ui</code> so both
+                surfaces stay in sync.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-07"
+                title="YouTube embeds now render as plain links in the markdown projection."
+              >
+                The lesson "copy as markdown" / <code>.md</code> export routes
+                SSR each MDX body under{" "}
+                <code>MarkdownRenderContext.Provider value={true}</code> and
+                then run the HTML through <code>htmlToMarkdown</code>, which
+                drops iframes — so the <code>&lt;YouTube&gt;</code> component
+                was silently vanishing from exported prose. It now checks{" "}
+                <code>useIsMarkdownRender()</code> and emits a plain{" "}
+                <code>&lt;a&gt;</code> to a <code>youtu.be/&lt;id&gt;</code>
+                short URL (with <code>?t=</code> when a <code>start</code> is
+                set) wrapping the video title, so the markdown pass carries it
+                through as <code>[title](url)</code>.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Right-click a lesson to mark it completed or not started."
+              >
+                Both the home-page course rows and the breadcrumb's Lesson
+                column now open a custom context menu on right-click of a lesson
+                row: Open, Open in new tab, Copy link, then{" "}
+                <em>Mark as completed</em> and <em>Mark as not started</em>.
+                Completion toggles call <code>markLessonFinished</code> or a new{" "}
+                <code>markLessonNotStarted</code> server fn that soft- disables
+                both the started and finished rows for that lesson, then fires{" "}
+                <code>router.invalidate()</code> so the progress icons across
+                the app repaint. The home-page status legend grew a small info
+                chip pointing readers at the new right-click.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Session-field mutations are optimistic; router.invalidate removed from the hot paths."
+              >
+                Every toggle that writes a <code>SessionSummary</code> field —
+                TopBar sun/moon, Settings mode/theme-picker/tab-size/
+                markdown-copy/hide-topbar-in-fullscreen/system-prompt/code-
+                system-prompt, paintbrush theme picker, one-time fullscreen
+                hide-topbar prompt — used to <code>await</code> the mutation
+                server fn then <code>router.invalidate()</code> before any UI
+                reacted. That chained three sequential D1 round-trips per click
+                (better-auth session read, config upsert, root{" "}
+                <code>beforeLoad</code> re-running <code>summarizeSession</code>{" "}
+                with its LEFT JOIN against <code>account</code>).{" "}
+                <code>UserDataProvider</code> now carries a{" "}
+                <code>Partial&lt;SessionSummary&gt;</code> optimistic override;{" "}
+                <code>setOptimisticSession(patch)</code> merges a patch into it
+                and all derived accessors (<code>themeKind</code>,
+                <code>effectiveTheme</code>, <code>tabSize</code>,
+                <code>showMarkdownCopy</code>,{" "}
+                <code>hideTopbarInFullscreen</code>, favorites) read from the
+                merged view. Each click now flips the context synchronously and
+                fires the server call without <code>await</code>; override
+                entries auto-clear once the base session catches up.{" "}
+                <code>TermsGate</code>'s <code>router.invalidate()</code> was
+                redundant before a <code>window.location.reload()</code> —
+                deleted. Call sites that still invalidate on purpose: sign-out
+                (needs full session wipe), lesson started/finished (breadcrumb
+                badges across the app), the clear-progress button, placement
+                refresh, and the create-theme route.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Workbench Layout tab replaces the Reset-layout toolbar button."
+              >
+                The code/wire/sim toolbars used to carry a single "Reset layout"
+                button. It's been replaced with a "Layout" button that opens a
+                built-in Layout tab inside the workbench itself. The tab renders
+                the current layout as a tree (splits, stacks, tabs) with
+                drag-and-drop to reorder siblings or reparent subtrees, plus the
+                Reset button moved inside. The tree reuses{" "}
+                <code>@thisbeyond/solid-dnd</code>'s already-mounted
+                DragDropProvider and a new set of immutable tree helpers (
+                <code>moveNode</code>, <code>moveTabToStack</code>,{" "}
+                <code>isDescendant</code>) in <code>packages/workbench</code>.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Kebab-case ids on every lesson heading."
+              >
+                The MDX build pipeline now runs a small rehype stage that walks
+                the hast tree and assigns an <code>id</code> attribute to every{" "}
+                <code>h1</code>–<code>h6</code>. The slug comes from the
+                heading's text content, lowercased, with runs of
+                non-alphanumeric characters collapsed to a single <code>-</code>
+                ; repeated slugs within one lesson get a <code>-2</code>,{" "}
+                <code>-3</code>, … suffix so anchors stay unique. Lets lesson
+                prose be deep-linked and gives a future table of contents
+                something to point at.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Tutor prompts carry a chapter index instead of the full course."
+              >
+                The inlined lesson index attached to tutor-chat and code-help
+                prompts now scopes to the current chapter rather than every
+                lesson in every unit. The full course index is still linked via
+                the <code>llms.txt</code> URL for models that can fetch, so a
+                model that needs the wider picture can pull it on demand.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Playground landing + continue-learning modal polish."
+              >
+                The playground picker tiles now fill the viewport in an
+                equal-sized grid (responsive sizing shrinks icons on phones) and
+                pull in a new <code>JavaLogo</code> and <code>WpiLibLogo</code>{" "}
+                brand-icon component (WPI mark sourced from
+                wpilibsuite/branding). The home page's "Where would you like to
+                start?" modal now sizes larger with more breathing room and
+                renders each option's lesson as a <code>LessonLink</code>{" "}
+                breadcrumb instead of inlining the title into the prompt.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Course progress numbers get a hover breakdown."
+              >
+                The "X / Y" count next to each course's progress bar on the home
+                page now shows a Tippy popover on hover, breaking the single
+                ratio out into lessons placed out (hidden when zero), completed,
+                in-progress, and not started. Uses the existing{" "}
+                <code>HoverCard</code> primitive, so no new dependency.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Collapsed-course state moved from localStorage to a per-user table."
+              >
+                The home page's course rows persist which units the reader has
+                collapsed. That state used to live in <code>localStorage</code>,
+                so SSR always painted every unit expanded and the client snapped
+                them closed on hydration. The set now lives in a new{" "}
+                <code>collapsed_course</code> table keyed on{" "}
+                <code>(user_id, course_slug)</code>; the home loader reads it
+                alongside lesson progress and seeds a Solid context that{" "}
+                <code>CourseRow</code> consumes. Toggles are optimistic — the
+                signal flips immediately and a server function writes the row
+                (insert on collapse, delete on expand) in the background. The
+                old module-level signal and localStorage read/write are gone.
+                Author asked for the move; agent authored the schema, data
+                layer, server fns, context, and loader wiring.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
+                date="2026-12-06"
+                title="Why Java: language difficulty 1D scale."
+              >
+                Added a new <code>LanguageDifficultyLine</code> component
+                rendered at the top of the Difficulty section in the "Why Java?"
+                lesson. It's a horizontal SVG scale from "Harder" (left) to
+                "Easier" (right) with inline logos for C++, Java, Python,
+                LabVIEW, and Blockly positioned along the line — C++ at the far
+                left, Blockly at the far right, LabVIEW between Python and
+                Blockly. C++, Java, and Python logos come from npm{" "}
+                <code>programming-languages-logos</code>, the LabVIEW glyph from
+                simpleicons, and Blockly from its docs site logo; all four are
+                inlined as SVG so nothing is fetched at runtime. Author picked
+                positions and ordering; agent authored the component and wired
+                the import.
+              </TransparencyLogEntry>
+              <TransparencyLogEntry
                 date="2026-12-06"
                 title="LessonNav: skip-to-unread row stacks under skip-to-next-essential."
               >
                 <code>LessonNav</code> already rendered a "Skip to next
-                essential" row when the immediate next lesson was
-                non-essential. Added a second parallel row, "Skip to
-                unread", which fires when the immediate next lesson is
-                already finished (<code>done</code> or{" "}
-                <code>placement-passed</code>) and there's a later
-                lesson that isn't. Both rows are independent and can
-                stack when the next lesson is both non-essential and
-                read. <code>LessonNavLink</code> grew a{" "}
-                <code>completed: boolean</code> field so the nav can
-                gate the new affordance; the lesson route computes it
-                from the decorated content index
-                (<code>applyStatuses</code>) and threads a new{" "}
-                <code>skipUnread</code> prop through every variant
-                (<code>Reading</code>, <code>Quiz</code>,{" "}
+                essential" row when the immediate next lesson was non-essential.
+                Added a second parallel row, "Skip to unread", which fires when
+                the immediate next lesson is already finished (<code>done</code>{" "}
+                or <code>placement-passed</code>) and there's a later lesson
+                that isn't. Both rows are independent and can stack when the
+                next lesson is both non-essential and read.{" "}
+                <code>LessonNavLink</code> grew a{" "}
+                <code>completed: boolean</code> field so the nav can gate the
+                new affordance; the lesson route computes it from the decorated
+                content index (<code>applyStatuses</code>) and threads a new{" "}
+                <code>skipUnread</code> prop through every variant (
+                <code>Reading</code>, <code>Quiz</code>,{" "}
                 <code>CodeLessonView</code> code/simulate,{" "}
-                <code>WireLessonView</code>). Storybook coverage picks
-                up two new stories, <code>WithSkipToUnread</code> and{" "}
+                <code>WireLessonView</code>). Storybook coverage picks up two
+                new stories, <code>WithSkipToUnread</code> and{" "}
                 <code>BothSkips</code>.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
                 title="Home Start Learning: branch between direct-start and a Review / Fill in gaps / Continue modal."
               >
-                The landing page's primary CTA used to be a plain anchor
-                to "first non-done lesson" with a fallback to the first
-                lesson. It now short-circuits to a direct link when the
-                very first lesson is still incomplete, and otherwise
-                opens a modal (<code>showModal</code>) laid out as three
-                columns: <strong>Review</strong>{" "}
-                (start from the beginning),{" "}
-                <strong>Fill in gaps</strong> (first incomplete lesson,
-                plus first incomplete <em>essential</em> lesson when
-                that's a different target), and{" "}
-                <strong>Continue</strong> (most recently started lesson
-                if still in-progress, plus the lesson immediately after
-                the most recent in the lesson tree). "Completed" is
-                now <code>done</code> or <code>placement-passed</code>{" "}
-                — the old predicate only treated <code>done</code> as
-                complete, which was inconsistent with the status legend.
-                The modal body is a headless{" "}
-                <code>StartLearningModal</code> in{" "}
-                <code>@learnrobotics/ui</code> (title + columns of
-                options; label/href only, no router or context reads),
-                with Storybook coverage for populated / deduped-essential
-                / everything-complete states. Copy lives in Paraglide
-                (<code>home_start_*</code>) with English + pirate
-                translations.
+                The landing page's primary CTA used to be a plain anchor to
+                "first non-done lesson" with a fallback to the first lesson. It
+                now short-circuits to a direct link when the very first lesson
+                is still incomplete, and otherwise opens a modal (
+                <code>showModal</code>) laid out as three columns:{" "}
+                <strong>Review</strong> (start from the beginning),{" "}
+                <strong>Fill in gaps</strong> (first incomplete lesson, plus
+                first incomplete <em>essential</em> lesson when that's a
+                different target), and <strong>Continue</strong> (most recently
+                started lesson if still in-progress, plus the lesson immediately
+                after the most recent in the lesson tree). "Completed" is now{" "}
+                <code>done</code> or <code>placement-passed</code> — the old
+                predicate only treated <code>done</code> as complete, which was
+                inconsistent with the status legend. The modal body is a
+                headless <code>StartLearningModal</code> in{" "}
+                <code>@week0/ui</code> (title + columns of options; label/href
+                only, no router or context reads), with Storybook coverage for
+                populated / deduped-essential / everything-complete states. Copy
+                lives in Paraglide (<code>home_start_*</code>) with English +
+                pirate translations.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
                 title="Code lessons: auto-complete on scroll-to-end, markdown-only lessons bypass the hasRun gate."
               >
-                The code-lesson completion gate was unreachable for two
-                kinds of lessons. Reading lessons already had an{" "}
-                <code>ImplicitCompletionSentinel</code> at the bottom of
-                the article — I promoted it to a shared component
-                (<code>packages/editor/src/Shared/CompletionSentinel</code>)
-                and mounted it inside <code>LessonArticlePane</code>,
-                so <em>any</em> code or simulate lesson's article now
-                satisfies the <code>scrolledEnd</code> side of the gate
-                when the user reaches the end — authors no longer have
-                to drop <code>&lt;MarkCompletion&gt;</code> explicitly
-                (and when they do, the duplicate call is a no-op). The
-                other half of the gate is <code>hasRun</code>, which
-                listens for a <code>&#123; type: "run" &#125;</code>{" "}
-                event that <code>CodeRunner</code> only emits when
-                the active file is Java (the Run button is{" "}
+                The code-lesson completion gate was unreachable for two kinds of
+                lessons. Reading lessons already had an{" "}
+                <code>ImplicitCompletionSentinel</code> at the bottom of the
+                article — I promoted it to a shared component (
+                <code>packages/editor/src/Shared/CompletionSentinel</code>) and
+                mounted it inside <code>LessonArticlePane</code>, so{" "}
+                <em>any</em> code or simulate lesson's article now satisfies the{" "}
+                <code>scrolledEnd</code> side of the gate when the user reaches
+                the end — authors no longer have to drop{" "}
+                <code>&lt;MarkCompletion&gt;</code> explicitly (and when they
+                do, the duplicate call is a no-op). The other half of the gate
+                is <code>hasRun</code>, which listens for a{" "}
+                <code>&#123; type: "run" &#125;</code> event that{" "}
+                <code>CodeRunner</code> only emits when the active file is Java
+                (the Run button is{" "}
                 <code>Show when=&#123;mode() === "java"&#125;</code>).
-                Markdown-only starters therefore could never satisfy
-                the gate; the lesson route now seeds{" "}
-                <code>hasRun</code> to <code>true</code> when{" "}
-                <code>resolved.language === "markdown"</code>, so those
-                lessons complete on scroll alone. Concrete symptom
-                this fixes: <em>Introduction to the editor + markdown</em>
-                {" "}(editor-tour) never got the done check.
+                Markdown-only starters therefore could never satisfy the gate;
+                the lesson route now seeds <code>hasRun</code> to{" "}
+                <code>true</code> when{" "}
+                <code>resolved.language === "markdown"</code>, so those lessons
+                complete on scroll alone. Concrete symptom this fixes:{" "}
+                <em>Introduction to the editor + markdown</em> (editor-tour)
+                never got the done check.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
                 title="Wire replay: Recording as its own workbench panel, play/pause fixes, X-to-close."
               >
-                Promoted the wire replay surface from "swap the live
-                canvas into readonly mode" to a proper workbench panel.
-                The <code>Wire</code> variant now registers a{" "}
-                <code>recording</code> panel (rendered by the replay
-                engine, separate from the live wire tab) that's added
-                via <code>splitStackWithTab</code> the first time the
-                student hits play — vertical-splitting off whichever
-                stack currently hosts the wire canvas. An{" "}
-                <em>X</em> button to the left of the play control
-                closes the panel and pauses playback; the next play
-                click re-opens it. The X has a Tippy tooltip explaining
-                that stacking it behind another tab is the lighter
-                "hide" path. Export (downloads{" "}
-                <code>hardware.json</code>) and Reset layout now live
-                in the Wire toolbar at all times, matching{" "}
-                <code>CodeRunner</code>. Along the way, a real bug: my
-                prior iteration constructed the audio clock inside a{" "}
-                <code>createEffect</code>, so a <code>props.recording</code>
-                 identity change — which happens on every EditStage
-                render because the object literal is rebuilt — tore
-                down the audio event listeners via Solid's effect-scope
-                cleanup. Play/pause silently stopped working.{" "}
-                <code>runWithOwner(componentOwner, …)</code>{" "}
-                reparents the setup's cleanups to the component owner
-                so they only fire on unmount. The workbench package
-                now exports <code>removeTab</code> /{" "}
-                <code>normalizeLayout</code> so layout mutations outside
-                the tree module stay consistent. High-level replay
-                state (engine init, playing transitions, auto-pause,
-                end, panel open/close) is logged under the{" "}
-                <code>[Wire-replay]</code> tag.
+                Promoted the wire replay surface from "swap the live canvas into
+                readonly mode" to a proper workbench panel. The{" "}
+                <code>Wire</code> variant now registers a <code>recording</code>{" "}
+                panel (rendered by the replay engine, separate from the live
+                wire tab) that's added via <code>splitStackWithTab</code> the
+                first time the student hits play — vertical-splitting off
+                whichever stack currently hosts the wire canvas. An <em>X</em>{" "}
+                button to the left of the play control closes the panel and
+                pauses playback; the next play click re-opens it. The X has a
+                Tippy tooltip explaining that stacking it behind another tab is
+                the lighter "hide" path. Export (downloads{" "}
+                <code>hardware.json</code>) and Reset layout now live in the
+                Wire toolbar at all times, matching <code>CodeRunner</code>.
+                Along the way, a real bug: my prior iteration constructed the
+                audio clock inside a <code>createEffect</code>, so a{" "}
+                <code>props.recording</code>
+                identity change — which happens on every EditStage render
+                because the object literal is rebuilt — tore down the audio
+                event listeners via Solid's effect-scope cleanup. Play/pause
+                silently stopped working.{" "}
+                <code>runWithOwner(componentOwner, …)</code> reparents the
+                setup's cleanups to the component owner so they only fire on
+                unmount. The workbench package now exports{" "}
+                <code>removeTab</code> / <code>normalizeLayout</code> so layout
+                mutations outside the tree module stay consistent. High-level
+                replay state (engine init, playing transitions, auto-pause, end,
+                panel open/close) is logged under the <code>[Wire-replay]</code>{" "}
+                tag.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
                 title="Snippet bundles: mainClassBundle, variablesAndMath, descriptions."
               >
                 Split <code>content/snippets/java.ts</code> into a{" "}
-                <code>java/</code> folder with one file per topic
-                (<code>main-class</code>, <code>variables-math</code>,{" "}
-                <code>printf</code>) and an <code>index.ts</code> that
-                exposes only bundles — <code>mainClassBundle</code>,{" "}
+                <code>java/</code> folder with one file per topic (
+                <code>main-class</code>, <code>variables-math</code>,{" "}
+                <code>printf</code>) and an <code>index.ts</code> that exposes
+                only bundles — <code>mainClassBundle</code>,{" "}
                 <code>variablesAndMath</code>, and{" "}
                 <code>PrintfSnippetBundle</code>. Added a{" "}
-                <code>description</code> field to{" "}
-                <code>SnippetDef</code> and rendered it on{" "}
-                <code>SnippetCard</code> between the header and the
-                code; search also scores against it. Filled out the{" "}
+                <code>description</code> field to <code>SnippetDef</code> and
+                rendered it on <code>SnippetCard</code> between the header and
+                the code; search also scores against it. Filled out the{" "}
                 <code>mainClass</code> snippet with a real{" "}
-                <code>public static void main</code> skeleton and added
-                a <code>println</code> snippet. Cascaded the bundles
-                through every code lesson in unit 02 by the point each
-                concept is first taught: <code>mainClassBundle</code>{" "}
-                from the syntax lesson onward,{" "}
-                <code>variablesAndMath</code> from the variables lesson
-                onward, <code>PrintfSnippetBundle</code> from the new
-                printf lesson onward.
+                <code>public static void main</code> skeleton and added a{" "}
+                <code>println</code> snippet. Cascaded the bundles through every
+                code lesson in unit 02 by the point each concept is first
+                taught: <code>mainClassBundle</code> from the syntax lesson
+                onward, <code>variablesAndMath</code> from the variables lesson
+                onward, <code>PrintfSnippetBundle</code> from the new printf
+                lesson onward.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
@@ -278,73 +448,66 @@ function AITransparency() {
                 project" (drills into the existing starter picker), "Start a
                 WPILib project" (disabled, coming-soon badge), "Open existing
                 project" (your lesson and playground work in one list), and
-                "Reference completed projects" (opens a clone of an example
-                into your workspace). Added a new <code>CompletedProjectDef</code>{" "}
-                content type, a <code>content/completed-projects/*/project.ts</code>{" "}
-                authoring pattern mirroring starters, and extended{" "}
+                "Reference completed projects" (opens a clone of an example into
+                your workspace). Added a new <code>CompletedProjectDef</code>{" "}
+                content type, a{" "}
+                <code>content/completed-projects/*/project.ts</code> authoring
+                pattern mirroring starters, and extended{" "}
                 <code>ContentIndex</code> with a <code>completedProjects</code>{" "}
-                map so <code>@learnrobotics/metadata</code>-driven consumers can
-                enumerate them. Icons use the project's{" "}
-                <code>solid-icons</code> fork. No lesson prose was touched.
+                map so <code>@week0/metadata</code>-driven consumers can
+                enumerate them. Icons use the project's <code>solid-icons</code>{" "}
+                fork. No lesson prose was touched.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
                 title="Snippets panel: fuzzy search + PrintfSnippetBundle wired through the course."
               >
-                The lesson snippets pane now has a search box above the
-                list with subsequence-based fuzzy matching across title,
-                language, and body text (consecutive-run and
-                word-boundary bonuses, title weighted heaviest). Added a
-                batch of basic Java snippets to{" "}
-                <code>content/snippets/java.ts</code> — integer and
-                double/float variables, arithmetic, casting between them,
-                and <code>printf</code> / <code>String.format</code>{" "}
-                padding (right-align, left-align, zero-pad, fixed
-                decimal places). The printf six are grouped as{" "}
-                <code>PrintfSnippetBundle</code>. Added a new "Using
-                printf to print numbers" code lesson right before the
-                drivetrain speed calculator table, and attached{" "}
-                <code>PrintfSnippetBundle</code> to every code lesson
-                from that point onward (31 lessons across units 07–17).
-                Lesson bodies were not touched — only the existing{" "}
-                <code>meta.en.ts</code> files gained a{" "}
-                <code>snippets:</code> wiring prop.
+                The lesson snippets pane now has a search box above the list
+                with subsequence-based fuzzy matching across title, language,
+                and body text (consecutive-run and word-boundary bonuses, title
+                weighted heaviest). Added a batch of basic Java snippets to{" "}
+                <code>content/snippets/java.ts</code> — integer and double/float
+                variables, arithmetic, casting between them, and{" "}
+                <code>printf</code> / <code>String.format</code> padding
+                (right-align, left-align, zero-pad, fixed decimal places). The
+                printf six are grouped as <code>PrintfSnippetBundle</code>.
+                Added a new "Using printf to print numbers" code lesson right
+                before the drivetrain speed calculator table, and attached{" "}
+                <code>PrintfSnippetBundle</code> to every code lesson from that
+                point onward (31 lessons across units 07–17). Lesson bodies were
+                not touched — only the existing <code>meta.en.ts</code> files
+                gained a <code>snippets:</code> wiring prop.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
                 title="Wire-lesson replay: capture and play back circuit edits + camera."
               >
                 Extended the replay pipeline so wire lessons play back
-                end-to-end. Two new event types in{" "}
-                <code>@learnrobotics/events</code>:{" "}
-                <code>wire:set-circuit</code> carries a full serialized
-                circuit (snapshot-only, no delta ops — the student side
-                never re-runs auto-routing or auto-placement) and{" "}
-                <code>wire:set-view</code> carries an{" "}
-                <code>{"{ x, y, w, h }"}</code> world-space viewBox that
-                SVG letterboxes into any viewport, so the author's view
+                end-to-end. Two new event types in <code>@week0/events</code>:{" "}
+                <code>wire:set-circuit</code> carries a full serialized circuit
+                (snapshot-only, no delta ops — the student side never re-runs
+                auto-routing or auto-placement) and <code>wire:set-view</code>{" "}
+                carries an <code>{"{ x, y, w, h }"}</code> world-space viewBox
+                that SVG letterboxes into any viewport, so the author's view
                 fits on any form factor. Schema version bumped to 2.{" "}
                 <code>ReplayEngine</code> gained an optional{" "}
-                <code>wireSink</code> that it binary-searches on every
-                seek (pure state lookup, O(log n)), identity-compared
-                so a 60Hz clock tick doesn't spam the sink.{" "}
-                <code>HardwareCanvas</code> gained{" "}
+                <code>wireSink</code> that it binary-searches on every seek
+                (pure state lookup, O(log n)), identity-compared so a 60Hz clock
+                tick doesn't spam the sink. <code>HardwareCanvas</code> gained{" "}
                 <code>externalCircuit</code> / <code>externalCamera</code>{" "}
                 controlled props (reconciled via Solid store) plus a{" "}
                 <code>readonly</code> gate that strips editor chrome and
-                disables pointer events. The <code>Wire</code> variant
-                accepts a <code>recording</code> prop that wires an
-                audio clock through the engine and feeds the sink's
-                output into the canvas's controlled props. Admin
-                recorder emits the events on every circuit edit (via
-                the existing <code>onChange</code> boundary that skips
-                auto-router output) and on every user-initiated
-                pan/zoom, debounced at 200ms so smooth pans don't flood
-                the stream. Student-side <code>WireLessonView</code>{" "}
-                fetches the recording's bundle and threads it into
-                Wire, matching how code and reading lessons do it. New
-                vitest suite covers forward seek, backward seek,
-                identity dedup, and the pre-first-event fallback.
+                disables pointer events. The <code>Wire</code> variant accepts a{" "}
+                <code>recording</code> prop that wires an audio clock through
+                the engine and feeds the sink's output into the canvas's
+                controlled props. Admin recorder emits the events on every
+                circuit edit (via the existing <code>onChange</code> boundary
+                that skips auto-router output) and on every user-initiated
+                pan/zoom, debounced at 200ms so smooth pans don't flood the
+                stream. Student-side <code>WireLessonView</code> fetches the
+                recording's bundle and threads it into Wire, matching how code
+                and reading lessons do it. New vitest suite covers forward seek,
+                backward seek, identity dedup, and the pre-first-event fallback.
                 Long-form rationale at{" "}
                 <code>docs/agent-output/wire-replay-events-plan.md</code>.
               </TransparencyLogEntry>
@@ -352,52 +515,47 @@ function AITransparency() {
                 date="2026-12-06"
                 title="Admin record page: Wire-lesson mode added."
               >
-                <code>/dev/record</code> now has a third mode button next
-                to Code / Reading: <em>Wire</em>. Picking a wire lesson
-                mounts the <code>Wire</code> variant inside a worker-less{" "}
-                <code>CodeRunnerProvider</code> so the author narrates
-                while the hardware canvas is on-screen. The capture surface
-                uses the same audio + article-click-highlight shape as
-                reading-mode capture — circuit edits are intentionally{" "}
-                <em>not</em> captured as replay events in v1 (would need
-                new wire-shaped event types); the canvas just shows the
-                starter's seeded state. Starter resolution reuses the
-                metadata-driven path:{" "}
-                <code>lesson.starter</code> if declared, otherwise a
-                synthetic blank-<code>hardware.json</code> seed so wire
-                lessons that share a project via <code>project:</code> still
-                get a sensible seed. Published metadata gains a{" "}
-                <code>kind: "wire"</code> branch alongside{" "}
+                <code>/dev/record</code> now has a third mode button next to
+                Code / Reading: <em>Wire</em>. Picking a wire lesson mounts the{" "}
+                <code>Wire</code> variant inside a worker-less{" "}
+                <code>CodeRunnerProvider</code> so the author narrates while the
+                hardware canvas is on-screen. The capture surface uses the same
+                audio + article-click-highlight shape as reading-mode capture —
+                circuit edits are intentionally <em>not</em> captured as replay
+                events in v1 (would need new wire-shaped event types); the
+                canvas just shows the starter's seeded state. Starter resolution
+                reuses the metadata-driven path: <code>lesson.starter</code> if
+                declared, otherwise a synthetic blank-<code>hardware.json</code>{" "}
+                seed so wire lessons that share a project via{" "}
+                <code>project:</code> still get a sensible seed. Published
+                metadata gains a <code>kind: "wire"</code> branch alongside{" "}
                 <code>code</code> / <code>reading</code>.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
                 title="Terms of Service + Privacy Policy acceptance gate on first GitHub sign-in."
               >
-                New users signing in with GitHub now see a blocking modal
-                before they can use the site: "I accept the Terms of
-                Service and Privacy Policy" with Accept and Cancel
-                buttons. Backdrop and <kbd>Esc</kbd> dismissal are
-                disabled so the modal only exits through one of those
-                two actions. Clicking <em>Cancel and delete account</em>{" "}
-                calls a new <code>declineTermsOfService</code> server
-                function that first re-reads <code>user_config</code> to
-                guard against a racing acceptance (two tabs), then{" "}
-                <code>removeUser(user.id)</code>s the row (cascades
-                through every FK) and lets <code>requireUser</code>{" "}
-                create a fresh anonymous session on the next request.
-                Implementation: new nullable{" "}
-                <code>user_config.terms_accepted_at</code> column
-                (migration <code>0022</code>) plumbed through{" "}
-                <code>SessionSummary</code>; a{" "}
-                <code>&lt;TermsGate /&gt;</code> component at{" "}
+                New users signing in with GitHub now see a blocking modal before
+                they can use the site: "I accept the Terms of Service and
+                Privacy Policy" with Accept and Cancel buttons. Backdrop and{" "}
+                <kbd>Esc</kbd> dismissal are disabled so the modal only exits
+                through one of those two actions. Clicking{" "}
+                <em>Cancel and delete account</em> calls a new{" "}
+                <code>declineTermsOfService</code> server function that first
+                re-reads <code>user_config</code> to guard against a racing
+                acceptance (two tabs), then <code>removeUser(user.id)</code>s
+                the row (cascades through every FK) and lets{" "}
+                <code>requireUser</code> create a fresh anonymous session on the
+                next request. Implementation: new nullable{" "}
+                <code>user_config.terms_accepted_at</code> column (migration{" "}
+                <code>0022</code>) plumbed through <code>SessionSummary</code>;
+                a <code>&lt;TermsGate /&gt;</code> component at{" "}
                 <code>web/src/components/TermsGate/</code> mounted in{" "}
                 <code>__root.tsx</code> opens the modal via{" "}
-                <code>showModal</code> when the session is non-anonymous
-                and the column is NULL. Existing GitHub-linked users
-                were pre-accepted via migration <code>0023</code> so the
-                modal only surfaces for genuinely new sign-ups going
-                forward.
+                <code>showModal</code> when the session is non-anonymous and the
+                column is NULL. Existing GitHub-linked users were pre-accepted
+                via migration <code>0023</code> so the modal only surfaces for
+                genuinely new sign-ups going forward.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
@@ -405,24 +563,22 @@ function AITransparency() {
               >
                 Updated the better-auth GitHub provider at{" "}
                 <code>packages/db/src/auth.ts</code> to omit the default{" "}
-                <code>user:email</code> scope (only{" "}
-                <code>read:user</code> is requested now) and added a{" "}
-                <code>mapProfileToUser</code> that replaces whatever email
-                GitHub returns with a synthetic{" "}
+                <code>user:email</code> scope (only <code>read:user</code> is
+                requested now) and added a <code>mapProfileToUser</code> that
+                replaces whatever email GitHub returns with a synthetic{" "}
                 <code>github-&lt;id&gt;@noreply.learnrobotics.dev</code>{" "}
-                placeholder before better-auth persists the row. Added a
-                data migration at{" "}
+                placeholder before better-auth persists the row. Added a data
+                migration at{" "}
                 <code>web/drizzle/0021_wipe_github_emails.sql</code> that
-                rewrites existing stored emails to the same synthetic form
-                so older rows don't retain real addresses. Better Auth
-                requires a unique non-null email at the schema level — a
-                constraint I'm not touching for this change — hence the
-                synthetic value instead of <code>NULL</code>. The admin
-                users list will now show the synthetic address for
-                GitHub-linked accounts; names and the GitHub numeric id on
-                the account row still identify a user. Author also
-                updated the Privacy Policy to drop references to GitHub
-                email collection; I transcribed the new text into{" "}
+                rewrites existing stored emails to the same synthetic form so
+                older rows don't retain real addresses. Better Auth requires a
+                unique non-null email at the schema level — a constraint I'm not
+                touching for this change — hence the synthetic value instead of{" "}
+                <code>NULL</code>. The admin users list will now show the
+                synthetic address for GitHub-linked accounts; names and the
+                GitHub numeric id on the account row still identify a user.
+                Author also updated the Privacy Policy to drop references to
+                GitHub email collection; I transcribed the new text into{" "}
                 <code>content/privacy_policy/body.en.mdx</code> at author
                 direction.
               </TransparencyLogEntry>
@@ -434,24 +590,21 @@ function AITransparency() {
                 <code>/settings</code>, the counterpart to the delete-account
                 flow. The button is a plain{" "}
                 <code>&lt;a href="/api/export" download&gt;</code> that hits a
-                new route handler at{" "}
-                <code>web/src/routes/api/export.ts</code>; the handler
-                authenticates via the existing session cookie and composes a{" "}
-                <code>.zip</code> in-memory with{" "}
-                <code>fflate.zipSync</code>. Contents: one directory per
-                project (source files unpacked at their stored paths, plus a{" "}
+                new route handler at <code>web/src/routes/api/export.ts</code>;
+                the handler authenticates via the existing session cookie and
+                composes a <code>.zip</code> in-memory with{" "}
+                <code>fflate.zipSync</code>. Contents: one directory per project
+                (source files unpacked at their stored paths, plus a{" "}
                 <code>_meta.json</code>) and JSON dumps of settings, lesson
-                progress, quiz results, custom themes, placement history, and
-                a trimmed account snapshot. OAuth access/refresh tokens, Better
+                progress, quiz results, custom themes, placement history, and a
+                trimmed account snapshot. OAuth access/refresh tokens, Better
                 Auth session rows, and admin-only recordings are deliberately
-                omitted — the archive is user-facing data, not credentials.
-                New data helpers{" "}
-                <code>listProjectsWithFiles</code>,{" "}
-                <code>listAllQuizResults</code>, and{" "}
-                <code>readOwnExport</code> live in{" "}
-                <code>packages/db/src/data/</code>. The Delete-account modal's
-                prose now points at this real button and fixes "irreversable"
-                → "irreversible."
+                omitted — the archive is user-facing data, not credentials. New
+                data helpers <code>listProjectsWithFiles</code>,{" "}
+                <code>listAllQuizResults</code>, and <code>readOwnExport</code>{" "}
+                live in <code>packages/db/src/data/</code>. The Delete-account
+                modal's prose now points at this real button and fixes
+                "irreversable" → "irreversible."
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
@@ -476,8 +629,8 @@ function AITransparency() {
                 title="Settings: Delete account, with a confirmation modal and hard cascading delete."
               >
                 Added a <em>Delete account</em> section to{" "}
-                <code>/settings</code>. Clicking <em>Delete account</em> opens
-                a modal confirming the action and pointing users at the
+                <code>/settings</code>. Clicking <em>Delete account</em> opens a
+                modal confirming the action and pointing users at the
                 playground's <em>Export</em> button if they want to keep their
                 code; confirming calls a new <code>deleteOwnAccount</code>{" "}
                 server function that invokes{" "}
@@ -500,11 +653,10 @@ function AITransparency() {
                 legally needs — cookies, third parties (Cloudflare hosting and
                 its server-side analytics; GitHub for sign-in), retention,
                 export/delete rights, GDPR/CCPA rights, data transfers,
-                security, and change notification. The{" "}
-                <em>what we collect</em> wording was dictated by the author;
-                the structural scaffolding and the legal-category boilerplate
-                were drafted by AI and reviewed. Footer updated to link the
-                page.
+                security, and change notification. The <em>what we collect</em>{" "}
+                wording was dictated by the author; the structural scaffolding
+                and the legal-category boilerplate were drafted by AI and
+                reviewed. Footer updated to link the page.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-06"
@@ -515,23 +667,22 @@ function AITransparency() {
                 the real lesson route does (<code>lesson.starter</code>, else
                 the <code>Main.java</code> default seed). The lesson picker
                 lists all non-quiz lessons grouped by{" "}
-                <code>unit · chapter</code> via{" "}
-                <code>&lt;optgroup&gt;</code>, and <code>#&lt;lessonId&gt;</code>{" "}
-                in the URL preselects on mount + stays in sync via{" "}
-                <code>replaceState</code>. The published stage shows an{" "}
-                <em>Uploaded to R2</em> confirmation with a ready-to-paste{" "}
-                <code>recording: "&lt;id&gt;",</code> snippet for the lesson's{" "}
-                <code>meta.&lt;locale&gt;.ts</code> alongside a copy button
-                for the bare id. Along the way, fixed a bug where the Replay
-                tab in record → edit could appear blank because a persisted
-                layout had the tab but a different one active — the shell now
-                refocuses Replay when the caller passes{" "}
+                <code>unit · chapter</code> via <code>&lt;optgroup&gt;</code>,
+                and <code>#&lt;lessonId&gt;</code> in the URL preselects on
+                mount + stays in sync via <code>replaceState</code>. The
+                published stage shows an <em>Uploaded to R2</em> confirmation
+                with a ready-to-paste <code>recording: "&lt;id&gt;",</code>{" "}
+                snippet for the lesson's <code>meta.&lt;locale&gt;.ts</code>{" "}
+                alongside a copy button for the bare id. Along the way, fixed a
+                bug where the Replay tab in record → edit could appear blank
+                because a persisted layout had the tab but a different one
+                active — the shell now refocuses Replay when the caller passes{" "}
                 <code>autoFocusRecording</code>, not just on first insert.
                 Separately, added the missing{" "}
                 <code>runtime.conditional-host-import-0.wasm</code>{" "}
-                <code>?url</code> import to <code>web/src/lib/providers.ts</code>{" "}
-                so the ristretto runtime loads cleanly after jco started
-                emitting a fourth core module.
+                <code>?url</code> import to{" "}
+                <code>web/src/lib/providers.ts</code> so the ristretto runtime
+                loads cleanly after jco started emitting a fourth core module.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
@@ -568,8 +719,8 @@ function AITransparency() {
                 published stage now shows an <em>Uploaded to R2</em>{" "}
                 confirmation with a ready-to-paste{" "}
                 <code>recording: "&lt;id&gt;",</code> snippet for the lesson's{" "}
-                <code>meta.&lt;locale&gt;.ts</code> alongside a copy button
-                for the bare id.
+                <code>meta.&lt;locale&gt;.ts</code> alongside a copy button for
+                the bare id.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
@@ -582,13 +733,13 @@ function AITransparency() {
                 the direct neighbors' flag from each lesson's authored{" "}
                 <code>importance</code> and walks forward via a new{" "}
                 <code>findNextMatchingLesson</code> helper in{" "}
-                <code>@learnrobotics/metadata/tree</code> to find the next
-                lesson marked <code>importance: "essential"</code>. The skip
-                link only renders when the direct <code>next</code> exists and
-                is itself non-essential — otherwise there's nothing to skip
-                past. Threaded through the <code>ReadingLesson</code>,{" "}
-                <code>QuizLesson</code>, and the inline <code>LessonNav</code>{" "}
-                usages inside the code / wire / simulate articles.
+                <code>@week0/metadata/tree</code> to find the next lesson marked{" "}
+                <code>importance: "essential"</code>. The skip link only renders
+                when the direct <code>next</code> exists and is itself
+                non-essential — otherwise there's nothing to skip past. Threaded
+                through the <code>ReadingLesson</code>, <code>QuizLesson</code>,
+                and the inline <code>LessonNav</code> usages inside the code /
+                wire / simulate articles.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
@@ -598,11 +749,11 @@ function AITransparency() {
                 wire between the same two pins is now rejected —{" "}
                 <code>handlePinClick</code> calls a new{" "}
                 <code>cableBetween(circuit, a, b)</code> helper exported from{" "}
-                <code>@learnrobotics/hardware</code> and clears the draft
-                instead of creating a redundant cable. Second, the Wire tab's
-                three-dot <code>ActionsMenu</code> was rendering its dropdown
-                via <code>position: absolute</code> inside the workbench tab
-                strip, which has <code>overflow-hidden</code> (TabStack{" "}
+                <code>@week0/hardware</code> and clears the draft instead of
+                creating a redundant cable. Second, the Wire tab's three-dot{" "}
+                <code>ActionsMenu</code> was rendering its dropdown via{" "}
+                <code>position: absolute</code> inside the workbench tab strip,
+                which has <code>overflow-hidden</code> (TabStack{" "}
                 <code>section</code>) and <code>overflow-x-auto</code> (tab bar)
                 — the menu was opening below the strip and getting clipped.
                 Switched <code>ActionsMenu</code> to a <code>Portal</code> with{" "}
@@ -669,10 +820,10 @@ function AITransparency() {
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
-                title="Tutor prompt overhaul, public lesson .md URLs, llms.txt v2.1, FAQ route, @learnrobotics/markdown package."
+                title="Tutor prompt overhaul, public lesson .md URLs, llms.txt v2.1, FAQ route, @week0/markdown package."
               >
                 Extracted markdown handling into a new workspace package{" "}
-                <code>@learnrobotics/markdown</code> (prompt-bundle builders,{" "}
+                <code>@week0/markdown</code> (prompt-bundle builders,{" "}
                 <code>MarkdownCopy</code>, MDX provider + components,{" "}
                 <code>html-to-markdown</code>) so the editor package stays
                 focused on the lesson surface and the plumbing has one home.
@@ -768,7 +919,7 @@ function AITransparency() {
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
-                title="Extract @learnrobotics/metadata: shared lesson-tree primitives for bundle sizes, playground picker, and typed lesson links."
+                title="Extract @week0/metadata: shared lesson-tree primitives for bundle sizes, playground picker, and typed lesson links."
               >
                 Three systems that each walked the{" "}
                 <code>
@@ -781,17 +932,16 @@ function AITransparency() {
                 shape, and the three-deep{" "}
                 <code>for unit → for chapter → for lesson</code> walk across
                 five call sites. Carved out a new workspace package{" "}
-                <code>@learnrobotics/metadata</code> containing a generic{" "}
+                <code>@week0/metadata</code> containing a generic{" "}
                 <code>iterLessons</code> iterator, the shared{" "}
                 <code>parseSegment</code>/<code>stripOrderPrefix</code> helpers,
                 the manifest type shape, and the lesson-id codegen. The
                 glob-based content index still lives in{" "}
-                <code>@learnrobotics/content</code> (its{" "}
-                <code>import.meta.glob</code> calls can't move), but now
-                consumes <code>@learnrobotics/metadata</code> instead of
-                re-rolling its own primitives. The Vite plugin, offline modal,
-                playground picker, prefetcher, home route, and record page all
-                switched to the shared iterator.
+                <code>@week0/content</code> (its <code>import.meta.glob</code>{" "}
+                calls can't move), but now consumes <code>@week0/metadata</code>{" "}
+                instead of re-rolling its own primitives. The Vite plugin,
+                offline modal, playground picker, prefetcher, home route, and
+                record page all switched to the shared iterator.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
@@ -843,8 +993,8 @@ function AITransparency() {
                 dev/build. The MDX-facing component in{" "}
                 <code>content/lib/components/LessonLink/</code> is a thin
                 wrapper over a new headless <code>LessonLink</code> in{" "}
-                <code>@learnrobotics/ui</code> — rendered as a bordered button
-                with a Unit › Chapter › Lesson breadcrumb. The wrapper reads a{" "}
+                <code>@week0/ui</code> — rendered as a bordered button with a
+                Unit › Chapter › Lesson breadcrumb. The wrapper reads a{" "}
                 <code>LessonLinkContext</code> mounted by the lesson route to
                 resolve titles + the locale-prefixed href, so content stays
                 decoupled from paraglide.
@@ -893,9 +1043,9 @@ function AITransparency() {
                 again is dramatically cheaper than a cold restart. The{" "}
                 <code>Providers</code> contract gained{" "}
                 <code>ristrettoCoreNames</code> sourced from a build- time
-                manifest (<code>@learnrobotics/runtime/cores.js</code>), so jco
-                emitting a 4th core on a dep bump produces a loud build error
-                instead of a silent runtime failure.{" "}
+                manifest (<code>@week0/runtime/cores.js</code>), so jco emitting
+                a 4th core on a dep bump produces a loud build error instead of
+                a silent runtime failure.{" "}
                 <strong>Thread.sleep now actually sleeps.</strong> We moved jco
                 transpile to <code>asyncMode: "jspi"</code> +{" "}
                 <code>asyncWasiImports: true</code> +{" "}
@@ -953,8 +1103,8 @@ function AITransparency() {
                 <code>vm-run</code> is &lt; 80% of cold — documents and defends
                 the caching claim. CLAUDE.md hygiene: <code>classify.ts</code>,{" "}
                 <code>inner-worker.ts</code>, and <code>spawn-inner.ts</code>{" "}
-                are headless modules in <code>@learnrobotics/execution</code>;
-                no palette- violating colors introduced.
+                are headless modules in <code>@week0/execution</code>; no
+                palette- violating colors introduced.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-05"
@@ -997,23 +1147,23 @@ function AITransparency() {
               >
                 Pulled in <code>libavoid-js</code> (LGPL-2.1-or-later, WASM
                 build of the Avoid connector-routing library used by Inkscape
-                and JointJS) as a runtime dep of{" "}
-                <code>@learnrobotics/hardware</code>. New{" "}
-                <code>routing.ts</code> exposes <code>routeCircuit()</code> and{" "}
-                <code>routeNewCable()</code>: each lazily loads the WASM, builds
-                a transient <code>Router</code> with every device as an obstacle
-                rectangle, and routes connectors between free-point endpoints
-                offset from each pin by a fixed <code>STUB_LENGTH</code>. Static
-                stubs mean every wire visibly leaves its pin perpendicular to
-                the device edge before libavoid's obstacle-avoiding +
-                parallel-nudging takes over; prepending the real pin position to
-                each returned polyline keeps endpoints anchored to the pin
-                exactly. The <code>HardwareBuilder</code> gains an Auto-route
-                toolbar button that rewrites every cable's waypoints in one
-                transaction; manual waypoint placement remains an explicit
-                override by not pressing the button. REUSE.toml attributes the
-                dependency; the WASM asset is loaded on-demand from Vite's{" "}
-                <code>?url</code> import, not at page boot.
+                and JointJS) as a runtime dep of <code>@week0/hardware</code>.
+                New <code>routing.ts</code> exposes <code>routeCircuit()</code>{" "}
+                and <code>routeNewCable()</code>: each lazily loads the WASM,
+                builds a transient <code>Router</code> with every device as an
+                obstacle rectangle, and routes connectors between free-point
+                endpoints offset from each pin by a fixed{" "}
+                <code>STUB_LENGTH</code>. Static stubs mean every wire visibly
+                leaves its pin perpendicular to the device edge before
+                libavoid's obstacle-avoiding + parallel-nudging takes over;
+                prepending the real pin position to each returned polyline keeps
+                endpoints anchored to the pin exactly. The{" "}
+                <code>HardwareBuilder</code> gains an Auto-route toolbar button
+                that rewrites every cable's waypoints in one transaction; manual
+                waypoint placement remains an explicit override by not pressing
+                the button. REUSE.toml attributes the dependency; the WASM asset
+                is loaded on-demand from Vite's <code>?url</code> import, not at
+                page boot.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-04"
@@ -1021,7 +1171,7 @@ function AITransparency() {
               >
                 Three compounding changes to how we run Java in the browser.{" "}
                 <strong>
-                  <code>@learnrobotics/execution</code> gains a{" "}
+                  <code>@week0/execution</code> gains a{" "}
                   <code>createSession()</code> API
                 </strong>{" "}
                 that holds one instantiated TeaVM compiler, one instantiated
@@ -1113,7 +1263,7 @@ function AITransparency() {
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-04"
-                title="Extract compile/run pipeline into @learnrobotics/execution with sub-phase timings + browser-mode bench."
+                title="Extract compile/run pipeline into @week0/execution with sub-phase timings + browser-mode bench."
               >
                 New workspace package <code>packages/execution</code> owns
                 <code> compileAndRun</code>, the <code>Providers</code>{" "}
@@ -1131,14 +1281,14 @@ function AITransparency() {
                 pair prefixed <code>lr:exec:</code>, so Firefox/Chrome DevTools
                 Performance tab shows phase boundaries lined up with wasm frames
                 when profiling the playground. Added{" "}
-                <code>@learnrobotics/execution/bench</code> exporting a stats
-                harness plus a canonical workload corpus (hello, loops,
-                classloader); the runner lives at{" "}
+                <code>@week0/execution/bench</code> exporting a stats harness
+                plus a canonical workload corpus (hello, loops, classloader);
+                the runner lives at{" "}
                 <code>web/tests/pipeline-bench.test.ts</code> under a new{" "}
                 <code>vitest.bench.config.ts</code> that reuses the same
                 browser-mode JDK fixture plugin as <code>pipeline.test.ts</code>
                 . Driven via <code>just bench-pipeline</code> or{" "}
-                <code>pnpm --filter learnrobotics-web test:bench</code>. The{" "}
+                <code>pnpm --filter week0-web test:bench</code>. The{" "}
                 <code>Providers</code> contract and all existing{" "}
                 <code>onPhase</code>/<code>onLog</code> hooks are unchanged, so{" "}
                 <code>code-runner.worker.ts</code> and the playground UI needed
@@ -1151,7 +1301,7 @@ function AITransparency() {
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-02"
-                title="Scaffold @learnrobotics/hardware — circuit builder data layer + preview canvas."
+                title="Scaffold @week0/hardware — circuit builder data layer + preview canvas."
               >
                 New workspace package <code>packages/hardware</code>. Pure data
                 layer: UUID-keyed <code>Circuit</code> document with a sibling{" "}
@@ -1180,7 +1330,7 @@ function AITransparency() {
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-04"
-                title="Add @learnrobotics/workbench — VS-Code-style paneling primitives."
+                title="Add @week0/workbench — VS-Code-style paneling primitives."
               >
                 Phase 2 of the web-IDE roadmap. New workspace package{" "}
                 <code>packages/workbench</code> with a controlled layout tree (
@@ -1213,17 +1363,17 @@ function AITransparency() {
                 <code>.d</code> suffix on the square version), updated inline
                 <code>&lt;Logo /&gt;</code> and{" "}
                 <code>&lt;LogoSquare /&gt;</code> markup in{" "}
-                <code>@learnrobotics/ui</code>, swept user-visible strings in
-                routes, modals, prompt bundles, i18n messages and theme JSONs,
-                rewrote deployment URLs in <code>web/wrangler.jsonc</code>, R2
-                CORS, and preview-host constants to <code>week0.dev</code>,
-                updated the GitHub repo link to{" "}
-                <code>github.com/week0-dev/week0.dev</code>, and renamed the{" "}
+                <code>@week0/ui</code>, swept user-visible strings in routes,
+                modals, prompt bundles, i18n messages and theme JSONs, rewrote
+                deployment URLs in <code>web/wrangler.jsonc</code>, R2 CORS, and
+                preview-host constants to <code>week0.dev</code>, updated the
+                GitHub repo link to <code>github.com/week0-dev/week0.dev</code>,
+                and renamed the{" "}
                 <code>content/units/01-intro-to-learnrobotics</code> directory +
                 its unit slug to <code>intro-to-week0</code>. Internal workspace
-                package names (<code>@learnrobotics/*</code>), the D1 database
-                name, R2 bucket name, and Wrangler app names were left unchanged
-                — those are a separate infra migration.
+                package names (<code>@week0/*</code>), the D1 database name, R2
+                bucket name, and Wrangler app names were left unchanged — those
+                are a separate infra migration.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-01"
@@ -1238,8 +1388,8 @@ function AITransparency() {
                 prefix/suffix around <code>&lt;FIRST /&gt;</code> and the AI
                 Transparency link so the <code>/pirate</code> locale renders the
                 same structure in pirate voice. Refactored{" "}
-                <code>@learnrobotics/ui</code>'s <code>statusLabel</code> from a
-                static English <code>Record</code> into a function{" "}
+                <code>@week0/ui</code>'s <code>statusLabel</code> from a static
+                English <code>Record</code> into a function{" "}
                 <code>statusLabel(status, labels?)</code> with{" "}
                 <code>defaultStatusLabels</code> as the English fallback — keeps
                 the UI package headless (no paraglide import) while letting{" "}
@@ -1269,7 +1419,7 @@ function AITransparency() {
                 for every subsequent lesson — the TanStack Solid Router native
                 path. Code and sim lessons also get their runtime JDK bundle
                 nudged via a SW <code>PREFETCH</code> message (pin from{" "}
-                <code>@learnrobotics/bundling/pins</code>). A new{" "}
+                <code>@week0/bundling/pins</code>). A new{" "}
                 <code>OfflineModal</code> opens from a TopBar cloud icon: a
                 split panel with "Download all lessons" on the left, "Add to
                 homescreen" (captures <code>beforeinstallprompt</code>, falls
@@ -1285,7 +1435,7 @@ function AITransparency() {
                 date="2026-12-01"
                 title="Phase 1: unified themes package — palette, picker, builder."
               >
-                Shipped <code>@learnrobotics/themes</code>: a semantic palette (
+                Shipped <code>@week0/themes</code>: a semantic palette (
                 <code>app.*</code>, <code>editor.*</code>,{" "}
                 <code>diagnostic.*</code>, <code>token.*</code>) that drives
                 Tailwind utilities, Monaco <code>IStandaloneThemeData</code>,
@@ -1314,26 +1464,24 @@ function AITransparency() {
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-12-01"
-                title="Mass migration of headless components into @learnrobotics/ui."
+                title="Mass migration of headless components into @week0/ui."
               >
                 Moved the shared primitives out of{" "}
                 <code>web/src/components</code> and{" "}
                 <code>content/lib/components</code> into the previously-empty{" "}
-                <code>@learnrobotics/ui</code> workspace package: from{" "}
-                <code>web/</code> — <code>ActionsMenu</code>,{" "}
-                <code>AutosaveIndicator</code>, <code>Code</code>,{" "}
-                <code>ConfirmDialog</code>, <code>FileTree</code>,{" "}
-                <code>FIRST</code>, <code>Logo</code>, <code>LogoSquare</code>,{" "}
-                <code>ModalManager</code>, <code>StatusIcon</code>,{" "}
-                <code>StatusIconHover</code>, <code>TransparencyLogEntry</code>;
-                from <code>content/</code> — <code>Note</code>,{" "}
-                <code>Citation</code>, <code>HoverCard</code>,{" "}
-                <code>LoremIpsum</code> (the components both <code>web/</code>{" "}
+                <code>@week0/ui</code> workspace package: from <code>web/</code>{" "}
+                — <code>ActionsMenu</code>, <code>AutosaveIndicator</code>,{" "}
+                <code>Code</code>, <code>ConfirmDialog</code>,{" "}
+                <code>FileTree</code>, <code>FIRST</code>, <code>Logo</code>,{" "}
+                <code>LogoSquare</code>, <code>ModalManager</code>,{" "}
+                <code>StatusIcon</code>, <code>StatusIconHover</code>,{" "}
+                <code>TransparencyLogEntry</code>; from <code>content/</code> —{" "}
+                <code>Note</code>, <code>Citation</code>, <code>HoverCard</code>
+                , <code>LoremIpsum</code> (the components both <code>web/</code>{" "}
                 and content lessons import). Rewrote every import site across{" "}
                 <code>web/</code>, <code>content/</code>, and{" "}
-                <code>packages/editor</code> to pull from{" "}
-                <code>@learnrobotics/ui</code>; added{" "}
-                <code>@learnrobotics/ui</code> as a workspace dep of those
+                <code>packages/editor</code> to pull from <code>@week0/ui</code>
+                ; added <code>@week0/ui</code> as a workspace dep of those
                 three. Context-reading wrappers like{" "}
                 <code>ProjectFilesPanel</code>, <code>EditorActionsMenu</code>,{" "}
                 <code>TopBar</code>, <code>Footer</code>, and lesson-specific
@@ -1359,7 +1507,7 @@ function AITransparency() {
                 <code>web/src/lib/environment-context.tsx</code>, inline in{" "}
                 <code>__root.tsx</code>) with its own string-matching validation
                 each time — now there's one{" "}
-                <code>@learnrobotics/utils/environment</code> package exporting{" "}
+                <code>@week0/utils/environment</code> package exporting{" "}
                 <code>getEnvironment(env)</code> and <code>isLocal(env)</code>;
                 every consumer imports from there. The{" "}
                 <code>wrangler.jsonc</code> top-level block used to be the
@@ -1395,9 +1543,9 @@ function AITransparency() {
                 (worker + Node test harness) onto a single provider-driven{" "}
                 <code>compileAndRun()</code> in{" "}
                 <code>web/src/lib/pipeline.ts</code>. The pipeline now takes a{" "}
-                <code>SourceMap</code> from <code>@learnrobotics/vfs</code> and
-                the active file hint, so the editor's VFS snapshot travels
-                through postMessage straight to the compiler without any ad-hoc{" "}
+                <code>SourceMap</code> from <code>@week0/vfs</code> and the
+                active file hint, so the editor's VFS snapshot travels through
+                postMessage straight to the compiler without any ad-hoc{" "}
                 <code>SourceFile[]</code> re-encoding. Every invocation builds
                 its own <code>WASIShim</code> with an in-memory{" "}
                 <code>InMemoryFilesystemAdapter</code> and a line- buffered
@@ -1432,10 +1580,10 @@ function AITransparency() {
               >
                 Three housekeeping moves to thin the repo root. The logo
                 generator and its colour palette are now a workspace package (
-                <code>@learnrobotics/logos</code>) run via{" "}
-                <code>pnpm --filter @learnrobotics/logos generate</code>. The
-                single R2 CORS JSON moved next to the web app that applies it.
-                The misleadingly-named <code>development/</code> directory
+                <code>@week0/logos</code>) run via{" "}
+                <code>pnpm --filter @week0/logos generate</code>. The single R2
+                CORS JSON moved next to the web app that applies it. The
+                misleadingly-named <code>development/</code> directory
                 (long-form agent notes, not code) is now <code>docs/</code>; the
                 four references in CLAUDE.md and the transparency route were
                 updated to match. Also deleted <code>colors.json</code> — the
@@ -1450,9 +1598,8 @@ function AITransparency() {
               >
                 All workspace packages now live under a single{" "}
                 <code>packages/</code> tree. The two wasm-adjacent packages (
-                <code>@learnrobotics/runtime</code>,{" "}
-                <code>@learnrobotics/teavm-compiler</code>) moved from{" "}
-                <code>webassembly/*</code> to{" "}
+                <code>@week0/runtime</code>, <code>@week0/teavm-compiler</code>)
+                moved from <code>webassembly/*</code> to{" "}
                 <code>packages/webassembly/*</code>; the pnpm workspace glob,
                 the justfile build/stage paths, the runtime transpile script's
                 repo-root walk, the bundling CLI's <code>teavmStageDir</code>,
@@ -1466,18 +1613,17 @@ function AITransparency() {
                 title="Scaffolded packages/ui (headless components) and packages/vfs (virtual filesystem) workspace packages."
               >
                 Started a repo-wide refactor to pull every UI component into a
-                single <code>@learnrobotics/ui</code> package with a strict
-                headless rule (props in, JSX out — no context reads, no
-                server-function calls). Also introduced{" "}
-                <code>@learnrobotics/vfs</code>, a single <code>SourceMap</code>{" "}
-                / <code>VFS</code> interface that the code-runner store, Monaco
-                bridge, TeaVM compiler adapter, replay sink, and project
-                persistence will all eventually speak in place of the five
-                ad-hoc file-map shapes that exist today. The code-runner store
-                is now backed by an in-memory VFS instance (public API
-                unchanged). Tailwind <code>@source</code> globs, the Vite
-                watcher plugin, and Storybook's stories glob were extended to
-                pick up the new packages.
+                single <code>@week0/ui</code> package with a strict headless
+                rule (props in, JSX out — no context reads, no server-function
+                calls). Also introduced <code>@week0/vfs</code>, a single{" "}
+                <code>SourceMap</code> / <code>VFS</code> interface that the
+                code-runner store, Monaco bridge, TeaVM compiler adapter, replay
+                sink, and project persistence will all eventually speak in place
+                of the five ad-hoc file-map shapes that exist today. The
+                code-runner store is now backed by an in-memory VFS instance
+                (public API unchanged). Tailwind <code>@source</code> globs, the
+                Vite watcher plugin, and Storybook's stories glob were extended
+                to pick up the new packages.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-11-21"
@@ -1521,7 +1667,7 @@ function AITransparency() {
                 mount and the editor column renders a horizontal split: the
                 student's live editable buffer on top, a readonly Monaco driven
                 by the new <code>ReplayEngine</code> + snapshot-seek machinery
-                in <code>@learnrobotics/events</code> on the bottom. An
+                in <code>@week0/events</code> on the bottom. An
                 <code>AudioClock</code> wrapping the <code>&lt;audio&gt;</code>{" "}
                 element is the authoritative timeline; the scrubber and volume
                 controls in <code>ReplayControls</code> now drive the audio
@@ -1606,8 +1752,7 @@ function AITransparency() {
                 CSS). <code>Info</code> and <code>StatusIconHover</code> both
                 consume it; dropped the
                 <code>z-[9999]</code> hack. New deps live on the{" "}
-                <code>@learnrobotics/content</code> package since Info lives
-                there.
+                <code>@week0/content</code> package since Info lives there.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-11-20"
@@ -1761,8 +1906,8 @@ function AITransparency() {
                 Export (logs only for now). Same change lets markdown lessons
                 autosave through <code>ProjectPersist</code> for free. Public
                 subpath moved from{" "}
-                <code>@learnrobotics/editor/variants/java-code-runner</code> to{" "}
-                <code>@learnrobotics/editor/variants/code-runner</code>; the{" "}
+                <code>@week0/editor/variants/java-code-runner</code> to{" "}
+                <code>@week0/editor/variants/code-runner</code>; the{" "}
                 <code>markdown-runner</code> subpath is gone.
               </TransparencyLogEntry>
               <TransparencyLogEntry
@@ -1916,9 +2061,9 @@ function AITransparency() {
                 title="Citation primitive for MDX lessons."
               >
                 Added a <code>&lt;Citation&gt;</code> MDX component (
-                <code>@learnrobotics/content/components/Citation</code>) that
-                authors drop inline with <code>href</code>, <code>title</code>,
-                and <code>description</code> props. It renders a numbered
+                <code>@week0/content/components/Citation</code>) that authors
+                drop inline with <code>href</code>, <code>title</code>, and{" "}
+                <code>description</code> props. It renders a numbered
                 superscript marker like <code>[1]</code> that jumps to a
                 "Citations" section auto-collected and rendered at the bottom of
                 every reading lesson. A <code>CitationsProvider</code> +
@@ -1940,12 +2085,12 @@ function AITransparency() {
                 type-safety (<code>HelloJavaQuiz.testPrinting</code>). The
                 question union covers multiple-choice, drag-to-reorder, and a
                 stubbed code-and-pass-unit-test kind. A new{" "}
-                <code>@learnrobotics/editor/variants/quiz</code> Variant (store
-                + MC/drag/stub/results panes) renders the lesson, reusing
-                existing <code>LessonNav</code> and <code>MarkdownCopy</code>.
-                Results persist to a new <code>quiz_result</code> table in D1 as
-                a JSON blob (one row per attempt); on reload the route fetches
-                the union of correctly-answered question ids and hides them on
+                <code>@week0/editor/variants/quiz</code> Variant (store +
+                MC/drag/stub/results panes) renders the lesson, reusing existing{" "}
+                <code>LessonNav</code> and <code>MarkdownCopy</code>. Results
+                persist to a new <code>quiz_result</code> table in D1 as a JSON
+                blob (one row per attempt); on reload the route fetches the
+                union of correctly-answered question ids and hides them on
                 retake. Four existing <code>.mdx</code> quiz stubs were renamed
                 to <code>.tsx</code> with <code>questions: []</code> — the
                 author still owns the pedagogy. Placement test has a minimal{" "}
@@ -1957,18 +2102,17 @@ function AITransparency() {
                 date="2026-11-18"
                 title="Editor project persistence schema."
               >
-                Added a <code>project</code> table to{" "}
-                <code>@learnrobotics/db</code> (id, userId, title, nullable
-                starterId, activeFile, files JSON blob, timestamps; FK cascades
-                on user delete so the anonymous-user cleanup cron sweeps
-                unclaimed drafts). Pure data functions in{" "}
-                <code>packages/db/src/data/projects.ts</code> cover list, get,
-                create, update, delete, and <code>migrateProjectsOwner</code>;
-                the better-auth <code>onLinkAccount</code> hook now calls that
-                migration so projects a user saved while anonymous follow them
-                into their GitHub-linked account. Thin{" "}
-                <code>createServerFn</code> endpoints live in{" "}
-                <code>web/src/server/projects.ts</code> behind{" "}
+                Added a <code>project</code> table to <code>@week0/db</code>{" "}
+                (id, userId, title, nullable starterId, activeFile, files JSON
+                blob, timestamps; FK cascades on user delete so the
+                anonymous-user cleanup cron sweeps unclaimed drafts). Pure data
+                functions in <code>packages/db/src/data/projects.ts</code> cover
+                list, get, create, update, delete, and{" "}
+                <code>migrateProjectsOwner</code>; the better-auth{" "}
+                <code>onLinkAccount</code> hook now calls that migration so
+                projects a user saved while anonymous follow them into their
+                GitHub-linked account. Thin <code>createServerFn</code>{" "}
+                endpoints live in <code>web/src/server/projects.ts</code> behind{" "}
                 <code>requireUser()</code> and a valibot validator (title
                 /activeFile length caps; files blob capped at 512 KB). Not yet
                 wired to the editor — <code>CodeRunnerShell</code>'s{" "}
@@ -1977,14 +2121,14 @@ function AITransparency() {
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-11-18"
-                title="DB layer extracted to @learnrobotics/db."
+                title="DB layer extracted to @week0/db."
               >
                 Pulled schema, drizzle client, BetterAuth config, data
                 functions, entity types, and the user/editor Solid contexts into
                 a new <code>packages/db</code> workspace package (
-                <code>@learnrobotics/db</code>). UI components import hooks and
-                types from the main entry; <code>UserDataProvider</code>{" "}
-                replaces the former
+                <code>@week0/db</code>). UI components import hooks and types
+                from the main entry; <code>UserDataProvider</code> replaces the
+                former
                 <code>SessionProvider</code> + <code>ThemeProvider</code> pair
                 and now owns session, config, and derived theme in one context.{" "}
                 <code>EditorDataProvider</code> is mounted as a stub for the
@@ -2014,9 +2158,9 @@ function AITransparency() {
                 title="Content package + runtime markdown projection."
               >
                 Moved <code>/content</code> into its own workspace package (
-                <code>@learnrobotics/content</code>) so it can declare Solid and
-                MDX dependencies directly, and exposed the lesson index builder
-                as <code>createContentRegistry</code>. The plain-markdown
+                <code>@week0/content</code>) so it can declare Solid and MDX
+                dependencies directly, and exposed the lesson index builder as{" "}
+                <code>createContentRegistry</code>. The plain-markdown
                 projection consumed by the LLM output path moved from a
                 build-time MDX AST walk to a request-time pipeline: SSR the
                 lesson with a <code>MarkdownRenderContext</code> flag set, then
@@ -2076,17 +2220,17 @@ function AITransparency() {
                 Moved the Monaco glue out of{" "}
                 <code>web/src/components/editor/</code> into{" "}
                 <code>packages/editor/</code> (new workspace package{" "}
-                <code>@learnrobotics/editor</code>). Added a sibling{" "}
-                <code>packages/events/</code> (
-                <code>@learnrobotics/events</code>) with the{" "}
-                <code>ReplayEvent</code> schema, JSON-lines codec, and a single{" "}
-                <code>EventDispatcher</code> chokepoint for all future event
-                sources. The editor exposes a <code>bindRecorder</code> helper
-                that funnels Monaco edit/cursor/selection changes into the
-                dispatcher; the playground wires it unconditionally so setting{" "}
-                <code>localStorage.events:trace = "1"</code> prints a trace line
-                per event. No replay UI, no routes, and no behavior change yet —
-                this is the first slice of a larger event-record/replay feature.
+                <code>@week0/editor</code>). Added a sibling{" "}
+                <code>packages/events/</code> (<code>@week0/events</code>) with
+                the <code>ReplayEvent</code> schema, JSON-lines codec, and a
+                single <code>EventDispatcher</code> chokepoint for all future
+                event sources. The editor exposes a <code>bindRecorder</code>{" "}
+                helper that funnels Monaco edit/cursor/selection changes into
+                the dispatcher; the playground wires it unconditionally so
+                setting <code>localStorage.events:trace = "1"</code> prints a
+                trace line per event. No replay UI, no routes, and no behavior
+                change yet — this is the first slice of a larger
+                event-record/replay feature.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-11-17"
@@ -2153,23 +2297,22 @@ function AITransparency() {
               >
                 Extracted R2 primitives (creds, AWS client, HEAD-checked upload,
                 signed GET, ListObjectsV2) into a new workspace package{" "}
-                <code>@learnrobotics/bundling</code> at{" "}
-                <code>packages/bundling</code>. Both the teavm-javac mirror and
-                the runtime-bundle pipeline now call into the same helpers;
-                their <code>config.mjs</code> /<code> upload.mjs</code> /{" "}
-                <code>stage.mjs</code> dropped to a dozen lines each. Added an
-                admin panel at <code>/admin/bundles</code> that lists every
-                bundle object in R2 — kind, pin, filename, size, upload time,
-                ETag — grouped by source prefix, backed by a new{" "}
-                <code>listBucketObjects</code> helper in{" "}
-                <code>web/src/server/r2.ts</code>.
+                <code>@week0/bundling</code> at <code>packages/bundling</code>.
+                Both the teavm-javac mirror and the runtime-bundle pipeline now
+                call into the same helpers; their <code>config.mjs</code> /
+                <code> upload.mjs</code> / <code>stage.mjs</code> dropped to a
+                dozen lines each. Added an admin panel at{" "}
+                <code>/admin/bundles</code> that lists every bundle object in R2
+                — kind, pin, filename, size, upload time, ETag — grouped by
+                source prefix, backed by a new <code>listBucketObjects</code>{" "}
+                helper in <code>web/src/server/r2.ts</code>.
               </TransparencyLogEntry>
               <TransparencyLogEntry
                 date="2026-11-17"
                 title="JDK and runtime-dependency pipeline on R2."
               >
                 Renamed <code>crates/compiler</code> + the matching
-                <code> @learnrobotics/compiler</code> JS package to
+                <code> @week0/compiler</code> JS package to
                 <code> runtime</code> — the ristretto-backed wasm actually runs
                 classes rather than producing them, and teavm already owns the
                 Java-to-class step. Taught the runtime to accept a{" "}

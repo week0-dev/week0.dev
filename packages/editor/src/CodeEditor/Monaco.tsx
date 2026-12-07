@@ -43,6 +43,9 @@ import { Loader } from "./Loader";
 import { MonacoContainer } from "./MonacoContainer";
 import { getOrCreateModel } from "./utils";
 import type { LoaderParams } from "./types";
+import type { SymbolStore } from "../symbols/store";
+import { registerJavaCompletion } from "./javaCompletion";
+import { registerJavaHover } from "./javaHover";
 
 const viewStates = new Map<
   string | undefined,
@@ -76,6 +79,11 @@ export interface MonacoEditorProps {
     monaco: Monaco,
     editor: monacoEditor.editor.IStandaloneCodeEditor,
   ) => void;
+  /** Optional per-session symbol store. When provided, registers a
+   *  Java completion + hover provider on first mount. Providers
+   *  read reactively from the store so autocomplete picks up new
+   *  user-compiled classes without re-registration. */
+  symbolStore?: SymbolStore;
 }
 
 export function MonacoEditor(inputProps: MonacoEditorProps) {
@@ -98,6 +106,8 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
 
   let abortInitialization: (() => void) | undefined;
   let monacoOnChangeSubscription: monacoEditor.IDisposable | undefined;
+  let javaCompletionDisposable: monacoEditor.IDisposable | undefined;
+  let javaHoverDisposable: monacoEditor.IDisposable | undefined;
   let isOnChangeSuppressed = false;
 
   onMount(async () => {
@@ -125,6 +135,11 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
       ed.addCommand(m.KeyMod.CtrlCmd | m.KeyCode.KeyS, () => {
         console.log("[MonacoEditor] Ctrl+S intercepted");
       });
+      if (props.symbolStore) {
+        javaCompletionDisposable = registerJavaCompletion(m, props.symbolStore);
+        javaHoverDisposable = registerJavaHover(m, props.symbolStore);
+      }
+
       props.onMount?.(m, ed, ed.getModel());
 
       monacoOnChangeSubscription = ed.onDidChangeModelContent(
@@ -153,6 +168,8 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
 
     props.onBeforeUnmount?.(monaco()!, _editor);
     monacoOnChangeSubscription?.dispose();
+    javaCompletionDisposable?.dispose();
+    javaHoverDisposable?.dispose();
     _editor.getModel()?.dispose();
     _editor.dispose();
   });

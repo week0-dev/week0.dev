@@ -1,8 +1,8 @@
 import { logger } from "~/lib/logger";
 import { fetchBundleBytes, type FetchOptions } from "~/lib/bundles/fetch";
 import { BUNDLES, type BundleName } from "~/lib/bundles/manifest";
-import { buildPreopenTree, type FsNode } from "~/lib/bundles/stage";
-import { gunzip, parseTar } from "~/lib/bundles/tar";
+import type { FsNode } from "@week0/execution";
+import { buildPreopenTree, gunzip, parseTar } from "@week0/execution/bundle";
 
 export { BUNDLES } from "~/lib/bundles/manifest";
 export type { BundleName } from "~/lib/bundles/manifest";

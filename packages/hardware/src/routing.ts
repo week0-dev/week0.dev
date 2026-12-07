@@ -323,8 +323,7 @@ function resolveStub(
   const el = circuit.elements[ref.element]!;
   const def = registry[el.kind]!;
   const pinDef = def.pins.find((p) => p.id === ref.pin) as
-    | PinConfiguration
-    | undefined;
+    PinConfiguration | undefined;
   const side = effectivePinSide(pinDef?.side, el.flipH, el.flipV);
   const stub = stubPosition(pin, side, stubLength);
   return { pin, stub, side };

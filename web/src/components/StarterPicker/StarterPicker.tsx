@@ -4,7 +4,7 @@ import type { IndexedStarter } from "~/lib/content";
 import { getStarters } from "~/lib/starters";
 import { localizeHref } from "~/paraglide/runtime";
 import { deleteUserProject, listUserProjects } from "~/server/projects";
-import type { ProjectSummary } from "@learnrobotics/db";
+import type { ProjectSummary } from "@week0/db";
 
 type LegacyDraft = {
   id: string;

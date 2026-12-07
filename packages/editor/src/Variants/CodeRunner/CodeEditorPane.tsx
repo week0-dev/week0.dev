@@ -8,7 +8,7 @@ import {
 import { Dynamic } from "solid-js/web";
 import { bindRecorder } from "../../CodeEditor/bind-recorder";
 import { getOrCreateModel } from "../../CodeEditor/utils";
-import type { EventDispatcher } from "@learnrobotics/events";
+import type { EventDispatcher } from "@week0/events";
 import type { MonacoEditorProps } from "../../CodeEditor";
 import { useCodeRunner } from "./code-runner-store";
 
@@ -72,6 +72,7 @@ export function CodeEditorPane(props: CodeEditorPaneProps) {
         theme={props.monacoTheme()}
         path={store.activeFile()}
         registerThemes={props.registerThemes}
+        symbolStore={store.symbolStore}
         onChange={(val: string) => store.setSource(val)}
         onMount={(m, ed) => {
           // Pre-populate a model per file so later path switches reuse

@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   applyDrop,
   collectStackIds,
+  findNodeById,
+  findParentOf,
   findStackById,
   findStackContainingTab,
   insertTab,
+  isDescendant,
+  moveNode,
+  moveTabToStack,
   normalizeLayout,
   removeTab,
   setActiveTab,
@@ -75,13 +80,9 @@ describe("insertTab / removeTab / setActiveTab", () => {
   });
 
   it("insert without activate keeps previous active", () => {
-    const next = insertTab(
-      stack(["a", "b"], "a", "L"),
-      "L",
-      "c",
-      1,
-      { activate: false },
-    );
+    const next = insertTab(stack(["a", "b"], "a", "L"), "L", "c", 1, {
+      activate: false,
+    });
     if (next.kind !== "stack") return;
     expect(next.active).toBe("a");
   });
@@ -178,7 +179,11 @@ describe("normalizeLayout", () => {
       [stack(["a"], "a", "A"), stack(["b"], "b", "B")],
       [30, 70],
     );
-    const outer = split("horizontal", [inner, stack(["c"], "c", "C")], [60, 40]);
+    const outer = split(
+      "horizontal",
+      [inner, stack(["c"], "c", "C")],
+      [60, 40],
+    );
     const normalized = normalizeLayout(outer);
     if (normalized.kind !== "split") throw new Error("expected split");
     expect(normalized.children.length).toBe(3);
@@ -280,5 +285,222 @@ describe("applyDrop", () => {
     });
     const R = findStackById(next, "R");
     expect(R?.tabs).toEqual(["c", "a"]);
+  });
+});
+
+describe("findNodeById / findParentOf", () => {
+  const layout = split(
+    "horizontal",
+    [
+      stack(["a"], "a", "L"),
+      split(
+        "vertical",
+        [stack(["b"], "b", "TR"), stack(["c"], "c", "BR")],
+        [50, 50],
+        "right-split",
+      ),
+    ],
+    [50, 50],
+    "root",
+  );
+
+  it("findNodeById matches splits and stacks", () => {
+    expect(findNodeById(layout, "root")?.id).toBe("root");
+    expect(findNodeById(layout, "right-split")?.id).toBe("right-split");
+    expect(findNodeById(layout, "BR")?.id).toBe("BR");
+    expect(findNodeById(layout, "missing")).toBeNull();
+  });
+
+  it("findParentOf returns parent split and index", () => {
+    const parentL = findParentOf(layout, "L");
+    expect(parentL?.parent.id).toBe("root");
+    expect(parentL?.index).toBe(0);
+
+    const parentBR = findParentOf(layout, "BR");
+    expect(parentBR?.parent.id).toBe("right-split");
+    expect(parentBR?.index).toBe(1);
+  });
+
+  it("findParentOf returns null for the root", () => {
+    expect(findParentOf(layout, "root")).toBeNull();
+  });
+
+  it("findParentOf returns null for not-found", () => {
+    expect(findParentOf(layout, "missing")).toBeNull();
+  });
+});
+
+describe("isDescendant", () => {
+  const layout = split(
+    "horizontal",
+    [
+      stack(["a"], "a", "L"),
+      split(
+        "vertical",
+        [stack(["b"], "b", "TR"), stack(["c"], "c", "BR")],
+        [50, 50],
+        "right-split",
+      ),
+    ],
+    [50, 50],
+    "root",
+  );
+
+  it("is true for self", () => {
+    expect(isDescendant(layout, "root", "root")).toBe(true);
+    expect(isDescendant(layout, "right-split", "right-split")).toBe(true);
+  });
+
+  it("is true for a descendant", () => {
+    expect(isDescendant(layout, "root", "BR")).toBe(true);
+    expect(isDescendant(layout, "right-split", "BR")).toBe(true);
+  });
+
+  it("is false for a non-descendant", () => {
+    expect(isDescendant(layout, "L", "BR")).toBe(false);
+    expect(isDescendant(layout, "right-split", "L")).toBe(false);
+  });
+
+  it("is false when ancestor id is missing", () => {
+    expect(isDescendant(layout, "missing", "L")).toBe(false);
+  });
+});
+
+describe("moveNode", () => {
+  it("is a no-op when source equals target parent", () => {
+    const layout = split(
+      "horizontal",
+      [stack(["a"], "a", "L"), stack(["b"], "b", "R")],
+      [50, 50],
+      "root",
+    );
+    expect(moveNode(layout, "root", "root", 0)).toBe(layout);
+  });
+
+  it("is a no-op when root is being moved", () => {
+    const layout = split(
+      "horizontal",
+      [stack(["a"], "a", "L"), stack(["b"], "b", "R")],
+      [50, 50],
+      "root",
+    );
+    expect(moveNode(layout, "root", "any", 0)).toBe(layout);
+  });
+
+  it("rejects moves into own descendant (cycle)", () => {
+    const layout = split(
+      "horizontal",
+      [
+        stack(["a"], "a", "L"),
+        split(
+          "vertical",
+          [stack(["b"], "b", "TR"), stack(["c"], "c", "BR")],
+          [50, 50],
+          "right-split",
+        ),
+      ],
+      [50, 50],
+      "root",
+    );
+    expect(moveNode(layout, "right-split", "BR", 0)).toBe(layout);
+    expect(moveNode(layout, "right-split", "right-split", 0)).toBe(layout);
+  });
+
+  it("reorders siblings within the same parent split", () => {
+    const layout = split(
+      "horizontal",
+      [stack(["a"], "a", "L"), stack(["b"], "b", "M"), stack(["c"], "c", "R")],
+      [33, 34, 33],
+      "root",
+    );
+    // Move L to after R → children should be [M, R, L]
+    const next = moveNode(layout, "L", "root", 3);
+    if (next.kind !== "split") throw new Error("expected split");
+    expect(next.children.map((c) => c.id)).toEqual(["M", "R", "L"]);
+  });
+
+  it("same-parent move at identity index is a no-op", () => {
+    const layout = split(
+      "horizontal",
+      [stack(["a"], "a", "L"), stack(["b"], "b", "R")],
+      [50, 50],
+      "root",
+    );
+    // Inserting L at index 0 (its current slot) or index 1 (after removal
+    // lands at 0) is identity in both cases.
+    expect(moveNode(layout, "L", "root", 0)).toBe(layout);
+    expect(moveNode(layout, "L", "root", 1)).toBe(layout);
+  });
+
+  it("reparents a stack into a different split", () => {
+    const layout = split(
+      "horizontal",
+      [
+        stack(["a"], "a", "L"),
+        split(
+          "vertical",
+          [stack(["b"], "b", "TR"), stack(["c"], "c", "BR")],
+          [50, 50],
+          "right-split",
+        ),
+      ],
+      [50, 50],
+      "root",
+    );
+    // Move L into right-split as last child.
+    const next = moveNode(layout, "L", "right-split", 2);
+    // root's children collapse to just the right-split; normalize flattens
+    // the single-child parent.
+    if (next.kind !== "split") throw new Error("expected split");
+    expect(next.direction).toBe("vertical");
+    expect(next.children.map((c) => c.id)).toEqual(["TR", "BR", "L"]);
+  });
+});
+
+describe("moveTabToStack", () => {
+  it("moves a tab across stacks", () => {
+    const layout = split(
+      "horizontal",
+      [stack(["a", "b"], "a", "L"), stack(["c"], "c", "R")],
+      [50, 50],
+      "root",
+    );
+    const next = moveTabToStack(layout, "a", "R", 0);
+    expect(findStackById(next, "L")?.tabs).toEqual(["b"]);
+    expect(findStackById(next, "R")?.tabs).toEqual(["a", "c"]);
+  });
+
+  it("reorders within the same stack", () => {
+    const layout = stack(["a", "b", "c"], "a", "L");
+    const next = moveTabToStack(layout, "a", "L", 2);
+    if (next.kind !== "stack") throw new Error("expected stack");
+    expect(next.tabs).toEqual(["b", "a", "c"]);
+  });
+
+  it("is a no-op for a missing tab", () => {
+    const layout = stack(["a"], "a", "L");
+    expect(moveTabToStack(layout, "missing", "L", 0)).toBe(layout);
+  });
+
+  it("is a no-op when tab stays at its slot", () => {
+    const layout = stack(["a", "b"], "a", "L");
+    // Moving "a" to its own slot (0) or the equivalent next slot (1) both
+    // identity.
+    expect(moveTabToStack(layout, "a", "L", 0)).toBe(layout);
+    expect(moveTabToStack(layout, "a", "L", 1)).toBe(layout);
+  });
+
+  it("collapses a stack that becomes empty after a cross-stack move", () => {
+    const layout = split(
+      "horizontal",
+      [stack(["a"], "a", "L"), stack(["b"], "b", "R")],
+      [50, 50],
+      "root",
+    );
+    const next = moveTabToStack(layout, "a", "R", 0);
+    // L had only "a"; after the move it's empty and gets collapsed, leaving
+    // R as the only remaining stack.
+    expect(findStackById(next, "L")).toBeNull();
+    expect(findStackContainingTab(next, "a")?.id).toBe("R");
   });
 });

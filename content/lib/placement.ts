@@ -1,5 +1,5 @@
 import type { QuizQuestion } from "./types";
-import type { LessonId } from "@learnrobotics/metadata/ids";
+import type { LessonId } from "@week0/metadata/ids";
 
 export type PlacementQuestionEntry = {
   question: QuizQuestion;

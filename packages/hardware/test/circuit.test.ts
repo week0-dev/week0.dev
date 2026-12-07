@@ -302,7 +302,12 @@ describe("removeElement", () => {
     let c = createCircuit();
     ({ circuit: c } = placeElement(c, "battery", { x: 0, y: 0 }, g));
     ({ circuit: c } = placeElement(c, "pdh", { x: 200, y: 0 }, g));
-    ({ circuit: c } = placeElement(c, "pwm-motor-controller", { x: 400, y: 0 }, g));
+    ({ circuit: c } = placeElement(
+      c,
+      "pwm-motor-controller",
+      { x: 400, y: 0 },
+      g,
+    ));
     const cableGen = idGen("c");
     ({ circuit: c } = connectCable(
       c,

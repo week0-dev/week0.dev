@@ -61,7 +61,9 @@ export async function buildJdk(): Promise<void> {
   const jlinkBin = join(extractDir, "bin", "jlink");
   const jlinkStat = statSync(jlinkBin);
   if (!jlinkStat.isFile()) {
-    throw new Error(`jlink not found at ${jlinkBin} — is Corretto layout as expected?`);
+    throw new Error(
+      `jlink not found at ${jlinkBin} — is Corretto layout as expected?`,
+    );
   }
 
   const imageDir = join(work, "image");
@@ -89,7 +91,9 @@ export async function buildJdk(): Promise<void> {
     const abs = join(imageDir, rel);
     const st = statSync(abs);
     if (!st.isFile()) {
-      throw new Error(`expected file at ${rel} in jlink image, got directory/other`);
+      throw new Error(
+        `expected file at ${rel} in jlink image, got directory/other`,
+      );
     }
     console.log(`  keep ${rel}  (${(st.size / 1024 / 1024).toFixed(1)} MB)`);
   }

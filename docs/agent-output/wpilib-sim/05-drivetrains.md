@@ -164,25 +164,25 @@ in order. Joint order follows the GLTF's bone list — deterministic.
 Phase 1 proved the bridge pattern with `Timer`. Phase 5 adds the bulk
 of the HAL methods needed for a drivetrain:
 
-| Java method | Native | Reads | Writes |
-|---|---|---|---|
-| `HAL.initializePWM(channel)` | yes | — | registers PWM channel |
-| `HAL.setPWMSpeed(handle, speed)` | yes | — | motor voltage input |
-| `HAL.freePWM(handle)` | yes | — | unregisters |
-| `HAL.initializeDIO(channel)` | yes | — | registers DI handle |
-| `HAL.getDIO(handle)` | yes | sim's DIO state | — |
-| `HAL.setDIO(handle, value)` | yes | — | sim's DIO state |
-| `HAL.initializeAnalogInput(channel)` | yes | — | registers AI handle |
-| `HAL.getAnalogVoltage(handle)` | yes | sim's AI state | — |
-| `HAL.initializeEncoder(a, b, reverse)` | yes | — | registers encoder |
-| `HAL.getEncoder(handle)` | yes | wheel's integrated position | — |
-| `HAL.resetEncoder(handle)` | yes | — | zeros encoder |
-| `HAL.getEncoderRate(handle)` | yes | wheel's current rate | — |
-| `RobotController.getBatteryVoltage` | yes | sim's battery | — |
-| `DriverStation.isEnabled` | yes | sim's match state | — |
-| `DriverStation.getStickAxis` | yes | shared input state | — |
-| `DriverStation.getStickButton` | yes | shared input state | — |
-| `Notifier.*` | yes | virtual time | — |
+| Java method                            | Native | Reads                       | Writes                |
+| -------------------------------------- | ------ | --------------------------- | --------------------- |
+| `HAL.initializePWM(channel)`           | yes    | —                           | registers PWM channel |
+| `HAL.setPWMSpeed(handle, speed)`       | yes    | —                           | motor voltage input   |
+| `HAL.freePWM(handle)`                  | yes    | —                           | unregisters           |
+| `HAL.initializeDIO(channel)`           | yes    | —                           | registers DI handle   |
+| `HAL.getDIO(handle)`                   | yes    | sim's DIO state             | —                     |
+| `HAL.setDIO(handle, value)`            | yes    | —                           | sim's DIO state       |
+| `HAL.initializeAnalogInput(channel)`   | yes    | —                           | registers AI handle   |
+| `HAL.getAnalogVoltage(handle)`         | yes    | sim's AI state              | —                     |
+| `HAL.initializeEncoder(a, b, reverse)` | yes    | —                           | registers encoder     |
+| `HAL.getEncoder(handle)`               | yes    | wheel's integrated position | —                     |
+| `HAL.resetEncoder(handle)`             | yes    | —                           | zeros encoder         |
+| `HAL.getEncoderRate(handle)`           | yes    | wheel's current rate        | —                     |
+| `RobotController.getBatteryVoltage`    | yes    | sim's battery               | —                     |
+| `DriverStation.isEnabled`              | yes    | sim's match state           | —                     |
+| `DriverStation.getStickAxis`           | yes    | shared input state          | —                     |
+| `DriverStation.getStickButton`         | yes    | shared input state          | —                     |
+| `Notifier.*`                           | yes    | virtual time                | —                     |
 
 Roughly 50 natives — the "v1 slice" from the overall parity estimate.
 Each is 10-30 LOC of Rust using the bridge macro from phase 1 plus
@@ -219,6 +219,7 @@ but keep them minimal and clearly labeled).
 ## Verification
 
 Native:
+
 - `cargo test -p wpilib_sim tests::drivetrain::` runs the three level
   `drive_square` tests headless.
 - `cargo test -p wpilib_sim tests::wheel_model::` still passes
@@ -227,6 +228,7 @@ Native:
   assert snapshot sequences are byte-identical.
 
 Browser:
+
 - `web/tests/drivetrain-tank.test.ts` runs the full pipeline with the
   tank level + reference solution; asserts the simulated pose ends
   within 5 cm of origin and the HUD-reported travel distance is ≈ 4 m.
@@ -277,4 +279,4 @@ Browser:
   reference-solution tests
 - `web/tests/drivetrain-{tank,mecanum,swerve}.test.ts` — browser E2E
 - `content/units/*/_shared/reference_solutions/Drivetrain{Tank,Mecanum,
-  Swerve}.java` — reference Java (scaffolding, not lesson content)
+Swerve}.java` — reference Java (scaffolding, not lesson content)

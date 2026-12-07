@@ -20,7 +20,7 @@ import {
   type PanelEntry,
   type PanelLayout,
   type PanelRegistry,
-} from "@learnrobotics/workbench";
+} from "@week0/workbench";
 import {
   HardwareCanvas,
   DEVICES,
@@ -30,15 +30,15 @@ import {
   type Camera,
   type Circuit,
   type WireMenuAction,
-} from "@learnrobotics/hardware";
-import { ActionsMenu, HoverCard } from "@learnrobotics/ui";
+} from "@week0/hardware";
+import { ActionsMenu, HoverCard } from "@week0/ui";
 import { AiOutlineClose } from "solid-icons/ai/AiOutlineClose";
 import {
   EventDispatcher,
   NullFileSink,
   ReplayEngine,
   type WireSink,
-} from "@learnrobotics/events";
+} from "@week0/events";
 import { ReplayControls } from "../../Panels/ReplayControls";
 import { createAudioClock } from "../../replay/AudioClock";
 import { bindAudioToEngine } from "../../replay/audio-plumbing";
@@ -434,8 +434,8 @@ export function Wire(props: WireProps) {
               placement="bottom"
               content={() => (
                 <div class="max-w-xs">
-                  Close replay panel. Playing again will start it — to
-                  hide instead, just throw it behind another tab.
+                  Close replay panel. Playing again will start it — to hide
+                  instead, just throw it behind another tab.
                 </div>
               )}
             >

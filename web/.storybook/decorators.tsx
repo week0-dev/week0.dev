@@ -1,5 +1,5 @@
 import { createJSXDecorator } from "storybook-solidjs-vite";
-import { UserDataProvider, type SessionSummary } from "@learnrobotics/db";
+import { UserDataProvider, type SessionSummary } from "@week0/db";
 import {
   EnvironmentProvider,
   type Environment,

@@ -4,7 +4,7 @@
 
 The platform teaches FRC-style Java robotics. Today it compiles Java in-
 browser via teavm, runs it under ristretto, and streams stdout to a
-terminal. That's a reading loop; students write code but never *drive* a
+terminal. That's a reading loop; students write code but never _drive_ a
 robot.
 
 The target is: a student writes `TeleOp.java` using real `edu.wpi.first.*`
@@ -36,6 +36,7 @@ Main thread (editor UI)
 ### Data flow
 
 Java → sim (fast, 50 Hz typical):
+
 ```
 Java motor.set(0.5)
   → Rust intrinsic Java_edu_wpi_first_hal_HAL_setPWMSpeed
@@ -47,6 +48,7 @@ Java motor.set(0.5)
 ```
 
 Inputs → Java (per-read):
+
 ```
 Gamepad/WASD/slider → BroadcastChannel("lr:inputs")
   → outer worker caches latest
@@ -55,6 +57,7 @@ Gamepad/WASD/slider → BroadcastChannel("lr:inputs")
 ```
 
 Levels (Rust → three.js, one-shot):
+
 ```
 Lesson selects a level
   → engine calls levels::drive_to_location::build() → Level struct
@@ -178,7 +181,7 @@ Two load-bearing properties:
 - **`SceneDescription` is a data field of `Level`**, filled in by the
   level builder (often auto-derived from `field` + `zones` + `robot`).
   It's a list of **entity instances** — each a `(catalog_name,
-  transform, maybe_color_override)` triple. Entities are defined in a
+transform, maybe_color_override)` triple. Entities are defined in a
   shared catalog (`crates/wpilib_sim/src/entities.rs`): each entry
   pairs a GLTF path with a physics collider (box / cylinder / convex
   hull / trimesh). three.js loads GLTFs on first reference, caches
@@ -239,13 +242,13 @@ collision; everything else is visual-only).
 
 Initial level set (one per course phase):
 
-| Level id | Course | Win condition |
-|---|---|---|
-| `drive-to-location` | drive-course | Robot stays in goal zone ≥ 2 s |
-| `drive-through-gate` | drive-course | Robot enters zone A, then zone B, within 20 s |
-| `pickup-piece` | endofector | Robot picks up cube and holds for 1 s |
-| `place-piece-at-location` | endofector | Robot places cube in scoring zone and clears 0.5 m away |
-| `score-two-pieces` | endofector | Student collects+scores two cubes in 60 s |
+| Level id                  | Course       | Win condition                                           |
+| ------------------------- | ------------ | ------------------------------------------------------- |
+| `drive-to-location`       | drive-course | Robot stays in goal zone ≥ 2 s                          |
+| `drive-through-gate`      | drive-course | Robot enters zone A, then zone B, within 20 s           |
+| `pickup-piece`            | endofector   | Robot picks up cube and holds for 1 s                   |
+| `place-piece-at-location` | endofector   | Robot places cube in scoring zone and clears 0.5 m away |
+| `score-two-pieces`        | endofector   | Student collects+scores two cubes in 60 s               |
 
 More get added per-lesson as the courses expand.
 
@@ -331,7 +334,7 @@ we must never drop:
 1. **The three existing browser-mode integration tests (pipeline,
    session-reuse, bench) still pass.** Nothing we add should regress the
    pure-run pipeline.
-2. **The unit tests for `@learnrobotics/execution/classify` + `timings`
+2. **The unit tests for `@week0/execution/classify` + `timings`
    still pass.** Error classification and timing hooks are depended on
    by the editor UI.
 3. **`cargo test --workspace --exclude profile`** stays green. Including

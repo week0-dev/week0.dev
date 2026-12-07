@@ -5,31 +5,36 @@ import {
   buildCodePromptBundle,
   htmlToMarkdown,
   type CourseContext,
-} from "@learnrobotics/markdown";
-import { MarkdownRenderContext } from "@learnrobotics/markdown/mdx";
-import { CitationList, CitationsProvider } from "@learnrobotics/ui";
+} from "@week0/markdown";
+import { MarkdownRenderContext } from "@week0/markdown/mdx";
+import { CitationList, CitationsProvider } from "@week0/ui";
 import {
   listLessonsFinished,
   requireUser,
   summarizeSession,
-} from "@learnrobotics/db/data";
-import { iterLessons } from "@learnrobotics/metadata/tree";
+} from "@week0/db/data";
+import { iterLessons } from "@week0/metadata/tree";
 import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 
-function buildCompactCourseIndex(locale: string): string {
+function buildCompactChapterIndex(
+  locale: string,
+  unitSlug: string,
+  chapterSlug: string,
+): string {
   const index = getContentIndex(locale as never);
-  const lines: string[] = [];
-  for (const { lesson } of iterLessons(index)) {
-    const summary = lesson.conceptSummary?.trim();
-    const importance = lesson.importance;
-    lines.push(
-      summary
+  const unit = index.units.find((u) => u.slug === unitSlug);
+  const chapter = unit?.chapters.find((c) => c.slug === chapterSlug);
+  if (!chapter) return "";
+  return chapter.lessons
+    .map((lesson) => {
+      const summary = lesson.conceptSummary?.trim();
+      const importance = lesson.importance;
+      return summary
         ? `- ${lesson.title} [${importance}]: ${summary}`
-        : `- ${lesson.title} [${importance}]`,
-    );
-  }
-  return lines.join("\n");
+        : `- ${lesson.title} [${importance}]`;
+    })
+    .join("\n");
 }
 
 const handler = async ({
@@ -88,7 +93,11 @@ const handler = async ({
   }
 
   const ctx: CourseContext = {
-    courseIndex: buildCompactCourseIndex(locale),
+    chapterIndex: buildCompactChapterIndex(
+      locale,
+      params.unitSlug,
+      params.chapterSlug,
+    ),
     lessonUrl,
     importance: hit.lesson.importance,
     llmsTxtUrl: `${url.origin}/llms.txt`,

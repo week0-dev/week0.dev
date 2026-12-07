@@ -1,4 +1,4 @@
-import { split, stack, type PanelLayout } from "@learnrobotics/workbench";
+import { split, stack, type PanelLayout } from "@week0/workbench";
 
 /**
  * Two presets so each code-editing variant gets a sensible default:

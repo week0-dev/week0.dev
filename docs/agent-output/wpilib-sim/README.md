@@ -14,22 +14,22 @@ so the plan doesn't rot before we reach it.
 Phases that depend on earlier phases are marked. Where a phase has a plan
 file, it's linked; where it's still TBD, no file exists yet.
 
-| # | Phase | Deps | Status | Plan |
-|---|---|---|---|---|
-| 0 | Overview, principles, open decisions | — | written | [00-overview.md](00-overview.md) |
-| 1 | Submodule allwpilib + HAL bridge scaffold | 0 | written | [01-scaffold-and-hal-bridge.md](01-scaffold-and-hal-bridge.md) |
-| 2 | Virtual time: deterministic sim clock | 1 | written | [02-virtual-time.md](02-virtual-time.md) |
-| 3 | Sim engine foundations (rapier3d, world, snapshots, renderer stub) | 2 | written | [03-sim-engine-foundations.md](03-sim-engine-foundations.md) |
-| 4 | **Wheel friction model (slip-based, weight transfer, carpet)** | 3 | written | [04-wheel-friction-model.md](04-wheel-friction-model.md) |
-| 5 | Drivetrains (tank / mecanum / swerve over the wheel model) | 4 | written | [05-drivetrains.md](05-drivetrains.md) |
-| 6 | **Hardware mapping (`hardware.json` + CodeSim settings panel)** | 1, 5 | written | [06-hardware-mapping.md](06-hardware-mapping.md) |
-| 7 | End-effector + grab/release constraint | 6 | tbd | — |
-| 8 | Scoring zones + match timer + HUD | 7 | tbd | — |
-| 9 | Replay recorder + headless grader | 2, 8 | tbd | — |
-| 10 | Rust-coded levels (`drive-to-location`, `place-piece-at-location`, …) | 8 | tbd | — |
-| 11 | Input sources (editor panel, WASD, gamepad popout) | 3, 6 | tbd | — |
-| 12 | VFS preopens for `/deploy` + `/logs` (incl. DataLog later) | 1 | tbd | — |
-| 13+ | Vendor libs (REVLib, Phoenix 6, PathPlanner) — one dependency each | 6 | tbd | — |
+| #   | Phase                                                                 | Deps | Status  | Plan                                                           |
+| --- | --------------------------------------------------------------------- | ---- | ------- | -------------------------------------------------------------- |
+| 0   | Overview, principles, open decisions                                  | —    | written | [00-overview.md](00-overview.md)                               |
+| 1   | Submodule allwpilib + HAL bridge scaffold                             | 0    | written | [01-scaffold-and-hal-bridge.md](01-scaffold-and-hal-bridge.md) |
+| 2   | Virtual time: deterministic sim clock                                 | 1    | written | [02-virtual-time.md](02-virtual-time.md)                       |
+| 3   | Sim engine foundations (rapier3d, world, snapshots, renderer stub)    | 2    | written | [03-sim-engine-foundations.md](03-sim-engine-foundations.md)   |
+| 4   | **Wheel friction model (slip-based, weight transfer, carpet)**        | 3    | written | [04-wheel-friction-model.md](04-wheel-friction-model.md)       |
+| 5   | Drivetrains (tank / mecanum / swerve over the wheel model)            | 4    | written | [05-drivetrains.md](05-drivetrains.md)                         |
+| 6   | **Hardware mapping (`hardware.json` + CodeSim settings panel)**       | 1, 5 | written | [06-hardware-mapping.md](06-hardware-mapping.md)               |
+| 7   | End-effector + grab/release constraint                                | 6    | tbd     | —                                                              |
+| 8   | Scoring zones + match timer + HUD                                     | 7    | tbd     | —                                                              |
+| 9   | Replay recorder + headless grader                                     | 2, 8 | tbd     | —                                                              |
+| 10  | Rust-coded levels (`drive-to-location`, `place-piece-at-location`, …) | 8    | tbd     | —                                                              |
+| 11  | Input sources (editor panel, WASD, gamepad popout)                    | 3, 6 | tbd     | —                                                              |
+| 12  | VFS preopens for `/deploy` + `/logs` (incl. DataLog later)            | 1    | tbd     | —                                                              |
+| 13+ | Vendor libs (REVLib, Phoenix 6, PathPlanner) — one dependency each    | 6    | tbd     | —                                                              |
 
 ## Directional commitments
 
@@ -76,7 +76,7 @@ plan assumes them:
   `CodeSim` is the full robot UI — 3D viewport, inputs, hardware
   panel, match timer, replay (later). Shared infrastructure
   (Session, VFS, worker protocol, dependency window) lives in
-  `@learnrobotics/execution` + `@learnrobotics/dependencies`.
+  `@week0/execution` + `@week0/dependencies`.
 
 ## Why a series, not one doc
 

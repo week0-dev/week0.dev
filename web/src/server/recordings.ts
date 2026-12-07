@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/solid-start";
 import * as v from "valibot";
-import { requireAdmin } from "@learnrobotics/db/data";
+import { requireAdmin } from "@week0/db/data";
 import { getEnv } from "./env";
 import { presignPublicDownload } from "./r2";
 import { logger } from "~/lib/logger";

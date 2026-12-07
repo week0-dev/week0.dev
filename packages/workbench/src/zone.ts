@@ -10,8 +10,12 @@ export type ZoneGeometryInput = {
   /** Absolute cursor position (viewport coords). */
   readonly cursor: { readonly x: number; readonly y: number };
   /** Bounding rect of the TabStack container. */
-  readonly stackRect: { readonly left: number; readonly top: number;
-                        readonly width: number; readonly height: number };
+  readonly stackRect: {
+    readonly left: number;
+    readonly top: number;
+    readonly width: number;
+    readonly height: number;
+  };
   /** Absolute y where the tab bar ends. Cursor above this = tab-bar region. */
   readonly tabBarBottom: number;
   /**

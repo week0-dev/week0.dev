@@ -1,7 +1,7 @@
 # Phase 7 — Variant migration onto workbench
 
 **Status:** planned
-**Depends on:** phase 1 (palette), phase 2 (`@learnrobotics/workbench`)
+**Depends on:** phase 1 (palette), phase 2 (`@week0/workbench`)
 
 ## Context
 
@@ -98,16 +98,16 @@ function defaultCodeRunnerLayout(opts: {
 
 ## Verification
 
-1. `pnpm --filter @learnrobotics/editor test:browser` — all existing
+1. `pnpm --filter @week0/editor test:browser` — all existing
    component tests still pass with the new shell.
-2. `pnpm --filter learnrobotics-web test:e2e --grep "compiles hello-world"`
+2. `pnpm --filter week0-web test:e2e --grep "compiles hello-world"`
    still passes. Lesson rendering + Run + stdout all work.
 3. New e2e: open `/en/playground?s=main-hello-world`, drag the Problems
    tab from the bottom panel to the right side (drag-to-split), verify
    it moves and the layout persists on reload.
 4. Recording mode: open a lesson with a recording, verify the Replay
    panel mounts automatically, replay works.
-5. `pnpm --filter learnrobotics-web build` clean.
+5. `pnpm --filter week0-web build` clean.
 6. `rg "CodeRunnerShell"` is empty.
 
 ## Reference in `vendor/vscode`

@@ -1,12 +1,8 @@
 import { createEffect, createSignal, Show } from "solid-js";
 import { isServer } from "solid-js/web";
-import { useRouter } from "@tanstack/solid-router";
-import { useSession } from "@learnrobotics/db";
-import { showModal } from "@learnrobotics/ui";
-import {
-  acceptTermsOfService,
-  declineTermsOfService,
-} from "~/server/session";
+import { useSession } from "@week0/db";
+import { showModal } from "@week0/ui";
+import { acceptTermsOfService, declineTermsOfService } from "~/server/session";
 import { localizeHref } from "~/paraglide/runtime";
 import { logger } from "~/lib/logger";
 
@@ -46,7 +42,6 @@ export function TermsGate() {
 }
 
 function TermsGateBody() {
-  const router = useRouter();
   const [pending, setPending] = createSignal<null | "accept" | "decline">(null);
   const [error, setError] = createSignal<string | null>(null);
 
@@ -56,9 +51,8 @@ function TermsGateBody() {
     try {
       const res = await acceptTermsOfService();
       log.info({ res }, "terms accepted");
-      await router.invalidate();
-      // The session summary now has a non-null termsAcceptedAt, so the
-      // effect in TermsGate won't re-open; we can safely close.
+      // The reload refetches every loader; no separate router.invalidate()
+      // needed — it would just duplicate work.
       window.location.reload();
     } catch (err) {
       log.error({ err }, "acceptTermsOfService failed");
@@ -120,7 +114,9 @@ function TermsGateBody() {
           onClick={decline}
           class="rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset disabled:opacity-60"
         >
-          {pending() === "decline" ? "Cancelling…" : "Cancel and delete account"}
+          {pending() === "decline"
+            ? "Cancelling…"
+            : "Cancel and delete account"}
         </button>
         <button
           type="button"

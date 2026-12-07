@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToStringAsync } from "solid-js/web";
-import { htmlToMarkdown } from "@learnrobotics/markdown";
-import { MarkdownRenderContext } from "@learnrobotics/markdown/mdx";
-import TermsOfServiceBody from "@learnrobotics/content/terms-of-service";
+import { htmlToMarkdown } from "@week0/markdown";
+import { MarkdownRenderContext } from "@week0/markdown/mdx";
+import TermsOfServiceBody from "@week0/content/terms-of-service";
 
 const handler = async () => {
   const html = await renderToStringAsync(() => (

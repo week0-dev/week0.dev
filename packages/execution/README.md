@@ -1,4 +1,4 @@
-# @learnrobotics/execution
+# @week0/execution
 
 Compile and run Java code via TeaVM (javac in wasm) + ristretto (Rust JVM
 in wasm), with a Providers contract so the same pipeline runs in the
@@ -34,7 +34,7 @@ Performance under Markers, lined up with the wasm frames.
 ## Profiling in Firefox
 
 ```
-pnpm --filter learnrobotics-web test:bench --browser.headless=false
+pnpm --filter week0-web test:bench --browser.headless=false
 ```
 
 Vitest leaves the browser open on first run. Open DevTools → Performance,
@@ -45,7 +45,7 @@ samples, the native wasm frames appear in the normal Call Tree under
 
 ## Bench
 
-`@learnrobotics/execution/bench` exports `runBench`, `formatMarkdown`, and
+`@week0/execution/bench` exports `runBench`, `formatMarkdown`, and
 a canonical `WORKLOADS` corpus (hello / loops / classloader). The bench
 needs preview2-shim's browser variant (Node resolves to the nodejs variant
 which doesn't export `InMemoryFilesystemAdapter`), so the runner lives in
@@ -54,7 +54,7 @@ config as `pipeline.test.ts`.
 
 ```
 just bench-pipeline            # headless, writes markdown to stdout
-pnpm --filter learnrobotics-web test:bench --browser.headless=false
+pnpm --filter week0-web test:bench --browser.headless=false
 ```
 
 Environment:

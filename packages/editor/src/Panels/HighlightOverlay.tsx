@@ -1,5 +1,5 @@
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
-import type { EventDispatcher, HighlightEvent } from "@learnrobotics/events";
+import type { EventDispatcher, HighlightEvent } from "@week0/events";
 
 type ActiveOverlay = {
   target: string;

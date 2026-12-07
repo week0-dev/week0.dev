@@ -7,7 +7,7 @@ import {
   Show,
   type JSX,
 } from "solid-js";
-import type { EventDispatcher } from "@learnrobotics/events";
+import type { EventDispatcher } from "@week0/events";
 import {
   Workbench,
   createPersistedLayout,
@@ -15,11 +15,12 @@ import {
   findStackContainingTab,
   focusTab,
   insertTab,
+  openLayoutPanel,
   splitStackWithTab,
   type PanelEntry,
   type PanelLayout,
   type PanelRegistry,
-} from "@learnrobotics/workbench";
+} from "@week0/workbench";
 import { ReplayControls } from "../../Panels/ReplayControls";
 import type { MonacoEditorProps } from "../../CodeEditor";
 import { FormatButton, type FormatLanguage } from "../../Shared/Format";
@@ -305,12 +306,12 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
           <div class="flex shrink-0 items-center gap-3 px-4 py-2">
             <button
               type="button"
-              data-testid="workbench-reset-layout"
-              onClick={() => setLayout(props.rebuildLayout())}
-              title="Reset panel layout"
+              data-testid="workbench-open-layout"
+              onClick={() => setLayout(openLayoutPanel(layout()))}
+              title="Open the Layout tab (tree view + reset)"
               class="inline-flex items-center gap-1.5 rounded border border-background-offset px-2 py-1 text-xs text-foreground-muted hover:bg-background-offset hover:text-foreground"
             >
-              Reset layout
+              Layout
             </button>
             <Show when={formatLanguageOf(store.activeFile())}>
               {(lang) => (
@@ -338,6 +339,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
             layout={layout()}
             registry={registry()}
             onLayoutChange={setLayout}
+            rebuildLayout={props.rebuildLayout}
           />
         </div>
       </div>

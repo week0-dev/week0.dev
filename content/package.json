@@ -1,5 +1,5 @@
 {
-  "name": "@learnrobotics/content",
+  "name": "@week0/content",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -20,18 +20,18 @@
     "./terms-of-service": "./terms_of_service/body.en.mdx"
   },
   "scripts": {
-    "codegen": "pnpm --filter @learnrobotics/metadata codegen",
+    "codegen": "pnpm --filter @week0/metadata codegen",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "solid-js": "^1.9.0"
   },
   "dependencies": {
-    "@learnrobotics/editor": "workspace:*",
-    "@learnrobotics/markdown": "workspace:*",
-    "@learnrobotics/metadata": "workspace:*",
-    "@learnrobotics/themes": "workspace:*",
-    "@learnrobotics/ui": "workspace:*",
+    "@week0/editor": "workspace:*",
+    "@week0/markdown": "workspace:*",
+    "@week0/metadata": "workspace:*",
+    "@week0/themes": "workspace:*",
+    "@week0/ui": "workspace:*",
     "chart.js": "^4.6.1",
     "solid-icons": "catalog:"
   },

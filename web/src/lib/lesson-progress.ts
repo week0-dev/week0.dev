@@ -1,4 +1,4 @@
-import type { ContentIndex, IndexedLesson } from "@learnrobotics/content";
+import type { ContentIndex, IndexedLesson } from "@week0/content";
 
 export type ProgressEntry = {
   startedAt?: number;

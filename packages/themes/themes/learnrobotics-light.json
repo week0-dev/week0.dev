@@ -6,7 +6,7 @@
   "source": "owner",
   "colors": {
     "app.background": "#f6f3f4",
-    "app.backgroundOffset": "#e2dedf",
+    "app.backgroundOffset": "#d6d2d3",
     "app.foreground": "#050505",
     "app.foregroundMuted": "#2f2d2e",
     "app.foregroundSubtle": "#3d3b3c",

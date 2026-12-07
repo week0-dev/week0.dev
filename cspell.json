@@ -3,12 +3,13 @@
   "version": "0.2",
   "words": [
     "bindgen",
+    "Blockly",
     "cdylib",
+    "codeberg",
     "learnrobotics",
     "ristretto",
     "rlib",
-    "rustls",
-    "codeberg"
+    "rustls"
   ],
   "ignorePaths": ["node_modules"]
 }

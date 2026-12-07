@@ -1,16 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import { createSignal, ErrorBoundary, onMount, Show, untrack } from "solid-js";
-import type { ProjectRecord } from "@learnrobotics/db";
+import type { ProjectRecord } from "@week0/db";
 import * as v from "valibot";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { EventDispatcher } from "@learnrobotics/events";
+import { EventDispatcher } from "@week0/events";
 import {
   CodeRunner,
   CodeRunnerProvider,
   useCodeRunner,
-} from "@learnrobotics/editor/variants/code-runner";
-import { registerAllThemes, resolvePaletteId } from "@learnrobotics/themes";
-import { useTabSize, useTheme } from "@learnrobotics/db";
+} from "@week0/editor/variants/code-runner";
+import { registerAllThemes, resolvePaletteId } from "@week0/themes";
+import { useTabSize, useTheme } from "@week0/db";
 import { m } from "~/paraglide/messages";
 import { resolvePlaygroundSource } from "~/lib/starters";
 import { PlaygroundLessonPicker } from "~/components/PlaygroundLessonPicker";
@@ -23,7 +23,7 @@ import { PlaygroundLanding } from "~/components/PlaygroundLanding";
 import { CompletedProjectsPicker } from "~/components/CompletedProjectsPicker";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
 import { getUserProject } from "~/server/projects";
-import { AutosaveIndicator } from "@learnrobotics/ui";
+import { AutosaveIndicator } from "@week0/ui";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel";
 import { EditorActionsMenu } from "~/components/EditorActionsMenu";
 import { zipSync } from "fflate";
@@ -323,4 +323,3 @@ function ExportButton(props: { starterId: string }) {
     </button>
   );
 }
-

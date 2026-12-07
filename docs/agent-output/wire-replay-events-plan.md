@@ -34,7 +34,7 @@ From [event-replay-plan.md](./event-replay-plan.md):
   an allowlist — unknown types throw. Adding wire types means bumping
   that allowlist (and `EVENT_SCHEMA_VERSION` if we want to detect
   old-player-vs-new-bundle at load time).
-- **No `@learnrobotics/hardware` dep in `@learnrobotics/events`.** The
+- **No `@week0/hardware` dep in `@week0/events`.** The
   events package is the editor's abstract timeline; it can't take a
   dependency on the hardware package. Wire events carry their payload
   as plain JSON (strings, numbers, nested records). The sink lives in
@@ -44,9 +44,9 @@ From [event-replay-plan.md](./event-replay-plan.md):
 
 ### 1. Event types — snapshot-only, deterministic apply
 
-**Explicit rejection of delta ops.** The user's directive: *"we don't
+**Explicit rejection of delta ops.** The user's directive: _"we don't
 want to rerun wire stuff or auto place stuff, so it should be more
-stateless snapshots instead of every interaction."* Replay must NOT
+stateless snapshots instead of every interaction."_ Replay must NOT
 invoke libavoid routing, auto-arrange, auto-wire, or placement helpers
 on the student side. Every tick, the student's canvas is fed the
 author's circuit verbatim — no computation, no re-derivation. Snapshots
@@ -66,7 +66,7 @@ export type WireSetCircuitEvent = {
   t: number;
   type: "wire:set-circuit";
   /** Serialized circuit — the same string shape `hardware.json` stores
-   *  in the vfs, produced by `toJSON(circuit)` in `@learnrobotics/hardware`.
+   *  in the vfs, produced by `toJSON(circuit)` in `@week0/hardware`.
    *  Kept as a string (not a parsed object) so the events package has no
    *  dependency on hardware types; the wire sink parses on apply. */
   circuit: string;
@@ -76,7 +76,7 @@ export type WireSetViewEvent = {
   t: number;
   type: "wire:set-view";
   /** The author's camera at this moment, in world coordinates. Shape
-   *  matches `Camera` from `@learnrobotics/hardware` — `{ x, y, w, h }`
+   *  matches `Camera` from `@week0/hardware` — `{ x, y, w, h }`
    *  as an SVG viewBox rect. "Space-aware" by construction: the student
    *  canvas renders this as a viewBox and SVG's `preserveAspectRatio`
    *  letterboxes it into whatever viewport the student has, so the
@@ -87,6 +87,7 @@ export type WireSetViewEvent = {
 ```
 
 Two event types. Separated because:
+
 - Camera updates much more frequently than circuit mutations (pan while
   narrating, zoom into a pin, pan to the next section). Bundling camera
   into the circuit snapshot would either miss pans-without-edits or
@@ -111,7 +112,7 @@ pass the event payload straight to `setCamera` without a key-remap step.
 
 **Circuit mutations.** `HardwareCanvas` already has an
 `onChange?: (next: Circuit) => void` that fires on every user-initiated
-edit *and specifically does not fire from the auto-routing loop* (see
+edit _and specifically does not fire from the auto-routing loop_ (see
 the comment at `packages/hardware/src/editor/HardwareCanvas.tsx:82-87`).
 That's the exact boundary we need — the raw routing output never leaves
 the canvas, so snapshots can't accidentally include stale pathfind data.
@@ -236,7 +237,7 @@ Pre-indexed at engine construction time:
 
 ```ts
 const circuitEvents = events.filter((e) => e.type === "wire:set-circuit");
-const viewEvents    = events.filter((e) => e.type === "wire:set-view");
+const viewEvents = events.filter((e) => e.type === "wire:set-view");
 ```
 
 Both arrays are already sorted by `t` (the dispatcher emits in order).
@@ -278,6 +279,7 @@ export type WireProps = {
 ```
 
 Internally: when `recording` is present,
+
 - freeze the canvas edits (`HardwareCanvas` gains a `readonly` prop, OR
   the Wire variant stops threading `onChange` and we add a shallow
   overlay div that blocks pointer events — simpler, no API churn),
@@ -288,9 +290,9 @@ Internally: when `recording` is present,
   from outside without breaking the uncontrolled default,
 - mount the engine with
   `wireSink = {
-    setCircuit: (json) => setCircuitState(fromJSON(json)),
-    setView: (v) => setCameraState(v),
-  }`,
+  setCircuit: (json) => setCircuitState(fromJSON(json)),
+  setView: (v) => setCameraState(v),
+}`,
 - render the `ReplayTimeline` controls + audio alongside (existing
   pattern, shared with CodeRunner/ReadingLesson).
 
@@ -339,6 +341,7 @@ override) at implementation time.
 ## Files touched (concrete list)
 
 Core:
+
 - `packages/events/src/schema.ts` — new `WireSetCircuitEvent`, bump
   `EVENT_SCHEMA_VERSION`, extend union + `KNOWN_EVENT_TYPES`.
 - `packages/events/src/snapshots.ts` — add `WireSink` interface, teach
@@ -347,6 +350,7 @@ Core:
   `ReplayEngineOptions` and the apply loop.
 
 Editor:
+
 - `packages/editor/src/Variants/Wire/Wire.tsx` — add `onCircuitChange`
   (capture) and `recording` (playback) props. Mount the engine +
   freeze the canvas when `recording` is set.
@@ -356,11 +360,13 @@ Editor:
   for scope.
 
 Admin tool:
+
 - `web/src/routes/dev/record.tsx` — `CaptureWireStage` emits via
   `onCircuitChange`; `EditStage` preview uses `Wire` with `recording`
   for wire sessions.
 
 Student route:
+
 - `web/src/routes/units/$unitSlug/$chapterSlug/$lessonSlug.tsx` — the
   `WireLessonView` already threads `recording` through the lesson meta.
   Confirm the shape matches once `Wire` accepts it; no new plumbing
@@ -373,6 +379,7 @@ feature once it ships.
 ## Testing
 
 Unit (vitest):
+
 - `packages/events`: seek a synthetic event stream containing
   `wire:set-circuit` at t=1000, 2000, 3000 ms. Assert that
   `WireSink.setCircuit` is called with the right JSON for each scrub
@@ -380,21 +387,23 @@ Unit (vitest):
   t=0 init or synthetic "empty circuit" snapshot.
 
 Browser / `test:pipeline`:
+
 - `packages/editor`: mount `Wire` with a canned `recording` of three
   circuit snapshots and assert the DOM shows the right number of
   elements at each playhead position.
 
 Playwright (`web/e2e`):
+
 - `web/e2e/record-wire-roundtrip.spec.ts` (new, admin-gated — needs
   an admin test cookie to stand up). Admin visits `/dev/record#<wire
-  lesson id>`, clicks Start, places a battery + motor, drags a cable,
+lesson id>`, clicks Start, places a battery + motor, drags a cable,
   clicks Stop, publishes. Reload the lesson page and assert the
   `recording:` id ends up in the metadata snippet.
 
 ## Risks & open questions
 
 - **`HardwareCanvas` is `initial`-only (seed on mount, no parent-driven
-  updates after).** The replay sink needs to update the circuit *and*
+  updates after).** The replay sink needs to update the circuit _and_
   the camera after mount. Two paths: (a) pass reactive `circuit` +
   `camera` signals into `HardwareCanvas` and add effects that
   re-sync local state when the signals change (same pattern for both),
@@ -411,7 +420,7 @@ Playwright (`web/e2e`):
 - **Autosave vs. replay.** In the student-facing lesson route, the
   `WireLessonView` persists `hardware.json` to the project via
   `ProjectPersist`. During replay, the sink would write to the
-  canvas *display* but must NOT write to the vfs — otherwise watching
+  canvas _display_ but must NOT write to the vfs — otherwise watching
   a recording silently overwrites the student's own circuit. The
   recording-mode Wire variant needs to short-circuit the vfs write,
   same way `CodeRunner` already pauses `bindRecorder` during playback.
@@ -428,8 +437,8 @@ Playwright (`web/e2e`):
   recording); the engine options just support both so the same engine
   instance can serve either.
 - **Event-driven vs. snapshot-driven capture.** Explicitly rejected
-  per user directive: *"we don't want to rerun wire stuff or auto
-  place stuff."* Not revisiting even if bundles grow — the anti-drift
+  per user directive: _"we don't want to rerun wire stuff or auto
+  place stuff."_ Not revisiting even if bundles grow — the anti-drift
   property of snapshots is load-bearing. If bundles become a problem
   the response is capture-time coalescing (merge back-to-back
   `wire:set-circuit` events within a short window), not delta ops.

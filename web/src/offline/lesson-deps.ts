@@ -1,4 +1,4 @@
-import { JDK_PIN } from "@learnrobotics/bundling/pins";
+import { JDK_PIN } from "@week0/bundling/pins";
 import type { LessonKind } from "~/lib/content";
 
 // Shallow lookup of runtime dependencies a lesson pulls in on top of its

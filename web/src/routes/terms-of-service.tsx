@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { MarkdownCopy } from "@learnrobotics/markdown/copy";
-import TermsOfServiceBody from "@learnrobotics/content/terms-of-service";
+import { MarkdownCopy } from "@week0/markdown/copy";
+import TermsOfServiceBody from "@week0/content/terms-of-service";
 import { TopBar } from "~/components/TopBar/TopBar";
 
 export const Route = createFileRoute("/terms-of-service")({

@@ -33,7 +33,8 @@ export function DepsPane() {
     return Math.min(100, Math.round((p.received / p.total) * 100));
   };
   const timings = () => store.timings();
-  const hasAnyTiming = () => DEPS_PHASES.some(({ key }) => timings()[key] != null);
+  const hasAnyTiming = () =>
+    DEPS_PHASES.some(({ key }) => timings()[key] != null);
 
   return (
     <div class="flex h-full flex-col gap-3 overflow-auto p-3 font-mono text-xs">

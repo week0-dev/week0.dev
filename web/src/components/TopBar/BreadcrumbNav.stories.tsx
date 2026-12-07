@@ -4,7 +4,7 @@ import {
   BreadcrumbPanel,
   type BreadcrumbCrumbs,
 } from "./BreadcrumbNav";
-import { ModalProvider } from "@learnrobotics/ui";
+import { ModalProvider } from "@week0/ui";
 import type {
   ContentIndex,
   IndexedChapter,

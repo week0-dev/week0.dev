@@ -1,5 +1,5 @@
 {
-  "name": "@learnrobotics/teavm-compiler",
+  "name": "@week0/teavm-compiler",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,6 +18,6 @@
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@learnrobotics/bundling": "workspace:*"
+    "@week0/bundling": "workspace:*"
   }
 }

@@ -1,4 +1,4 @@
-import { createContentRegistry } from "@learnrobotics/content";
+import { createContentRegistry } from "@week0/content";
 import { baseLocale, type Locale } from "~/paraglide/runtime";
 
 export type {
@@ -13,8 +13,8 @@ export type {
   IndexedStarter,
   IndexedCompletedProject,
   ContentIndex,
-} from "@learnrobotics/content";
-export { findLesson } from "@learnrobotics/content";
+} from "@week0/content";
+export { findLesson } from "@week0/content";
 
 const registry = createContentRegistry({ baseLocale });
 

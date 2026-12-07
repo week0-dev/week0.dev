@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { FIRST, FirstCopyright, Info } from "@learnrobotics/ui";
+import { FIRST, FirstCopyright, Info } from "@week0/ui";
+import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import ccLicense from "../../../LICENSES/CC-BY-NC-SA-4.0.txt?raw";
 import mit0License from "../../../LICENSES/MIT-0.txt?raw";
@@ -22,7 +23,7 @@ function About() {
   return (
     <>
       <TopBar />
-      <main class="mx-auto max-w-3xl px-6 py-12 space-y-12 prose">
+      <main class="mx-auto max-w-3xl px-6 pt-12 space-y-12 prose">
         <section class="space-y-4">
           <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
             About week0.dev
@@ -46,111 +47,6 @@ function About() {
           </p>
         </section>
 
-        <section class="space-y-4">
-          <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-            A letter
-          </h2>
-
-          <p>
-            I still remember the first day I joined an FTC team. I was in 6th
-            grade. I knew nothing about robotics but it sounded so cool to me I
-            couldn't turn it down. I was the only member of that team of
-            then-clueless middle schoolers with an interest in programming, and
-            therefore, I was assigned "lead programmer" before I'd ever written
-            a line of Java.
-          </p>
-
-          <p>
-            My team's mentor, gave me a link to the intro to block programming
-            PDF. I remember that first line of code vividly, if you can even
-            call blocks that. My team's coach was running a parent meeting in
-            the room, but since it was the only place with a computer, I sat in
-            the back as quiet as possible. After 20 or so pages of the blandest
-            PDF I had ever read, I had assembled my first ever robot program. I
-            pressed play and in the middle of this quiet, serious meeting
-            everyone heard a <i>BRRRRRRR</i> coming from my table. My hand flew
-            to the stop button. I fully believed I would be in trouble for
-            interrupting the meeting. Mid-sentence, my mentor stopped, looked at
-            me, and just smiled.
-          </p>
-
-          <p>
-            That year I learned the basics of Java. My only teachers were a
-            group of high school seniors from another team in our space that
-            would come over and fix my code when it was wrong.
-          </p>
-
-          <p>
-            That experience worked for me because I was lucky enough to have the
-            right adult and student mentors to get me started on my journey.
-            They were great, and I still look back on those days fondly, but all
-            of us were trying to figure it out pretty much on our own, and it
-            took me years until I had reached what is covered in the end of our
-            intro to java course. I think with a resource like this all of us
-            would have learned much faster.
-          </p>
-
-          <p>
-            Over the next few years programming grew from an interest to an
-            obsession. I would stay up late into the night on my laptop hacking
-            away on whatever interested me at the time. I moved around teams,
-            first FTC 15982, then FTC 149, then FTC 701, before finally ending
-            up on FTC 11329 I.C.E. Robotics and their FRC team FRC 3494 The
-            Quadrangles.
-          </p>
-
-          <p>
-            The more I learned, the more I realized how little I knew. For me,
-            this journey meant meandering around different online resources,
-            failing miserably at dozens of projects, and somehow still learning
-            something along the way.
-          </p>
-
-          <p>
-            Over the years I've taught a lot of students. I remember being on
-            701 and teaching two of my close friends what an if statement was. I
-            saw them again at worlds a few years later, themselves just as
-            obsessed as I was.
-          </p>
-
-          <p>
-            I hope that never changes. I hope students just like me will start
-            robotics, cautiously learn a few ideas, write a few lines of code,
-            and find themselves 5 years later pulling all-nighters{" "}
-            <Info>Note: Completely optional. Get your rest kids.</Info>
-            working on whatever project caught their attention that week.
-          </p>
-
-          <p>
-            This site is a love letter to robotics programming, written for
-            every programmer who sits down with nothing but a laptop and a robot
-            they barely understand, and doesn't shy away from the journey ahead.
-            This course is to the best of my ability everything you need to know
-            until you're a real, full-fledged FIRST programmer. Some of it will
-            come easy, some of it will be difficult, but that struggle itself is
-            what makes you a stronger programmer and problem solver.
-          </p>
-
-          <p>
-            This course is designed such that a student can press the "Start
-            Learning" button, and come out the other end with the knowledge they
-            need. It is designed to work for the student on a team of 50 and the
-            student on a team of 5.
-          </p>
-
-          <p>
-            Become obsessed. Talk to your fellow students and your mentors.
-            Learn things that are completely irrelevant. Build the project
-            everyone on your team says makes no sense. Ignore all my advice and
-            form your own opinions. Fail and fail and fail again. One day you
-            will succeed, you will watch your robot hit its auto, you will see
-            the judges take notes on what made your code special, and eventually
-            you will find the right people just as obsessed as you are.
-          </p>
-
-          <FirstCopyright class="text-xs text-foreground-subtle pt-2" />
-        </section>
-
         <section class="space-y-3 border-t border-background-offset pt-8">
           <h2 class="text-xl font-semibold tracking-tight">AI Usage</h2>
           <p class="text-foreground-muted">
@@ -164,6 +60,96 @@ function About() {
             </a>
             .
           </p>
+        </section>
+
+        <section class="space-y-3 border-t border-background-offset pt-8">
+          <h2 class="text-xl font-semibold tracking-tight">A letter</h2>
+          <p>
+            I still remember the first day I joined an FTC team. I was in 6th
+            grade. I knew nothing about robotics but it sounded so cool to me I
+            couldn't turn it down. I was the only member of that team of
+            then-clueless middle schoolers with an interest in programming, and
+            therefore, I was assigned "lead programmer" before I'd ever written
+            a line of Java.
+          </p>
+          <p>
+            My team's coach gave me a link to the intro to block programming
+            PDF. I remember that day vividly. Our coach was running a parent
+            meeting in the room, but since it was the only place with a
+            computer, I sat in the back as quiet as possible. After 20 or so
+            pages of the blandest PDF I had ever read, I had assembled my first
+            ever robot program. I pressed play and in the middle of this quiet,
+            serious meeting everyone heard a <i>BRRRRRRR</i> coming from my
+            table. My hand flew to the stop button. I fully believed I would be
+            in trouble for interrupting the meeting. Mid-sentence, my coach
+            looked at me and just smiled.
+          </p>
+          <p>
+            That year I learned the basics of Java. My only teachers were a
+            group of high school seniors from another team in our space that
+            would come over and fix my code when it was wrong.
+          </p>
+          <p>
+            That experience worked for me because I was lucky enough to have the
+            right adult and student mentors to get me started on my journey.
+            They were great, and I still look back on those days fondly, but all
+            of us were trying to figure it out pretty much on our own, and it
+            took me years until I had reached what is covered by the end of our
+            Intro to Java course. I think with a resource like this all of us
+            would have learned much faster.
+          </p>
+          <p>
+            Over the next few years programming grew from an interest to an
+            obsession. I would stay up late into the night on my laptop hacking
+            away on whatever interested me at the time. I moved around teams,
+            first FTC 15982, then FTC 149, then FTC 701, before finally ending
+            up on FTC 11329 I.C.E. Robotics and their FRC team FRC 3494 The
+            Quadrangles.
+          </p>
+          <p>
+            For me, this journey meant meandering around different disjointed
+            online resources, failing miserably at dozens of projects, and
+            somehow still learning something along the way.
+          </p>
+          <p>
+            Over the years I've taught a lot of fellow students. I remember
+            being on 701 and teaching two of my close friends what an if
+            statement was. I saw them again at Worlds a few years later,
+            themselves just as obsessed as I was.
+          </p>
+          <p>
+            I hope that never changes. I hope students just like me will start
+            robotics, cautiously learn a few concepts, write a few lines of
+            code, and find themselves 5 years later pulling all-nighters
+            <Info>Note: Completely optional. Get your sleep.</Info> working on
+            whatever project caught their attention that week, and showing new
+            students how it works.
+          </p>
+          <p>
+            This site is what I wish I had when I started, written for every
+            programmer who sits down with nothing but a laptop and a robot they
+            barely understand, and doesn't shy away from the journey ahead. This
+            course is to the best of my ability everything you need to know
+            until you're a competent, independent <FIRST /> programmer. Some of
+            it will come easy, some of it will be difficult, but that struggle
+            itself is what makes you a stronger programmer and problem solver.
+          </p>
+          <p>
+            This course is designed such that a student can press the "Start
+            Learning" button, and come out the other end with the knowledge they
+            need. It is designed to work for the student on a team of 50 and the
+            student on a team of 5.
+          </p>
+          <p>
+            Become obsessed. Talk to your fellow students and your mentors.
+            Learn things that are completely irrelevant. Build the project
+            everyone on your team says makes no sense. Ignore all my advice and
+            form your own opinions. One day you'll watch your robot hit its auto
+            and hopefully, with time, you'll find the right people, just as
+            obsessed as you are. If you don't, teach someone an if statement and
+            watch it happen all over again.
+          </p>
+          <p>- Kennan</p>
         </section>
 
         <section class="space-y-4 border-t border-background-offset pt-8">
@@ -236,7 +222,10 @@ function About() {
             ))}
           </div>
         </section>
+
+        <FirstCopyright class="text-xs text-foreground-subtle pt-2" />
       </main>
+      <Footer />
     </>
   );
 }

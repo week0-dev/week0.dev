@@ -291,7 +291,7 @@ so a later reader doesn't think it's load-bearing.
 
 ## Verification
 
-1. `pnpm --filter learnrobotics-web dev` — manual sanity:
+1. `pnpm --filter week0-web dev` — manual sanity:
    - Three panes visible: Lesson left, Editor middle, Console right.
      Each has a tab header and the lesson pane has a sticky "Play
      lesson audio" button at its top.
@@ -312,7 +312,7 @@ so a later reader doesn't think it's load-bearing.
    - Switch to the Interpreter tab after a Run: panel shows the stub
      snapshot (classesLoaded = N, lastError, lastRunAt).
    - Keyboard: `Cmd+Enter` from inside the editor triggers Run.
-2. `pnpm --filter learnrobotics-web test:e2e compiler.spec.ts` — the
+2. `pnpm --filter week0-web test:e2e compiler.spec.ts` — the
    existing "javac diagnostics" test should still pass (it only
    touches the Run button, which the toolbar still exposes). The
    fixme'd ristretto test stays fixme'd.
@@ -320,9 +320,9 @@ so a later reader doesn't think it's load-bearing.
    - Load `/en/playground`, locate the resize handle (test id on
      `PanelResizeHandle` wrapper), drag it 100px, assert the editor
      width shrunk and no console errors fired.
-4. `pnpm --filter learnrobotics-web storybook` — `Workbench` story
+4. `pnpm --filter week0-web storybook` — `Workbench` story
    renders, resize works inside Storybook.
-5. `pnpm --filter learnrobotics-web test` — vitest suite stays green.
+5. `pnpm --filter week0-web test` — vitest suite stays green.
 
 ## Follow-ups (not this PR, named so we build with them in mind)
 

@@ -108,15 +108,15 @@ Ordered by payoff:
   `vm.initialize()` running every bootstrap class's `<clinit>` from
   scratch. Caching the whole VM across runs is the real fix, but it
   needs a ristretto API addition (`VM::from_parts(bootstrap_loader,
-  config)` or a public mutator for `self.class_loader` + a way to
+config)` or a public mutator for `self.class_loader` + a way to
   invoke an arbitrary main class without baking it into the VM).
   Deferred.
 - `#2` (ship JDK) **landed**: see `packages/bundling/src/commands/build-jdk.ts`
   — jlink with `--add-modules java.base,jdk.zipfs --strip-debug
-  --no-man-pages --no-header-files`. Bundle is **7.6 MB gzipped / 24.7 MB
+--no-man-pages --no-header-files`. Bundle is **7.6 MB gzipped / 24.7 MB
   uncompressed** (was ~50 MB / 140 MB). Pipeline test dropped from 33s
   → 19s. `--compress 2` breaks ristretto's jimage reader; keep it off.
-- Also landed: `@learnrobotics/execution` Session API +
+- Also landed: `@week0/execution` Session API +
   `web/src/workers/code-runner.worker.ts` holding the session across
   messages, so the per-tab cost of fetching + instantiating teavm +
   ristretto is paid once.

@@ -19,46 +19,40 @@ import {
 } from "~/server/lesson-started";
 import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
 import { useRouter } from "@tanstack/solid-router";
-import { CompletionContext } from "@learnrobotics/content/completion";
+import { CompletionContext } from "@week0/content/completion";
 import {
   LessonLinkContext,
   type LessonLinkResolver,
   type LessonId,
-} from "@learnrobotics/content/lesson-link";
-import type { ProjectRecord } from "@learnrobotics/db";
+} from "@week0/content/lesson-link";
+import type { ProjectRecord } from "@week0/db";
 import {
   LessonArticlePane,
   LessonNav,
   ReadingLesson,
   SnippetsPane,
-} from "@learnrobotics/editor";
+} from "@week0/editor";
 import {
   CodeRunner,
   CodeRunnerProvider,
-} from "@learnrobotics/editor/variants/code-runner";
-import { QuizLesson } from "@learnrobotics/editor/variants/quiz";
-import { Wire } from "@learnrobotics/editor/variants/wire";
-import { Simulate } from "@learnrobotics/editor/variants/simulate";
-import {
-  EventDispatcher,
-  decodeEvents,
-  type ReplayEvent,
-} from "@learnrobotics/events";
+} from "@week0/editor/variants/code-runner";
+import { QuizLesson } from "@week0/editor/variants/quiz";
+import { Wire } from "@week0/editor/variants/wire";
+import { Simulate } from "@week0/editor/variants/simulate";
+import { EventDispatcher, decodeEvents, type ReplayEvent } from "@week0/events";
 import { getRecording } from "~/server/recordings";
 import { loadQuizState, saveQuizAttempt } from "~/server/quizzes";
 import { loadPlacementPassedIds } from "~/server/placement";
 import { ensureUserBoundProject } from "~/server/projects";
 import { ProjectPersist } from "~/components/StarterPicker";
-import { AutosaveIndicator } from "@learnrobotics/ui";
+import { AutosaveIndicator } from "@week0/ui";
 import { EditorActionsMenu } from "~/components/EditorActionsMenu";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel/ProjectFilesPanel";
 import { TopBar } from "~/components/TopBar/TopBar";
+import { Footer } from "~/components/Footer/Footer";
 import { AiOutlineClose } from "solid-icons/ai/AiOutlineClose";
 import { AiOutlineMenuUnfold } from "solid-icons/ai/AiOutlineMenuUnfold";
-import {
-  findAdjacentLessons,
-  findNextMatchingLesson,
-} from "@learnrobotics/content";
+import { findAdjacentLessons, findNextMatchingLesson } from "@week0/content";
 import { findLesson, getContentIndex, type LessonStatus } from "~/lib/content";
 import { resolveStarter } from "~/lib/starters";
 import { startAggressivePrefetch } from "~/offline/prefetcher";
@@ -66,8 +60,8 @@ import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
 import {
   registerAllThemes as registerThemes,
   resolvePaletteId,
-} from "@learnrobotics/themes";
-import { useShowMarkdownCopy, useTabSize, useTheme } from "@learnrobotics/db";
+} from "@week0/themes";
+import { useShowMarkdownCopy, useTabSize, useTheme } from "@week0/db";
 import { m } from "~/paraglide/messages";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 
@@ -133,11 +127,7 @@ function LessonPage() {
     () => new Set(loaderData()?.placementPassedIds ?? []),
   );
   const index = createMemo(() =>
-    applyStatuses(
-      getContentIndex(getLocale()),
-      progress(),
-      placementPassed(),
-    ),
+    applyStatuses(getContentIndex(getLocale()), progress(), placementPassed()),
   );
   const hit = () =>
     findLesson(
@@ -172,6 +162,7 @@ function LessonPage() {
             `/units/${n.unit.slug}/${n.chapter.slug}/${n.lesson.slug}`,
           ),
           title: n.lesson.title,
+          importance: n.lesson.importance,
           essential: n.lesson.importance === "essential",
           completed: isRead(n.lesson),
         }
@@ -195,6 +186,7 @@ function LessonPage() {
         `/units/${hit.unit.slug}/${hit.chapter.slug}/${hit.lesson.slug}`,
       ),
       title: hit.lesson.title,
+      importance: hit.lesson.importance,
       essential: true,
       completed: isRead(hit.lesson),
     };
@@ -218,6 +210,7 @@ function LessonPage() {
         `/units/${hit.unit.slug}/${hit.chapter.slug}/${hit.lesson.slug}`,
       ),
       title: hit.lesson.title,
+      importance: hit.lesson.importance,
       essential: hit.lesson.importance === "essential",
       completed: false,
     };
@@ -293,48 +286,84 @@ function LessonPage() {
     <div class="grid h-screen grid-rows-[auto_1fr]">
       <TopBar crumbs={crumbs()} />
       <LessonLinkContext.Provider value={lessonLinkResolver()}>
-      <Switch>
-        <Match when={!hit()}>
-          <main class="overflow-y-auto">
-            <NotFound />
-          </main>
-        </Match>
-        <Match when={hit() && hit()!.lesson.kind === "reading"}>
-          <main class="overflow-y-auto pb-24">
-            <CompletionContext.Provider
-              value={{ markFinished: fireMarkFinished }}
-            >
-              <ReadingLessonView
-                title={hit()!.lesson.title}
-                Body={
-                  (hit()!.lesson as { Body: import("solid-js").Component }).Body
-                }
-                markdownUrl={markdownUrl()}
-                prev={neighborLink(neighbors().prev)}
-                next={neighborLink(neighbors().next)}
-                skip={skipLink()}
-                skipUnread={skipUnreadLink()}
-                recordingId={
-                  (hit()!.lesson as { recording?: string }).recording
-                }
-              />
-            </CompletionContext.Provider>
-          </main>
-        </Match>
-        <Match when={hit() && hit()!.lesson.kind === "code"}>
-          <main class="min-h-0">
-            <ErrorBoundary
-              fallback={(err, reset) => {
-                console.error("[lesson route] CodeLessonView threw", err);
-                return (
+        <Switch>
+          <Match when={!hit()}>
+            <main class="overflow-y-auto">
+              <NotFound />
+            </main>
+          </Match>
+          <Match when={hit() && hit()!.lesson.kind === "reading"}>
+            <main class="overflow-y-auto">
+              <CompletionContext.Provider
+                value={{ markFinished: fireMarkFinished }}
+              >
+                <ReadingLessonView
+                  title={hit()!.lesson.title}
+                  Body={
+                    (hit()!.lesson as { Body: import("solid-js").Component })
+                      .Body
+                  }
+                  markdownUrl={markdownUrl()}
+                  prev={neighborLink(neighbors().prev)}
+                  next={neighborLink(neighbors().next)}
+                  skip={skipLink()}
+                  skipUnread={skipUnreadLink()}
+                  recordingId={
+                    (hit()!.lesson as { recording?: string }).recording
+                  }
+                />
+              </CompletionContext.Provider>
+              <Footer />
+            </main>
+          </Match>
+          <Match when={hit() && hit()!.lesson.kind === "code"}>
+            <main class="min-h-0">
+              <ErrorBoundary
+                fallback={(err, reset) => {
+                  console.error("[lesson route] CodeLessonView threw", err);
+                  return (
+                    <div class="p-8 text-sm">
+                      <div class="font-mono text-diagnostic-error">
+                        Code lesson crashed:{" "}
+                        {err instanceof Error ? err.message : String(err)}
+                      </div>
+                      <pre class="mt-4 whitespace-pre-wrap text-xs text-foreground-muted">
+                        {err instanceof Error ? err.stack : ""}
+                      </pre>
+                      <button
+                        type="button"
+                        onClick={reset}
+                        class="mt-4 rounded border border-background-offset px-3 py-1 text-xs"
+                      >
+                        retry
+                      </button>
+                    </div>
+                  );
+                }}
+              >
+                <CodeLessonView
+                  variant="code"
+                  lesson={hit()!.lesson}
+                  lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
+                  markdownUrl={markdownUrl()}
+                  prev={neighborLink(neighbors().prev)}
+                  next={neighborLink(neighbors().next)}
+                  skip={skipLink()}
+                  skipUnread={skipUnreadLink()}
+                  onMaybeFinished={fireMarkFinished}
+                />
+              </ErrorBoundary>
+            </main>
+          </Match>
+          <Match when={hit() && hit()!.lesson.kind === "simulate"}>
+            <main class="min-h-0">
+              <ErrorBoundary
+                fallback={(err, reset) => (
                   <div class="p-8 text-sm">
                     <div class="font-mono text-diagnostic-error">
-                      Code lesson crashed:{" "}
+                      Simulate lesson crashed:{" "}
                       {err instanceof Error ? err.message : String(err)}
                     </div>
-                    <pre class="mt-4 whitespace-pre-wrap text-xs text-foreground-muted">
-                      {err instanceof Error ? err.stack : ""}
-                    </pre>
                     <button
                       type="button"
                       onClick={reset}
@@ -343,46 +372,47 @@ function LessonPage() {
                       retry
                     </button>
                   </div>
-                );
-              }}
-            >
-              <CodeLessonView
-                variant="code"
-                lesson={hit()!.lesson}
-                lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
-                markdownUrl={markdownUrl()}
-                prev={neighborLink(neighbors().prev)}
-                next={neighborLink(neighbors().next)}
-                skip={skipLink()}
-                skipUnread={skipUnreadLink()}
-                onMaybeFinished={fireMarkFinished}
-              />
-            </ErrorBoundary>
-          </main>
-        </Match>
-        <Match when={hit() && hit()!.lesson.kind === "simulate"}>
-          <main class="min-h-0">
-            <ErrorBoundary
-              fallback={(err, reset) => (
-                <div class="p-8 text-sm">
-                  <div class="font-mono text-diagnostic-error">
-                    Simulate lesson crashed:{" "}
-                    {err instanceof Error ? err.message : String(err)}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={reset}
-                    class="mt-4 rounded border border-background-offset px-3 py-1 text-xs"
+                )}
+              >
+                <CodeLessonView
+                  variant="simulate"
+                  lesson={hit()!.lesson}
+                  lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
+                  markdownUrl={markdownUrl()}
+                  prev={neighborLink(neighbors().prev)}
+                  next={neighborLink(neighbors().next)}
+                  skip={skipLink()}
+                  skipUnread={skipUnreadLink()}
+                  onMaybeFinished={fireMarkFinished}
+                />
+              </ErrorBoundary>
+            </main>
+          </Match>
+          <Match when={hit() && hit()!.lesson.kind === "wire"}>
+            <main class="min-h-0">
+              <CompletionContext.Provider
+                value={{ markFinished: fireMarkFinished }}
+              >
+                <WireLessonView
+                  lesson={hit()!.lesson}
+                  lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
+                  prev={neighborLink(neighbors().prev)}
+                  next={neighborLink(neighbors().next)}
+                  skip={skipLink()}
+                  skipUnread={skipUnreadLink()}
+                />
+              </CompletionContext.Provider>
+            </main>
+          </Match>
+          <Match when={hit() && hit()!.lesson.kind === "quiz"}>
+            <main class="overflow-y-auto pb-24">
+              <QuizLessonView
+                lesson={
+                  hit()!.lesson as Extract<
+                    NonNullable<ReturnType<typeof findLesson>>["lesson"],
+                    { kind: "quiz" }
                   >
-                    retry
-                  </button>
-                </div>
-              )}
-            >
-              <CodeLessonView
-                variant="simulate"
-                lesson={hit()!.lesson}
-                lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
+                }
                 markdownUrl={markdownUrl()}
                 prev={neighborLink(neighbors().prev)}
                 next={neighborLink(neighbors().next)}
@@ -390,52 +420,17 @@ function LessonPage() {
                 skipUnread={skipUnreadLink()}
                 onMaybeFinished={fireMarkFinished}
               />
-            </ErrorBoundary>
-          </main>
-        </Match>
-        <Match when={hit() && hit()!.lesson.kind === "wire"}>
-          <main class="min-h-0">
-            <CompletionContext.Provider
-              value={{ markFinished: fireMarkFinished }}
-            >
-              <WireLessonView
-                lesson={hit()!.lesson}
-                lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
-                prev={neighborLink(neighbors().prev)}
-                next={neighborLink(neighbors().next)}
-                skip={skipLink()}
-                skipUnread={skipUnreadLink()}
+            </main>
+          </Match>
+          <Match when={hit()}>
+            <main class="overflow-y-auto">
+              <Placeholder
+                kind={hit()!.lesson.kind}
+                title={hit()!.lesson.title}
               />
-            </CompletionContext.Provider>
-          </main>
-        </Match>
-        <Match when={hit() && hit()!.lesson.kind === "quiz"}>
-          <main class="overflow-y-auto pb-24">
-            <QuizLessonView
-              lesson={
-                hit()!.lesson as Extract<
-                  NonNullable<ReturnType<typeof findLesson>>["lesson"],
-                  { kind: "quiz" }
-                >
-              }
-              markdownUrl={markdownUrl()}
-              prev={neighborLink(neighbors().prev)}
-              next={neighborLink(neighbors().next)}
-              skip={skipLink()}
-              skipUnread={skipUnreadLink()}
-              onMaybeFinished={fireMarkFinished}
-            />
-          </main>
-        </Match>
-        <Match when={hit()}>
-          <main class="overflow-y-auto">
-            <Placeholder
-              kind={hit()!.lesson.kind}
-              title={hit()!.lesson.title}
-            />
-          </main>
-        </Match>
-      </Switch>
+            </main>
+          </Match>
+        </Switch>
       </LessonLinkContext.Provider>
     </div>
   );

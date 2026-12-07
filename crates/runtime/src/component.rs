@@ -160,8 +160,7 @@ fn init_logging() {
         // debug! here means a JSON encode + `host::log` call back into
         // JS, which dominates runtime for short programs. Override via
         // RUST_LOG if you need the detail.
-        let filter = EnvFilter::try_from_default_env()
-            .unwrap_or_else(|_| EnvFilter::new("warn"));
+        let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("warn"));
         let fmt_layer = tracing_subscriber::fmt::layer()
             .json()
             .with_writer(HostMakeWriter)

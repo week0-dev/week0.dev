@@ -1,5 +1,5 @@
 import type { JSX } from "solid-js";
-import { useModal } from "@learnrobotics/ui";
+import { useModal } from "@week0/ui";
 
 export type ConfirmOptions = {
   title: string;

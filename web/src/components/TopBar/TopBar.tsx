@@ -1,6 +1,5 @@
 import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Portal } from "solid-js/web";
-import { useRouter } from "@tanstack/solid-router";
 import { AiFillGithub } from "solid-icons/ai/AiFillGithub";
 import { AiOutlineInfoCircle } from "solid-icons/ai/AiOutlineInfoCircle";
 import { AiOutlineCloudDownload } from "solid-icons/ai/AiOutlineCloudDownload";
@@ -10,11 +9,12 @@ import { authClient } from "~/lib/auth-client";
 import {
   useHideTopbarInFullscreen,
   useSession,
-} from "@learnrobotics/db";
+  useSessionMutable,
+} from "@week0/db";
 import { setHideTopbarInFullscreen } from "~/server/session";
 import { m } from "~/paraglide/messages";
 import { localizeHref } from "~/paraglide/runtime";
-import { HoverCard, Logo, LogoSquare } from "@learnrobotics/ui";
+import { HoverCard, Logo, LogoSquare } from "@week0/ui";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle";
 import { AppThemePickerButton } from "../ThemePicker/AppThemePickerButton";
 import { ProfileMenu } from "../ProfileMenu/ProfileMenu";
@@ -25,7 +25,7 @@ import { registerInstallPromptListeners } from "~/offline/install-prompt-store";
 
 export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
   const session = useSession();
-  const router = useRouter();
+  const setOptimisticSession = useSessionMutable();
   const hidePref = useHideTopbarInFullscreen();
   const [offlineOpen, setOfflineOpen] = createSignal(false);
   const [isFullscreen, setIsFullscreen] = createSignal(false);
@@ -49,16 +49,16 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
 
   const shouldHide = () => isFullscreen() && hidePref() === true;
 
-  async function chooseHidePref(hide: boolean) {
+  function chooseHidePref(hide: boolean) {
+    const prev = hidePref();
     setPromptOpen(false);
-    try {
-      await setHideTopbarInFullscreen({
-        data: { hideTopbarInFullscreen: hide },
-      });
-      await router.invalidate();
-    } catch {
-      // On failure the pref stays NULL, so next fullscreen will reprompt.
-    }
+    setOptimisticSession({ hideTopbarInFullscreen: hide });
+    setHideTopbarInFullscreen({
+      data: { hideTopbarInFullscreen: hide },
+    }).catch(() => {
+      // On failure revert so the next fullscreen entry reprompts.
+      setOptimisticSession({ hideTopbarInFullscreen: prev });
+    });
   }
 
   onMount(() => {
@@ -117,19 +117,166 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
         onPointerLeave={() => shouldHide() && setPeeking(false)}
       >
         <div class="min-h-0 overflow-hidden">
-      <header
-        class="border-b border-background-offset"
-      >
-      <div class="flex items-center justify-between gap-2.5 px-3 py-1.5">
-        <div class="flex items-center gap-3">
-          <a href={localizeHref("/")} class="block text-inherit">
-            <Logo class="hidden h-[1.6rem] w-auto sm:block" />
-            <LogoSquare class="h-[1.6rem] w-[1.6rem] sm:hidden" />
-          </a>
-          <Show
-            when={props.crumbs}
-            fallback={
-              <div class="hidden items-center gap-3 sm:flex">
+          <header class="border-b border-background-offset">
+            <div class="flex items-center justify-between gap-2.5 px-3 py-1.5">
+              <div class="flex items-center gap-3">
+                <a href={localizeHref("/")} class="block text-inherit">
+                  <Logo class="hidden h-[1.6rem] w-auto sm:block" />
+                  <LogoSquare class="h-[1.6rem] w-[1.6rem] sm:hidden" />
+                </a>
+                <Show
+                  when={props.crumbs}
+                  fallback={
+                    <div class="hidden items-center gap-3 sm:flex">
+                      <a
+                        href={localizeHref("/playground")}
+                        class="text-xs hover:underline"
+                      >
+                        {m.nav_playground()}
+                      </a>
+                      <a
+                        href={localizeHref("/discord")}
+                        class="text-xs hover:underline"
+                      >
+                        {m.nav_discord()}
+                      </a>
+                      <a
+                        href={localizeHref("/faq")}
+                        class="text-xs hover:underline"
+                      >
+                        {m.nav_faq()}
+                      </a>
+                      <a
+                        href={localizeHref("/about")}
+                        class="text-xs hover:underline"
+                      >
+                        {m.nav_about()}
+                      </a>
+                    </div>
+                  }
+                >
+                  <div class="hidden sm:block">
+                    <BreadcrumbNav crumbs={props.crumbs!} />
+                  </div>
+                </Show>
+                <EnvironmentBadge />
+              </div>
+              <div class="flex items-center gap-2.5">
+                <HoverCard content={() => <>View the source code on GitHub.</>}>
+                  {(ref) => (
+                    <a
+                      ref={ref as (el: HTMLAnchorElement) => void}
+                      href="https://github.com/week0-dev/week0.dev"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="View source on GitHub"
+                      class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
+                    >
+                      <AiFillGithub />
+                    </a>
+                  )}
+                </HoverCard>
+                <HoverCard
+                  content={() => <>Install this site for offline access.</>}
+                >
+                  {(ref) => (
+                    <button
+                      ref={ref}
+                      type="button"
+                      aria-label="Offline access"
+                      onClick={() => setOfflineOpen(true)}
+                      class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
+                    >
+                      <AiOutlineCloudDownload />
+                    </button>
+                  )}
+                </HoverCard>
+                <HoverCard
+                  content={() => (
+                    <>
+                      {isFullscreen()
+                        ? "Exit fullscreen."
+                        : "Expand the page to fill the whole screen."}
+                    </>
+                  )}
+                >
+                  {(ref) => (
+                    <button
+                      ref={ref}
+                      type="button"
+                      aria-label={
+                        isFullscreen() ? "Exit fullscreen" : "Enter fullscreen"
+                      }
+                      onClick={toggleFullscreen}
+                      class="hidden rounded border border-background-offset p-1 text-base hover:bg-background-offset sm:inline-flex"
+                    >
+                      <Show
+                        when={isFullscreen()}
+                        fallback={<AiOutlineFullscreen />}
+                      >
+                        <AiOutlineFullscreenExit />
+                      </Show>
+                    </button>
+                  )}
+                </HoverCard>
+                <HoverCard
+                  content={() => <>Toggle between light and dark mode.</>}
+                >
+                  {(ref) => (
+                    <span ref={ref} class="inline-flex">
+                      <ThemeToggle />
+                    </span>
+                  )}
+                </HoverCard>
+                <HoverCard content={() => <>Pick a color theme.</>}>
+                  {(ref) => (
+                    <span ref={ref} class="inline-flex">
+                      <AppThemePickerButton />
+                    </span>
+                  )}
+                </HoverCard>
+                <Show
+                  when={session() && !session()!.isAnonymous}
+                  fallback={
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        class="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
+                        onClick={onGithub}
+                      >
+                        <AiFillGithub class="text-sm" />
+                        <span class="hidden sm:inline">
+                          {m.nav_sign_in_github()}
+                        </span>
+                      </button>
+                      <div class="group relative flex items-center">
+                        <button
+                          type="button"
+                          class="flex items-center justify-center rounded-full p-0.5 text-foreground-muted transition-colors hover:bg-interactive-active hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
+                          aria-label={m.nav_account_info_aria()}
+                        >
+                          <AiOutlineInfoCircle class="text-base" />
+                        </button>
+                        <div
+                          role="tooltip"
+                          class="pointer-events-none absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 origin-top-right scale-95 rounded-md border border-background-offset bg-background px-3 py-2 text-xs text-foreground opacity-0 shadow-lg transition-all duration-150 group-hover:pointer-events-auto group-hover:scale-100 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:scale-100 group-focus-within:opacity-100"
+                        >
+                          {m.nav_account_info_tooltip()}
+                        </div>
+                      </div>
+                    </div>
+                  }
+                >
+                  <ProfileMenu />
+                </Show>
+              </div>
+            </div>
+            <Show when={props.crumbs}>
+              <div class="flex items-center border-t border-app-border px-3 py-1.5 sm:hidden">
+                <BreadcrumbNav crumbs={props.crumbs!} />
+              </div>
+            </Show>
+            <Show when={!props.crumbs}>
+              <div class="flex items-center gap-3 border-t border-app-border px-3 py-1.5 sm:hidden">
                 <a
                   href={localizeHref("/playground")}
                   class="text-xs hover:underline"
@@ -143,156 +290,18 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
                   {m.nav_discord()}
                 </a>
                 <a
-                  href={localizeHref("/faq")}
-                  class="text-xs hover:underline"
-                >
-                  {m.nav_faq()}
-                </a>
-                <a
                   href={localizeHref("/about")}
                   class="text-xs hover:underline"
                 >
                   {m.nav_about()}
                 </a>
               </div>
-            }
-          >
-            <div class="hidden sm:block">
-              <BreadcrumbNav crumbs={props.crumbs!} />
-            </div>
-          </Show>
-          <EnvironmentBadge />
-        </div>
-        <div class="flex items-center gap-2.5">
-          <HoverCard content={() => <>View the source code on GitHub.</>}>
-            {(ref) => (
-              <a
-                ref={ref as (el: HTMLAnchorElement) => void}
-                href="https://github.com/week0-dev/week0.dev"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="View source on GitHub"
-                class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
-              >
-                <AiFillGithub />
-              </a>
-            )}
-          </HoverCard>
-          <HoverCard
-            content={() => <>Install this site for offline access.</>}
-          >
-            {(ref) => (
-              <button
-                ref={ref}
-                type="button"
-                aria-label="Offline access"
-                onClick={() => setOfflineOpen(true)}
-                class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
-              >
-                <AiOutlineCloudDownload />
-              </button>
-            )}
-          </HoverCard>
-          <HoverCard
-            content={() => (
-              <>
-                {isFullscreen()
-                  ? "Exit fullscreen."
-                  : "Expand the page to fill the whole screen."}
-              </>
-            )}
-          >
-            {(ref) => (
-              <button
-                ref={ref}
-                type="button"
-                aria-label={
-                  isFullscreen() ? "Exit fullscreen" : "Enter fullscreen"
-                }
-                onClick={toggleFullscreen}
-                class="hidden rounded border border-background-offset p-1 text-base hover:bg-background-offset sm:inline-flex"
-              >
-                <Show
-                  when={isFullscreen()}
-                  fallback={<AiOutlineFullscreen />}
-                >
-                  <AiOutlineFullscreenExit />
-                </Show>
-              </button>
-            )}
-          </HoverCard>
-          <HoverCard
-            content={() => <>Toggle between light and dark mode.</>}
-          >
-            {(ref) => (
-              <span ref={ref} class="inline-flex">
-                <ThemeToggle />
-              </span>
-            )}
-          </HoverCard>
-          <HoverCard content={() => <>Pick a color theme.</>}>
-            {(ref) => (
-              <span ref={ref} class="inline-flex">
-                <AppThemePickerButton />
-              </span>
-            )}
-          </HoverCard>
-          <Show
-            when={session() && !session()!.isAnonymous}
-            fallback={
-              <div class="flex items-center gap-1.5">
-                <button
-                  class="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
-                  onClick={onGithub}
-                >
-                  <AiFillGithub class="text-sm" />
-                  <span class="hidden sm:inline">{m.nav_sign_in_github()}</span>
-                </button>
-                <div class="group relative flex items-center">
-                  <button
-                    type="button"
-                    class="flex items-center justify-center rounded-full p-0.5 text-foreground-muted transition-colors hover:bg-interactive-active hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
-                    aria-label={m.nav_account_info_aria()}
-                  >
-                    <AiOutlineInfoCircle class="text-base" />
-                  </button>
-                  <div
-                    role="tooltip"
-                    class="pointer-events-none absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 origin-top-right scale-95 rounded-md border border-background-offset bg-background px-3 py-2 text-xs text-foreground opacity-0 shadow-lg transition-all duration-150 group-hover:pointer-events-auto group-hover:scale-100 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:scale-100 group-focus-within:opacity-100"
-                  >
-                    {m.nav_account_info_tooltip()}
-                  </div>
-                </div>
-              </div>
-            }
-          >
-            <ProfileMenu />
-          </Show>
-        </div>
-      </div>
-      <Show when={props.crumbs}>
-        <div class="flex items-center border-t border-app-border px-3 py-1.5 sm:hidden">
-          <BreadcrumbNav crumbs={props.crumbs!} />
-        </div>
-      </Show>
-      <Show when={!props.crumbs}>
-        <div class="flex items-center gap-3 border-t border-app-border px-3 py-1.5 sm:hidden">
-          <a href={localizeHref("/playground")} class="text-xs hover:underline">
-            {m.nav_playground()}
-          </a>
-          <a href={localizeHref("/discord")} class="text-xs hover:underline">
-            {m.nav_discord()}
-          </a>
-          <a href={localizeHref("/about")} class="text-xs hover:underline">
-            {m.nav_about()}
-          </a>
-        </div>
-      </Show>
-      <OfflineModal
-        open={offlineOpen()}
-        onClose={() => setOfflineOpen(false)}
-      />
-      </header>
+            </Show>
+            <OfflineModal
+              open={offlineOpen()}
+              onClose={() => setOfflineOpen(false)}
+            />
+          </header>
         </div>
       </div>
       <FullscreenTopbarPrompt

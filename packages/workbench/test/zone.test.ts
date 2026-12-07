@@ -76,8 +76,7 @@ describe("computeZone - body region", () => {
   it("threshold boundary rejects exact T", () => {
     // cursor at exactly T fraction from edge → dx === T, not < T → center.
     const x = rect.left + rect.width * EDGE_THRESHOLD;
-    const bodyMid =
-      tabBarBottom + (rect.top + rect.height - tabBarBottom) / 2;
+    const bodyMid = tabBarBottom + (rect.top + rect.height - tabBarBottom) / 2;
     const zone = computeZone({
       ...base,
       cursor: { x, y: bodyMid },
@@ -92,21 +91,36 @@ describe("zoneToOverlayRect", () => {
   });
   it("center fills the body", () => {
     expect(zoneToOverlayRect({ kind: "center" })).toEqual({
-      top: 0, left: 0, width: 100, height: 100,
+      top: 0,
+      left: 0,
+      width: 100,
+      height: 100,
     });
   });
   it("edge rects partition correctly", () => {
     expect(zoneToOverlayRect({ kind: "edge", edge: "left" })).toEqual({
-      top: 0, left: 0, width: 50, height: 100,
+      top: 0,
+      left: 0,
+      width: 50,
+      height: 100,
     });
     expect(zoneToOverlayRect({ kind: "edge", edge: "right" })).toEqual({
-      top: 0, left: 50, width: 50, height: 100,
+      top: 0,
+      left: 50,
+      width: 50,
+      height: 100,
     });
     expect(zoneToOverlayRect({ kind: "edge", edge: "top" })).toEqual({
-      top: 0, left: 0, width: 100, height: 50,
+      top: 0,
+      left: 0,
+      width: 100,
+      height: 50,
     });
     expect(zoneToOverlayRect({ kind: "edge", edge: "bottom" })).toEqual({
-      top: 50, left: 0, width: 100, height: 50,
+      top: 50,
+      left: 0,
+      width: 100,
+      height: 50,
     });
   });
 });

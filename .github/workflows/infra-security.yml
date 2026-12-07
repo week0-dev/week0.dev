@@ -42,7 +42,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: >-
-          pnpm --filter learnrobotics-web exec wrangler r2 bucket cors set
+          pnpm --filter week0-web exec wrangler r2 bucket cors set
           learn-robotics-dev-storage -y
           --file ./infra/r2-cors-learn-robotics-dev-storage.json
 
@@ -51,5 +51,5 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: >-
-          pnpm --filter learnrobotics-web exec wrangler r2 bucket cors list
+          pnpm --filter week0-web exec wrangler r2 bucket cors list
           learn-robotics-dev-storage

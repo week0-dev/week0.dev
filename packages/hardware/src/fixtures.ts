@@ -122,16 +122,12 @@ export function basicDrivetrain(): Circuit {
 
   // motor-controller.m+/m- (right) -> dc-motor.m+/m- (left). MC pins are
   // slightly higher (±30) than DC pins (±20), so each needs one elbow.
-  wire(
-    { element: mc, pin: "m+" },
-    { element: dc, pin: "m+" },
-    (from, to) => [{ x: to.x, y: from.y }],
-  );
-  wire(
-    { element: mc, pin: "m-" },
-    { element: dc, pin: "m-" },
-    (from, to) => [{ x: to.x, y: from.y }],
-  );
+  wire({ element: mc, pin: "m+" }, { element: dc, pin: "m+" }, (from, to) => [
+    { x: to.x, y: from.y },
+  ]);
+  wire({ element: mc, pin: "m-" }, { element: dc, pin: "m-" }, (from, to) => [
+    { x: to.x, y: from.y },
+  ]);
 
   // RoboRIO CAN (bottom of its body) -> PDH CAN (top of its body).
   // Different columns and far apart in y — Z with the mid-stem on a

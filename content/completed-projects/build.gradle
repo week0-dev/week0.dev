@@ -2,7 +2,11 @@ plugins {
     id 'com.diffplug.spotless' version '7.0.2' apply false
 }
 
-subprojects {
+// Each top-level directory (robot-speed-calculator, scouting-app, ...) is a
+// multi-stage project whose code lives one level deeper (stage-0/, stage-1-…/).
+// Gradle creates an implicit parent project for each colon path in
+// settings.gradle; we only want to configure the leaf stage-* projects.
+configure(subprojects.findAll { it.name.startsWith('stage-') }) {
     apply plugin: 'application'
     apply plugin: 'com.diffplug.spotless'
 
@@ -37,6 +41,9 @@ subprojects {
                 exclude 'build/**', '.gradle/**', 'bin/**'
             }
             googleJavaFormat('1.22.0')
+            indentWithTabs(2)
+            trimTrailingWhitespace()
+            endWithNewline()
         }
     }
 }

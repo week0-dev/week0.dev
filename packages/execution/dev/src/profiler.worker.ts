@@ -4,16 +4,16 @@
 // for teavm + ristretto, and a fetch against the dev server's
 // __fixtures__ middleware for the JDK.
 
-import teavmWasmUrl from "@learnrobotics/teavm-compiler/compiler.wasm?url";
-import teavmSdkUrl from "@learnrobotics/teavm-compiler/compile-classlib-teavm.bin?url";
-import coreUrl from "@learnrobotics/runtime/runtime.core.wasm?url";
-import core2Url from "@learnrobotics/runtime/runtime.core2.wasm?url";
-import core3Url from "@learnrobotics/runtime/runtime.core3.wasm?url";
-import { CORES as coresManifest } from "@learnrobotics/runtime/cores.js";
+import teavmWasmUrl from "@week0/teavm-compiler/compiler.wasm?url";
+import teavmSdkUrl from "@week0/teavm-compiler/compile-classlib-teavm.bin?url";
+import coreUrl from "@week0/runtime/runtime.core.wasm?url";
+import core2Url from "@week0/runtime/runtime.core2.wasm?url";
+import core3Url from "@week0/runtime/runtime.core3.wasm?url";
+import { CORES as coresManifest } from "@week0/runtime/cores.js";
 
-import { JDK_PIN } from "@learnrobotics/bundling/pins";
-import { startExecutionWorker } from "@learnrobotics/execution/worker";
-import { createInnerWorker } from "@learnrobotics/execution/spawn-inner";
+import { JDK_PIN } from "@week0/bundling/pins";
+import { startExecutionWorker } from "@week0/execution/worker";
+import { createInnerWorker } from "@week0/execution/spawn-inner";
 import { buildPreopenTree, gunzip, parseTar } from "./bundles";
 
 const coreUrls: Record<string, string> = {
@@ -25,7 +25,7 @@ const coreUrls: Record<string, string> = {
 for (const name of coresManifest as readonly string[]) {
   if (!(name in coreUrls)) {
     throw new Error(
-      `@learnrobotics/runtime emits "${name}" but packages/execution/dev/src/profiler.worker.ts has no ?url import for it — add one.`,
+      `@week0/runtime emits "${name}" but packages/execution/dev/src/profiler.worker.ts has no ?url import for it — add one.`,
     );
   }
 }

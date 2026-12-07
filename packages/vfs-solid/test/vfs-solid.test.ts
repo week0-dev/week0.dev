@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createRoot } from "solid-js";
-import { createInMemoryVFS } from "@learnrobotics/vfs";
+import { createInMemoryVFS } from "@week0/vfs";
 import { createVFSStore } from "../src";
 
 describe("createVFSStore", () => {

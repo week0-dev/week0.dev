@@ -90,7 +90,7 @@ export type WireSetCircuitEvent = {
 };
 
 /** Wire-variant camera. Carries a world-space axis-aligned rectangle
- *  (`{ x, y, w, h }`, same shape as `Camera` in @learnrobotics/hardware,
+ *  (`{ x, y, w, h }`, same shape as `Camera` in @week0/hardware,
  *  which maps 1:1 onto an SVG `viewBox`). SVG's default
  *  `preserveAspectRatio` letterboxes this rect into whatever viewport
  *  the student has, so the author's view fits on any form factor

@@ -1,26 +1,23 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { createMemo, For, Show } from "solid-js";
 import { NoHydration } from "solid-js/web";
-import { iterLessons, type LessonLocation } from "@learnrobotics/metadata/tree";
+import { iterLessons, type LessonLocation } from "@week0/metadata/tree";
 import { useEnvironment } from "~/lib/environment-context";
 import * as v from "valibot";
 import { CourseRow } from "~/components/CourseRow/CourseRow";
 import {
   FIRST,
+  LessonLink,
   showModal,
   StartLearningModal,
   type StartLearningColumn,
-} from "@learnrobotics/ui";
+} from "@week0/ui";
 import { Footer } from "~/components/Footer/Footer";
-import { Note } from "@learnrobotics/ui";
-import { StatusIcon, statusLabel, type StatusLabels } from "@learnrobotics/ui";
+import { Info, Note } from "@week0/ui";
+import { StatusIcon, statusLabel, type StatusLabels } from "@week0/ui";
 import { TopBar } from "~/components/TopBar/TopBar";
 import type { LessonStatus } from "~/lib/content";
-import type {
-  IndexedChapter,
-  IndexedLesson,
-  IndexedUnit,
-} from "~/lib/content";
+import type { IndexedChapter, IndexedLesson, IndexedUnit } from "~/lib/content";
 import { getContentIndex } from "~/lib/content";
 import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
 import {
@@ -28,6 +25,8 @@ import {
   loadLessonsFinished,
 } from "~/server/lesson-started";
 import { loadPlacementPassedIds } from "~/server/placement";
+import { loadCollapsedCourses } from "~/server/collapsed-courses";
+import { CollapsedCoursesProvider } from "~/components/CourseRow/collapsed-context";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 
@@ -60,11 +59,13 @@ export const Route = createFileRoute("/")({
   shouldReload: false,
   loader: async () => {
     try {
-      const [started, finished, placement] = await Promise.all([
-        loadLessonsStarted(),
-        loadLessonsFinished(),
-        loadPlacementPassedIds(),
-      ]);
+      const [started, finished, placement, collapsedCourses] =
+        await Promise.all([
+          loadLessonsStarted(),
+          loadLessonsFinished(),
+          loadPlacementPassedIds(),
+          loadCollapsedCourses(),
+        ]);
       return {
         startedEntries: started.map((r) => ({
           lessonId: r.lessonId,
@@ -75,12 +76,14 @@ export const Route = createFileRoute("/")({
           finishedAt: r.createdAt,
         })),
         placementPassedIds: placement.lessonIds,
+        collapsedCourses,
       };
     } catch {
       return {
         startedEntries: [] as { lessonId: string; startedAt: number }[],
         finishedEntries: [] as { lessonId: string; finishedAt: number }[],
         placementPassedIds: [] as string[],
+        collapsedCourses: [] as string[],
       };
     }
   },
@@ -100,11 +103,7 @@ function Landing() {
     () => new Set(loaderData().placementPassedIds ?? []),
   );
   const index = createMemo(() =>
-    applyStatuses(
-      getContentIndex(getLocale()),
-      progress(),
-      placementPassed(),
-    ),
+    applyStatuses(getContentIndex(getLocale()), progress(), placementPassed()),
   );
   type Loc = LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson>;
   const locHref = (loc: Loc) =>
@@ -156,6 +155,17 @@ function Landing() {
     const first = firstLoc();
     return !!first && isComplete(first.lesson);
   };
+  const lessonLabel = (prefix: string, loc: Loc) => (
+    <span class="flex flex-col gap-2">
+      <span class="text-sm text-foreground-muted">{prefix}</span>
+      <LessonLink
+        href={locHref(loc)}
+        unitTitle={loc.unit.title}
+        chapterTitle={loc.chapter.title}
+        lessonTitle={loc.lesson.title}
+      />
+    </span>
+  );
   const buildColumns = (): StartLearningColumn[] => {
     const first = firstLoc();
     const incomplete = firstIncomplete();
@@ -170,7 +180,7 @@ function Landing() {
         options: first
           ? [
               {
-                label: m.home_start_from_beginning(),
+                label: lessonLabel(m.home_start_from_beginning(), first),
                 href: locHref(first),
               },
             ]
@@ -182,9 +192,10 @@ function Landing() {
           ...(incomplete
             ? [
                 {
-                  label: m.home_start_first_incomplete({
-                    name: incomplete.lesson.title,
-                  }),
+                  label: lessonLabel(
+                    m.home_start_first_incomplete(),
+                    incomplete,
+                  ),
                   href: locHref(incomplete),
                 },
               ]
@@ -192,9 +203,10 @@ function Landing() {
           ...(essentialDiffersFromIncomplete && essential
             ? [
                 {
-                  label: m.home_start_first_incomplete_essential({
-                    name: essential.lesson.title,
-                  }),
+                  label: lessonLabel(
+                    m.home_start_first_incomplete_essential(),
+                    essential,
+                  ),
                   href: locHref(essential),
                 },
               ]
@@ -207,9 +219,7 @@ function Landing() {
           ...(recent
             ? [
                 {
-                  label: m.home_start_continue_recent({
-                    name: recent.lesson.title,
-                  }),
+                  label: lessonLabel(m.home_start_continue_recent(), recent),
                   href: locHref(recent),
                 },
               ]
@@ -217,9 +227,7 @@ function Landing() {
           ...(next
             ? [
                 {
-                  label: m.home_start_next_after_recent({
-                    name: next.lesson.title,
-                  }),
+                  label: lessonLabel(m.home_start_next_after_recent(), next),
                   href: locHref(next),
                 },
               ]
@@ -240,7 +248,7 @@ function Landing() {
           columns={columns}
         />
       ),
-      { size: "lg", anchor: "center" },
+      { size: "xl", anchor: "center" },
     );
   };
 
@@ -324,20 +332,27 @@ function Landing() {
             </div>
           </section>
 
-          <ul class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 pb-2 text-xs text-foreground-muted border-b border-background-offset mb-4">
-            <For each={legendOrder}>
-              {(status) => (
-                <li class="flex items-center gap-1.5">
-                  <StatusIcon status={status} />
-                  <span>{statusLabel(status, localizedStatusLabels())}</span>
-                </li>
-              )}
-            </For>
-          </ul>
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-2 text-xs text-foreground-muted border-b border-background-offset mb-4">
+            <ul class="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <For each={legendOrder}>
+                {(status) => (
+                  <li class="flex items-center gap-1.5">
+                    <StatusIcon status={status} />
+                    <span>{statusLabel(status, localizedStatusLabels())}</span>
+                  </li>
+                )}
+              </For>
+            </ul>
+            <Info size="inline">{m.lesson_legend_right_click_hint()}</Info>
+          </div>
 
-          <For each={index().units}>
-            {(course) => <CourseRow course={course} />}
-          </For>
+          <CollapsedCoursesProvider
+            initial={loaderData().collapsedCourses ?? []}
+          >
+            <For each={index().units}>
+              {(course) => <CourseRow course={course} />}
+            </For>
+          </CollapsedCoursesProvider>
 
           <section class="mt-8 space-y-3 pt-6 text-center">
             <h2 class="text-lg font-semibold tracking-tight text-foreground-muted">
@@ -361,4 +376,3 @@ function Landing() {
     </>
   );
 }
-

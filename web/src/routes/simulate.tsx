@@ -1,16 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import { createSignal, ErrorBoundary, onMount, Show, untrack } from "solid-js";
-import type { ProjectRecord } from "@learnrobotics/db";
+import type { ProjectRecord } from "@week0/db";
 import * as v from "valibot";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { EventDispatcher } from "@learnrobotics/events";
+import { EventDispatcher } from "@week0/events";
 import {
   CodeRunnerProvider,
   useCodeRunner,
-} from "@learnrobotics/editor/variants/code-runner";
-import { Simulate } from "@learnrobotics/editor/variants/simulate";
-import { registerAllThemes, resolvePaletteId } from "@learnrobotics/themes";
-import { useTabSize, useTheme } from "@learnrobotics/db";
+} from "@week0/editor/variants/code-runner";
+import { Simulate } from "@week0/editor/variants/simulate";
+import { registerAllThemes, resolvePaletteId } from "@week0/themes";
+import { useTabSize, useTheme } from "@week0/db";
 import { m } from "~/paraglide/messages";
 import { resolveStarter } from "~/lib/starters";
 import { PlaygroundLessonPicker } from "~/components/PlaygroundLessonPicker";
@@ -21,7 +21,7 @@ import {
 } from "~/components/StarterPicker";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
 import { getUserProject } from "~/server/projects";
-import { AutosaveIndicator } from "@learnrobotics/ui";
+import { AutosaveIndicator } from "@week0/ui";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel";
 import { EditorActionsMenu } from "~/components/EditorActionsMenu";
 import { zipSync } from "fflate";
@@ -181,8 +181,7 @@ function SimulateShell(props: {
       fallback={(err, reset) => (
         <div class="p-6 text-sm">
           <div class="font-mono text-diagnostic-error">
-            Simulate crashed:{" "}
-            {err instanceof Error ? err.message : String(err)}
+            Simulate crashed: {err instanceof Error ? err.message : String(err)}
           </div>
           <pre class="mt-3 max-h-96 overflow-auto whitespace-pre-wrap text-xs text-foreground-muted">
             {err instanceof Error ? err.stack : String(err)}
@@ -218,9 +217,7 @@ function SimulateShell(props: {
             <>
               <button
                 type="button"
-                onClick={() =>
-                  props.navigate({ to: "/simulate", search: {} })
-                }
+                onClick={() => props.navigate({ to: "/simulate", search: {} })}
                 class="text-xs text-foreground-muted hover:text-foreground"
               >
                 ← All starters

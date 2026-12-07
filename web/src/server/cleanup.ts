@@ -1,6 +1,6 @@
 import { and, eq, lt } from "drizzle-orm";
-import { getDb, user } from "@learnrobotics/db/server";
-import { getEnvironment } from "@learnrobotics/utils/environment";
+import { getDb, user } from "@week0/db/server";
+import { getEnvironment } from "@week0/utils/environment";
 import { getEnv } from "./env";
 import { logger } from "~/lib/logger";
 

@@ -1,7 +1,8 @@
-import { Citation } from "@learnrobotics/ui";
+import { Citation } from "@week0/ui";
 import { IndustryLanguageUsageGraph } from "./components/IndustryLanguageUsageGraph/IndustryLanguageUsageGraph";
 import { FRCLanguageUsageGraph } from "./components/FRCLanguageUsageGraph/FRCLanguageUsageGraph";
-import { Info } from "@learnrobotics/ui";
+import { LanguageDifficultyLine } from "./components/LanguageDifficultyLine/LanguageDifficultyLine";
+import { Info } from "@week0/ui";
 
 WPILib has four language with first-class support, C++, Java, Python and Blockly. This
 course teaches everything using Java for a few reasons. Full transparency, I've never touched
@@ -11,6 +12,8 @@ preferring similar languages in the domain.
 # Reasons you should use Java
 
 ## Difficulty
+
+<LanguageDifficultyLine />
 
 Java is not the easiest language in that list. While difficulty is hard to quantify, Java
 requires more effort to learn the basics than a language like Python, and building real
@@ -22,6 +25,11 @@ not tearing your hair out before a competition.
 Blockly is a great option if you need something to work and don't have the time for a full
 fledged programming language, but I'm skeptical that it can scale to what a real competition
 robot needs, and once you learn a text-based language, you'll never want to go back.
+
+If you do use Blockly and don't want to commit to writing an entire robot in Java, here's
+what I'd recommend: Keep using Blockly, but learn Java on the side. It'll improve your
+Blockly code as you practice using a text based language, and when you finally feel confident
+enough to write Java, you'll be ready.<Info>This is what I did when I started!</Info>
 
 If you learn Java very well, learning a language like python will be easier than going the
 other way, and I think that learning Java gives you the good repetitions to build up your
@@ -92,7 +100,12 @@ If you have 2 years of python codebases, being able to reuse code from previous 
 pretty useful. If you really want to use a specific language for your own reasons, than at
 the end of the day you can do that, though I will warn you to be very careful about pushing
 your personal opinions onto team members. Unfortunately we do not live in a world where
-rewriting the entire robot in Rust makes sense.
+rewriting the entire robot in Rust makes sense<Info>I'm kinda skeptical of the two teams
+that reported using rust, both of them also report using Java only libraries. Some teams
+have experimented with entirely writing their robots in the language, but I'm not sure
+if anyone has stuck with it. They may mean "We wrote a single small part in rust, but
+used other languages for the bulk of the work". Still the best language of all
+time though.</Info>.
 
 # Languages don't matter
 

@@ -10,14 +10,10 @@ import { createEffect } from "solid-js";
 import { HydrationScript, isServer } from "solid-js/web";
 import { createServerFn } from "@tanstack/solid-start";
 import { logger } from "~/lib/logger";
-import {
-  EditorDataProvider,
-  UserDataProvider,
-  useTheme,
-} from "@learnrobotics/db";
+import { EditorDataProvider, UserDataProvider, useTheme } from "@week0/db";
 import { getSession } from "~/server/session";
 import { ErrorPage } from "~/components/ErrorPage/ErrorPage";
-import { ModalManagerProvider } from "@learnrobotics/ui";
+import { ModalManagerProvider } from "@week0/ui";
 import { TermsGate } from "~/components/TermsGate/TermsGate";
 import {
   applyPalette,
@@ -26,7 +22,7 @@ import {
   builtinThemes,
   findBuiltinTheme,
   resolvePaletteId,
-} from "@learnrobotics/themes";
+} from "@week0/themes";
 import {
   EnvironmentProvider,
   type Environment,
@@ -54,7 +50,7 @@ const PALETTE_STYLESHEET = [
 const fetchEnvironment = createServerFn({ method: "GET" }).handler(
   async (): Promise<Environment | undefined> => {
     const { getEnv } = await import("~/server/env");
-    const { getEnvironment } = await import("@learnrobotics/utils/environment");
+    const { getEnvironment } = await import("@week0/utils/environment");
     try {
       return getEnvironment(getEnv());
     } catch {
@@ -220,7 +216,7 @@ function RootDocument() {
             java). Setting `window.Prism = { manual: true }` here makes
             Prism read `manual: true` during its own module init, so the
             auto-highlighter never schedules. Our `CodeTag` in
-            `@learnrobotics/markdown/mdx-provider` still highlights
+            `@week0/markdown/mdx-provider` still highlights
             explicitly. */}
         <script innerHTML="window.Prism={manual:true};" />
         <HydrationScript />

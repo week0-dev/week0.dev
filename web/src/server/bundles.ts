@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/solid-start";
-import { requireAdmin } from "@learnrobotics/db/data";
+import { requireAdmin } from "@week0/db/data";
 import { listBucketObjects, type R2Object } from "~/server/r2";
 import { logger } from "~/lib/logger";
 

@@ -6,8 +6,13 @@ export {
   split,
   findStackById,
   findStackContainingTab,
+  findNodeById,
+  findParentOf,
   focusTab,
   insertTab,
+  isDescendant,
+  moveNode,
+  moveTabToStack,
   removeTab,
   normalizeLayout,
   splitStackWithTab,
@@ -25,3 +30,4 @@ export {
   type WorkbenchContextValue,
   type OpenPanelOptions,
 } from "./context";
+export { WORKBENCH_LAYOUT_PANEL_ID, openLayoutPanel } from "./ids";

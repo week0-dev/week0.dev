@@ -1,4 +1,4 @@
-// @learnrobotics/hardware — pure data layer for the hardware builder.
+// @week0/hardware — pure data layer for the hardware builder.
 // No Solid, no SVG, no editor. Types + registry + circuit helpers +
 // validators + serialization. The editor layer consumes all of this.
 

@@ -1,4 +1,4 @@
-# Phase 1 — `@learnrobotics/themes` (consolidate palette + selection UI)
+# Phase 1 — `@week0/themes` (consolidate palette + selection UI)
 
 ## Context
 
@@ -18,7 +18,7 @@ Refines `docs/agent-output/plans/01-theme.md` with the new specifics the user ca
 
 ```
 packages/themes/
-├── package.json                  // @learnrobotics/themes
+├── package.json                  // @week0/themes
 ├── tsconfig.json
 ├── vite.config.ts
 ├── vitest.config.ts              // node env — emitter + importer tests
@@ -200,7 +200,7 @@ Tailwind v4's `@theme { --color-* }` block drives utility generation. Current `w
 After phase 1, `styles.css` points at palette vars with legacy aliases preserved:
 
 ```css
-@import "@learnrobotics/themes/tailwind.css"; /* emits all --color-* bindings */
+@import "@week0/themes/tailwind.css"; /* emits all --color-* bindings */
 
 @theme {
   /* Legacy aliases — existing components use these utility names today;
@@ -285,14 +285,14 @@ Flow:
 5. On success: `router.invalidate()` syncs the session; `optimisticPaletteId` stays coherent (server now agrees).
 6. On failure: revert `applyPalette` to the last-known-good server value; show toast; clear `optimisticPaletteId`.
 
-Implementation lives in `packages/themes/src/applyPalette.ts` + a thin `createThemeSync()` hook in `@learnrobotics/db`'s context. The hook returns `{activePaletteId, setPaletteOptimistic, favorites, setFavorite}`.
+Implementation lives in `packages/themes/src/applyPalette.ts` + a thin `createThemeSync()` hook in `@week0/db`'s context. The hook returns `{activePaletteId, setPaletteOptimistic, favorites, setFavorite}`.
 
 ## Shared selection components
 
 All in `packages/themes/src/components/`, consumed by both TopBar and Settings.
 
 - **`<ThemePickerButton icon="paintbrush" />`** — the chrome button. Renders a `TbPaint` (or `BsPaletteFill`, final icon chosen at impl) icon, opens `<ThemePickerModal>` on click. Sits to the right of `<ThemeToggle>` in the TopBar.
-- **`<ThemePickerModal>`** — modal shell (reuses `@learnrobotics/ui`'s `ModalProvider`), wraps `<ThemePicker>`.
+- **`<ThemePickerModal>`** — modal shell (reuses `@week0/ui`'s `ModalProvider`), wraps `<ThemePicker>`.
 - **`<ThemePicker favorites compact?>`** — the picker body. Grid of `<ThemeSwatch>` cards grouped by `kind`. Clicking a swatch:
   - Previews on hover (optimistic-apply with revert on unhover).
   - On click: applies + closes modal; keyboard variant with checkmark for "set as favorite for this kind."
@@ -354,7 +354,7 @@ Pick `xbmlz/solid-color` (Solid port of react-color) for the color picker. **We 
 - `VERSION.md` records the upstream SHA + git URL + "trimmed to Google picker + its deps only" + replacement plan.
 - Attribution header on each vendored file: `/* Vendored from https://github.com/xbmlz/solid-color @ <sha> — see COPYING */`.
 - Modifications: swap solid-color's hardcoded colors + inline styles for our palette CSS vars + Tailwind utilities. Preserve the component's API (`<Google color onChange />`); only re-skin.
-- Export from the themes package: `import { Google } from "@learnrobotics/themes/vendored/solid-color"` — explicit subpath makes the dependency legible.
+- Export from the themes package: `import { Google } from "@week0/themes/vendored/solid-color"` — explicit subpath makes the dependency legible.
 
 **Long-term plan** (not phase 1): either upstream our skinning changes to solid-color, or replace with our own picker built on native `<input type="color">` + a simple HSL wheel. The vendored copy stays small (one picker, no runtime imports from outside it) so replacement is tractable later.
 
@@ -404,7 +404,7 @@ Current state: two Prism paths (static fallback + runtime-generated for custom M
 Canvas/SVG/Chart.js consumers can't use CSS variables directly — they need concrete hex values at render time. Today `LanguageUsageGraph.tsx` reinvents this: a per-component `resolveCssVar(name)` DOM probe plus a `MutationObserver` on `<html>` plus a `matchMedia` listener for system changes. Every future chart will want the same. The themes package publishes a reusable utility so these consumers stop rolling their own.
 
 ```ts
-// packages/themes/src/createThemeSignal.ts  (exported from "@learnrobotics/themes")
+// packages/themes/src/createThemeSignal.ts  (exported from "@week0/themes")
 import type { Accessor } from "solid-js";
 import type { Palette, ThemeMeta } from "./types";
 
@@ -452,7 +452,7 @@ The signal is also handy for Storybook — the theme toolbar decorator sets `[da
 Storybook has `globalTypes` + toolbar entries — the right place for a palette selector that affects every story in a Storybook, in every package. The themes package ships a reusable Storybook decorator so each package's `.storybook/preview.tsx` is a two-line hookup, not a copy-paste.
 
 ```ts
-// packages/themes/src/storybook.ts (new, exported via "@learnrobotics/themes/storybook" subpath)
+// packages/themes/src/storybook.ts (new, exported via "@week0/themes/storybook" subpath)
 import type { Decorator } from "storybook-solidjs-vite";
 import { catalog } from "./catalog";
 import { applyPalette } from "./applyPalette";
@@ -482,10 +482,7 @@ export const themeDecorator: Decorator = (Story, ctx) => {
 Each package's `.storybook/preview.tsx` becomes:
 
 ```ts
-import {
-  themeGlobalType,
-  themeDecorator,
-} from "@learnrobotics/themes/storybook";
+import { themeGlobalType, themeDecorator } from "@week0/themes/storybook";
 
 export const globalTypes = themeGlobalType;
 export const decorators = [themeDecorator];
@@ -538,7 +535,7 @@ New server fns in `web/src/server/session.ts`: `setFavoriteTheme({kind, id})`, `
 - `web/src/components/ThemeToggle/ThemeToggle.tsx` — optimistic, favorites-aware.
 - `web/src/components/TopBar/TopBar.tsx` — adds `<ThemePickerButton>`.
 - `web/src/routes/settings.tsx` — Appearance section rewired.
-- `web/.storybook/preview.tsx` — swap `withThemeByClassName` for `themeDecorator` from `@learnrobotics/themes/storybook`.
+- `web/.storybook/preview.tsx` — swap `withThemeByClassName` for `themeDecorator` from `@week0/themes/storybook`.
 - `packages/db/src/schema/users.ts`, `packages/db/src/data/session.ts`, `packages/db/src/contexts/user.tsx` — favorite columns, `useTheme()` additions.
 - `web/src/server/session.ts` — new server fns.
 
@@ -558,10 +555,10 @@ New server fns in `web/src/server/session.ts`: `setFavoriteTheme({kind, id})`, `
 
 ## Verification
 
-1. **`pnpm --filter @learnrobotics/themes test`** — emitters (CSS/Monaco/Prism) produce deterministic snapshot outputs; importer round-trips a handful of real VS Code JSONs; `createThemeSignal` fires on simulated attribute mutations.
-2. **`pnpm --filter @learnrobotics/themes test:browser`** — `ThemePicker`, `ThemePickerModal`, `ThemeBuilder` (role editing, hex paste, save, export), `RoleRow` (color picker interaction), and the vendored `solid-color` components' stories all pass their `play` functions in Chromium.
-3. **`pnpm --filter @learnrobotics/themes test:e2e`** — picker-flow spec + builder-flow spec: open builder, adjust roles, save, verify the new theme appears in the picker catalog and can be selected and favorited.
-4. **`pnpm --filter learnrobotics-web build`** clean. `pnpm --filter learnrobotics-web test:e2e --grep "compiles hello-world"` still passes — Monaco renders, no component breaks.
+1. **`pnpm --filter @week0/themes test`** — emitters (CSS/Monaco/Prism) produce deterministic snapshot outputs; importer round-trips a handful of real VS Code JSONs; `createThemeSignal` fires on simulated attribute mutations.
+2. **`pnpm --filter @week0/themes test:browser`** — `ThemePicker`, `ThemePickerModal`, `ThemeBuilder` (role editing, hex paste, save, export), `RoleRow` (color picker interaction), and the vendored `solid-color` components' stories all pass their `play` functions in Chromium.
+3. **`pnpm --filter @week0/themes test:e2e`** — picker-flow spec + builder-flow spec: open builder, adjust roles, save, verify the new theme appears in the picker catalog and can be selected and favorited.
+4. **`pnpm --filter week0-web build`** clean. `pnpm --filter week0-web test:e2e --grep "compiles hello-world"` still passes — Monaco renders, no component breaks.
 5. **Visual:** open `/settings`, pick each theme, confirm instant chrome + editor update + no flash. Toggle cycles between favorites. Icon is a paintbrush-adjacent `solid-icons` glyph. Open `/settings/themes/new`, adjust a few roles, confirm live preview; paste a hex string, confirm it applies; save, confirm theme is immediately selectable from the picker.
 6. **Chart.js migration proof**: load the lesson with `LanguageUsageGraph`, verify the chart re-colors instantly when the theme changes (no page reload, no stale colors).
 7. **No `#` hex literals outside palette JSONs + vendored solid-color.** `rg -n '#[0-9a-fA-F]{3,8}\b' --type=ts --type=tsx web/src packages` → matches confined to `packages/themes/*.json` and `packages/themes/src/vendored/solid-color/**`. Legacy hex in other components stays only as long as no utility reference exists; this phase doesn't sweep them (per out-of-scope).

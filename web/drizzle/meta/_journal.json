@@ -169,6 +169,13 @@
       "when": 1796570401000,
       "tag": "0023_seed_existing_terms_accepted",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1796603691968,
+      "tag": "0024_striped_archangel",
+      "breakpoints": true
     }
   ]
 }

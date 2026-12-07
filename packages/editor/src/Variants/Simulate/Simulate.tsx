@@ -1,6 +1,6 @@
 import { createMemo, Show, type JSX } from "solid-js";
-import type { EventDispatcher } from "@learnrobotics/events";
-import type { PanelEntry } from "@learnrobotics/workbench";
+import type { EventDispatcher } from "@week0/events";
+import type { PanelEntry } from "@week0/workbench";
 import type { MonacoEditorProps } from "../../CodeEditor";
 import {
   CodeWorkbenchShell,
@@ -151,8 +151,7 @@ export function Simulate(props: SimulateProps) {
         disabled={!isRunning() && store.isBusy()}
         onClick={() => (isRunning() ? store.onStop() : store.onRun())}
         classList={{
-          "inline-flex items-center gap-1.5 rounded border border-background-offset px-3 py-1 text-xs font-medium text-background shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60":
-            true,
+          "inline-flex items-center gap-1.5 rounded border border-background-offset px-3 py-1 text-xs font-medium text-background shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60": true,
           "bg-primary hover:bg-primary": !isRunning(),
           "bg-accent-danger hover:bg-accent-danger": isRunning(),
         }}

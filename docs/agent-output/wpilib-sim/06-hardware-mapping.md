@@ -39,52 +39,60 @@ Mounted into the WASI preopen alongside any other `/deploy/*` files.
 {
   "robot": {
     "name": "box_tank_v1",
-    "entity": "robot/box_tank"   // key in the entity catalog
+    "entity": "robot/box_tank", // key in the entity catalog
   },
   "motors": [
     {
-      "id": 1,                    // CAN ID (or PWM port if interface=PWM)
-      "interface": "CAN",         // "CAN" | "PWM"
+      "id": 1, // CAN ID (or PWM port if interface=PWM)
+      "interface": "CAN", // "CAN" | "PWM"
       "role": "drive_left_front",
-      "type": "KrakenX60",        // key in the motor catalog
+      "type": "KrakenX60", // key in the motor catalog
       "gearRatio": 6.75,
       "inverted": false,
-      "controller": "TalonFX"     // the Java class students use
+      "controller": "TalonFX", // the Java class students use
     },
     {
-      "id": 2, "interface": "CAN", "role": "drive_left_back",
-      "type": "KrakenX60", "gearRatio": 6.75, "inverted": false,
-      "controller": "TalonFX"
-    }
+      "id": 2,
+      "interface": "CAN",
+      "role": "drive_left_back",
+      "type": "KrakenX60",
+      "gearRatio": 6.75,
+      "inverted": false,
+      "controller": "TalonFX",
+    },
     // …
   ],
   "sensors": [
     {
-      "id": 0,                    // DIO channel for quad encoder A
+      "id": 0, // DIO channel for quad encoder A
       "interface": "DIO",
-      "channelB": 1,              // DIO channel for quad encoder B
+      "channelB": 1, // DIO channel for quad encoder B
       "role": "drive_left_encoder",
       "type": "QuadratureEncoder",
       "cpr": 2048,
-      "distancePerPulse": 0.000479 // metres per count
+      "distancePerPulse": 0.000479, // metres per count
     },
     {
-      "id": 20, "interface": "CAN", "role": "pigeon_gyro",
-      "type": "Pigeon2"
-    }
+      "id": 20,
+      "interface": "CAN",
+      "role": "pigeon_gyro",
+      "type": "Pigeon2",
+    },
   ],
   "pneumatics": [
     {
-      "module": 1, "interface": "CAN",
+      "module": 1,
+      "interface": "CAN",
       "role": "intake_claw",
-      "forwardChannel": 0, "reverseChannel": 1,
-      "type": "DoubleSolenoid"
-    }
+      "forwardChannel": 0,
+      "reverseChannel": 1,
+      "type": "DoubleSolenoid",
+    },
   ],
   "joysticks": [
     { "port": 0, "role": "driver" },
-    { "port": 1, "role": "operator" }
-  ]
+    { "port": 1, "role": "operator" },
+  ],
 }
 ```
 
@@ -227,7 +235,7 @@ var leftFront = new TalonFX(map.canId("drive_left_front"));
 
 Advanced / optional. Lessons that want to teach config-driven coding
 include the helper; most don't. Adds an entry to
-`@learnrobotics/dependencies` catalog: `LEARNROBOTICS_HARDWARE_HELPER`.
+`@week0/dependencies` catalog: `LEARNROBOTICS_HARDWARE_HELPER`.
 
 ## Impact on earlier phases
 

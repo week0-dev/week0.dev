@@ -1,11 +1,11 @@
 import { createMemo, createSignal, Show } from "solid-js";
-import { useCodeRunner } from "@learnrobotics/editor/variants/code-runner";
+import { useCodeRunner } from "@week0/editor/variants/code-runner";
 import {
   FileTree,
   TreeNode,
   generateDirectoryTree,
   type FileTreeAction,
-} from "@learnrobotics/ui";
+} from "@week0/ui";
 
 /**
  * Playground file panel: builds a TreeNode view of the current virtual FS
@@ -185,7 +185,9 @@ export function ProjectFilesPanel() {
               class="w-full rounded border border-background-offset bg-background px-2 py-1 text-xs focus:border-primary focus:outline-none"
             />
             <Show when={error()}>
-              <span class="px-1 text-[10px] text-diagnostic-error">{error()}</span>
+              <span class="px-1 text-[10px] text-diagnostic-error">
+                {error()}
+              </span>
             </Show>
           </div>
         </Show>

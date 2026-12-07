@@ -1,11 +1,11 @@
 import type { Component } from "solid-js";
-import { parseSegment } from "@learnrobotics/metadata/naming";
+import { parseSegment } from "@week0/metadata/naming";
 import {
   iterLessons,
   findLesson,
   findAdjacentLessons,
   findNextMatchingLesson,
-} from "@learnrobotics/metadata/tree";
+} from "@week0/metadata/tree";
 import type {
   ChapterDef,
   CompletedProjectDef,
@@ -17,7 +17,7 @@ import type {
 } from "./types";
 
 export { iterLessons, findLesson, findAdjacentLessons, findNextMatchingLesson };
-export type { LessonLocation } from "@learnrobotics/metadata/tree";
+export type { LessonLocation } from "@week0/metadata/tree";
 
 type NonQuizLessonDef = Exclude<LessonDef, QuizLessonDef>;
 
@@ -110,11 +110,11 @@ const starterFiles = import.meta.glob<string>(
 );
 
 const completedProjectModules = import.meta.glob<CompletedProjectDef>(
-  "../completed-projects/*/project.ts",
+  "../completed-projects/*/*/project.ts",
   { eager: true, import: "default" },
 );
 const completedProjectFiles = import.meta.glob<string>(
-  "../completed-projects/*/*.{java,md,json,txt}",
+  "../completed-projects/*/*/*.{java,md,json,txt}",
   { eager: true, query: "?raw", import: "default" },
 );
 
@@ -313,7 +313,7 @@ function buildIndex(
   const completedProjects: Record<string, IndexedCompletedProject> = {};
   const completedContentsByDir = new Map<string, Record<string, string>>();
   for (const [path, content] of Object.entries(completedProjectFiles)) {
-    const m = path.match(/\/completed-projects\/([^/]+)\/([^/]+)$/);
+    const m = path.match(/\/completed-projects\/([^/]+\/[^/]+)\/([^/]+)$/);
     if (!m) continue;
     const [, dirName, fileName] = m;
     const map = completedContentsByDir.get(dirName!) ?? {};
@@ -321,7 +321,7 @@ function buildIndex(
     completedContentsByDir.set(dirName!, map);
   }
   for (const [path, def] of Object.entries(completedProjectModules)) {
-    const m = path.match(/\/completed-projects\/([^/]+)\/project\.ts$/);
+    const m = path.match(/\/completed-projects\/([^/]+\/[^/]+)\/project\.ts$/);
     const dirName = m?.[1] ?? def.id;
     completedProjects[def.id] = {
       ...def,
@@ -353,4 +353,3 @@ export function createContentRegistry(opts: { baseLocale: string }) {
 
   return { getContentIndex, findLesson };
 }
-

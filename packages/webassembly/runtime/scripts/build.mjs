@@ -74,4 +74,6 @@ writeFileSync(
   join(dist, "cores.d.ts"),
   `export declare const CORES: readonly string[];\nexport default CORES;\n`,
 );
-console.log(`Transpiled runtime component to ${dist} (${coreNames.length} cores: ${coreNames.join(", ")})`);
+console.log(
+  `Transpiled runtime component to ${dist} (${coreNames.length} cores: ${coreNames.join(", ")})`,
+);

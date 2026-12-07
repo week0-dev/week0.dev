@@ -24,7 +24,11 @@ export function TabStack(props: TabStackProps) {
   const clearZone = () => {
     if (zone() !== null) setZone(null);
     const current = ctx.activeDrop();
-    if (current && current.stackId === props.node.id) {
+    if (
+      current &&
+      current.kind === "tab" &&
+      current.stackId === props.node.id
+    ) {
       ctx.setActiveDrop(null);
     }
   };
@@ -72,12 +76,16 @@ export function TabStack(props: TabStackProps) {
     });
 
     setZone(next);
-    ctx.setActiveDrop({ stackId: props.node.id, zone: next });
+    ctx.setActiveDrop({ kind: "tab", stackId: props.node.id, zone: next });
   });
 
   onCleanup(() => {
     const current = ctx.activeDrop();
-    if (current && current.stackId === props.node.id) {
+    if (
+      current &&
+      current.kind === "tab" &&
+      current.stackId === props.node.id
+    ) {
       ctx.setActiveDrop(null);
     }
   });

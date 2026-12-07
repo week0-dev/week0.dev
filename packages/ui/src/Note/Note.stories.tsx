@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Note } from "@learnrobotics/ui";
+import { Note } from "@week0/ui";
 
 const meta = {
   component: Note,

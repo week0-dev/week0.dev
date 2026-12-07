@@ -37,7 +37,7 @@ After phase 1 proves the picker UX, either:
 
 Until then, no imports from this subtree should escape
 `packages/themes/src/`. The rest of the monorepo consumes the picker only
-through the top-level `@learnrobotics/themes` package exports.
+through the top-level `@week0/themes` package exports.
 
 ## Re-pulling upstream changes
 

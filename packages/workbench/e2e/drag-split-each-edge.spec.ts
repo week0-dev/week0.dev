@@ -70,7 +70,11 @@ function findReadme(layout: PanelLayout): {
     if (node.kind === "stack") return null;
     for (let i = 0; i < node.children.length; i++) {
       const a = node.children[i];
-      if (a.kind === "stack" && a.tabs.includes("readme") && a.tabs.length === 1) {
+      if (
+        a.kind === "stack" &&
+        a.tabs.includes("readme") &&
+        a.tabs.length === 1
+      ) {
         for (let j = 0; j < node.children.length; j++) {
           if (j === i) continue;
           const b = node.children[j];

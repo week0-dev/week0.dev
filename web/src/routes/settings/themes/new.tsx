@@ -9,7 +9,7 @@ import {
   useNavigate,
   useRouter,
 } from "@tanstack/solid-router";
-import { ThemeBuilder } from "@learnrobotics/themes";
+import { ThemeBuilder } from "@week0/themes";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { createCustomThemeFn } from "~/server/themes";
 import { setFavoriteTheme, setThemeKind } from "~/server/session";

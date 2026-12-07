@@ -7,9 +7,9 @@ import {
   onMount,
   type JSX,
 } from "solid-js";
-import type { QuizQuestion } from "@learnrobotics/content/types";
+import type { QuizQuestion } from "@week0/content/types";
 import type { MonacoEditorProps } from "../../CodeEditor";
-import { MarkdownCopy } from "@learnrobotics/markdown/copy";
+import { MarkdownCopy } from "@week0/markdown/copy";
 import { LessonNav, type LessonNavLink } from "../../Shared";
 import { MultipleChoicePane } from "./MultipleChoicePane";
 import { DragReorderPane } from "./DragReorderPane";
@@ -283,7 +283,13 @@ function SubmissionSummary() {
         <span aria-hidden="true" class="text-foreground-subtle">
           ·
         </span>
-        <span class={incorrect() === 0 ? "text-foreground-subtle" : "text-diagnostic-error"}>
+        <span
+          class={
+            incorrect() === 0
+              ? "text-foreground-subtle"
+              : "text-diagnostic-error"
+          }
+        >
           <span class="text-lg font-semibold">{incorrect()}</span> incorrect
         </span>
         <span class="text-foreground-subtle">of {total()}</span>

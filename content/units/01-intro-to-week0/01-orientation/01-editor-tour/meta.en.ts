@@ -1,4 +1,10 @@
-import { header, emphasis, bulletedList, link, codeBlock } from "../../../../snippets/markdown";
+import {
+  header,
+  emphasis,
+  bulletedList,
+  link,
+  codeBlock,
+} from "../../../../snippets/markdown";
 import { defineLesson } from "../../../../lib/define";
 
 export const meta = defineLesson({

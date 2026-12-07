@@ -1,5 +1,5 @@
 import { createSignal, onCleanup, type Accessor } from "solid-js";
-import type { ReplayEngine } from "@learnrobotics/events";
+import type { ReplayEngine } from "@week0/events";
 
 export type AudioBindings = {
   playing: Accessor<boolean>;

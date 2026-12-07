@@ -156,10 +156,10 @@
   "home_start_col_fill_gaps": "Fill in gaps",
   "home_start_col_continue": "Continue",
   "home_start_from_beginning": "Start from the beginning",
-  "home_start_continue_recent": "Continue your most recent lesson: {name}",
-  "home_start_next_after_recent": "Start the next lesson after your most recent: {name}",
-  "home_start_first_incomplete": "Start from the first incomplete lesson: {name}",
-  "home_start_first_incomplete_essential": "Start from the first incomplete essential lesson: {name}",
+  "home_start_continue_recent": "Continue your most recent lesson",
+  "home_start_next_after_recent": "Start the next lesson after your most recent",
+  "home_start_first_incomplete": "Start from the first incomplete lesson",
+  "home_start_first_incomplete_essential": "Start from the first incomplete essential lesson",
   "home_more_coming_soon": "More coming soon...",
   "home_upcoming_endofectors": "Controlling Endofectors",
   "home_upcoming_git": "Working with a Team: Git",
@@ -170,5 +170,11 @@
   "lesson_status_todo": "Not started",
   "lesson_status_in_progress": "In progress",
   "lesson_status_done": "Completed",
-  "lesson_status_placement_passed": "Passed placement"
+  "lesson_status_placement_passed": "Passed placement",
+  "lesson_legend_right_click_hint": "To mark a lesson as incomplete or complete right click it and use the popup menu.",
+  "lesson_action_open": "Open",
+  "lesson_action_open_new_tab": "Open in new tab",
+  "lesson_action_copy_link": "Copy link",
+  "lesson_action_mark_completed": "Mark as completed",
+  "lesson_action_mark_not_started": "Mark as not started"
 }

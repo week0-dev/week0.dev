@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { StartLearningModal } from "./StartLearningModal";
+import { LessonLink } from "../LessonLink/LessonLink";
 
 const meta = {
   title: "Components/StartLearningModal",
@@ -11,7 +12,28 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const WRAPPER_CLASS =
-  "min-w-[640px] max-w-[960px] rounded-lg border border-background-offset bg-background";
+  "min-w-[840px] max-w-[1100px] min-h-[420px] rounded-lg border border-background-offset bg-background";
+
+function labeled(
+  prefix: string,
+  lesson: {
+    unit: string;
+    chapter: string;
+    title: string;
+  },
+) {
+  return (
+    <span class="flex flex-col gap-2">
+      <span class="text-sm text-foreground-muted">{prefix}</span>
+      <LessonLink
+        href="#"
+        unitTitle={lesson.unit}
+        chapterTitle={lesson.chapter}
+        lessonTitle={lesson.title}
+      />
+    </span>
+  );
+}
 
 /** All three columns populated — the "user has worked around" case. */
 export const AllColumnsPopulated: Story = {
@@ -22,18 +44,37 @@ export const AllColumnsPopulated: Story = {
         columns={[
           {
             heading: "Review",
-            options: [{ label: "Start from the beginning", href: "#" }],
+            options: [
+              {
+                label: labeled("Start from the beginning", {
+                  unit: "Intro to week0",
+                  chapter: "Orientation",
+                  title: "Editor tour",
+                }),
+                href: "#",
+              },
+            ],
           },
           {
             heading: "Fill in gaps",
             options: [
               {
-                label: "Start from the first incomplete lesson: For Loops",
+                label: labeled("Start from the first incomplete lesson", {
+                  unit: "Intro to Java",
+                  chapter: "Control flow",
+                  title: "For loops",
+                }),
                 href: "#",
               },
               {
-                label:
-                  "Start from the first incomplete essential lesson: Strings",
+                label: labeled(
+                  "Start from the first incomplete essential lesson",
+                  {
+                    unit: "Intro to Java",
+                    chapter: "Data",
+                    title: "Strings",
+                  },
+                ),
                 href: "#",
               },
             ],
@@ -42,13 +83,19 @@ export const AllColumnsPopulated: Story = {
             heading: "Continue",
             options: [
               {
-                label:
-                  "Continue your most recent lesson: Basics Mini Project",
+                label: labeled("Continue your most recent lesson", {
+                  unit: "Intro to Java",
+                  chapter: "Projects",
+                  title: "Basics mini project",
+                }),
                 href: "#",
               },
               {
-                label:
-                  "Start the next lesson after your most recent: Primitives",
+                label: labeled("Start the next lesson after your most recent", {
+                  unit: "Intro to Java",
+                  chapter: "Data",
+                  title: "Primitives",
+                }),
                 href: "#",
               },
             ],
@@ -69,13 +116,26 @@ export const EssentialDeduped: Story = {
         columns={[
           {
             heading: "Review",
-            options: [{ label: "Start from the beginning", href: "#" }],
+            options: [
+              {
+                label: labeled("Start from the beginning", {
+                  unit: "Intro to week0",
+                  chapter: "Orientation",
+                  title: "Editor tour",
+                }),
+                href: "#",
+              },
+            ],
           },
           {
             heading: "Fill in gaps",
             options: [
               {
-                label: "Start from the first incomplete lesson: Variables",
+                label: labeled("Start from the first incomplete lesson", {
+                  unit: "Intro to Java",
+                  chapter: "Data",
+                  title: "Variables",
+                }),
                 href: "#",
               },
             ],
@@ -84,7 +144,11 @@ export const EssentialDeduped: Story = {
             heading: "Continue",
             options: [
               {
-                label: "Continue your most recent lesson: Variables",
+                label: labeled("Continue your most recent lesson", {
+                  unit: "Intro to Java",
+                  chapter: "Data",
+                  title: "Variables",
+                }),
                 href: "#",
               },
             ],
@@ -104,7 +168,16 @@ export const EverythingComplete: Story = {
         columns={[
           {
             heading: "Review",
-            options: [{ label: "Start from the beginning", href: "#" }],
+            options: [
+              {
+                label: labeled("Start from the beginning", {
+                  unit: "Intro to week0",
+                  chapter: "Orientation",
+                  title: "Editor tour",
+                }),
+                href: "#",
+              },
+            ],
           },
           { heading: "Fill in gaps", options: [] },
           { heading: "Continue", options: [] },

@@ -8,9 +8,9 @@ import {
   type JSX,
 } from "solid-js";
 import { createStore, produce, reconcile } from "solid-js/store";
-import { showModal, useModal } from "@learnrobotics/ui/modal";
-import { HoverCard } from "@learnrobotics/ui/hover-card";
-import { useOptionalWorkbench } from "@learnrobotics/workbench/context";
+import { showModal, useModal } from "@week0/ui/modal";
+import { HoverCard } from "@week0/ui/hover-card";
+import { useOptionalWorkbench } from "@week0/workbench/context";
 import { AiOutlineUndo } from "solid-icons/ai/AiOutlineUndo";
 
 // The rendered modal body is mounted inside <ModalManagerProvider>, so
@@ -989,7 +989,7 @@ interface ConfirmOptions {
 }
 
 /**
- * Open a site-level confirmation modal via `@learnrobotics/ui`'s
+ * Open a site-level confirmation modal via `@week0/ui`'s
  * `ModalManagerProvider`. No-ops (with a console warning) when no
  * provider is mounted — e.g. a Storybook story that omits the
  * decorator. In that case the destructive action is silently dropped,

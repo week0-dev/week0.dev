@@ -1,12 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/solid-router";
-import {
-  For,
-  Match,
-  Show,
-  Switch,
-  createMemo,
-  createSignal,
-} from "solid-js";
+import { For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 import {
   closestCenter,
   createDraggable,
@@ -16,25 +9,25 @@ import {
   type DragEvent as DndDragEvent,
 } from "@thisbeyond/solid-dnd";
 import * as v from "valibot";
-import { findLesson } from "@learnrobotics/content";
+import { findLesson } from "@week0/content";
 import {
   LessonLinkContext,
   type LessonLinkResolver,
   type LessonId,
-} from "@learnrobotics/content/lesson-link";
-import { PlacementQuestion } from "@learnrobotics/content/components/PlacementQuestion";
-import { LessonLink } from "@learnrobotics/ui";
+} from "@week0/content/lesson-link";
+import { PlacementQuestion } from "@week0/content/components/PlacementQuestion";
+import { LessonLink } from "@week0/ui";
 import type {
   CodeMarkdownQuestion,
   DragReorderQuestion,
   MultipleChoiceQuestion,
   QuizQuestion,
-} from "@learnrobotics/content/types";
+} from "@week0/content/types";
 import type {
   PlacementQuestionEntry,
   PlacementTestDef,
-} from "@learnrobotics/content/placement";
-import { getPlacementTest } from "@learnrobotics/content/placement-registry";
+} from "@week0/content/placement";
+import { getPlacementTest } from "@week0/content/placement-registry";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { getContentIndex } from "~/lib/content";
 import {
@@ -61,7 +54,9 @@ export const Route = createFileRoute("/placement")({
   }> => {
     const testId = DEFAULT_TEST_ID;
     try {
-      const state = await loadPlacementState({ data: { placementTestId: testId } });
+      const state = await loadPlacementState({
+        data: { placementTestId: testId },
+      });
       return { testId, state };
     } catch {
       return {
@@ -181,7 +176,10 @@ function PlacementRunner(props: {
     }
   }
 
-  function gradeLocal(question: QuizQuestion, d: Draft | undefined): LocalResult {
+  function gradeLocal(
+    question: QuizQuestion,
+    d: Draft | undefined,
+  ): LocalResult {
     if (!d) return { correct: false, skipped: true, payload: null };
     switch (question.kind) {
       case "multiple-choice":
@@ -646,10 +644,7 @@ function DragReorder(props: {
       <p class="text-xs text-foreground-muted">
         Drag the items into the correct order.
       </p>
-      <DragDropProvider
-        onDragEnd={onDragEnd}
-        collisionDetector={closestCenter}
-      >
+      <DragDropProvider onDragEnd={onDragEnd} collisionDetector={closestCenter}>
         <DragDropSensors />
         <ol class="flex flex-col gap-2">
           <For each={order()}>
@@ -678,12 +673,8 @@ function PlacementReorderRow(props: {
   graded: boolean;
   correctSlot: boolean;
 }) {
-  const draggable = props.locked
-    ? null
-    : createDraggable(props.originalIndex);
-  const droppable = props.locked
-    ? null
-    : createDroppable(props.originalIndex);
+  const draggable = props.locked ? null : createDraggable(props.originalIndex);
+  const droppable = props.locked ? null : createDroppable(props.originalIndex);
   const setRef = (el: HTMLLIElement) => {
     if (draggable) draggable(el);
     if (droppable) droppable(el);
@@ -708,10 +699,7 @@ function PlacementReorderRow(props: {
 
   return (
     <li ref={setRef} class={classes()}>
-      <span
-        class="font-mono text-xs text-foreground-muted"
-        aria-hidden="true"
-      >
+      <span class="font-mono text-xs text-foreground-muted" aria-hidden="true">
         {props.slot + 1}
       </span>
       <span class="flex-1">{props.item}</span>
@@ -867,7 +855,9 @@ function PassedLesson(props: { id: LessonId }) {
       <Show
         when={link()}
         fallback={
-          <span class="text-xs font-mono text-foreground-muted">{props.id}</span>
+          <span class="text-xs font-mono text-foreground-muted">
+            {props.id}
+          </span>
         }
       >
         {(l) => (

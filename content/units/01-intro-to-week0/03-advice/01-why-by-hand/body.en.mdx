@@ -1,8 +1,8 @@
 import { YouTube } from "../../../../lib/components/YouTube/YouTube";
-import { Info } from "@learnrobotics/ui";
-import { Citation } from "@learnrobotics/ui";
+import { Info } from "@week0/ui";
+import { Citation } from "@week0/ui";
 import { Figure } from "../../../../lib/components/Figure/Figure";
-import { Note } from "@learnrobotics/ui";
+import { Note } from "@week0/ui";
 import { MarkCompletion } from "../../../../lib/components/MarkCompletion/MarkCompletion.tsx";
 import deepseekFig from "../../01-orientation/images/deepseek-r1-reasoning.png";
 
@@ -17,11 +17,11 @@ First, I want you to watch this video by JetBrains.
 <figure class="not-prose my-6 flex flex-col gap-2">
   <YouTube
     video="https://www.youtube.com/watch?v=elg7eKegv0o"
-    title="Jetbrains Academy -  Is it still worth learning to code? "
+    title="JetBrains Academy - Is it still worth learning to code?"
   />
 </figure>
 
-> JetBrain's courses are absolutely amazing. I think our Java course is probably
+> JetBrains' courses are absolutely amazing. I think our Java course is probably
 > better for high school robotics than theirs, which seems to focus more on developing
 > UI-heavy android apps, but they're definitely worth checking out if you're willing
 > to spend some money.<Citation href="https://hyperskill.org/courses/8" title="JetBrains Academy — Hyperskill Java tracks" description="JetBrains' Hyperskill learning platform, Java course catalog." />
@@ -45,7 +45,7 @@ model.<Citation
               href="https://arxiv.org/pdf/2501.12948"
               title="DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
               description="DeepSeek's 2025 paper introducing the R1 reasoning model."
-          /> I was in a Micheal's craft store picking up yarn, and my friend was
+          /> I was in a Michaels craft store picking up yarn, and my friend was
 going through the different colors to find the ones that she liked. A coworker sent me the paper
 for me to read.
 
@@ -63,14 +63,11 @@ Prior to that I and I think many other developers just saw them as fancy autocom
 robot codebase from start to finish in about an hour.**
 
 Certain frontier models have proved themselves very capable in certain domains. In math,
-OpenAI published 100s of conjectures,<Citation href="https://en.wikipedia.org/wiki/OpenAI_bulk_release_of_mathematical_papers" title="OpenAI bulk release of mathematical papers" description="Wikipedia summary of the 2025 release of AI-assisted mathematical conjectures and proofs." />
-
-<Info title="Value?">
-  It is often argued that these conjectures without human background are kinda
-  worthless. There's a lot in math that's added by understanding not just if
-  something is provably true, but how it is provably true, and what that says
-  about the underlying problem. Regardless, it's a sign of things to come.
-</Info>
+OpenAI published 100s of conjectures,<Citation href="https://en.wikipedia.org/wiki/OpenAI_bulk_release_of_mathematical_papers" title="OpenAI bulk release of mathematical papers" description="Wikipedia summary of the 2025 release of AI-assisted mathematical conjectures and proofs." /> <Info title="Value?">
+It is often argued that these conjectures without human background are kinda
+worthless. There's a lot in math that's added by understanding not just if
+something is provably true, but how it is provably true, and what that says
+about the underlying problem. Regardless, it's probably a sign of things to come.</Info>
 and AI images and writing is everywhere.
 
 AI in professional software development at the moment is everywhere. According to JetBrains
@@ -81,7 +78,7 @@ research in August 2026 <Citation href="https://blog.jetbrains.com/research/2026
 >
 > ~38% is written with some AI assistance.
 >
-> ~27% is written fully manually.
+> ~27% is written fully manually.<Info>These do not add up to 100%, read their article for exact study mechanisms.</Info>
 
 If I'm being honest, I think that these numbers are still a little bit low, and in newer,
 smaller projects, and projects that work as internal tools, the number is much higher.
@@ -120,7 +117,7 @@ poor internet connectivity, where AI models will be pretty much useless.
 
 ## Lack of understanding of your robot
 
-No two robots are the exact same. A model can work well with what exists in it's context such as
+No two robots are the exact same. A model can work well with what exists in its context such as
 code, documentation, or system diagrams. When an encoder wire comes loose and you have to figure
 out if it's because of an electrical issue or an issue in multiple layers of software,
 I'm not sure that AI will be able to help. AI will probably never be very good at watching a robot
@@ -198,7 +195,7 @@ If the hype is to be believed and Large Language Models will change the world,
 it's probably a pretty good reason to learn them. For concepts, watch
 [3blue1brown's neural network series](https://www.3blue1brown.com/?topic=neural-networks),
 and if you're interested in learning how to write them yourself, check out
-[kaparthy's wonderful series](https://karpathy.ai/zero-to-hero.html).
+[Karpathy's wonderful series](https://karpathy.ai/zero-to-hero.html).
 
 # The skeptics
 
@@ -254,7 +251,8 @@ And for a lot of students reading this, I probably sound crazy. When you
 program, it’s hours of “why doesn’t this work?” followed by more hours
 of “wait, why does this work?” That frustration kind of sucks for a while,
 and I won’t pretend the software world is all sunshine and rainbows. I've programmed
-nearly daily for 8 years now, and there are still times I need to get up, drink some
+nearly daily for 8 years now, and there are still times where the frustration gets
+to me, and I have to get up, drink some
 water, and take a walk to get back on track. But I bet that at some point, after you’ve
 been debugging something for three hours and finally figure it out, you’ll feel a
 genuine euphoria that will make it all seem worth it.

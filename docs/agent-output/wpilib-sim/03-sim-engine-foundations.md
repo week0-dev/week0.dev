@@ -138,7 +138,7 @@ pub struct EntityInstance {
 
 ```
 packages/sim-three/
-├── package.json                 # @learnrobotics/sim-three
+├── package.json                 # @week0/sim-three
 ├── index.html                   # not used by the worker; lives here so
 │                                # dev/profiler can preview the scene
 ├── src/
@@ -164,11 +164,10 @@ Sim worker receives two message types and emits one:
 
 ```ts
 type SimIn =
-  | { type: "scene-init"; bytes: ArrayBuffer }   // SceneDescription (postcard)
-  | { type: "snapshot"; bytes: ArrayBuffer };    // Snapshot (postcard)
+  | { type: "scene-init"; bytes: ArrayBuffer } // SceneDescription (postcard)
+  | { type: "snapshot"; bytes: ArrayBuffer }; // Snapshot (postcard)
 
-type SimOut =
-  | { type: "ready" };       // after initial GLTF loads
+type SimOut = { type: "ready" }; // after initial GLTF loads
 ```
 
 Opened via `MessageChannel` at session init. `port1` goes to the inner
@@ -188,13 +187,13 @@ GLTFs load lazily on first `scene-init`. Loader uses
 
 ```ts
 class EntityCache {
-    async get(name: string): Promise<THREE.Object3D> {
-        const cached = this.cache.get(name);
-        if (cached) return cached.clone();  // skeleton animations need per-instance clone
-        const gltf = await this.loader.loadAsync(`assets/${name}.glb`);
-        this.cache.set(name, gltf.scene);
-        return gltf.scene.clone();
-    }
+  async get(name: string): Promise<THREE.Object3D> {
+    const cached = this.cache.get(name);
+    if (cached) return cached.clone(); // skeleton animations need per-instance clone
+    const gltf = await this.loader.loadAsync(`assets/${name}.glb`);
+    this.cache.set(name, gltf.scene);
+    return gltf.scene.clone();
+  }
 }
 ```
 
@@ -239,7 +238,7 @@ it("runs empty-field level and chassis translates when motor set", async () => {
     activeFile: "Main.java",
   });
   const last = snapshots[snapshots.length - 1];
-  expect(last.entities[0].position[0]).toBeGreaterThan(0.5);  // moved
+  expect(last.entities[0].position[0]).toBeGreaterThan(0.5); // moved
 });
 ```
 
@@ -247,6 +246,7 @@ it("runs empty-field level and chassis translates when motor set", async () => {
 bytes to a test callback in addition to forwarding to the sim worker.
 
 Native tests in `crates/wpilib_sim/tests/`:
+
 - `world_boot.rs` — construct World, step 1000 times, assert no NaN
   positions.
 - `empty_field_level.rs` — load empty_field, apply 5 N forward force to

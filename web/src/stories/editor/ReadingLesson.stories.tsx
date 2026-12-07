@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { ReadingLesson } from "@learnrobotics/editor";
-import { Opinion } from "@learnrobotics/markdown/mdx";
-import { LoremIpsum } from "@learnrobotics/ui";
+import { ReadingLesson } from "@week0/editor";
+import { Opinion } from "@week0/markdown/mdx";
+import { LoremIpsum } from "@week0/ui";
 
 function Body() {
   return (
@@ -27,8 +27,20 @@ export const Middle: Story = {
     title: "An introduction to the editor",
     Body,
     markdownUrl: "data:text/plain,Sample%20markdown%20body",
-    prev: { href: "#prev", title: "Orientation", essential: true },
-    next: { href: "#next", title: "Why Java", essential: true },
+    prev: {
+      href: "#prev",
+      title: "Orientation",
+      importance: "essential",
+      essential: true,
+      completed: false,
+    },
+    next: {
+      href: "#next",
+      title: "Why Java",
+      importance: "essential",
+      essential: true,
+      completed: false,
+    },
   },
 };
 
@@ -37,7 +49,13 @@ export const FirstLesson: Story = {
     title: "An introduction to the editor",
     Body,
     markdownUrl: "data:text/plain,Sample%20markdown%20body",
-    next: { href: "#next", title: "Why Java", essential: true },
+    next: {
+      href: "#next",
+      title: "Why Java",
+      importance: "essential",
+      essential: true,
+      completed: false,
+    },
   },
 };
 
@@ -46,6 +64,12 @@ export const LastLesson: Story = {
     title: "Capstone: finish your adventure",
     Body,
     markdownUrl: "data:text/plain,Sample%20markdown%20body",
-    prev: { href: "#prev", title: "Parsing commands", essential: true },
+    prev: {
+      href: "#prev",
+      title: "Parsing commands",
+      importance: "essential",
+      essential: true,
+      completed: false,
+    },
   },
 };

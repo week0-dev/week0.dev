@@ -14,7 +14,7 @@ sections below describe what they will look like.
 
 ## Goals (v0)
 
-1. A new workspace package `@learnrobotics/hardware` (headless, per
+1. A new workspace package `@week0/hardware` (headless, per
    `CLAUDE.md`'s component-ownership rule).
 2. **Programmatic** device definitions — no runtime JSON fetch, no asset
    scripts. One `const DEVICES: Record<HardwareKind, DeviceConfiguration>` registry, typed,
@@ -64,7 +64,7 @@ unbuilt until v1.
 
 ```
 packages/hardware/
-├── package.json                 # @learnrobotics/hardware, private
+├── package.json                 # @week0/hardware, private
 ├── tsconfig.json                # mirror packages/vfs
 ├── src/
 │   ├── index.ts                 # public re-exports
@@ -420,8 +420,8 @@ integration in v0.
 
 ## Verification
 
-- `pnpm --filter @learnrobotics/hardware typecheck` passes.
-- Storybook: `pnpm --filter learnrobotics-web storybook` opens, both
+- `pnpm --filter @week0/hardware typecheck` passes.
+- Storybook: `pnpm --filter week0-web storybook` opens, both
   stories render, drag-place works, pin-to-pin connect works, delete works.
 - Unit tests under `packages/hardware/src/circuit/__tests__/`:
   - `toJSON ∘ fromJSON = identity` (round-trip).
@@ -459,7 +459,7 @@ integration in v0.
 2. **Validation library.** Does the repo already have zod or valibot in a
    nearby package? Grep before adding. If neither, a hand-written type
    guard in `serialize.ts` is fine for v0's tiny schema.
-3. **Caricature palette source.** Reuse `@learnrobotics/themes` CSS vars,
+3. **Caricature palette source.** Reuse `@week0/themes` CSS vars,
    or carry a local palette file? `themes` is already landed (phase 1
    `plans/01-theme.md`) — preferred, but confirm there's a public export
    for pin colours.

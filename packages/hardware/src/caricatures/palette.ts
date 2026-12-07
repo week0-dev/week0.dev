@@ -8,7 +8,7 @@ import type {
 
 // Hardware builder palette. Every value is a `var(--palette-*)`
 // reference into the global theme — the same CSS custom properties
-// that `@learnrobotics/themes` writes under `[data-palette="…"]` and
+// that `@week0/themes` writes under `[data-palette="…"]` and
 // that `web/src/styles.css` exposes via Tailwind role utilities. No
 // raw hex literals here (or anywhere in the hardware package). Add a
 // new role in `styles.css` + themes before inventing a one-off.

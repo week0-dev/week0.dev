@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// Thin wrapper around @learnrobotics/execution/worker. Vite's `?url`
+// Thin wrapper around @week0/execution/worker. Vite's `?url`
 // imports in `createBrowserProviders` need to be resolved against the
 // web app's module graph, so the providers factory stays here; the
 // actual worker protocol and Session lifecycle live in the execution
@@ -11,8 +11,8 @@
 // instance that a `stop` can safely terminate without losing warm
 // state.
 
-import { startExecutionWorker } from "@learnrobotics/execution/worker";
-import { createInnerWorker } from "@learnrobotics/execution/spawn-inner";
+import { startExecutionWorker } from "@week0/execution/worker";
+import { createInnerWorker } from "@week0/execution/spawn-inner";
 import { createBrowserProviders } from "~/lib/providers";
 
 startExecutionWorker({
@@ -29,5 +29,5 @@ startExecutionWorker({
 export type {
   ExecutionEvent as RunEvent,
   ExecutionRequest as RunRequest,
-} from "@learnrobotics/execution/worker";
-export type { Diagnostic, Timing } from "@learnrobotics/execution";
+} from "@week0/execution/worker";
+export type { Diagnostic, Timing } from "@week0/execution";

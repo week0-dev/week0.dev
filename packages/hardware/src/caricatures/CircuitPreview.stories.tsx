@@ -19,8 +19,14 @@ const meta = {
       computeContentBounds(args.circuit, args.registry),
     );
     return (
-      <div style={{ width: "100vw", height: "100vh", background: CHROME.surface }}>
-        <CircuitPreview {...args} camera={camera()} onCameraChange={setCamera} />
+      <div
+        style={{ width: "100vw", height: "100vh", background: CHROME.surface }}
+      >
+        <CircuitPreview
+          {...args}
+          camera={camera()}
+          onCameraChange={setCamera}
+        />
       </div>
     );
   },

@@ -1,10 +1,10 @@
 // Thin wrapper that opens <ThemePicker> as a centered modal via the
-// shared `showModal` controller in @learnrobotics/ui. Fully controlled
+// shared `showModal` controller in @week0/ui. Fully controlled
 // — caller flips `open` and reacts to `onClose`. The underlying modal
 // manager owns the backdrop, shadow, Escape, and click-outside.
 
 import { createEffect, onCleanup, type JSX } from "solid-js";
-import { showModal } from "@learnrobotics/ui";
+import { showModal } from "@week0/ui";
 import { ThemePicker, type ThemePickerProps } from "./ThemePicker";
 
 export type ThemePickerModalProps = ThemePickerProps & {

@@ -1,4 +1,5 @@
 import { Show } from "solid-js";
+import { useIsMarkdownRender } from "@week0/markdown/mdx";
 
 function extractId(input: string): string | null {
   if (/^[\w-]{11}$/.test(input)) return input;
@@ -31,6 +32,24 @@ export function YouTube(props: {
     const base = `https://www.youtube-nocookie.com/embed/${id()}`;
     return props.start ? `${base}?start=${Math.floor(props.start)}` : base;
   };
+  const watchUrl = () => {
+    const vid = id();
+    if (!vid) return props.video;
+    // youtu.be short form avoids the `&` → `&amp;` round-trip when the HTML
+    // serializer hits our href before htmlToMarkdown runs.
+    const base = `https://youtu.be/${vid}`;
+    return props.start ? `${base}?t=${Math.floor(props.start)}s` : base;
+  };
+
+  // Markdown export path: iframes get stripped by htmlToMarkdown, so emit
+  // a plain anchor the turndown pass can carry through as `[title](url)`.
+  if (useIsMarkdownRender()) {
+    return (
+      <p>
+        <a href={watchUrl()}>{props.title ?? watchUrl()}</a>
+      </p>
+    );
+  }
 
   return (
     <Show

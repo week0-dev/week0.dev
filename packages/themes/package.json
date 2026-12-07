@@ -1,5 +1,5 @@
 {
-  "name": "@learnrobotics/themes",
+  "name": "@week0/themes",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@learnrobotics/ui": "workspace:*",
+    "@week0/ui": "workspace:*",
     "@thisbeyond/solid-dnd": "^0.7.0",
     "monaco-editor": "^0.57.0",
     "solid-icons": "*",

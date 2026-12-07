@@ -1,7 +1,16 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { MarkdownCopy } from "@learnrobotics/markdown/copy";
-import FaqBody from "@learnrobotics/content/faq";
+import { createMemo } from "solid-js";
+import { MarkdownCopy } from "@week0/markdown/copy";
+import FaqBody from "@week0/content/faq";
+import {
+  LessonLinkContext,
+  type LessonId,
+  type LessonLinkResolver,
+} from "@week0/content/lesson-link";
+import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
+import { findLesson, getContentIndex } from "~/lib/content";
+import { getLocale, localizeHref } from "~/paraglide/runtime";
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
@@ -11,6 +20,21 @@ export const Route = createFileRoute("/faq")({
 });
 
 function FaqPage() {
+  const index = createMemo(() => getContentIndex(getLocale()));
+  const resolver = (): LessonLinkResolver => ({
+    resolve: (to: LessonId) => {
+      const [u, c, l] = to.split("/");
+      if (!u || !c || !l) return undefined;
+      const hit = findLesson(index(), u, c, l);
+      if (!hit) return undefined;
+      return {
+        href: localizeHref(`/units/${u}/${c}/${l}`),
+        unitTitle: hit.unit.title,
+        chapterTitle: hit.chapter.title,
+        lessonTitle: hit.lesson.title,
+      };
+    },
+  });
   return (
     <>
       <TopBar />
@@ -19,8 +43,11 @@ function FaqPage() {
           <h1 class="text-3xl font-semibold tracking-tight">FAQ</h1>
           <MarkdownCopy markdownUrl="/faq.md" />
         </div>
-        <FaqBody />
+        <LessonLinkContext.Provider value={resolver()}>
+          <FaqBody />
+        </LessonLinkContext.Provider>
       </main>
+      <Footer />
     </>
   );
 }

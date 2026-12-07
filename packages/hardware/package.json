@@ -1,5 +1,5 @@
 {
-  "name": "@learnrobotics/hardware",
+  "name": "@week0/hardware",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -21,8 +21,8 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@learnrobotics/ui": "workspace:*",
-    "@learnrobotics/workbench": "workspace:*",
+    "@week0/ui": "workspace:*",
+    "@week0/workbench": "workspace:*",
     "libavoid-js": "^0.5.0",
     "solid-icons": "catalog:"
   }

@@ -1,9 +1,9 @@
 import { Show } from "solid-js";
 import { useRouter } from "@tanstack/solid-router";
 import { authClient } from "~/lib/auth-client";
-import { useSession } from "@learnrobotics/db";
+import { useSession } from "@week0/db";
 import { useLocalizedNavigate } from "~/lib/use-localized-navigate";
-import { HoverCard } from "@learnrobotics/ui";
+import { HoverCard } from "@week0/ui";
 import { m } from "~/paraglide/messages";
 
 export function ProfileMenu() {

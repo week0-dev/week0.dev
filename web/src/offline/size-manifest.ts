@@ -1,13 +1,10 @@
-import type {
-  LessonSizeManifest,
-  UnitSizeEntry,
-} from "@learnrobotics/metadata/sizes";
+import type { LessonSizeManifest, UnitSizeEntry } from "@week0/metadata/sizes";
 
 export type {
   LessonSizeEntry,
   LessonSizeManifest,
   UnitSizeEntry,
-} from "@learnrobotics/metadata/sizes";
+} from "@week0/metadata/sizes";
 
 const EMPTY: LessonSizeManifest = { units: [], total: 0 };
 

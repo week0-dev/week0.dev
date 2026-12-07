@@ -1,10 +1,11 @@
 import { Show } from "solid-js";
-import { AiOutlineArrowLeft } from "solid-icons/ai/AiOutlineArrowLeft";
-import { AiOutlineArrowRight } from "solid-icons/ai/AiOutlineArrowRight";
+import { NavCard, type LessonImportance } from "@week0/ui";
 
 export type LessonNavLink = {
   href: string;
   title: string;
+  /** The target lesson's `importance` — rendered as a badge on the card. */
+  importance: LessonImportance;
   /** Whether the target lesson is marked `importance: "essential"`. Drives
    * the "skip to next essential" affordance below the next card. */
   essential: boolean;
@@ -25,6 +26,12 @@ export type LessonNavProps = {
   skipUnread?: LessonNavLink;
 };
 
+// Empty grid cell that only occupies space once the grid goes two-column,
+// so single-column stacks don't gain a phantom row.
+function GridSpacer() {
+  return <span aria-hidden="true" class="hidden @[600px]:block" />;
+}
+
 export function LessonNav(props: LessonNavProps) {
   const showSkipEssential = () =>
     !!props.skip && !!props.next && !props.next.essential;
@@ -33,90 +40,62 @@ export function LessonNav(props: LessonNavProps) {
   return (
     <nav
       aria-label="Lesson navigation"
-      class="@container mt-10 flex w-full flex-col gap-3 border-t border-app-border pt-6"
+      class="@container mt-10 w-full border-t border-app-border pt-6"
     >
-      <div class="flex w-full flex-col items-stretch justify-between gap-3 @sm:flex-row">
-        <Show
-          when={props.prev}
-          fallback={<span class="flex-1" aria-hidden="true" />}
-        >
+      <div class="grid gap-3 grid-cols-1 @[600px]:grid-cols-2">
+        <Show when={props.prev} fallback={<GridSpacer />}>
           {(prev) => (
-            <a
+            <NavCard
               href={prev().href}
+              label="Previous"
+              title={prev().title}
+              importance={prev().importance}
+              direction="prev"
               rel="prev"
-              class="group flex flex-1 items-center gap-3 rounded border border-app-border px-4 py-3 text-left hover:bg-background-offset"
-            >
-              <AiOutlineArrowLeft class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
-              <span class="min-w-0 flex-1">
-                <span class="block font-mono text-[10px] uppercase tracking-widest text-foreground-muted">
-                  Previous
-                </span>
-                <span class="block truncate text-sm font-medium">
-                  {prev().title}
-                </span>
-              </span>
-            </a>
+            />
           )}
         </Show>
-        <Show
-          when={props.next}
-          fallback={<span class="flex-1" aria-hidden="true" />}
-        >
+        <Show when={props.next} fallback={<GridSpacer />}>
           {(next) => (
-            <a
+            <NavCard
               href={next().href}
+              label="Next"
+              title={next().title}
+              importance={next().importance}
+              direction="next"
               rel="next"
-              class="group flex flex-1 items-center justify-end gap-3 rounded border border-app-border px-4 py-3 text-right hover:bg-background-offset"
-            >
-              <span class="min-w-0 flex-1">
-                <span class="block font-mono text-[10px] uppercase tracking-widest text-foreground-muted">
-                  Next
-                </span>
-                <span class="block truncate text-sm font-medium">
-                  {next().title}
-                </span>
-              </span>
-              <AiOutlineArrowRight class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
-            </a>
+            />
+          )}
+        </Show>
+        <Show when={showSkipUnread() && props.skipUnread}>
+          {(skip) => (
+            <>
+              <GridSpacer />
+              <NavCard
+                href={skip().href}
+                label="Skip to unread"
+                title={skip().title}
+                importance={skip().importance}
+                direction="next"
+              />
+            </>
+          )}
+        </Show>
+        <Show when={showSkipEssential() && props.skip}>
+          {(skip) => (
+            <>
+              <GridSpacer />
+              <NavCard
+                href={skip().href}
+                label="Skip to next essential"
+                title={skip().title}
+                importance={skip().importance}
+                direction="next"
+              />
+            </>
           )}
         </Show>
       </div>
-      <Show when={showSkipUnread() && props.skipUnread}>
-        {(skip) => (
-          <a
-            href={skip().href}
-            class="group flex items-center justify-end gap-3 rounded border border-app-border px-4 py-3 text-right hover:bg-background-offset @sm:w-1/2 @sm:self-end"
-          >
-            <span class="min-w-0 flex-1">
-              <span class="block font-mono text-[10px] uppercase tracking-widest text-foreground-muted">
-                Skip to unread
-              </span>
-              <span class="block truncate text-sm font-medium">
-                {skip().title}
-              </span>
-            </span>
-            <AiOutlineArrowRight class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
-          </a>
-        )}
-      </Show>
-      <Show when={showSkipEssential() && props.skip}>
-        {(skip) => (
-          <a
-            href={skip().href}
-            class="group flex items-center justify-end gap-3 rounded border border-app-border px-4 py-3 text-right hover:bg-background-offset @sm:w-1/2 @sm:self-end"
-          >
-            <span class="min-w-0 flex-1">
-              <span class="block font-mono text-[10px] uppercase tracking-widest text-foreground-muted">
-                Skip to next essential
-              </span>
-              <span class="block truncate text-sm font-medium">
-                {skip().title}
-              </span>
-            </span>
-            <AiOutlineArrowRight class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
-          </a>
-        )}
-      </Show>
     </nav>
   );
 }

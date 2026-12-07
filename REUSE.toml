@@ -13,7 +13,7 @@ SPDX-FileCopyrightText = "2026 Kennan Hunter"
 SPDX-License-Identifier = "MIT-0"
 
 # libavoid-js (orthogonal connector routing, WebAssembly build of
-# libavoid) is a runtime dependency of @learnrobotics/hardware. Attribute
+# libavoid) is a runtime dependency of @week0/hardware. Attribute
 # upstream; our source does not relicense.
 [[annotations]]
 path = "node_modules/libavoid-js/**"

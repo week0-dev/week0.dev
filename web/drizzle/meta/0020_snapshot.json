@@ -102,9 +102,7 @@
       "indexes": {
         "account_user_id_idx": {
           "name": "account_user_id_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -113,12 +111,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -190,16 +184,12 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         },
         "session_user_id_idx": {
           "name": "session_user_id_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -208,12 +198,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -287,9 +273,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -385,12 +369,8 @@
           "name": "user_config_user_id_user_id_fk",
           "tableFrom": "user_config",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -521,25 +501,17 @@
       "indexes": {
         "project_user_id_idx": {
           "name": "project_user_id_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "project_user_updated_idx": {
           "name": "project_user_updated_idx",
-          "columns": [
-            "user_id",
-            "updated_at"
-          ],
+          "columns": ["user_id", "updated_at"],
           "isUnique": false
         },
         "project_user_binding_idx": {
           "name": "project_user_binding_idx",
-          "columns": [
-            "user_id",
-            "binding_key"
-          ],
+          "columns": ["user_id", "binding_key"],
           "isUnique": false
         }
       },
@@ -548,12 +520,8 @@
           "name": "project_user_id_user_id_fk",
           "tableFrom": "project",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -604,10 +572,7 @@
       "indexes": {
         "quiz_result_user_quiz_idx": {
           "name": "quiz_result_user_quiz_idx",
-          "columns": [
-            "user_id",
-            "quiz_id"
-          ],
+          "columns": ["user_id", "quiz_id"],
           "isUnique": false
         }
       },
@@ -616,12 +581,8 @@
           "name": "quiz_result_user_id_user_id_fk",
           "tableFrom": "quiz_result",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -672,9 +633,7 @@
       "indexes": {
         "lesson_started_user_idx": {
           "name": "lesson_started_user_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -683,12 +642,8 @@
           "name": "lesson_started_user_id_user_id_fk",
           "tableFrom": "lesson_started",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -739,9 +694,7 @@
       "indexes": {
         "lesson_finished_user_idx": {
           "name": "lesson_finished_user_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -750,12 +703,8 @@
           "name": "lesson_finished_user_id_user_id_fk",
           "tableFrom": "lesson_finished",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -827,9 +776,7 @@
       "indexes": {
         "idx_custom_theme_user": {
           "name": "idx_custom_theme_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -838,12 +785,8 @@
           "name": "custom_theme_user_id_user_id_fk",
           "tableFrom": "custom_theme",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -901,10 +844,7 @@
       "indexes": {
         "placement_attempt_user_test_idx": {
           "name": "placement_attempt_user_test_idx",
-          "columns": [
-            "user_id",
-            "placement_test_id"
-          ],
+          "columns": ["user_id", "placement_test_id"],
           "isUnique": false
         }
       },
@@ -913,12 +853,8 @@
           "name": "placement_attempt_user_id_user_id_fk",
           "tableFrom": "placement_attempt",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -983,17 +919,12 @@
       "indexes": {
         "placement_passed_user_lesson_uq": {
           "name": "placement_passed_user_lesson_uq",
-          "columns": [
-            "user_id",
-            "lesson_id"
-          ],
+          "columns": ["user_id", "lesson_id"],
           "isUnique": true
         },
         "placement_passed_user_idx": {
           "name": "placement_passed_user_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -1002,12 +933,8 @@
           "name": "placement_passed_user_id_user_id_fk",
           "tableFrom": "placement_passed",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }

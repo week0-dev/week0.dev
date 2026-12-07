@@ -1,5 +1,5 @@
 /// <reference path="./env.d.ts" />
-// @learnrobotics/ui — headless UI primitives.
+// @week0/ui — headless UI primitives.
 //
 // Rule (see CLAUDE.md): components here take data as props and return JSX.
 // No context reads, no server calls, no router/auth imports. Layout wiring
@@ -25,6 +25,8 @@ export {
 } from "./FileTree/treeUtils";
 export { getFileIconClass } from "./FileTree/fileIcons";
 export { directoryListing } from "./FileTree/directoryListing";
+export { WpiLibLogo, type WpiLibLogoProps } from "./BrandIcons/WpiLibLogo";
+export { JavaLogo, type JavaLogoProps } from "./BrandIcons/JavaLogo";
 export { FIRST, FirstCopyright } from "./FIRST/FIRST";
 export { Logo } from "./Logo/Logo";
 export { LogoSquare } from "./LogoSquare/LogoSquare";
@@ -66,8 +68,18 @@ export {
 } from "./Citation/Citation";
 export { HoverCard, type HoverCardProps } from "./HoverCard/HoverCard";
 export { Info } from "./Info/Info";
+export {
+  ImportanceBadge,
+  type ImportanceBadgeProps,
+  type LessonImportance,
+} from "./ImportanceBadge/ImportanceBadge";
 export { LessonLink, type LessonLinkProps } from "./LessonLink/LessonLink";
 export { LoremIpsum } from "./LoremIpsum/LoremIpsum";
+export {
+  NavCard,
+  type NavCardProps,
+  type NavCardDirection,
+} from "./NavCard/NavCard";
 export {
   PlacementQuestionCard,
   type PlacementQuestionCardProps,

@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import type { Environment } from "@learnrobotics/utils/environment";
+import type { Environment } from "@week0/utils/environment";
 
 export type Bindings = {
   DB: D1Database;

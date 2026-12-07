@@ -1,8 +1,5 @@
 import type { Preview } from "storybook-solidjs-vite";
-import {
-  themeDecorator,
-  themeGlobalTypes,
-} from "@learnrobotics/themes/storybook";
+import { themeDecorator, themeGlobalTypes } from "@week0/themes/storybook";
 import "~/styles.css";
 import "./preview.css";
 

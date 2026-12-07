@@ -17,7 +17,7 @@ and stdout data from variant stores; renders inside a workbench panel.
 
 ## Where it lives
 
-Starts as a module inside `@learnrobotics/editor` since it's tightly coupled
+Starts as a module inside `@week0/editor` since it's tightly coupled
 to variant state (`store.stdout()`, `store.diagnostics()`). Promote to its
 own package only if it starts needing capabilities outside the editor.
 
@@ -91,11 +91,11 @@ Exports from `packages/editor/src/index.ts` so hosts can import.
 
 ## Verification
 
-1. `pnpm --filter @learnrobotics/editor test:browser` — all new stories
+1. `pnpm --filter @week0/editor test:browser` — all new stories
    pass their `play` functions.
 2. `rg "bg-red|text-red|bg-yellow|text-yellow"` in `Views/` is empty —
    colors come from palette roles, not Tailwind presets.
-3. `pnpm --filter learnrobotics-web build` clean; existing CompilePane still
+3. `pnpm --filter week0-web build` clean; existing CompilePane still
    works (Output/Problems don't replace it until a variant opts in).
 
 ## Reference in `vendor/vscode`

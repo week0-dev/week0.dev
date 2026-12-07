@@ -1,5 +1,5 @@
 import type { AnyRouter } from "@tanstack/solid-router";
-import { iterLessons } from "@learnrobotics/metadata/tree";
+import { iterLessons } from "@week0/metadata/tree";
 import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale } from "~/paraglide/runtime";
 import { logger } from "~/lib/logger";

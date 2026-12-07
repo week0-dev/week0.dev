@@ -10,7 +10,7 @@ import {
 } from "solid-js";
 import { useNavigate, useSearch } from "@tanstack/solid-router";
 import { createVirtualizer } from "@tanstack/solid-virtual";
-import { useSession, type AdminUser } from "@learnrobotics/db";
+import { useSession, type AdminUser } from "@week0/db";
 import { deleteUser, getUserDetails, listUsersPage } from "~/server/admin";
 import { m } from "~/paraglide/messages";
 

@@ -42,9 +42,6 @@ export function SnippetsPane(props: SnippetsPaneProps) {
         }
       >
         <div class="flex flex-col gap-2 border-b border-background-offset px-4 pb-3 pt-3">
-          <p class="text-xs text-foreground-muted">
-            Reference snippets. Copy any into the editor on the right.
-          </p>
           <input
             type="search"
             value={query()}

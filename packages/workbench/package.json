@@ -1,5 +1,5 @@
 {
-  "name": "@learnrobotics/workbench",
+  "name": "@week0/workbench",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
-    "@learnrobotics/themes": "workspace:*",
+    "@week0/themes": "workspace:*",
     "@playwright/test": "^1.65.2",
     "@storybook/addon-a11y": "^11.0.2",
     "@storybook/addon-vitest": "^11.0.2",

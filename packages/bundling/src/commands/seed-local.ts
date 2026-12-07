@@ -1,5 +1,5 @@
 // Seed the local miniflare R2 bucket (web/.wrangler/state/v3/r2/) with
-// the pinned runtime bundles, so `pnpm --filter learnrobotics-web dev`
+// the pinned runtime bundles, so `pnpm --filter week0-web dev`
 // can serve them through the `env.R2` binding without hitting the real
 // Cloudflare R2 over the network.
 //

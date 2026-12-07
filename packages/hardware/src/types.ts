@@ -24,11 +24,7 @@ export interface LocalSize {
 // ---- Device-level (static, registry-defined) ------------------------------
 
 export type HardwareKind =
-  | "systemcore-simple"
-  | "pdh"
-  | "pwm-motor-controller"
-  | "dc-motor"
-  | "battery";
+  "systemcore-simple" | "pdh" | "pwm-motor-controller" | "dc-motor" | "battery";
 
 /**
  * Loose compatibility tag used for pin colouring and the

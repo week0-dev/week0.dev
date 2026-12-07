@@ -1,11 +1,5 @@
-import {
-  createEffect,
-  createSignal,
-  onCleanup,
-  onMount,
-  Show,
-} from "solid-js";
-import type { ReplayEvent } from "@learnrobotics/events";
+import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
+import type { ReplayEvent } from "@week0/events";
 import type { ReplayController } from "../useReplayHost";
 import { BAR_HEIGHT, drawTimeline, type TimelineColors } from "./drawTimeline";
 import { useWaveform } from "./useWaveform";
@@ -76,8 +70,7 @@ export function ReplayTimeline(props: ReplayTimelineProps) {
     () => Math.max(100, Math.floor(cssWidth())),
   );
 
-  const durationMs = () =>
-    Math.max(props.controller()?.durationMs() ?? 0, 1);
+  const durationMs = () => Math.max(props.controller()?.durationMs() ?? 0, 1);
   const spanMs = () => durationMs() / zoom();
 
   const clampOffset = (ms: number, span: number): number =>
@@ -216,9 +209,7 @@ export function ReplayTimeline(props: ReplayTimelineProps) {
         onWheel={handleWheel}
       />
       <Show when={!props.controller()}>
-        <div
-          class="pointer-events-none absolute inset-0 flex items-center justify-center text-[10px] uppercase tracking-wider text-foreground-subtle"
-        >
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center text-[10px] uppercase tracking-wider text-foreground-subtle">
           Waiting for replay…
         </div>
       </Show>

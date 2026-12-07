@@ -23,7 +23,11 @@ export function FormatButton(props: FormatButtonProps) {
     setPending(true);
     setError(null);
     try {
-      const formatted = await formatSource(source, props.language, props.tabSize());
+      const formatted = await formatSource(
+        source,
+        props.language,
+        props.tabSize(),
+      );
       props.setValue(formatted);
       console.info("[FormatButton] applied", {
         language: props.language,

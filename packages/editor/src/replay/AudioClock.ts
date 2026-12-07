@@ -1,4 +1,4 @@
-import type { Clock } from "@learnrobotics/events";
+import type { Clock } from "@week0/events";
 
 type Disposer = () => void;
 

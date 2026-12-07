@@ -1,6 +1,6 @@
 // Fetch the pinned teavm-javac artifacts from R2 and stage them into the
 // teavm-compiler package's dist, where the web app imports them from
-// (`@learnrobotics/teavm-compiler/compiler.wasm?url`). Needed by both
+// (`@week0/teavm-compiler/compiler.wasm?url`). Needed by both
 // local dev and any CI job that runs the vite build / dev server.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

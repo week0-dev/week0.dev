@@ -4,15 +4,17 @@ import {
   recordLessonStarted,
   listLessonsStarted,
   disableAllLessonsStarted,
+  disableLessonStarted,
   recordLessonFinished,
   listLessonsFinished,
   disableAllLessonsFinished,
+  disableLessonFinished,
   detachAllBoundProjects,
   deleteAllQuizResults,
   requireUser,
   type LessonStartedRecord,
   type LessonFinishedRecord,
-} from "@learnrobotics/db/data";
+} from "@week0/db/data";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "lesson-started" });
@@ -77,3 +79,18 @@ export const loadLessonsFinished = createServerFn({ method: "GET" }).handler(
     return rows;
   },
 );
+
+export const markLessonNotStarted = createServerFn({ method: "POST" })
+  .validator((data: unknown) => v.parse(MarkStartedSchema, data))
+  .handler(async ({ data }) => {
+    const user = await requireUser();
+    await Promise.all([
+      disableLessonStarted(user.id, data.lessonId),
+      disableLessonFinished(user.id, data.lessonId),
+    ]);
+    log.info(
+      { userId: user.id, lessonId: data.lessonId },
+      "markLessonNotStarted",
+    );
+    return { ok: true } as const;
+  });

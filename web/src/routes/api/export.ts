@@ -10,7 +10,7 @@ import {
   listAllQuizResults,
   readOwnExport,
   requireUser,
-} from "@learnrobotics/db/data";
+} from "@week0/db/data";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "export" });

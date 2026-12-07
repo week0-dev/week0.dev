@@ -13,7 +13,7 @@ const config: StorybookConfig = {
     "@storybook/addon-a11y",
     // @storybook/addon-docs is deliberately omitted. It globally hooks the
     // `.mdx` extension in Storybook's Vite dev server, so when a story
-    // transitively pulls content via @learnrobotics/content's eager
+    // transitively pulls content via @week0/content's eager
     // `import.meta.glob("units/**/*.mdx")`, each lesson .mdx gets run through
     // both web/vite.config.ts's `@mdx-js/rollup` (enforce: "pre") AND
     // addon-docs' MDX compiler. The second pass sees the first pass's JS

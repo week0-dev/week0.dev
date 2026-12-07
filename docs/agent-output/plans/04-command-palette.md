@@ -1,4 +1,4 @@
-# Phase 4 — `@learnrobotics/command-palette`
+# Phase 4 — `@week0/command-palette`
 
 **Status:** planned
 **Depends on:** phase 0 (`vendor/vscode`), phase 1 (palette), phase 3 (keybindings)
@@ -21,7 +21,7 @@ later (e.g., `?` for help) via the same component.
 - Fuzzy-ranked results with highlighted match segments.
 - Keyboard navigation (↑/↓, Enter, Esc, Tab).
 - `createCommandPalette()` hook — wires `Ctrl+Shift+P` + `Ctrl+P` defaults
-  through `@learnrobotics/keybindings`.
+  through `@week0/keybindings`.
 
 ## Vendored utilities from `vendor/vscode`
 
@@ -37,7 +37,7 @@ Attribution headers; no behavior changes.
 ## Integration contract
 
 - **Command mode** (`Ctrl+Shift+P`): items come from
-  `@learnrobotics/keybindings` registry. Selecting one invokes its handler
+  `@week0/keybindings` registry. Selecting one invokes its handler
   through the registry.
 - **Quick Open** (`Ctrl+P`): items come from a `FilePicker` provider passed
   in by the host (web app). Provider shape:
@@ -112,7 +112,7 @@ packages/command-palette/
 2. All stories' `play` functions pass in Chromium.
 3. All three Playwright specs pass.
 4. Typecheck clean.
-5. `pnpm --filter learnrobotics-web build` unchanged (palette hasn't been
+5. `pnpm --filter week0-web build` unchanged (palette hasn't been
    mounted into the app yet — that's a `web/` follow-up after this phase).
 
 ## Reference in `vendor/vscode`

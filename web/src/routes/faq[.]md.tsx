@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToStringAsync } from "solid-js/web";
-import { htmlToMarkdown } from "@learnrobotics/markdown";
-import { MarkdownRenderContext } from "@learnrobotics/markdown/mdx";
-import FaqBody from "@learnrobotics/content/faq";
+import { htmlToMarkdown } from "@week0/markdown";
+import { MarkdownRenderContext } from "@week0/markdown/mdx";
+import FaqBody from "@week0/content/faq";
 
 // Plain-markdown view of the FAQ. Linked from /llms.txt and from the HTML
 // page's `<link rel="alternate" type="text/markdown">`. Also what the FAQ

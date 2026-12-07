@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createUniqueId } from "solid-js";
-import type { MultipleChoiceQuestion } from "@learnrobotics/content/types";
+import type { MultipleChoiceQuestion } from "@week0/content/types";
 import { useQuiz } from "./quiz-store";
 
 type MarkerState = "default" | "selected" | "correct" | "wrong" | "muted";
@@ -137,7 +137,11 @@ export function MultipleChoicePane(props: {
         {(r) => (
           <p
             id={feedbackId}
-            class={r().correct ? "text-xs text-diagnostic-success" : "text-xs text-diagnostic-error"}
+            class={
+              r().correct
+                ? "text-xs text-diagnostic-success"
+                : "text-xs text-diagnostic-error"
+            }
           >
             {r().correct ? "Correct." : "Incorrect."}
           </p>

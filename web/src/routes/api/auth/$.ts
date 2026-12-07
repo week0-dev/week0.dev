@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { getAuth } from "@learnrobotics/db/server";
+import { getAuth } from "@week0/db/server";
 
 const handler = ({ request }: { request: Request }) =>
   getAuth().handler(request);

@@ -36,7 +36,9 @@ describe("routing", () => {
     );
     for (const cableId of Object.keys(routed.cables)) {
       expect(routed.cables[cableId]!.left).toEqual(seed.cables[cableId]!.left);
-      expect(routed.cables[cableId]!.right).toEqual(seed.cables[cableId]!.right);
+      expect(routed.cables[cableId]!.right).toEqual(
+        seed.cables[cableId]!.right,
+      );
     }
 
     // No structural errors.
@@ -117,8 +119,14 @@ describe("routing", () => {
         const vertical = s.a.x === s.b.x && t.a.x === t.b.x;
         if (horizontal && s.a.y === t.a.y) {
           // Same horizontal channel — compute overlap
-          const [sMinX, sMaxX] = [Math.min(s.a.x, s.b.x), Math.max(s.a.x, s.b.x)];
-          const [tMinX, tMaxX] = [Math.min(t.a.x, t.b.x), Math.max(t.a.x, t.b.x)];
+          const [sMinX, sMaxX] = [
+            Math.min(s.a.x, s.b.x),
+            Math.max(s.a.x, s.b.x),
+          ];
+          const [tMinX, tMaxX] = [
+            Math.min(t.a.x, t.b.x),
+            Math.max(t.a.x, t.b.x),
+          ];
           const overlap = Math.max(
             0,
             Math.min(sMaxX, tMaxX) - Math.max(sMinX, tMinX),
@@ -129,8 +137,14 @@ describe("routing", () => {
           ).toBeLessThan(20);
         }
         if (vertical && s.a.x === t.a.x) {
-          const [sMinY, sMaxY] = [Math.min(s.a.y, s.b.y), Math.max(s.a.y, s.b.y)];
-          const [tMinY, tMaxY] = [Math.min(t.a.y, t.b.y), Math.max(t.a.y, t.b.y)];
+          const [sMinY, sMaxY] = [
+            Math.min(s.a.y, s.b.y),
+            Math.max(s.a.y, s.b.y),
+          ];
+          const [tMinY, tMaxY] = [
+            Math.min(t.a.y, t.b.y),
+            Math.max(t.a.y, t.b.y),
+          ];
           const overlap = Math.max(
             0,
             Math.min(sMaxY, tMaxY) - Math.max(sMinY, tMinY),

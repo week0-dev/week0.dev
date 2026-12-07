@@ -1,4 +1,9 @@
-import { createEffect, createSignal, type Accessor, type Setter } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  type Accessor,
+  type Setter,
+} from "solid-js";
 import type { PanelLayout } from "./types";
 
 /**

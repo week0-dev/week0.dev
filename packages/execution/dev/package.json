@@ -1,5 +1,5 @@
 {
-  "name": "@learnrobotics/execution-dev",
+  "name": "@week0/execution-dev",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,10 +9,10 @@
   },
   "dependencies": {
     "@bytecodealliance/preview2-shim": "^0.31.1",
-    "@learnrobotics/bundling": "workspace:*",
-    "@learnrobotics/execution": "workspace:*",
-    "@learnrobotics/runtime": "workspace:*",
-    "@learnrobotics/teavm-compiler": "workspace:*"
+    "@week0/bundling": "workspace:*",
+    "@week0/execution": "workspace:*",
+    "@week0/runtime": "workspace:*",
+    "@week0/teavm-compiler": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -647,8 +647,7 @@ export function autoLayoutCircuit(
   // Tight dedicated pairs (DC motor with both cables to its MC) yield
   // high exclusivity; hub-to-leaf cables (one of PDH's 24 outputs to
   // one of many MCs) yield low exclusivity.
-  const pairKey = (a: Uuid, b: Uuid) =>
-    a < b ? `${a}|${b}` : `${b}|${a}`;
+  const pairKey = (a: Uuid, b: Uuid) => (a < b ? `${a}|${b}` : `${b}|${a}`);
   const edgeCountByPair = new Map<string, number>();
   const totalCablesByNode = new Map<Uuid, number>();
   for (const edge of edges) {
@@ -690,8 +689,14 @@ export function autoLayoutCircuit(
         edge.b.flipH,
         edge.b.flipV,
       );
-      const aPinWorld = { x: edge.a.pos.x + aLocal.x, y: edge.a.pos.y + aLocal.y };
-      const bPinWorld = { x: edge.b.pos.x + bLocal.x, y: edge.b.pos.y + bLocal.y };
+      const aPinWorld = {
+        x: edge.a.pos.x + aLocal.x,
+        y: edge.a.pos.y + aLocal.y,
+      };
+      const bPinWorld = {
+        x: edge.b.pos.x + bLocal.x,
+        y: edge.b.pos.y + bLocal.y,
+      };
       const dx = bPinWorld.x - aPinWorld.x;
       const dy = bPinWorld.y - aPinWorld.y;
       const dist = Math.max(Math.hypot(dx, dy), 1);
@@ -739,8 +744,7 @@ export function autoLayoutCircuit(
                   ? "x"
                   : "y";
           const k =
-            p.similarityK *
-            (LAYOUT_SIMILARITY_STRENGTH[a.element.kind] ?? 1);
+            p.similarityK * (LAYOUT_SIMILARITY_STRENGTH[a.element.kind] ?? 1);
           if (axis === "x") {
             const push = k * dx;
             addForce(forces, a.id, -push, 0);
@@ -912,9 +916,7 @@ function addForce(
   f.y += dy;
 }
 
-function seedPositions(
-  nodes: Array<{ id: Uuid; pos: WorldPosition }>,
-): void {
+function seedPositions(nodes: Array<{ id: Uuid; pos: WorldPosition }>): void {
   // Group indices by exact position; any group with >1 member means
   // coincident elements that need splitting.
   const buckets = new Map<string, number[]>();
@@ -962,7 +964,9 @@ export function autoWireCircuit(
 ): Circuit {
   let current = circuit;
 
-  const byKind = (kind: HardwareKind): Array<{ id: Uuid; element: HardwareElement }> => {
+  const byKind = (
+    kind: HardwareKind,
+  ): Array<{ id: Uuid; element: HardwareElement }> => {
     const out: Array<{ id: Uuid; element: HardwareElement }> = [];
     for (const [id, element] of Object.entries(current.elements)) {
       if (element.kind === kind) out.push({ id, element });
@@ -1057,14 +1061,8 @@ export function autoWireCircuit(
     }
     if (!nearestId) break;
     availableMotors.delete(nearestId);
-    wire(
-      { element: mc.id, pin: "m+" },
-      { element: nearestId, pin: "m+" },
-    );
-    wire(
-      { element: mc.id, pin: "m-" },
-      { element: nearestId, pin: "m-" },
-    );
+    wire({ element: mc.id, pin: "m+" }, { element: nearestId, pin: "m+" });
+    wire({ element: mc.id, pin: "m-" }, { element: nearestId, pin: "m-" });
   }
 
   // 5. SystemCore smart-io → MC PWM. Allocate ports 0..5 to MCs in order.

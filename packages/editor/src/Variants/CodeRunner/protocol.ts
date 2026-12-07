@@ -1,4 +1,4 @@
-// Re-export from @learnrobotics/execution. The protocol lives in the
+// Re-export from @week0/execution. The protocol lives in the
 // execution package so the production worker, the dev profiler worker,
 // and any future test harness all speak the same message shapes.
 
@@ -11,4 +11,4 @@ export type {
   RunFailureReason,
   ExecutionEvent as RunEvent,
   ExecutionRequest as RunRequest,
-} from "@learnrobotics/execution";
+} from "@week0/execution";

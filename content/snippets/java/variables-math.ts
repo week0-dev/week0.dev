@@ -24,14 +24,15 @@ export const intArithmetic = defineSnippet({
 
 export const intParseString = defineSnippet({
   title: "Parse String to int",
-  description: "Turn a string like \"42\" into the number 42.",
+  description: 'Turn a string like "42" into the number 42.',
   language: "java",
   body: ['int n = Integer.parseInt("42");'],
 });
 
 export const doubleVariable = defineSnippet({
   title: "Double variable",
-  description: "A number with a decimal point. Use this when int isn't precise enough.",
+  description:
+    "A number with a decimal point. Use this when int isn't precise enough.",
   language: "java",
   body: ["double pi = 3.14159;"],
 });
@@ -46,7 +47,8 @@ export const floatVariable = defineSnippet({
 
 export const doubleArithmetic = defineSnippet({
   title: "Floating-point arithmetic",
-  description: "Math on decimals. Math.pow and Math.sqrt cover powers and roots.",
+  description:
+    "Math on decimals. Math.pow and Math.sqrt cover powers and roots.",
   language: "java",
   body: [
     "double x = 7.0;",

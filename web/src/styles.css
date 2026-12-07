@@ -10,7 +10,7 @@
 
 /**
  * Palette-driven Tailwind utilities. The themes package
- * (`@learnrobotics/themes`) emits a `[data-palette="<id>"]` CSS block
+ * (`@week0/themes`) emits a `[data-palette="<id>"]` CSS block
  * for every palette the moment `applyPalette` runs. The `@theme` block
  * below maps each role to a `--color-*` entry, which Tailwind v4 turns
  * into utilities (`bg-foo`, `text-foo`, `border-foo`). Short chrome

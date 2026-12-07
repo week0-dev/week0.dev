@@ -1,6 +1,6 @@
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
-import { LessonArticlePane } from "@learnrobotics/editor";
-import { iterLessons } from "@learnrobotics/metadata/tree";
+import { LessonArticlePane } from "@week0/editor";
+import { iterLessons } from "@week0/metadata/tree";
 import { getLocale } from "~/paraglide/runtime";
 import { getContentIndex } from "~/lib/content";
 import type { IndexedNonQuizLesson } from "~/lib/content";

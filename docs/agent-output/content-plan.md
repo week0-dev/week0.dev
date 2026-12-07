@@ -152,7 +152,7 @@ present). Content-addressed means:
 metadata.json,audio.webm}` — no version prefix.
 
 Renderer: `CodeLesson.tsx` — split view, MDX on one side, editor
-(from `@learnrobotics/editor`) on the other. If `recording` is
+(from `@week0/editor`) on the other. If `recording` is
 set, mounts in replay mode and shows the scrubber/audio surface
 from the replay plan.
 
@@ -160,7 +160,7 @@ from the replay plan.
 
 Same as `code` but the editor's output renders into a simulator
 panel described by `content/simulators/<id>/`. The simulator
-itself ships as code from a future `@learnrobotics/simulators`
+itself ships as code from a future `@week0/simulators`
 package — this plan only standardizes the pseudocode descriptor
 in content so lesson authors can reference stable sim ids.
 
@@ -263,7 +263,7 @@ export default defineSimulator({
     { name: "rightSpeed", type: "double", range: [-1, 1] },
   ],
   outputs: [{ name: "pose", type: "Pose2d" }],
-  notes: "Real implementation ships in @learnrobotics/simulators later.",
+  notes: "Real implementation ships in @week0/simulators later.",
 });
 ```
 
@@ -407,7 +407,7 @@ Conventions:
   Siblings in the same directory share by relative import; nothing
   magic, no registration step.
 - Components are plain Solid — free to use signals, `onMount`,
-  `createEffect`, imports from `@learnrobotics/editor` for inline
+  `createEffect`, imports from `@week0/editor` for inline
   code, etc. They render into the content pane like any other
   JSX child; no sandboxing.
 - Styling uses the app's existing Tailwind. Components live
@@ -510,7 +510,7 @@ recorder's UI is a consumer of the content tree. The replay plan
 
 ## Deferred
 
-- Real simulator implementations (`@learnrobotics/simulators`).
+- Real simulator implementations (`@week0/simulators`).
 - **Dangling-recording GC script**: walks `content/` collecting
   every referenced sha256, lists R2 under `lessons/`, deletes any
   prefix that's (a) not referenced and (b) older than a
@@ -562,7 +562,7 @@ Runtime:
 
 - `web/vite.config.ts` — MDX plugin wiring.
 - `web/package.json` — `@mdx-js/rollup`, remark plugins,
-  `@learnrobotics/content`.
+  `@week0/content`.
 - `web/src/routes/units.$unitSlug.$chapterSlug.$lessonSlug.tsx`
   (new) — the renderer dispatcher.
 - `web/src/lib/courses-mock.ts` — delete once the content loader

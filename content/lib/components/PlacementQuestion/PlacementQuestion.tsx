@@ -1,8 +1,5 @@
 import { createMemo, type JSX } from "solid-js";
-import {
-  PlacementQuestionCard,
-  type PlacementCoveredLesson,
-} from "@learnrobotics/ui";
+import { PlacementQuestionCard, type PlacementCoveredLesson } from "@week0/ui";
 import { useLessonLinkResolver } from "../../lesson-link";
 import type { PlacementQuestionEntry } from "../../placement";
 

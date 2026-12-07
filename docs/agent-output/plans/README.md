@@ -31,15 +31,15 @@ Layers, bottom-up. Each one a separate workspace package when it's heavy
 enough to warrant one.
 
 1. **Monaco widget** — already in place. Our boundary at the widget.
-2. **Theme / semantic palette** (`@learnrobotics/theme`, phase 1) — single
+2. **Theme / semantic palette** (`@week0/theme`, phase 1) — single
    named palette driving CSS vars for chrome + Monaco `IStandaloneThemeData`
    - Prism token binding. Current hardcoded-hex Monaco themes go away.
-3. **Workbench shell** (`@learnrobotics/workbench`, phase 2) — splits, tab
+3. **Workbench shell** (`@week0/workbench`, phase 2) — splits, tab
    stacks, drag-to-reorder, drag-to-split, controlled layout tree.
-4. **Keybinding registry** (`@learnrobotics/keybindings`, phase 3) — command
+4. **Keybinding registry** (`@week0/keybindings`, phase 3) — command
    ids + chord bindings + context-aware resolver + rebind UI. VS Code's
    `keybindings.json` format, ported pure utilities for parsing.
-5. **Command palette** (`@learnrobotics/command-palette`, phase 4) —
+5. **Command palette** (`@week0/command-palette`, phase 4) —
    fuzzy-searchable overlay, Quick Open mode, uses phase 3's registry.
 6. **Output / problems panels** (phase 5) — Solid rewrites of VS Code's
    Output pane + Problems view. Diagnostic colors from palette.
@@ -48,7 +48,7 @@ enough to warrant one.
 8. **Variants** — unchanged shape (component + provider + store). Migrate
    onto the workbench shell variant-by-variant (phase 7). Recording mode
    becomes a workbench layout augmentation.
-9. **File tree + explorer-adjacent UI** — already in `@learnrobotics/ui`'s
+9. **File tree + explorer-adjacent UI** — already in `@week0/ui`'s
    `FileTree`. Parity audit vs VS Code's Explorer is a separate low-priority
    phase.
 
@@ -68,16 +68,16 @@ enough to warrant one.
 
 ## Phase order + status
 
-| #   | Phase                                                               | File                                                   | Status  | Depends on                  |
-| --- | ------------------------------------------------------------------- | ------------------------------------------------------ | ------- | --------------------------- |
-| 0   | VS Code reference submodule                                         | (landed inline — see §Reference above)                 | done    | —                           |
-| 1   | `@learnrobotics/themes` (consolidate palette + selection + builder) | [`01-theme.md`](./01-theme.md)                         | done    | 0                           |
-| 2   | `@learnrobotics/workbench` (paneling primitives)                    | [`02-workbench.md`](./02-workbench.md)                 | done    | 1                           |
-| 3   | `@learnrobotics/keybindings` (registry + resolver + rebind UI)      | [`03-keybindings.md`](./03-keybindings.md)             | planned | 0                           |
-| 4   | `@learnrobotics/command-palette` (overlay + quick open)             | [`04-command-palette.md`](./04-command-palette.md)     | planned | 0, 1, 3                     |
-| 5   | Output / problems panel                                             | [`05-output-panel.md`](./05-output-panel.md)           | planned | 1, 2                        |
-| 6   | Preferences UI                                                      | [`06-preferences.md`](./06-preferences.md)             | planned | 1 (+ 3 for keybinding link) |
-| 7   | Variant migration onto workbench                                    | [`07-variant-migration.md`](./07-variant-migration.md) | planned | 1, 2                        |
+| #   | Phase                                                       | File                                                   | Status  | Depends on                  |
+| --- | ----------------------------------------------------------- | ------------------------------------------------------ | ------- | --------------------------- |
+| 0   | VS Code reference submodule                                 | (landed inline — see §Reference above)                 | done    | —                           |
+| 1   | `@week0/themes` (consolidate palette + selection + builder) | [`01-theme.md`](./01-theme.md)                         | done    | 0                           |
+| 2   | `@week0/workbench` (paneling primitives)                    | [`02-workbench.md`](./02-workbench.md)                 | done    | 1                           |
+| 3   | `@week0/keybindings` (registry + resolver + rebind UI)      | [`03-keybindings.md`](./03-keybindings.md)             | planned | 0                           |
+| 4   | `@week0/command-palette` (overlay + quick open)             | [`04-command-palette.md`](./04-command-palette.md)     | planned | 0, 1, 3                     |
+| 5   | Output / problems panel                                     | [`05-output-panel.md`](./05-output-panel.md)           | planned | 1, 2                        |
+| 6   | Preferences UI                                              | [`06-preferences.md`](./06-preferences.md)             | planned | 1 (+ 3 for keybinding link) |
+| 7   | Variant migration onto workbench                            | [`07-variant-migration.md`](./07-variant-migration.md) | planned | 1, 2                        |
 
 ## Dependency diagram
 

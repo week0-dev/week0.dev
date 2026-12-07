@@ -17,7 +17,7 @@ export type CodePromptBundleInput = CourseContext & {
   systemPrompt?: string | null;
 };
 
-export const DEFAULT_CODE_SYSTEM_PROMPT = `I'm a high-school FIRST Robotics student working on a coding exercise from week0.dev. My lesson, my code, and what happened when I ran it are below, along with an index of the course.
+export const DEFAULT_CODE_SYSTEM_PROMPT = `I'm a high-school FIRST Robotics student working on a coding exercise from week0.dev. My lesson, my code, and what happened when I ran it are below, along with an index of the chapter this lesson is in.
 
 Please help me figure out what's going wrong so I can fix it myself and understand why:
 - Explain the underlying concept and why my code behaves the way it does. For compiler errors, point to the line, say what the error means in plain words, and explain the rule.

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { createSignal, Show } from "solid-js";
 import { AiFillDiscord } from "solid-icons/ai/AiFillDiscord";
-import { FIRST } from "@learnrobotics/ui";
+import { FIRST } from "@week0/ui";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { m } from "~/paraglide/messages";

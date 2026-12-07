@@ -1,35 +1,49 @@
-import { DEFAULT_SYSTEM_PROMPT, DEFAULT_CODE_SYSTEM_PROMPT } from "@learnrobotics/markdown";
+import { DEFAULT_SYSTEM_PROMPT, DEFAULT_CODE_SYSTEM_PROMPT } from "@week0/markdown";
+import { Info } from "@week0/ui";
+import { LessonLink } from "@week0/content/components/LessonLink";
 
-# Generally Avoid AI
+Theres a whole lesson in our advice section on why I think it's still important to
+know how to hand write code <LessonLink to="intro-to-week0/advice/why-by-hand" />.
+That being said, AI is a very powerful tool, and when
+used correctly it can work as a excellent tutor, answering questions and helping learn
+concepts. This course works as a pathway to the concepts you'll want to learn, but
+if you're stuck on a concept, AI can be a great way to understand the material more.
 
-I think you should avoid using AI in the majority of cases for these courses.
-I think the second you start using AI, then every time you feel a bit of friction
-you'll reach for it immediately. I know because I do that too. I intentionally
+If you have AI write your code, you miss the repetitions of hand writing code that teach
+you the concepts. If you want to learn to program, you should avoid having AI write any
+code for you. And you harm the reasoning skills that make you a better developer.
+
+The second you start using AI, every time you feel a bit of friction
+you'll want to reach for it immediately. I know because I do that too. I intentionally
 force myself to swear off AI assistance for certain projects to keep my skills
-from decaying. Even senior developers will admit that if they use AI for everything,
-they'll start to lose the ability to write code they accumulated over decades.
+from decaying. When I'm learning new concepts, I try to work through them without AI assistance.
+Even senior developers<Info>Typically senior refers to developers with more than 5-10
+years of experience</Info> will admit that if they use AI for everything, they'll start to
+lose the ability to write code they accumulated over decades.
 
-If you do get through this course without any AI assistance, then you can start introducing
-it when it makes sense, on your own terms.
+Every team has different rules and goals when they talk about AI usage. I'd encourage you
+to talk to your mentors, teammates, teachers, and friends, to figure out rules to keep for
+yourself.
 
-## Disabling the copy markdown
+If you set the rule for yourself now to get through this course without any AI assistance,
+then afterwards you can start introducing it when it makes sense, on your own terms.
 
-If you want to disable the copy markdown button, go to [the copy markdown section of settings](http://localhost:5173/en/settings#markdown-copy).
+If you and your mentors, coaches and other students have agreed that asking AI is a good idea
+for your teams goals, we include a "Copy Markdown" button on every page.
 
-# But if you're going to use it
+# Using the Copy markdown button
 
-Every course has a "Copy Markdown" in the top right. If you choose to use AI, click that button,
-then pass it into a chatbot like ChatGPT or Claude, then put your question.
-It'll have all the information to answer your question in the context of the assignment.
-
-I'd encourage you to talk to your mentors, teammates, teachers, and friends, to figure out
-rules to keep for yourself.
+Every course has a "Copy Markdown" in the top right. Click that button,
+then paste it with `Ctrl` + `V` into a chatbot like [ChatGPT](https://chatgpt.com/)
+or [Claude](https://claude.ai/), then put your question. It'll have all the information
+to answer your question in the context of the assignment.
 
 Maybe you're okay with asking questions, but not with it ever providing code. Maybe it
 telling you the correct code is okay as long as you explain back the principles first.
 
-When you do figure out your rules and want to give them automatically to the AI, you can
-change your system prompt in [the settings](/en/settings#prompts).
+You can add your own rules and tweaks to how you want the Chatbot to respond by changing
+what is called the "System Prompt", the section that explains to a model how to operate.
+You can change what we add when we use "Copy Markdown" in [the settings](/en/settings#prompts).
 
 The default prompt for any reading lesson you want to ask questions about is:
 
@@ -41,3 +55,8 @@ The default prompt for any code lesson is:
 
 The code prompt also injects current output state and your codebase, which saves a lot of
 time copy and pasting. I think these rules are a good starting place.
+
+## Disabling the copy markdown
+
+If you want to disable the copy markdown button, go to
+[the copy markdown section of settings](/settings#markdown-copy).

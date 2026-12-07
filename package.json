@@ -1,5 +1,5 @@
 {
-  "name": "learnrobotics.dev",
+  "name": "week0",
   "version": "1.0.0",
   "description": "",
   "author": "Kennan Hunter",
@@ -7,7 +7,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate:logos": "pnpm --filter @learnrobotics/logos generate"
+    "generate:logos": "pnpm --filter @week0/logos generate"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
@@ -16,8 +16,8 @@
     "typescript": "^5.6.0"
   },
   "dependencies": {
-    "@learnrobotics/editor": "workspace:*",
-    "@learnrobotics/events": "workspace:*",
-    "@learnrobotics/teavm-compiler": "workspace:*"
+    "@week0/editor": "workspace:*",
+    "@week0/events": "workspace:*",
+    "@week0/teavm-compiler": "workspace:*"
   }
 }

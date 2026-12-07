@@ -7,8 +7,9 @@ import type {
   IndexedUnit,
   LessonStatus,
 } from "~/lib/content";
-import { useModal } from "@learnrobotics/ui";
-import { StatusIcon, statusLabel, type StatusLabels } from "@learnrobotics/ui";
+import { useModal } from "@week0/ui";
+import { StatusIcon, statusLabel, type StatusLabels } from "@week0/ui";
+import { createLessonRowContextMenu } from "~/components/LessonRowContextMenu/LessonRowContextMenu";
 import { localizeHref } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 
@@ -61,12 +62,24 @@ export function BreadcrumbPanel(props: {
   crumbs: BreadcrumbCrumbs;
   onNavigate: () => void;
 }) {
-  const [activeUnit, setActiveUnit] = createSignal<IndexedUnit>(
-    props.crumbs.unit,
+  // Active column selections tracked by slug so they survive loader
+  // invalidations — resolving to the fresh IndexedUnit / IndexedChapter
+  // from `props.crumbs.index` each read is what lets the right-click
+  // "mark completed / not started" actions repaint the row's status badge
+  // without closing the modal first.
+  const [activeUnitSlug, setActiveUnitSlug] = createSignal<string>(
+    props.crumbs.unit.slug,
   );
-  const [activeChapter, setActiveChapter] = createSignal<IndexedChapter>(
-    props.crumbs.chapter,
+  const [activeChapterSlug, setActiveChapterSlug] = createSignal<string>(
+    props.crumbs.chapter.slug,
   );
+  const activeUnit = (): IndexedUnit =>
+    props.crumbs.index.units.find((u) => u.slug === activeUnitSlug()) ??
+    props.crumbs.unit;
+  const activeChapter = (): IndexedChapter =>
+    activeUnit().chapters.find((c) => c.slug === activeChapterSlug()) ??
+    activeUnit().chapters[0] ??
+    props.crumbs.chapter;
 
   return (
     <div class="grid h-[80vh] grid-cols-3 grid-rows-1">
@@ -79,8 +92,8 @@ export function BreadcrumbPanel(props: {
               current={props.crumbs.unit.slug === unit.slug}
               progress={unitProgress(unit)}
               onSelect={() => {
-                setActiveUnit(unit);
-                setActiveChapter(unit.chapters[0]!);
+                setActiveUnitSlug(unit.slug);
+                setActiveChapterSlug(unit.chapters[0]?.slug ?? "");
               }}
             />
           )}
@@ -97,7 +110,7 @@ export function BreadcrumbPanel(props: {
                 props.crumbs.chapter.slug === chapter.slug
               }
               progress={chapterProgress(chapter)}
-              onSelect={() => setActiveChapter(chapter)}
+              onSelect={() => setActiveChapterSlug(chapter.slug)}
             />
           )}
         </For>
@@ -121,6 +134,7 @@ export function BreadcrumbPanel(props: {
               href={localizeHref(
                 `/units/${activeUnit().slug}/${activeChapter().slug}/${lesson.slug}`,
               )}
+              lessonId={`${activeUnit().slug}/${activeChapter().slug}/${lesson.slug}`}
               onSelect={props.onNavigate}
             />
           )}
@@ -159,20 +173,20 @@ function ColumnRow(props: {
   current: boolean;
   progress: ProgressInfo;
   href?: string;
+  lessonId?: string;
   onSelect: () => void;
 }) {
   let rowRef: HTMLElement | undefined;
+  const { onContextMenu, Menu } = createLessonRowContextMenu(
+    () => props.href,
+    () => props.lessonId,
+  );
+
   const base =
     "flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm";
   const stateClass = () =>
-    props.selected
-      ? "bg-background-offset"
-      : "hover:bg-background-offset";
+    props.selected ? "bg-background-offset" : "hover:bg-background-offset";
 
-  // When this row becomes the selected one in its column, center it within
-  // the column's scroll viewport. Done manually (rather than scrollIntoView)
-  // so it only touches the column's own scroll container and can't nudge
-  // the surrounding modal/page.
   createEffect(() => {
     if (!props.selected || !rowRef) return;
     const viewport = rowRef.parentElement;
@@ -195,14 +209,18 @@ function ColumnRow(props: {
 
   if (props.href) {
     return (
-      <a
-        ref={(el) => (rowRef = el)}
-        href={props.href}
-        onClick={props.onSelect}
-        class={`${base} ${stateClass()}`}
-      >
-        {inner}
-      </a>
+      <>
+        <a
+          ref={(el) => (rowRef = el)}
+          href={props.href}
+          onClick={props.onSelect}
+          onContextMenu={onContextMenu}
+          class={`${base} ${stateClass()}`}
+        >
+          {inner}
+        </a>
+        <Menu />
+      </>
     );
   }
   return (
@@ -236,7 +254,10 @@ function RatioBar(props: { done: number; total: number }) {
   return (
     <span class="flex shrink-0 items-center gap-2">
       <span class="h-1.5 w-16 overflow-hidden rounded-full bg-background-offset">
-        <span class="block h-full bg-diagnostic-success" style={{ width: `${pct()}%` }} />
+        <span
+          class="block h-full bg-diagnostic-success"
+          style={{ width: `${pct()}%` }}
+        />
       </span>
       <span class="w-10 text-right font-mono text-xs text-foreground-subtle">
         {props.done}/{props.total}

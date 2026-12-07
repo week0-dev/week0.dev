@@ -1,13 +1,9 @@
-// @learnrobotics/vfs-solid — thin Solid reactivity layer over @learnrobotics/vfs.
+// @week0/vfs-solid — thin Solid reactivity layer over @week0/vfs.
 // Keeps the VFS package framework-agnostic; editors/providers that want
 // signal-driven file access live here instead.
 
 import { createSignal, onCleanup, type Accessor } from "solid-js";
-import {
-  createInMemoryVFS,
-  type SourceMap,
-  type VFS,
-} from "@learnrobotics/vfs";
+import { createInMemoryVFS, type SourceMap, type VFS } from "@week0/vfs";
 
 export type VFSStoreInit =
   { files: SourceMap; activeFile: string } | { vfs: VFS; activeFile: string };

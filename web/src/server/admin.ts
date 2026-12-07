@@ -6,12 +6,8 @@ import {
   readUserDetails,
   removeUser,
   requireAdmin,
-} from "@learnrobotics/db/data";
-import type {
-  AdminUserDetails,
-  UsersPage,
-  AdminStats,
-} from "@learnrobotics/db";
+} from "@week0/db/data";
+import type { AdminUserDetails, UsersPage, AdminStats } from "@week0/db";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "admin" });

@@ -82,3 +82,19 @@ export async function disableAllLessonsFinished(userId: string): Promise<void> {
     .where(eq(lessonFinished.userId, userId));
   log.info({ userId }, "disableAllLessonsFinished");
 }
+
+export async function disableLessonFinished(
+  userId: string,
+  lessonId: string,
+): Promise<void> {
+  await getDb()
+    .update(lessonFinished)
+    .set({ disabled: true })
+    .where(
+      and(
+        eq(lessonFinished.userId, userId),
+        eq(lessonFinished.lessonId, lessonId),
+      ),
+    );
+  log.info({ userId, lessonId }, "disableLessonFinished");
+}

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { isLocal } from "@learnrobotics/utils/environment";
+import { isLocal } from "@week0/utils/environment";
 import { getEnv } from "~/server/env";
 import { presignPublicDownload } from "~/server/r2";
 

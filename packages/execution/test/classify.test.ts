@@ -4,7 +4,7 @@
 // we've observed or expect under JSPI.
 
 import { describe, it, expect } from "vitest";
-import { classifyRunFailure, OOM_PATTERNS } from "../src/classify";
+import { classifyRunFailure, OOM_PATTERNS } from "../src/core/classify";
 
 describe("classifyRunFailure", () => {
   it("returns likely-oom for OutOfMemoryError messages (Java-thrown)", () => {
@@ -13,7 +13,9 @@ describe("classifyRunFailure", () => {
   });
 
   it("returns likely-oom for wasm memory-access traps", () => {
-    const err = new Error("WebAssembly.RuntimeError: memory access out of bounds");
+    const err = new Error(
+      "WebAssembly.RuntimeError: memory access out of bounds",
+    );
     expect(classifyRunFailure(err, undefined)).toBe("likely-oom");
   });
 

@@ -4,7 +4,7 @@ import {
   NullFileSink,
   ReplayEngine,
   type ReplayEvent,
-} from "@learnrobotics/events";
+} from "@week0/events";
 import { createAudioClock } from "./AudioClock";
 import { bindAudioToEngine } from "./audio-plumbing";
 import type { ReplayController } from "./useReplayHost";

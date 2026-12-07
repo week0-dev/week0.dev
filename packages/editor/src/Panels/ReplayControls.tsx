@@ -3,7 +3,7 @@ import { AiOutlineCaretRight } from "solid-icons/ai/AiOutlineCaretRight";
 import { AiOutlinePause } from "solid-icons/ai/AiOutlinePause";
 import { AiOutlineSound } from "solid-icons/ai/AiOutlineSound";
 import { AiOutlineMuted } from "solid-icons/ai/AiOutlineMuted";
-import { HoverCard } from "@learnrobotics/ui";
+import { HoverCard } from "@week0/ui";
 import type { ReplayController } from "../replay/useReplayHost";
 
 export type ReplayControlsProps = {

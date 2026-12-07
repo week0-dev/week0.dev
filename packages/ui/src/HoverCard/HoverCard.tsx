@@ -45,9 +45,7 @@ export function HoverCard(props: HoverCardProps) {
       arrow: false,
       hideOnClick: isClick ? true : false,
       onCreate(i) {
-        const box = i.popper.querySelector(
-          ".tippy-box",
-        ) as HTMLElement | null;
+        const box = i.popper.querySelector(".tippy-box") as HTMLElement | null;
         if (box) {
           box.style.background = "transparent";
           box.style.borderRadius = "0";

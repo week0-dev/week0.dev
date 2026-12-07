@@ -10,7 +10,7 @@ Minimal, honest settings. Teaches Java, doesn't configure an IDE. The current
 `web/src/routes/settings.tsx` already covers theme + tab size + markdown-copy
 toggle + lesson progress + system prompts. This phase grows it one section
 per new setting, plus a palette-aware theme picker driven by
-`@learnrobotics/theme`'s catalog.
+`@week0/theme`'s catalog.
 
 **Not a VS Code-style settings editor.** No search, no categories, no
 "Also available via JSON." Just labeled form inputs.
@@ -26,7 +26,7 @@ per new setting, plus a palette-aware theme picker driven by
 | `wordWrap`                         | `"on" \| "off"`                 | `on`                           | New                        | Small screens. Monaco `editor.wordWrap` passthrough.                                                    |
 | `formatOnSave`                     | boolean                         | `true`                         | New                        | Prettier + prettier-plugin-java already in editor package. Wire to save/autosave tick.                  |
 | `showMarkdownCopy`                 | boolean                         | `true`                         | Exists                     | Keep.                                                                                                   |
-| `keybindings`                      | `Record<commandId, chord>`      | `{}` (overrides over defaults) | New                        | Owned by `@learnrobotics/keybindings`. Its own UI, linked from here.                                    |
+| `keybindings`                      | `Record<commandId, chord>`      | `{}` (overrides over defaults) | New                        | Owned by `@week0/keybindings`. Its own UI, linked from here.                                            |
 | `systemPrompt`, `codeSystemPrompt` | text                            | `""`                           | Exists                     | Keep.                                                                                                   |
 
 **Not exposing:** font family, minimap, autosave interval, insert-spaces-vs-tabs,
@@ -52,13 +52,13 @@ Form at `web/src/routes/settings.tsx`. New sections added in order:
 
 1. **Appearance** — theme + Monaco theme picker (reads palette catalog).
 2. **Editor** — font size, word wrap, tab size, format on save.
-3. **Keybindings** — link to `<KeybindingEditor>` from `@learnrobotics/keybindings`
+3. **Keybindings** — link to `<KeybindingEditor>` from `@week0/keybindings`
    rendered inline or in a modal (TBD at implementation; probably inline for
    discoverability).
 4. **Interface** — markdown copy toggle, existing system prompts.
 5. **Danger zone** — clear lesson progress (existing).
 
-Each setting two-way-bound to a `@learnrobotics/db` pref hook. Debounced
+Each setting two-way-bound to a `@week0/db` pref hook. Debounced
 writes where the input is scalar (font size slider); immediate on toggle.
 
 ## Files touched
@@ -80,7 +80,7 @@ writes where the input is scalar (font size slider); immediate on toggle.
 2. Change each setting; reload page; value persists.
 3. `KeybindingEditor` modal/section mounts correctly, binds + unbinds without
    leaving the settings route.
-4. `pnpm --filter learnrobotics-web test:e2e --grep "compiles hello-world"`
+4. `pnpm --filter week0-web test:e2e --grep "compiles hello-world"`
    still passes.
 5. Storybook: existing settings stories (if any) still pass; new
    `SettingsForm.stories.tsx` covers each section.
@@ -88,7 +88,7 @@ writes where the input is scalar (font size slider); immediate on toggle.
 ## Out of scope for this phase
 
 - Export / import of all settings as a single file. User-portable keybindings
-  are exported via `@learnrobotics/keybindings`'s own JSON format; everything
+  are exported via `@week0/keybindings`'s own JSON format; everything
   else is small enough to re-enter on another device.
 - Settings sync across devices (would need accounts + a sync protocol; D1
   already backs the row, so the authenticated user is already synced by

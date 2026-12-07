@@ -5,16 +5,14 @@
 // favorites.
 
 import { createMemo, type JSX } from "solid-js";
-import { useRouter } from "@tanstack/solid-router";
 import {
-  applyPalette,
   builtinThemes,
   findBuiltinTheme,
   resolvePaletteId,
   ThemePickerButton,
   type Theme,
-} from "@learnrobotics/themes";
-import { useTheme } from "@learnrobotics/db";
+} from "@week0/themes";
+import { useTheme } from "@week0/db";
 import { setFavoriteTheme, setThemeKind } from "~/server/session";
 import { localizeHref } from "~/paraglide/runtime";
 import { logger } from "~/lib/logger";
@@ -24,8 +22,13 @@ const log = logger.child({ scope: "AppThemePickerButton" });
 const CATALOG = builtinThemes();
 
 export function AppThemePickerButton(): JSX.Element {
-  const { effectiveTheme, favoriteLight, favoriteDark } = useTheme();
-  const router = useRouter();
+  const {
+    effectiveTheme,
+    themeKind,
+    favoriteLight,
+    favoriteDark,
+    setOptimisticSession,
+  } = useTheme();
 
   const themes = createMemo<readonly Theme[]>(() => CATALOG);
   const activeId = createMemo(() =>
@@ -36,22 +39,28 @@ export function AppThemePickerButton(): JSX.Element {
     }),
   );
 
-  async function onSelect(id: string) {
+  function onSelect(id: string) {
     const picked = findBuiltinTheme(id);
     if (!picked) return;
     // Palette's kind determines both the favorite slot and the new mode.
     const kind =
       picked.meta.kind === "high-contrast" ? "dark" : picked.meta.kind;
 
-    applyPalette(id); // optimistic
-    try {
-      await setFavoriteTheme({ data: { kind, themeId: id } });
-      await setThemeKind({ data: { themeKind: kind } });
-      await router.invalidate();
-    } catch (err) {
+    const prevThemeKind = themeKind();
+    const prevFavorite = kind === "light" ? favoriteLight() : favoriteDark();
+    const favoriteKey =
+      kind === "light" ? "favoriteLightTheme" : "favoriteDarkTheme";
+    setOptimisticSession({ [favoriteKey]: id, themeKind: kind });
+    Promise.all([
+      setFavoriteTheme({ data: { kind, themeId: id } }),
+      setThemeKind({ data: { themeKind: kind } }),
+    ]).catch((err) => {
       log.error({ err, id }, "theme selection failed; reverting");
-      applyPalette(activeId());
-    }
+      setOptimisticSession({
+        [favoriteKey]: prevFavorite,
+        themeKind: prevThemeKind,
+      });
+    });
   }
 
   return (

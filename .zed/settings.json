@@ -17,15 +17,5 @@
         }
       }
     }
-  },
-  "languages": {
-    "Java": {
-      "formatter": {
-        "external": {
-          "command": "scripts/fmt-java.sh",
-          "arguments": []
-        }
-      }
-    }
   }
 }

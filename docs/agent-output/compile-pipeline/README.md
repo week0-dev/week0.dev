@@ -8,12 +8,22 @@ Each numbered phase is its own file — scope, package layout, verification.
 Later phases get written when their turn approaches so the plan doesn't rot
 before we reach it.
 
+For the full cross-series picture (compile → run → understand, including
+how this series relates to `wpilib-sim/`), see
+[`../java-tooling.md`](../java-tooling.md).
+
 ## Order + status
 
-| # | Phase | Deps | Status | Plan |
-|---|---|---|---|---|
-| 1 | Multi-source compile classpath (Bundle API + Corretto-derived classlib) | — | written | [01-multi-source-classpath.md](01-multi-source-classpath.md) |
-| 2 | Symbol store for Java autocomplete (Monaco provider + per-session index) | 1 | written | [02-symbol-store.md](02-symbol-store.md) |
+| #   | Phase                                                                    | Deps | Status  | Plan                                                         |
+| --- | ------------------------------------------------------------------------ | ---- | ------- | ------------------------------------------------------------ |
+| 1   | Symbol store for Java autocomplete (Monaco provider + per-session index) | —    | written | [01-symbol-store.md](01-symbol-store.md)                     |
+| 2   | Multi-source compile classpath (Bundle API + Corretto-derived classlib)  | —    | written | [02-multi-source-classpath.md](02-multi-source-classpath.md) |
+
+Phase 1 ships against today's `compile-classlib-teavm.bin`; phase 2
+replaces that with a composed Corretto-derived classlib and unlocks
+WPILib-as-a-Bundle for the `wpilib-sim/` series. The two phases are
+independent — either can land first — but phase 2 widens phase 1's
+index materially (Scanner, every Corretto class).
 
 ## Directional commitments
 
@@ -48,10 +58,12 @@ one abstraction (the Bundle) but have independent delivery schedules.
 Per-phase docs keep each piece's scope visible without forcing a rewrite
 when a later phase learns something.
 
-## Dependency on the IDE roadmap
+## Dependency on other series
 
-The `plans/` folder at `docs/agent-output/plans/` is the IDE-surface
-roadmap (theme, workbench, keybindings, command palette, preferences). This
-series is about Java tooling specifically — the two feed each other at the
-seams (phase 2's Monaco completion provider lives inside the editor
-package) but have distinct scopes and ordering.
+- **`wpilib-sim/`** depends on phase 2 of this series. WPILib arrives as
+  a second Bundle; the Bundle abstraction is the prerequisite. See
+  `../java-tooling.md` for the full phase order across both series.
+- **`plans/`** (IDE-surface roadmap — theme, workbench, keybindings,
+  command palette, preferences) is independent. Phase 1's Monaco
+  completion provider lives inside the editor package the IDE roadmap
+  produces, but neither series blocks the other.

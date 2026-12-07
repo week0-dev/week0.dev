@@ -12,8 +12,8 @@ import type {
   Providers,
   Timing,
   TimingPhase,
-} from "../types";
-import { compileAndRun } from "../pipeline";
+} from "../core/types";
+import { compileAndRun } from "../core/pipeline";
 
 export type Workload = PipelineInput & { name: string };
 

@@ -4,7 +4,7 @@
 //
 // Usage (in any package's `.storybook/preview.tsx`):
 //
-//   import { themeGlobalTypes, themeDecorator } from "@learnrobotics/themes/storybook";
+//   import { themeGlobalTypes, themeDecorator } from "@week0/themes/storybook";
 //   export const globalTypes = themeGlobalTypes;
 //   export const decorators = [themeDecorator];
 

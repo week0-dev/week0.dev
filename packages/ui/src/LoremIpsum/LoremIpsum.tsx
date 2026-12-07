@@ -15,7 +15,11 @@ export function LoremIpsum(props: { paragraphs?: number }) {
     <>
       <p>
         This content has yet to be filled out. For the time being, we will use{" "}
-        <a href="https://www.lipsum.com/" target="_blank" rel="noopener noreferrer">
+        <a
+          href="https://www.lipsum.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Lorem Ipsum
         </a>
         .

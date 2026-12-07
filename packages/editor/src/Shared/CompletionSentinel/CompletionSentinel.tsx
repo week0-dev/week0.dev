@@ -1,5 +1,5 @@
 import { onCleanup, onMount } from "solid-js";
-import { useCompletion } from "@learnrobotics/content/completion";
+import { useCompletion } from "@week0/content/completion";
 
 /**
  * Fires `markFinished` on the surrounding `CompletionContext` as soon

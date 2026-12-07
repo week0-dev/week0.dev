@@ -1,1 +1,5 @@
-export { Simulate, type SimulateProps, type SimulateCapability } from "./Simulate";
+export {
+  Simulate,
+  type SimulateProps,
+  type SimulateCapability,
+} from "./Simulate";

@@ -9,7 +9,7 @@ install:
 # Regenerate derived content/* sources (lesson id union, etc). Cheap;
 # re-run whenever a lesson folder is added or renamed.
 codegen:
-    pnpm --filter @learnrobotics/metadata codegen
+    pnpm --filter @week0/metadata codegen
 
 # Rust tests. `runtime`'s component glue can't be instantiated by the default
 # test harness (its WIT `host::log` import is unsatisfied), so tests live in
@@ -25,22 +25,22 @@ test:
 # Defaults to the preview deploy's /api/bundles proxy; override with
 # JDK_BUNDLE_URL=<direct url> when the deploy is stale or unreachable.
 test-pipeline:
-    pnpm --filter learnrobotics-web test:pipeline
+    pnpm --filter week0-web test:pipeline
 
 # Full compile-and-run bench across workloads (hello / loops / classloader),
 # cold + warm, prints a markdown timing table. Runs in the same browser mode
 # as test-pipeline so numbers match what the production worker sees.
 # To get a wasm sampling profile, run headful and attach Firefox DevTools:
-#   pnpm --filter learnrobotics-web test:bench --browser.headless=false
+#   pnpm --filter week0-web test:bench --browser.headless=false
 bench-pipeline:
-    pnpm --filter learnrobotics-web test:bench
+    pnpm --filter week0-web test:bench
 
 # Standalone Vite dev app at packages/execution/dev — plain textarea +
 # Run button + per-phase timings. For wasm profiling in Firefox: open
 # http://localhost:5174, DevTools → Performance → record → click Run.
 # Requires web/.cache/bundles/jdk-*.tar.gz (seed via `just test-pipeline`).
 profile:
-    pnpm --filter @learnrobotics/execution-dev dev
+    pnpm --filter @week0/execution-dev dev
 
 # All bundle pipeline steps are subcommands of the `bundling` CLI
 # (packages/bundling). Pins live in packages/bundling/src/pins.ts;
@@ -80,26 +80,27 @@ build:
     RUSTC_BOOTSTRAP=1 \
     CARGO_TARGET_WASM32_WASIP2_RUSTFLAGS="-C link-arg=-zstack-size=8388608" \
     cargo build --release -p runtime --target wasm32-wasip2
-    pnpm --filter @learnrobotics/runtime build
+    pnpm --filter @week0/runtime build
 
 # Run the web dev server (SSR on workerd via vite).
 dev: codegen
-    pnpm --filter learnrobotics-web dev
+    pnpm --filter week0-web dev
 
 # Run Storybook for the web app.
 storybook:
-    pnpm --filter learnrobotics-web storybook
+    pnpm --filter week0-web storybook
 
 # Apply D1 migrations to the local dev database.
 migrate-local:
-    pnpm --filter learnrobotics-web db:migrate
+    pnpm --filter week0-web db:migrate
 
-# Format Rust (cargo fmt) and JS/TS/etc (prettier).
+# Format Rust (cargo fmt), JS/TS/etc (prettier), and Java (spotless via gradle).
 format:
     cargo fmt --all
     pnpm exec prettier --write .
+    cd content/completed-projects && ./gradlew --quiet spotlessApply
 
 clean:
     cargo clean
-    pnpm --filter @learnrobotics/runtime clean
-    pnpm --filter @learnrobotics/teavm-compiler clean
+    pnpm --filter @week0/runtime clean
+    pnpm --filter @week0/teavm-compiler clean

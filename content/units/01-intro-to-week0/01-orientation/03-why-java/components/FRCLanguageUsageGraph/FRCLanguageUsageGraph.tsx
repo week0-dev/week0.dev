@@ -1,11 +1,4 @@
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  JSX,
-  onCleanup,
-  onMount,
-} from "solid-js";
+import { createEffect, JSX, onCleanup, onMount } from "solid-js";
 import {
   ArcElement,
   Chart,
@@ -14,6 +7,7 @@ import {
   type ChartConfiguration,
 } from "chart.js";
 import frcData from "./frc-data.json";
+import { createThemeSignal } from "@week0/themes";
 
 Chart.register(ArcElement, DoughnutController, Tooltip);
 
@@ -32,60 +26,14 @@ type ChartColors = {
   fg: string;
 };
 
-function resolveCssVar(name: string): string {
-  const probe = document.createElement("span");
-  probe.style.color = `var(${name})`;
-  probe.style.display = "none";
-  document.body.appendChild(probe);
-  const resolved = getComputedStyle(probe).color;
-  probe.remove();
-  return resolved;
-}
-
-function readColors(): ChartColors {
+function readColors(resolve: (name: string) => string): ChartColors {
   return {
-    highlight: resolveCssVar("--color-accent-danger"),
-    slice: resolveCssVar("--color-background-offset"),
-    sliceAlt: resolveCssVar("--color-foreground-subtle"),
-    border: resolveCssVar("--color-background"),
-    fg: resolveCssVar("--color-primary"),
+    highlight: resolve("--color-accent-danger"),
+    slice: resolve("--color-background-offset"),
+    sliceAlt: resolve("--color-foreground-subtle"),
+    border: resolve("--color-background"),
+    fg: resolve("--color-primary"),
   };
-}
-
-const EMPTY_COLORS: ChartColors = {
-  highlight: "",
-  slice: "",
-  sliceAlt: "",
-  border: "",
-  fg: "",
-};
-
-function createChartColors(): Accessor<ChartColors> {
-  const [colors, setColors] = createSignal<ChartColors>(EMPTY_COLORS, {
-    equals: false,
-  });
-
-  onMount(() => {
-    setColors(readColors());
-
-    const refresh = () => setColors(readColors());
-
-    const classObserver = new MutationObserver(refresh);
-    classObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "style"],
-    });
-
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    mq.addEventListener("change", refresh);
-
-    onCleanup(() => {
-      classObserver.disconnect();
-      mq.removeEventListener("change", refresh);
-    });
-  });
-
-  return colors;
 }
 
 function sliceColor(label: string, index: number, c: ChartColors): string {
@@ -94,7 +42,8 @@ function sliceColor(label: string, index: number, c: ChartColors): string {
 }
 
 export function FRCLanguageUsageGraph(): JSX.Element {
-  const colors = createChartColors();
+  const theme = createThemeSignal();
+  const colors = () => readColors(theme().resolveCssVar);
   let canvas: HTMLCanvasElement | undefined;
   let chart: Chart<"doughnut", number[], string> | undefined;
 

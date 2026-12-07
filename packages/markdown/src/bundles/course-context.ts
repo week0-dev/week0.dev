@@ -3,9 +3,10 @@
  * lesson, and where to go for more. The route populates it from the
  * content index + session summary before building a bundle. */
 export type CourseContext = {
-  /** Inlined compact index: one line per lesson in course order, title +
-   * (optional) conceptSummary. No lesson bodies. */
-  courseIndex?: string;
+  /** Inlined compact index of the current chapter: one line per lesson in
+   * chapter order, title + (optional) conceptSummary. No lesson bodies. The
+   * full course index is left to llmsTxtUrl for models that can fetch. */
+  chapterIndex?: string;
   /** Canonical human-readable URL of this lesson. */
   lessonUrl?: string;
   /** Importance tier of this lesson (essential / useful / niche). */
@@ -24,8 +25,13 @@ export function attr(s: string): string {
 
 export function courseContextBlocks(ctx: CourseContext): string[] {
   const out: string[] = [];
-  if (ctx.courseIndex?.trim()) {
-    out.push("<course_index>", ctx.courseIndex.trim(), "</course_index>", "");
+  if (ctx.chapterIndex?.trim()) {
+    out.push(
+      "<chapter_index>",
+      ctx.chapterIndex.trim(),
+      "</chapter_index>",
+      "",
+    );
   }
   if (ctx.completedLessons?.length) {
     out.push(

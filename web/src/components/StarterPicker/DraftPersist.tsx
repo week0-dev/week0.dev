@@ -1,5 +1,5 @@
 import { createEffect, onCleanup } from "solid-js";
-import { useCodeRunner } from "@learnrobotics/editor/variants/code-runner";
+import { useCodeRunner } from "@week0/editor/variants/code-runner";
 import { DRAFT_STORAGE_PREFIX } from "./StarterPicker";
 
 export type DraftPersistProps = {

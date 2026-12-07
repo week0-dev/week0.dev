@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { LoremIpsum } from "@learnrobotics/ui";
+import { LoremIpsum } from "@week0/ui";
 
 const meta = {
   component: LoremIpsum,

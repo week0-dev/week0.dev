@@ -104,6 +104,7 @@ base (configured per session — normally `Date.now()` at session start,
 so wall-clock-ish values if the student queries Unix time).
 
 Other "time flows" in Java:
+
 - `java.lang.System.nanoTime` → virtual ns
 - `java.util.Timer` + `Thread.sleep` chain → virtual
 - `java.util.concurrent.locks.LockSupport.parkNanos` → virtual
@@ -121,6 +122,7 @@ per Java tick. Overkill for most physics but gives wheel friction
 calculations room to behave at high speeds without integration error.
 
 Why 4 kHz specifically:
+
 - rapier3d is stable at sub-millisecond substeps.
 - 250 µs is finer than any WPILib timing a student can configure.
 - Wheel slip calculations need frequent updates during rapid dynamics
@@ -200,7 +202,7 @@ test takes ≥ 100 ms of wall time).
 
 ## Interaction with existing `Timings`
 
-`@learnrobotics/execution`'s timing hooks (`vm-run`, etc) are wall-
+`@week0/execution`'s timing hooks (`vm-run`, etc) are wall-
 clock. That's correct and should stay — they measure **engineering
 cost**, not **virtual sim duration**. We add a new timing stream from
 the sim engine itself (`sim-tick-count`, `sim-virtual-s`) that the UI
@@ -228,7 +230,7 @@ can display alongside wall timings.
 - `crates/ristretto_wpilib_bridge/src/overrides/system.rs` —
   currentTimeMillis / nanoTime overrides
 - `packages/execution/src/types.ts` — `simTime: "wall" | "paced" |
-  "fast-forward"` option on `CreateSessionOptions`
+"fast-forward"` option on `CreateSessionOptions`
 - `packages/execution/src/session.ts` — plumb through to the WIT host
   binding at instantiate
 - `crates/wpilib_sim/tests/virtual_time.rs` — new unit tests

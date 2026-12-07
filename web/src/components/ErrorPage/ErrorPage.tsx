@@ -2,7 +2,7 @@ import type { JSX } from "solid-js";
 import { Show } from "solid-js";
 import { m } from "~/paraglide/messages";
 import { localizeHref } from "~/paraglide/runtime";
-import { Logo } from "@learnrobotics/ui";
+import { Logo } from "@week0/ui";
 
 type ErrorPageProps = {
   code: string;

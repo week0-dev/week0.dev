@@ -8,9 +8,7 @@ test("root redirects to a localized URL", async ({ page }) => {
 test("english landing renders english strings", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(
-    page.getByRole("heading", { name: "week0.dev" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "week0.dev" })).toBeVisible();
   await expect(page.getByText("Courses")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Try the Java compiler" }),
@@ -34,7 +32,9 @@ test("pirate landing translates the homepage tagline and CTAs", async ({
     page.getByText(/An opinionated chart t' become a/),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: /Weigh anchor/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Chart yer rank/ })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Chart yer rank/ }),
+  ).toBeVisible();
   await expect(page.getByText("Underway")).toBeVisible();
 });
 

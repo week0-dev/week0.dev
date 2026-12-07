@@ -6,5 +6,5 @@ export const meta = defineLesson({
   kind: "quiz",
   estMinutes: 8,
   difficulty: 1,
-  importance: "essential"
+  importance: "essential",
 });

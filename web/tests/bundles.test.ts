@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { gunzip, parseTar } from "~/lib/bundles/tar";
+import { gunzip, parseTar } from "@week0/execution/bundle";
 
 // Builds a minimal ustar + gzip stream in-process so we can exercise the
 // extract pipeline without needing the real 140 MB JDK bundle on disk.

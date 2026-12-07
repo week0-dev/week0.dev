@@ -42,7 +42,7 @@ describes what was done. Newest entries go at the top. Trivial fixes
 ## Component ownership
 
 New UI components go in `packages/ui` (workspace package
-`@learnrobotics/ui`). Components there must be **headless**: props in, JSX
+`@week0/ui`). Components there must be **headless**: props in, JSX
 out — no context reads, no server function calls, no router/auth imports.
 Layout wiring, data fetching, and app-specific chrome stay in `web/` (or
 `content/` for lesson-authored pieces). If a component needs context, keep
@@ -80,7 +80,7 @@ them. Long-form roadmap in `docs/agent-output/plans/README.md`.
 
 All UI color comes from palette roles defined in `web/src/styles.css`. The
 `@theme` block there maps `--palette-*` CSS vars to Tailwind utilities; the
-palette itself is swapped at runtime by `@learnrobotics/themes` (`applyPalette`),
+palette itself is swapped at runtime by `@week0/themes` (`applyPalette`),
 which writes `[data-palette="…"]` blocks. Light/dark is just two palettes.
 
 **Don't use raw color utilities** (`bg-white`, `text-black`, `ring-black/10`,
@@ -116,7 +116,7 @@ behind absent aliases (`red`/`blue`/`green` were removed as ambiguous).
   `packages/webassembly/*`.
 - `justfile` orchestrates Rust + JS + Gradle builds. Use `just` for the full
   flow, `pnpm --filter <pkg>` for targeted work.
-- `just dev` (and `pnpm --filter learnrobotics-web dev`) must run on port
+- `just dev` (and `pnpm --filter week0-web dev`) must run on port
   **5173**. Don't let Vite auto-pick another port — the Playwright config,
   Paraglide origin, and the pnpm patch on `@tanstack/start-client-core` all
   assume it. If 5173 is busy, free it (find the existing dev server) rather
@@ -146,32 +146,32 @@ behind absent aliases (`red`/`blue`/`green` were removed as ambiguous).
   Firefox 120+. Longer-term we'll mirror these to R2 (see
   `web/src/server/r2.ts`) so the build doesn't depend on teavm.org.
 - `packages/webassembly/runtime/`: JS wrapper around the ristretto wasm
-  artifact. Workspace package `@learnrobotics/runtime`.
+  artifact. Workspace package `@week0/runtime`.
 - `packages/webassembly/teavm-compiler/`: raw TeaVM javac artifacts staged
   by `packages/bundling` (`just build-teavm`). Workspace package
-  `@learnrobotics/teavm-compiler`. No `build` script of its own — the
+  `@week0/teavm-compiler`. No `build` script of its own — the
   justfile drives staging from R2 via the bundling CLI.
-- `packages/execution/`: `@learnrobotics/execution`. The compile/run
-  pipeline that wires `@learnrobotics/runtime` (ristretto) and
-  `@learnrobotics/teavm-compiler` to a VFS. Owns the Web Worker entry
+- `packages/execution/`: `@week0/execution`. The compile/run
+  pipeline that wires `@week0/runtime` (ristretto) and
+  `@week0/teavm-compiler` to a VFS. Owns the Web Worker entry
   (`./worker`), `spawn-inner`, and the bench harness (`./bench`).
-- `packages/editor/`: `@learnrobotics/editor`. The lesson-editor surface
+- `packages/editor/`: `@week0/editor`. The lesson-editor surface
   — `CodeEditor` (Monaco wrapper), `Mdx` provider, `Panels`, and the
   per-variant UIs (`reading`, `code-runner`, `quiz`, `wire`, `simulate`).
-  Composes `@learnrobotics/workbench`, `ui`, `vfs`, `hardware`,
+  Composes `@week0/workbench`, `ui`, `vfs`, `hardware`,
   `execution`, `events`.
-- `packages/workbench/`: `@learnrobotics/workbench`. The shared
+- `packages/workbench/`: `@week0/workbench`. The shared
   resizable-pane/tab shell every variant renders inside. Headless-ish
   (context + types) + its own Storybook on port 6007.
-- `packages/hardware/`: `@learnrobotics/hardware`. Circuit data model,
+- `packages/hardware/`: `@week0/hardware`. Circuit data model,
   canvas, device caricatures, wire routing (`libavoid-js`). Backs the
   Wire and Simulate variants.
-- `packages/metadata/`: `@learnrobotics/metadata`. Codegen'd lesson
+- `packages/metadata/`: `@week0/metadata`. Codegen'd lesson
   metadata — IDs, naming, sizes, lesson tree. `pnpm --filter
-  @learnrobotics/metadata codegen` regenerates
+@week0/metadata codegen` regenerates
   `src/lesson-ids.generated.ts`. Replaces the old
   `content/scripts/gen-lesson-ids.mjs`.
-- `packages/db/`: `@learnrobotics/db`. Drizzle schema, data access,
+- `packages/db/`: `@week0/db`. Drizzle schema, data access,
   and the better-auth server glue. **The schema lives here**
   (`src/schema/*`), but `drizzle.config.ts` and the generated
   migration SQL both live in `web/` (`web/drizzle/`, pointed at
@@ -185,7 +185,7 @@ db:migrate` from `web/`.
 
 ```sh
 just            # install JS deps + build Rust→wasm→JS compiler
-just dev        # pnpm --filter learnrobotics-web dev (port 5173)
+just dev        # pnpm --filter week0-web dev (port 5173)
 ```
 
 Prereqs: Rust with `wasm32-wasip2` target, Node LTS, pnpm, just, ImageMagick.
@@ -194,7 +194,7 @@ Prereqs: Rust with `wasm32-wasip2` target, Node LTS, pnpm, just, ImageMagick.
 ## pnpm specifics
 
 - Workspace root `pnpm install`; most commands scope with
-  `pnpm --filter learnrobotics-web <cmd>` or `pnpm --filter @learnrobotics/compiler <cmd>`.
+  `pnpm --filter week0-web <cmd>` or `pnpm --filter @week0/compiler <cmd>`.
 - `pnpm add <pkg>` from inside `web/` installs into the `web` package.
 - `pnpm-workspace.yaml` has an `allowBuilds` list for native postinstalls
   (esbuild, sharp, workerd). Adding another native dep → add it here or
@@ -213,21 +213,21 @@ Prereqs: Rust with `wasm32-wasip2` target, Node LTS, pnpm, just, ImageMagick.
 
 From `web/`:
 
-| Script                              | What                                                                                                                        |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                          | Vite dev server + Cloudflare Workers runtime (workerd). Port 5173.                                                          |
-| `pnpm build`                        | Vite build; outputs `dist/client` + `dist/server`.                                                                          |
-| `pnpm typecheck`                    | `tsc --noEmit`.                                                                                                             |
-| `pnpm test`                         | Vitest, runs tests in `tests/**/*.test.ts` under the Cloudflare miniflare env. Also runs the storybook project (see below). |
+| Script                              | What                                                                                                                                                                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                          | Vite dev server + Cloudflare Workers runtime (workerd). Port 5173.                                                                                                                                                                          |
+| `pnpm build`                        | Vite build; outputs `dist/client` + `dist/server`.                                                                                                                                                                                          |
+| `pnpm typecheck`                    | `tsc --noEmit`.                                                                                                                                                                                                                             |
+| `pnpm test`                         | Vitest, runs tests in `tests/**/*.test.ts` under the Cloudflare miniflare env. Also runs the storybook project (see below).                                                                                                                 |
 | `pnpm test:pipeline`                | Browser-mode Vitest (Playwright + Chromium) that exercises the real compile/run pipeline — same Vite graph as the Web Worker bundle. JDK tarball served locally via `/__fixtures__/jdk/...`; run once online to warm `web/.cache/bundles/`. |
-| `pnpm test:bench`                   | Same browser-mode setup as `test:pipeline` but iterates benchmark workloads; slower. `--browser.headless=false` lets you attach DevTools and read `lr:exec:*` performance marks.                      |
-| `pnpm test:e2e`                     | Playwright against the dev server. See e2e section.                                                                         |
-| `pnpm test:e2e:ui`                  | Playwright UI runner.                                                                                                       |
-| `pnpm deploy` / `deploy:production` | `pnpm build && wrangler deploy [--env production]`.                                                                         |
-| `pnpm db:generate`                  | Drizzle Kit generates migrations. Schema source: `packages/db/src/schema/index.ts`; migrations out: `web/drizzle/`.         |
-| `pnpm db:migrate`                   | `wrangler d1 migrations apply learnrobotics --local`.                                                                       |
-| `pnpm db:migrate:remote`            | `wrangler d1 migrations apply learnrobotics --remote --env preview`. Hits the real preview D1 — only run when you mean to. |
-| `pnpm storybook`                    | Storybook dev on port 6006.                                                                                                 |
+| `pnpm test:bench`                   | Same browser-mode setup as `test:pipeline` but iterates benchmark workloads; slower. `--browser.headless=false` lets you attach DevTools and read `lr:exec:*` performance marks.                                                            |
+| `pnpm test:e2e`                     | Playwright against the dev server. See e2e section.                                                                                                                                                                                         |
+| `pnpm test:e2e:ui`                  | Playwright UI runner.                                                                                                                                                                                                                       |
+| `pnpm deploy` / `deploy:production` | `pnpm build && wrangler deploy [--env production]`.                                                                                                                                                                                         |
+| `pnpm db:generate`                  | Drizzle Kit generates migrations. Schema source: `packages/db/src/schema/index.ts`; migrations out: `web/drizzle/`.                                                                                                                         |
+| `pnpm db:migrate`                   | `wrangler d1 migrations apply learnrobotics --local`.                                                                                                                                                                                       |
+| `pnpm db:migrate:remote`            | `wrangler d1 migrations apply learnrobotics --remote --env preview`. Hits the real preview D1 — only run when you mean to.                                                                                                                  |
+| `pnpm storybook`                    | Storybook dev on port 6006.                                                                                                                                                                                                                 |
 
 ## Environments & local R2
 
@@ -238,7 +238,7 @@ From `web/`:
   the paraglide message `env_badge_production` — a product-version label,
   not an env identifier.
 - Import `getEnvironment(env)` / `isLocal(env)` from
-  `@learnrobotics/utils/environment` for any env-dependent branch. Don't
+  `@week0/utils/environment` for any env-dependent branch. Don't
   compare `env.ENVIRONMENT` string-wise; the util throws on unknown values
   so new envs fail loud instead of silently falling through.
 - `pnpm deploy` is explicit: `wrangler deploy --env preview`.
@@ -288,7 +288,7 @@ as its mount point. Requires the pnpm patch on `@tanstack/start-client-core`
   from `web/src/**`, `packages/ui/src/**`, `packages/hardware/src/**`,
   and `packages/workbench/src/**` — the web Storybook is the shared
   surface for all of them. `packages/workbench` also has its own
-  Storybook on port 6007 (`pnpm --filter @learnrobotics/workbench
+  Storybook on port 6007 (`pnpm --filter @week0/workbench
 storybook`).
 - Addons currently wired: `@chromatic-com/storybook`,
   `@storybook/addon-vitest`, `@storybook/addon-a11y`,
@@ -296,7 +296,7 @@ storybook`).
 - `@storybook/addon-docs` is **deliberately omitted** — it globally
   hooks `.mdx` in Storybook's Vite dev server and double-compiles
   lesson content that's eager-imported through
-  `@learnrobotics/content`. See the comment in `main.ts` before
+  `@week0/content`. See the comment in `main.ts` before
   re-adding it.
 - Vitest is configured with a **second project** (`storybook`) via
   `@storybook/addon-vitest/vitest-plugin`, running in a Playwright-backed
@@ -311,7 +311,7 @@ storybook`).
 **Frontend changes must be verified with Playwright.** Type checks and unit
 tests don't exercise the running app — if you touch a route, component, or
 anything a user clicks, either add/extend a spec in `web/e2e/` and run
-`pnpm --filter learnrobotics-web test:e2e`, or drive the dev server through
+`pnpm --filter week0-web test:e2e`, or drive the dev server through
 Playwright manually. Don't call a frontend change done because `tsc` and
 `vitest` passed.
 

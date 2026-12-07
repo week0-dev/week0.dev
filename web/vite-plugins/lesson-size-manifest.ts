@@ -1,11 +1,11 @@
 import type { Plugin } from "vite";
 import type { OutputBundle, OutputChunk } from "rollup";
-import { stripOrderPrefix } from "@learnrobotics/metadata/naming";
+import { stripOrderPrefix } from "@week0/metadata/naming";
 import type {
   LessonSizeEntry,
   LessonSizeManifest,
   UnitSizeEntry,
-} from "@learnrobotics/metadata/sizes";
+} from "@week0/metadata/sizes";
 
 // Walks the Rollup output after build, finds the chunk each lesson MDX
 // landed in (requires the lazy content glob in packages/content), and

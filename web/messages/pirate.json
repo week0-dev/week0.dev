@@ -156,10 +156,10 @@
   "home_start_col_fill_gaps": "Patch yer gaps",
   "home_start_col_continue": "Press on",
   "home_start_from_beginning": "Weigh anchor from the start",
-  "home_start_continue_recent": "Resume yer latest lesson: {name}",
-  "home_start_next_after_recent": "Chart the next lesson after yer latest: {name}",
-  "home_start_first_incomplete": "Pick up at yer first unfinished lesson: {name}",
-  "home_start_first_incomplete_essential": "Pick up at yer first unfinished essential lesson: {name}",
+  "home_start_continue_recent": "Resume yer latest lesson",
+  "home_start_next_after_recent": "Chart the next lesson after yer latest",
+  "home_start_first_incomplete": "Pick up at yer first unfinished lesson",
+  "home_start_first_incomplete_essential": "Pick up at yer first unfinished essential lesson",
   "home_more_coming_soon": "More t' come o'er the horizon…",
   "home_upcoming_endofectors": "Wranglin' Endofectors",
   "home_upcoming_git": "Sailin' as a crew: Git",
@@ -170,5 +170,11 @@
   "lesson_status_todo": "Not weighed anchor",
   "lesson_status_in_progress": "Underway",
   "lesson_status_done": "Charted an' done",
-  "lesson_status_placement_passed": "Earned yer rank"
+  "lesson_status_placement_passed": "Earned yer rank",
+  "lesson_legend_right_click_hint": "Right-click a lesson t' mark it done or unfinished",
+  "lesson_action_open": "Open",
+  "lesson_action_open_new_tab": "Open in a new porthole",
+  "lesson_action_copy_link": "Copy th' heading",
+  "lesson_action_mark_completed": "Mark as charted",
+  "lesson_action_mark_not_started": "Mark as not weighed anchor"
 }

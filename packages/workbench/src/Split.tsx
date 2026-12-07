@@ -56,14 +56,9 @@ export function Split(props: SplitProps) {
 
   // Keep `<For>` keyed on stable ids — identity-only tree edits (tab
   // switches in a descendant) don't cause children to unmount/remount.
-  const childIds = createMemo(
-    () => props.node.children.map((c) => c.id),
-    [],
-    {
-      equals: (a, b) =>
-        a.length === b.length && a.every((v, i) => v === b[i]),
-    },
-  );
+  const childIds = createMemo(() => props.node.children.map((c) => c.id), [], {
+    equals: (a, b) => a.length === b.length && a.every((v, i) => v === b[i]),
+  });
 
   const childById = (id: string): PanelLayout => {
     const hit = props.node.children.find((c) => c.id === id);
@@ -97,7 +92,10 @@ export function Split(props: SplitProps) {
       // of the sizes array can stay untouched.
       const maxShrinkLeft = startSizes[leftIdx] - MIN_PCT;
       const maxShrinkRight = startSizes[rightIdx] - MIN_PCT;
-      const clamped = Math.max(-maxShrinkLeft, Math.min(maxShrinkRight, deltaPct));
+      const clamped = Math.max(
+        -maxShrinkLeft,
+        Math.min(maxShrinkRight, deltaPct),
+      );
 
       const next = startSizes.slice();
       next[leftIdx] = startSizes[leftIdx] + clamped;
@@ -121,9 +119,7 @@ export function Split(props: SplitProps) {
           after: final.map((n) => Math.round(n * 10) / 10),
           type: e.type,
         });
-        ctx.applyLayout(
-          setSizesInTree(ctx.layout(), props.node.id, final),
-        );
+        ctx.applyLayout(setSizesInTree(ctx.layout(), props.node.id, final));
       }
     };
 

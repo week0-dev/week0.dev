@@ -103,7 +103,8 @@ export function CompilePane() {
           {(failure) => (
             <div class="mb-2 flex flex-col gap-1 border-l-2 border-diagnostic-error pl-2 text-diagnostic-error">
               <div>
-                run failure: {failure().reason} · {formatMs(failure().elapsedMs)}
+                run failure: {failure().reason} ·{" "}
+                {formatMs(failure().elapsedMs)}
               </div>
               <div class="whitespace-pre-wrap">{failure().message}</div>
               <Show when={failure().memoryBytes}>

@@ -6,11 +6,11 @@ import {
   type Component,
 } from "solid-js";
 import { Dynamic, isServer } from "solid-js/web";
-import type { EventDispatcher, ReplayEvent } from "@learnrobotics/events";
-import { CitationsProvider, CitationList } from "@learnrobotics/ui";
+import type { EventDispatcher, ReplayEvent } from "@week0/events";
+import { CitationsProvider, CitationList } from "@week0/ui";
 import { HighlightOverlay, ReplayControls } from "../../Panels";
 import { createReadingReplayHost, type ReadingReplayHost } from "../../replay";
-import { MarkdownCopy } from "@learnrobotics/markdown/copy";
+import { MarkdownCopy } from "@week0/markdown/copy";
 import { LessonNav, type LessonNavLink } from "../../Shared";
 import { ImplicitCompletionSentinel } from "../../Shared/CompletionSentinel/CompletionSentinel";
 
@@ -159,4 +159,3 @@ export function ReadingLesson(props: ReadingLessonProps) {
     </article>
   );
 }
-

@@ -9,12 +9,11 @@ import type {
   ExecutionRequest,
   Timing,
   TimingPhase,
-} from "@learnrobotics/execution";
+} from "@week0/execution";
 
-const worker = new Worker(
-  new URL("./profiler.worker.ts", import.meta.url),
-  { type: "module" },
-);
+const worker = new Worker(new URL("./profiler.worker.ts", import.meta.url), {
+  type: "module",
+});
 
 const srcEl = document.getElementById("src") as HTMLTextAreaElement;
 const runBtn = document.getElementById("run") as HTMLButtonElement;
@@ -26,9 +25,7 @@ const logEl = document.getElementById("log") as HTMLDivElement;
 const sessionInfoEl = document.getElementById(
   "session-info",
 ) as HTMLSpanElement;
-const memoryInfoEl = document.getElementById(
-  "memory-info",
-) as HTMLSpanElement;
+const memoryInfoEl = document.getElementById("memory-info") as HTMLSpanElement;
 
 const PHASE_ORDER: TimingPhase[] = [
   "jdk-fetch",
@@ -189,20 +186,14 @@ function handleEvent(event: ExecutionEvent) {
       currentRun.timings.set(event.timing.phase, event.timing.ms);
       // Init-phase timings only arrive on cold runs; use their
       // presence to decide the run's mode.
-      if (
-        currentRun.mode === "warm" &&
-        INIT_PHASES.has(event.timing.phase)
-      ) {
+      if (currentRun.mode === "warm" && INIT_PHASES.has(event.timing.phase)) {
         currentRun.mode = "cold";
       }
       renderTimings();
       break;
     }
     case "done": {
-      setStatus(
-        `ok · ${event.mainClass ?? ""}`.trim(),
-        "ok",
-      );
+      setStatus(`ok · ${event.mainClass ?? ""}`.trim(), "ok");
       finishCurrentRun();
       runBtn.disabled = false;
       resetBtn.disabled = false;
@@ -218,7 +209,9 @@ function handleEvent(event: ExecutionEvent) {
           `reason=${event.failure.reason} elapsedMs=${event.failure.elapsedMs.toFixed(0)}`,
         );
         if (event.failure.trap) {
-          appendLog(`trap: ${event.failure.trap.name}: ${event.failure.trap.message}`);
+          appendLog(
+            `trap: ${event.failure.trap.name}: ${event.failure.trap.message}`,
+          );
           if (event.failure.trap.stack) appendLog(event.failure.trap.stack);
         } else if (event.failure.stack) {
           appendLog(event.failure.stack);

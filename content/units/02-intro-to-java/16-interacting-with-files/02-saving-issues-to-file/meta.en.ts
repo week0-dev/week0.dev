@@ -1,5 +1,9 @@
 import { defineLesson } from "../../../../lib/define";
-import { mainClassBundle, variablesAndMath, PrintfSnippetBundle } from "../../../../snippets/java";
+import {
+  mainClassBundle,
+  variablesAndMath,
+  PrintfSnippetBundle,
+} from "../../../../snippets/java";
 export const meta = defineLesson({
   id: "saving-issues-to-file",
   title: "Saving issues as a file",

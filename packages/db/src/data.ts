@@ -64,12 +64,19 @@ export {
   listLessonsStarted,
   hasStartedLesson,
   disableAllLessonsStarted,
+  disableLessonStarted,
 } from "./data/lesson-started";
 export type { LessonStartedRecord } from "./data/lesson-started";
+export {
+  listCollapsedCourses,
+  markCourseCollapsed,
+  markCourseExpanded,
+} from "./data/collapsed-course";
 export {
   recordLessonFinished,
   listLessonsFinished,
   disableAllLessonsFinished,
+  disableLessonFinished,
 } from "./data/lesson-finished";
 export type { LessonFinishedRecord } from "./data/lesson-finished";
 export {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { EventDispatcher } from "@learnrobotics/events";
+import { EventDispatcher } from "@week0/events";
 import { bindRecorder } from "../src/CodeEditor/bind-recorder";
 
 type ContentListener = (e: {

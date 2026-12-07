@@ -136,7 +136,7 @@ project (
 ```
 
 Migrations landed: `web/drizzle/0005_quiet_silvermane.sql`. Verify
-applied locally with `pnpm --filter learnrobotics-web db:migrate`.
+applied locally with `pnpm --filter week0-web db:migrate`.
 
 ### Data layer — `packages/db/src/data/projects.ts`
 
@@ -293,7 +293,7 @@ Monaco textarea present, no page errors, no failed requests. Run it
 after any persistence edit:
 
 ```
-pnpm --filter learnrobotics-web test:e2e workbench-diag
+pnpm --filter week0-web test:e2e workbench-diag
 ```
 
 If it stays green, the mount chain is intact.

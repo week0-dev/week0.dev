@@ -23,6 +23,7 @@ export type {
 export {
   UserDataProvider,
   useSession,
+  useSessionMutable,
   useTheme,
   useTabSize,
   useShowMarkdownCopy,

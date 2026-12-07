@@ -15,8 +15,8 @@ import {
   listCustomThemes,
   requireUser,
   updateCustomTheme,
-} from "@learnrobotics/db/data";
-import { PALETTE_ROLES } from "@learnrobotics/themes";
+} from "@week0/db/data";
+import { PALETTE_ROLES } from "@week0/themes";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "custom-themes" });

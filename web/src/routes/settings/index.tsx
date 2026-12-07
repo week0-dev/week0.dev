@@ -11,7 +11,7 @@ import { Dynamic } from "solid-js/web";
 import {
   DEFAULT_CODE_SYSTEM_PROMPT,
   DEFAULT_SYSTEM_PROMPT,
-} from "@learnrobotics/markdown";
+} from "@week0/markdown";
 import { TopBar } from "~/components/TopBar/TopBar";
 import {
   LANGUAGES,
@@ -19,7 +19,7 @@ import {
   UnsupportedLanguagesNotice,
   type LanguageCode,
 } from "~/i18n";
-import { useSession } from "@learnrobotics/db";
+import { useSession, useSessionMutable } from "@week0/db";
 import {
   deleteOwnAccount,
   setCodeSystemPrompt,
@@ -32,15 +32,9 @@ import {
 } from "~/server/session";
 import { clearAllLessonProgress } from "~/server/lesson-started";
 import { authClient } from "~/lib/auth-client";
-import { showModal, closeModal } from "@learnrobotics/ui";
-import { DEFAULT_TAB_SIZE, useTheme } from "@learnrobotics/db";
-import {
-  applyPalette,
-  builtinThemes,
-  FavoriteSlot,
-  resolvePaletteId,
-  ThemePickerModal,
-} from "@learnrobotics/themes";
+import { showModal, closeModal } from "@week0/ui";
+import { DEFAULT_TAB_SIZE, useTheme } from "@week0/db";
+import { builtinThemes, FavoriteSlot, ThemePickerModal } from "@week0/themes";
 import { localizeHref } from "~/paraglide/runtime";
 import { logger } from "~/lib/logger";
 import { m } from "~/paraglide/messages";
@@ -53,7 +47,6 @@ export const Route = createFileRoute("/settings/")({
 });
 
 function Settings() {
-  const router = useRouter();
   const session = useSession();
   const current = (): LanguageCode => getLocale() as LanguageCode;
   const [selected, setSelected] = createSignal<LanguageCode>(current());
@@ -75,7 +68,13 @@ function Settings() {
     }
   }
 
-  const { effectiveTheme, themeKind, favoriteLight, favoriteDark } = useTheme();
+  const {
+    effectiveTheme,
+    themeKind,
+    favoriteLight,
+    favoriteDark,
+    setOptimisticSession,
+  } = useTheme();
   const CATALOG = builtinThemes();
 
   type Mode = "system" | "light" | "dark";
@@ -84,36 +83,16 @@ function Settings() {
     if (k === "light" || k === "dark" || k === "system") return k;
     return "dark";
   };
-  const [modePending, setModePending] = createSignal(false);
 
-  async function pickMode(next: Mode) {
+  function pickMode(next: Mode) {
     const prev = modeValue();
     if (next === prev) return;
     log.info({ from: prev, to: next }, "theme mode pick");
-    setModePending(true);
-    // Optimistic palette flip when the new mode's effective kind differs.
-    const effectiveNextKind: "light" | "dark" =
-      next === "system"
-        ? typeof window !== "undefined" &&
-          window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light"
-        : next;
-    applyPalette(
-      resolvePaletteId({
-        favoriteLight: favoriteLight(),
-        favoriteDark: favoriteDark(),
-        effectiveKind: effectiveNextKind,
-      }),
-    );
-    try {
-      await setThemeKind({ data: { themeKind: next } });
-      await router.invalidate();
-    } catch (err) {
-      log.error({ err, next }, "setThemeKind failed");
-    } finally {
-      setModePending(false);
-    }
+    setOptimisticSession({ themeKind: next });
+    setThemeKind({ data: { themeKind: next } }).catch((err) => {
+      log.error({ err, next }, "setThemeKind failed; reverting");
+      setOptimisticSession({ themeKind: prev });
+    });
   }
 
   const activePaletteId = createMemo(() => {
@@ -138,20 +117,25 @@ function Settings() {
     return CATALOG.filter((t) => t.meta.kind === k);
   });
 
-  // Picking a theme always sets the favorite for its kind AND flips
-  // themeKind to match, so an optimistic client-side applyPalette lands
-  // the right colors instantly.
-  async function pickTheme(id: string, kind: "light" | "dark") {
-    const rollback = activePaletteId();
-    applyPalette(id);
-    try {
-      await setFavoriteTheme({ data: { kind, themeId: id } });
-      await setThemeKind({ data: { themeKind: kind } });
-      await router.invalidate();
-    } catch (err) {
+  // Picking a theme sets the favorite for its kind AND flips themeKind to
+  // match. Optimistic override flips favoriteLight/Dark + themeKind
+  // synchronously; HtmlThemeClassSync then applies the palette.
+  function pickTheme(id: string, kind: "light" | "dark") {
+    const prevThemeKind = themeKind();
+    const prevFavorite = kind === "light" ? favoriteLight() : favoriteDark();
+    const favoriteKey =
+      kind === "light" ? "favoriteLightTheme" : "favoriteDarkTheme";
+    setOptimisticSession({ [favoriteKey]: id, themeKind: kind });
+    Promise.all([
+      setFavoriteTheme({ data: { kind, themeId: id } }),
+      setThemeKind({ data: { themeKind: kind } }),
+    ]).catch((err) => {
       log.error({ err, id, kind }, "pickTheme failed; reverting");
-      applyPalette(rollback);
-    }
+      setOptimisticSession({
+        [favoriteKey]: prevFavorite,
+        themeKind: prevThemeKind,
+      });
+    });
   }
 
   function openPickerForKind(kind: "light" | "dark" | null) {
@@ -236,8 +220,7 @@ function Settings() {
                     type="button"
                     role="radio"
                     aria-checked={modeValue() === m}
-                    disabled={modePending()}
-                    class="px-3 py-1.5 text-sm border-r border-background-offset last:border-r-0 hover:bg-background-offset disabled:opacity-60"
+                    class="px-3 py-1.5 text-sm border-r border-background-offset last:border-r-0 hover:bg-background-offset"
                     classList={{
                       "bg-background-offset font-medium": modeValue() === m,
                     }}
@@ -325,11 +308,18 @@ function Settings() {
             defaultText={DEFAULT_SYSTEM_PROMPT}
             saved={() => session()?.systemPrompt ?? null}
             save={async (value) => {
-              const res = await setSystemPrompt({
-                data: { systemPrompt: value },
-              });
-              log.debug({ res }, "setSystemPrompt responded");
-              await router.invalidate();
+              const prev = session()?.systemPrompt ?? null;
+              setOptimisticSession({ systemPrompt: value });
+              try {
+                const res = await setSystemPrompt({
+                  data: { systemPrompt: value },
+                });
+                log.debug({ res }, "setSystemPrompt responded");
+              } catch (err) {
+                log.error({ err }, "setSystemPrompt failed; reverting");
+                setOptimisticSession({ systemPrompt: prev });
+                throw err;
+              }
             }}
           />
           <SystemPromptSection
@@ -338,11 +328,18 @@ function Settings() {
             defaultText={DEFAULT_CODE_SYSTEM_PROMPT}
             saved={() => session()?.codeSystemPrompt ?? null}
             save={async (value) => {
-              const res = await setCodeSystemPrompt({
-                data: { codeSystemPrompt: value },
-              });
-              log.debug({ res }, "setCodeSystemPrompt responded");
-              await router.invalidate();
+              const prev = session()?.codeSystemPrompt ?? null;
+              setOptimisticSession({ codeSystemPrompt: value });
+              try {
+                const res = await setCodeSystemPrompt({
+                  data: { codeSystemPrompt: value },
+                });
+                log.debug({ res }, "setCodeSystemPrompt responded");
+              } catch (err) {
+                log.error({ err }, "setCodeSystemPrompt failed; reverting");
+                setOptimisticSession({ codeSystemPrompt: prev });
+                throw err;
+              }
             }}
           />
         </section>
@@ -370,8 +367,8 @@ function SystemPromptSection(props: SystemPromptSectionProps) {
   const isCustom = () => props.saved() !== null;
   const [draft, setDraft] = createSignal(props.saved() ?? props.defaultText);
   const [pending, setPending] = createSignal(false);
-  // Re-sync draft from saved when it changes externally (session loads late,
-  // `router.invalidate()` after a save, etc.). `on(..., { defer: true })`
+  // Re-sync draft from saved when it changes externally (session loads
+  // late, optimistic override settling, etc.). `on(..., { defer: true })`
   // skips the initial run so we don't clobber the signal's seed value.
   createEffect(
     on(
@@ -480,7 +477,7 @@ type TabPreset = (typeof TAB_PRESETS)[number];
 function TabSizeSection(props: {
   session: () => { tabSize: number | null } | null | undefined;
 }) {
-  const router = useRouter();
+  const setOptimisticSession = useSessionMutable();
   const saved = (): number | null => props.session()?.tabSize ?? null;
   // Default (4) is active when there's no saved value OR when saved is 4.
   const effective = (): number => saved() ?? DEFAULT_TAB_SIZE;
@@ -490,32 +487,27 @@ function TabSizeSection(props: {
     if (s === null) return false;
     return !TAB_PRESETS.includes(s as TabPreset);
   };
-  const [pending, setPending] = createSignal(false);
   const [showCustom, setShowCustom] = createSignal(isCustomActive());
   const [customDraft, setCustomDraft] = createSignal(
     isCustomActive() ? String(saved()) : "",
   );
 
-  async function pick(next: number | null) {
-    log.info({ from: saved(), to: next }, "tab size pick");
-    setPending(true);
-    try {
-      await setTabSize({ data: { tabSize: next } });
-      await router.invalidate();
-    } catch (err) {
-      log.error({ err }, "setTabSize failed");
-      throw err;
-    } finally {
-      setPending(false);
-    }
+  function pick(next: number | null) {
+    const prev = saved();
+    log.info({ from: prev, to: next }, "tab size pick");
+    setOptimisticSession({ tabSize: next });
+    setTabSize({ data: { tabSize: next } }).catch((err) => {
+      log.error({ err }, "setTabSize failed; reverting");
+      setOptimisticSession({ tabSize: prev });
+    });
   }
 
-  async function saveCustom() {
+  function saveCustom() {
     const parsed = Number.parseInt(customDraft(), 10);
     if (!Number.isInteger(parsed) || parsed < 1 || parsed > 64) return;
     // Round-trip through the default — storing 4 as 4 (not NULL) is fine;
     // user can click the "4" preset to go back to the default.
-    await pick(parsed);
+    pick(parsed);
   }
 
   return (
@@ -531,8 +523,7 @@ function TabSizeSection(props: {
             <li>
               <button
                 type="button"
-                disabled={pending()}
-                class="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-background-offset disabled:opacity-60"
+                class="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-background-offset"
                 classList={{
                   "bg-background-offset font-medium": isPresetActive(n),
                 }}
@@ -552,8 +543,7 @@ function TabSizeSection(props: {
         <li>
           <button
             type="button"
-            disabled={pending()}
-            class="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-background-offset disabled:opacity-60"
+            class="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-background-offset"
             classList={{
               "bg-background-offset font-medium":
                 isCustomActive() || showCustom(),
@@ -584,7 +574,7 @@ function TabSizeSection(props: {
             />
             <button
               type="button"
-              disabled={pending() || !isValidCustom(customDraft())}
+              disabled={!isValidCustom(customDraft())}
               class="rounded border border-background-offset px-3 py-1.5 text-sm hover:bg-background-offset disabled:opacity-60"
               onClick={saveCustom}
             >
@@ -605,24 +595,19 @@ function isValidCustom(s: string): boolean {
 function MarkdownCopySection(props: {
   session: () => { showMarkdownCopy: boolean | null } | null | undefined;
 }) {
-  const router = useRouter();
+  const setOptimisticSession = useSessionMutable();
   // NULL = default (shown). Any explicit boolean is a user choice.
   const enabled = (): boolean => props.session()?.showMarkdownCopy ?? true;
-  const [pending, setPending] = createSignal(false);
 
-  async function toggle() {
+  function toggle() {
+    const prev = props.session()?.showMarkdownCopy ?? null;
     const next = !enabled();
     log.info({ from: enabled(), to: next }, "markdown copy toggle");
-    setPending(true);
-    try {
-      await setShowMarkdownCopy({ data: { showMarkdownCopy: next } });
-      await router.invalidate();
-    } catch (err) {
-      log.error({ err }, "setShowMarkdownCopy failed");
-      throw err;
-    } finally {
-      setPending(false);
-    }
+    setOptimisticSession({ showMarkdownCopy: next });
+    setShowMarkdownCopy({ data: { showMarkdownCopy: next } }).catch((err) => {
+      log.error({ err }, "setShowMarkdownCopy failed; reverting");
+      setOptimisticSession({ showMarkdownCopy: prev });
+    });
   }
 
   return (
@@ -636,9 +621,8 @@ function MarkdownCopySection(props: {
         type="button"
         role="switch"
         aria-checked={enabled()}
-        disabled={pending()}
         onClick={toggle}
-        class="inline-flex items-center gap-3 rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset disabled:opacity-60"
+        class="inline-flex items-center gap-3 rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset"
       >
         <span
           aria-hidden="true"
@@ -665,27 +649,22 @@ function MarkdownCopySection(props: {
 function FullscreenTopbarSection(props: {
   session: () => { hideTopbarInFullscreen: boolean | null } | null | undefined;
 }) {
-  const router = useRouter();
+  const setOptimisticSession = useSessionMutable();
   // NULL = never asked → default (hide). Explicit boolean reflects their pick.
   const enabled = (): boolean =>
     props.session()?.hideTopbarInFullscreen ?? true;
-  const [pending, setPending] = createSignal(false);
 
-  async function toggle() {
+  function toggle() {
+    const prev = props.session()?.hideTopbarInFullscreen ?? null;
     const next = !enabled();
     log.info({ from: enabled(), to: next }, "hide topbar in fullscreen toggle");
-    setPending(true);
-    try {
-      await setHideTopbarInFullscreen({
-        data: { hideTopbarInFullscreen: next },
-      });
-      await router.invalidate();
-    } catch (err) {
-      log.error({ err }, "setHideTopbarInFullscreen failed");
-      throw err;
-    } finally {
-      setPending(false);
-    }
+    setOptimisticSession({ hideTopbarInFullscreen: next });
+    setHideTopbarInFullscreen({
+      data: { hideTopbarInFullscreen: next },
+    }).catch((err) => {
+      log.error({ err }, "setHideTopbarInFullscreen failed; reverting");
+      setOptimisticSession({ hideTopbarInFullscreen: prev });
+    });
   }
 
   return (
@@ -699,9 +678,8 @@ function FullscreenTopbarSection(props: {
         type="button"
         role="switch"
         aria-checked={enabled()}
-        disabled={pending()}
         onClick={toggle}
-        class="inline-flex items-center gap-3 rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset disabled:opacity-60"
+        class="inline-flex items-center gap-3 rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset"
       >
         <span
           aria-hidden="true"

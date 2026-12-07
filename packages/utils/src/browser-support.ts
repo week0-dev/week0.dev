@@ -14,7 +14,9 @@ export function hasWasm(): boolean {
 
 export function hasJspi(): boolean {
   if (typeof WebAssembly !== "object") return false;
-  return typeof (WebAssembly as { Suspending?: unknown }).Suspending === "function";
+  return (
+    typeof (WebAssembly as { Suspending?: unknown }).Suspending === "function"
+  );
 }
 
 export function isSupportedBrowser(): boolean {

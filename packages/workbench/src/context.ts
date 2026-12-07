@@ -1,15 +1,19 @@
 import { createContext, useContext, type Accessor } from "solid-js";
-import type {
-  DropZone,
-  PanelEntry,
-  PanelLayout,
-  PanelRegistry,
-} from "./types";
+import type { DropZone, PanelEntry, PanelLayout, PanelRegistry } from "./types";
 
-export type ActiveDrop = {
-  readonly stackId: string;
-  readonly zone: DropZone;
-};
+export type ActiveDrop =
+  | {
+      readonly kind: "tab";
+      readonly stackId: string;
+      readonly zone: DropZone;
+    }
+  | {
+      readonly kind: "tree";
+      // Id of the node under the cursor: a sibling (for before/after) or
+      // a container split/stack (for into).
+      readonly targetId: string;
+      readonly position: "before" | "after" | "into";
+    };
 
 /**
  * Options for `openPanel`. Omit all to use the defaults ("current
@@ -44,7 +48,7 @@ export type WorkbenchContextValue = {
 
   // ---- Imperative panel API --------------------------------------------
   // These four methods take ids only and are idempotent. They form the
-  // *replay surface* for a future `@learnrobotics/events` WorkbenchSink —
+  // *replay surface* for a future `@week0/events` WorkbenchSink —
   // playback can call them with just a `{ id }` payload, no closures.
   // Entry registration is deliberately separate from opening so the app
   // shell can register panels at boot and replay can resolve ids
@@ -67,6 +71,15 @@ export type WorkbenchContextValue = {
   readonly closePanel: (id: string) => void;
   /** Focus an existing tab. No-op if `id` isn't in the layout. */
   readonly focusPanel: (id: string) => void;
+
+  /**
+   * Optional callback the consumer provides for reconstructing the
+   * default layout from scratch (same callable the shell used to wire
+   * to its old "Reset layout" toolbar button). The built-in Layout
+   * panel reads this and renders a Reset button; when absent, the
+   * Reset button is disabled.
+   */
+  readonly rebuildLayout?: () => PanelLayout;
 };
 
 export const WorkbenchContext = createContext<WorkbenchContextValue | null>(
@@ -76,9 +89,7 @@ export const WorkbenchContext = createContext<WorkbenchContextValue | null>(
 export function useWorkbench(): WorkbenchContextValue {
   const ctx = useContext(WorkbenchContext);
   if (!ctx) {
-    throw new Error(
-      "useWorkbench() must be called from inside <Workbench>.",
-    );
+    throw new Error("useWorkbench() must be called from inside <Workbench>.");
   }
   return ctx;
 }

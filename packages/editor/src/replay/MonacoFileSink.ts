@@ -1,10 +1,6 @@
 import type { Monaco } from "@monaco-editor/loader";
 import type * as monacoEditor from "monaco-editor";
-import type {
-  FileSink,
-  MonacoChange,
-  MonacoRange,
-} from "@learnrobotics/events";
+import type { FileSink, MonacoChange, MonacoRange } from "@week0/events";
 import { getOrCreateModel } from "../CodeEditor/utils";
 
 function languageOf(path: string): string {

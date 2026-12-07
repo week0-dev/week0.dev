@@ -5,7 +5,7 @@ import { quizResult } from "../schema";
 
 const log = logger.child({ scope: "quizzes" });
 
-/** Shape-only — matches `QuizResult` in @learnrobotics/editor. */
+/** Shape-only — matches `QuizResult` in @week0/editor. */
 export type StoredQuizResult = {
   quizId: string;
   submittedAt: string;

@@ -1,11 +1,4 @@
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  JSX,
-  onCleanup,
-  onMount,
-} from "solid-js";
+import { createEffect, createSignal, JSX, onCleanup, onMount } from "solid-js";
 import {
   BarController,
   BarElement,
@@ -17,7 +10,8 @@ import {
 } from "chart.js";
 import soData from "./stack-overflow-data.json";
 import tiobeData from "./tiobe-data.json";
-import { Info } from "@learnrobotics/ui";
+import { Info } from "@week0/ui";
+import { createThemeSignal } from "@week0/themes";
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
@@ -73,60 +67,14 @@ type ChartColors = {
   grid: string;
 };
 
-function resolveCssVar(name: string): string {
-  const probe = document.createElement("span");
-  probe.style.color = `var(${name})`;
-  probe.style.display = "none";
-  document.body.appendChild(probe);
-  const resolved = getComputedStyle(probe).color;
-  probe.remove();
-  return resolved;
-}
-
-function readColors(): ChartColors {
+function readColors(resolve: (name: string) => string): ChartColors {
   return {
-    highlight: resolveCssVar("--color-accent-primary"),
-    bar: resolveCssVar("--color-background-offset"),
-    border: resolveCssVar("--color-foreground-subtle"),
-    fg: resolveCssVar("--color-primary"),
-    grid: resolveCssVar("--color-background-offset"),
+    highlight: resolve("--color-accent-danger"),
+    bar: resolve("--color-background-offset"),
+    border: resolve("--color-foreground-subtle"),
+    fg: resolve("--color-primary"),
+    grid: resolve("--color-background-offset"),
   };
-}
-
-const EMPTY_COLORS: ChartColors = {
-  highlight: "",
-  bar: "",
-  border: "",
-  fg: "",
-  grid: "",
-};
-
-function createChartColors(): Accessor<ChartColors> {
-  const [colors, setColors] = createSignal<ChartColors>(EMPTY_COLORS, {
-    equals: false,
-  });
-
-  onMount(() => {
-    setColors(readColors());
-
-    const refresh = () => setColors(readColors());
-
-    const classObserver = new MutationObserver(refresh);
-    classObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "style"],
-    });
-
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    mq.addEventListener("change", refresh);
-
-    onCleanup(() => {
-      classObserver.disconnect();
-      mq.removeEventListener("change", refresh);
-    });
-  });
-
-  return colors;
 }
 
 export function IndustryLanguageUsageGraph(): JSX.Element {
@@ -134,7 +82,8 @@ export function IndustryLanguageUsageGraph(): JSX.Element {
   const [count, setCount] = createSignal<CountOption>(
     COUNT_OPTIONS[0]?.value || 7,
   );
-  const colors = createChartColors();
+  const theme = createThemeSignal();
+  const colors = () => readColors(theme().resolveCssVar);
   let canvas: HTMLCanvasElement | undefined;
   let chart: Chart<"bar", number[], string> | undefined;
 

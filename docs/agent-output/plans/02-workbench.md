@@ -1,7 +1,7 @@
-# Phase 2 — `@learnrobotics/workbench` (paneling primitives)
+# Phase 2 — `@week0/workbench` (paneling primitives)
 
 **Status:** done (2026-12-04)
-**Depends on:** phase 1 (`@learnrobotics/theme`)
+**Depends on:** phase 1 (`@week0/theme`)
 
 ## Context
 
@@ -100,7 +100,7 @@ packages/workbench/
 ├── playwright.config.ts      // webServer: storybook on port 6007, testDir: e2e
 ├── .storybook/
 │   ├── main.ts
-│   └── preview.tsx           // palette-aware decorator (reads @learnrobotics/theme)
+│   └── preview.tsx           // palette-aware decorator (reads @week0/theme)
 ├── src/
 │   ├── types.ts
 │   ├── tree.ts
@@ -171,19 +171,19 @@ serialization round-trip.
 - `devDependencies`: `vitest`, `@vitest/browser`, `@vitest/browser-playwright`,
   `vite-plugin-solid`, `@playwright/test`, `storybook`, `storybook-solidjs-vite`,
   `@storybook/addon-vitest`, `@axe-core/playwright`, `typescript`,
-  `@learnrobotics/theme` (for stories).
+  `@week0/theme` (for stories).
 
 ## Verification
 
-1. `pnpm --filter @learnrobotics/workbench test` — pure tree tests green.
-2. `pnpm --filter @learnrobotics/workbench test:browser` — every story
+1. `pnpm --filter @week0/workbench test` — pure tree tests green.
+2. `pnpm --filter @week0/workbench test:browser` — every story
    passes its `play` function in Chromium.
-3. `pnpm --filter @learnrobotics/workbench test:e2e` — all five Playwright
+3. `pnpm --filter @week0/workbench test:e2e` — all five Playwright
    specs pass.
-4. `pnpm --filter @learnrobotics/workbench typecheck` clean.
-5. `pnpm --filter learnrobotics-web build` + e2e `--grep "compiles hello-world"`
+4. `pnpm --filter @week0/workbench typecheck` clean.
+5. `pnpm --filter week0-web build` + e2e `--grep "compiles hello-world"`
    still pass — proves this new package doesn't break anything that touches
-   `@learnrobotics/ui`, `packages/editor`, or the web app.
+   `@week0/ui`, `packages/editor`, or the web app.
 
 ## Reference in `vendor/vscode`
 

@@ -1,5 +1,5 @@
 {
-  "name": "@learnrobotics/vfs-solid",
+  "name": "@week0/vfs-solid",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@learnrobotics/vfs": "workspace:*"
+    "@week0/vfs": "workspace:*"
   },
   "peerDependencies": {
     "solid-js": "^1.9.0"

@@ -1,5 +1,5 @@
 import { createContext, useContext, type JSX } from "solid-js";
-import type { Environment } from "@learnrobotics/utils/environment";
+import type { Environment } from "@week0/utils/environment";
 
 export type { Environment };
 

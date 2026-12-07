@@ -18,10 +18,7 @@ import {
   gfmStrikethroughFromMarkdown,
   gfmStrikethroughToMarkdown,
 } from "mdast-util-gfm-strikethrough";
-import {
-  gfmTableFromMarkdown,
-  gfmTableToMarkdown,
-} from "mdast-util-gfm-table";
+import { gfmTableFromMarkdown, gfmTableToMarkdown } from "mdast-util-gfm-table";
 import {
   gfmTaskListItemFromMarkdown,
   gfmTaskListItemToMarkdown,
@@ -37,9 +34,7 @@ import { mdRaw } from "./vite-plugins/md-raw";
 // `gfm-tagfilter` is deliberately omitted: it sanitizes micromark's raw
 // HTML output, but MDX turns raw HTML into JSX before that path runs, so
 // the extension is a no-op in this pipeline.
-function remarkGfmNoAutolinks(
-  this: { data: () => Record<string, unknown[]> },
-) {
+function remarkGfmNoAutolinks(this: { data: () => Record<string, unknown[]> }) {
   const data = this.data();
   const push = (field: string, value: unknown) => {
     const list = (data[field] ??= []) as unknown[];
@@ -61,6 +56,66 @@ function remarkGfmNoAutolinks(
 import { watchContent } from "./vite-plugins/watch-content";
 import { lessonSizeManifest } from "./vite-plugins/lesson-size-manifest";
 
+// Assign kebab-case `id` attributes to every heading (h1–h6) so lesson
+// prose can be deep-linked and a future TOC can anchor to sections.
+// Slug source is the heading's text content, lowercased, with runs of
+// non-[a-z0-9] collapsed to a single `-` and surrounding `-` trimmed.
+// Within a single document, repeated slugs get a `-2`, `-3`, … suffix so
+// every id stays unique.
+const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+
+type HastNode = {
+  type: string;
+  tagName?: string;
+  value?: string;
+  properties?: Record<string, unknown>;
+  children?: HastNode[];
+};
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function hastText(node: HastNode): string {
+  if (node.type === "text") return node.value ?? "";
+  if (node.children) {
+    let out = "";
+    for (const child of node.children) out += hastText(child);
+    return out;
+  }
+  return "";
+}
+
+function rehypeHeadingIds() {
+  return (tree: HastNode) => {
+    const seen = new Map<string, number>();
+    const visit = (node: HastNode) => {
+      if (
+        node.type === "element" &&
+        node.tagName &&
+        HEADING_TAGS.has(node.tagName)
+      ) {
+        const props = (node.properties ??= {});
+        if (typeof props.id !== "string" || props.id.length === 0) {
+          const base = slugify(hastText(node));
+          if (base) {
+            const count = (seen.get(base) ?? 0) + 1;
+            seen.set(base, count);
+            props.id = count === 1 ? base : `${base}-${count}`;
+          }
+        }
+      }
+      if (node.children) {
+        for (const child of node.children) visit(child);
+      }
+    };
+    visit(tree);
+  };
+}
+
 export default defineConfig({
   // BetterAuth is configured against http://localhost:5173 — pin the dev
   // server so cookies/redirects work. If 5173 is taken, fail fast rather
@@ -80,8 +135,9 @@ export default defineConfig({
       enforce: "pre",
       ...mdx({
         jsx: true,
-        providerImportSource: "@learnrobotics/markdown/mdx-provider",
+        providerImportSource: "@week0/markdown/mdx-provider",
         remarkPlugins: [remarkGfmNoAutolinks],
+        rehypePlugins: [rehypeHeadingIds],
       }),
     },
     solid({ ssr: true, extensions: [".mdx"] }),
@@ -167,13 +223,13 @@ export default defineConfig({
   ssr: {
     noExternal: [
       "solid-icons",
-      "@learnrobotics/db",
-      "@learnrobotics/editor",
-      "@learnrobotics/events",
-      "@learnrobotics/markdown",
-      "@learnrobotics/ui",
-      "@learnrobotics/vfs",
-      "@learnrobotics/workbench",
+      "@week0/db",
+      "@week0/editor",
+      "@week0/events",
+      "@week0/markdown",
+      "@week0/ui",
+      "@week0/vfs",
+      "@week0/workbench",
     ],
   },
   environments: {

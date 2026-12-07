@@ -3,9 +3,7 @@ import { dragFromTo, readDebug, storyUrl } from "./helpers";
 import type { PanelLayout } from "../src/types";
 
 test.describe("drag reorder within a stack", () => {
-  test("drag first tab past the last reorders to the end", async ({
-    page,
-  }) => {
+  test("drag first tab past the last reorders to the end", async ({ page }) => {
     await page.goto(storyUrl("workbench-workbench--six-tabs-reorder"));
     await page.waitForSelector('[data-stack-id="root"]');
 

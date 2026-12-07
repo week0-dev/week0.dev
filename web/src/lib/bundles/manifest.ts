@@ -1,14 +1,14 @@
 // Pinned bundle catalog. `kind` + `pin` tuple must match what
 // packages/bundling authoring has uploaded to R2, or the browser
 // fetches a 404 at runtime. Pins are imported from
-// @learnrobotics/bundling/pins (the single source of truth); bumping there
+// @week0/bundling/pins (the single source of truth); bumping there
 // updates authoring + consumer together.
 //
 // New bundle kinds (e.g. "wpilib", "command-based") go here. `mountPath`
 // decides where in the WASI virtual FS the extracted tree lives; the Rust
 // runtime treats `java_home` + `classpath` paths as preopen paths.
 
-import { JDK_PIN } from "@learnrobotics/bundling/pins";
+import { JDK_PIN } from "@week0/bundling/pins";
 
 export type BundleKind = "jdk" | "library";
 

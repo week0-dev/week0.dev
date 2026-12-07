@@ -16,7 +16,7 @@ export function bundleDistPath(kind: string, pin: string): string {
 }
 
 // Teavm's staged artifacts have to land where the web package imports them
-// from (`@learnrobotics/teavm-compiler/<file>`), so we write into that
+// from (`@week0/teavm-compiler/<file>`), so we write into that
 // package's dist regardless of where the CLI runs.
 export function teavmStageDir(): string {
   // packages/bundling → packages/webassembly/teavm-compiler/dist

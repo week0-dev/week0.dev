@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToStringAsync } from "solid-js/web";
-import { buildIndexableLesson, htmlToMarkdown } from "@learnrobotics/markdown";
-import { MarkdownRenderContext } from "@learnrobotics/markdown/mdx";
-import { CitationList, CitationsProvider } from "@learnrobotics/ui";
+import { buildIndexableLesson, htmlToMarkdown } from "@week0/markdown";
+import { MarkdownRenderContext } from "@week0/markdown/mdx";
+import { CitationList, CitationsProvider } from "@week0/ui";
 import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 

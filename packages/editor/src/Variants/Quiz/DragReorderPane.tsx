@@ -9,7 +9,7 @@ import {
   type CollisionDetector,
   type DragEvent as DndDragEvent,
 } from "@thisbeyond/solid-dnd";
-import type { DragReorderQuestion } from "@learnrobotics/content/types";
+import type { DragReorderQuestion } from "@week0/content/types";
 import { useQuiz } from "./quiz-store";
 
 export function DragReorderPane(props: { question: DragReorderQuestion }) {
@@ -177,10 +177,7 @@ function ReorderRow(props: {
 
   return (
     <li ref={setRef} class={classes()}>
-      <span
-        class="font-mono text-xs text-foreground-muted"
-        aria-hidden="true"
-      >
+      <span class="font-mono text-xs text-foreground-muted" aria-hidden="true">
         {props.slot + 1}
       </span>
       <span class="flex-1">{props.item}</span>

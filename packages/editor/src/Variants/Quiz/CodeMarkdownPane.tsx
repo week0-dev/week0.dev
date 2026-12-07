@@ -6,7 +6,7 @@ import {
   type Component,
 } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import type { CodeMarkdownQuestion } from "@learnrobotics/content/types";
+import type { CodeMarkdownQuestion } from "@week0/content/types";
 import type { MonacoEditorProps } from "../../CodeEditor";
 import { useQuiz } from "./quiz-store";
 
@@ -121,7 +121,13 @@ export function CodeMarkdownPane(props: CodeMarkdownPaneProps) {
       </Show>
       <Show when={result()}>
         {(r) => (
-          <p class={r().correct ? "text-xs text-diagnostic-success" : "text-xs text-diagnostic-error"}>
+          <p
+            class={
+              r().correct
+                ? "text-xs text-diagnostic-success"
+                : "text-xs text-diagnostic-error"
+            }
+          >
             {r().correct ? "Submitted." : "Nothing submitted."}
             <Show when={submittedFeedback()}>
               <span class="ml-2 text-foreground-muted">

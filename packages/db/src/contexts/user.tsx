@@ -1,5 +1,6 @@
 import {
   createContext,
+  createEffect,
   createSignal,
   onCleanup,
   onMount,
@@ -9,6 +10,14 @@ import {
 import { isServer } from "solid-js/web";
 import type { SessionSummary, Theme, ThemeKind } from "../data/session";
 
+// Optimistic overrides layered on top of the loader-provided session. Lets
+// mutations flip the UI synchronously and persist in the background, instead
+// of awaiting a server fn + `router.invalidate()` (which costs three
+// sequential D1 round-trips against the root `beforeLoad`). Overrides
+// self-clear once the base session catches up — see the `createEffect`
+// reconcile below.
+type SessionPatch = Partial<NonNullable<SessionSummary>>;
+
 type UserDataCtx = {
   session: () => SessionSummary;
   /** Resolved light/dark. "light"/"dark" stored → that value; "system"
@@ -16,6 +25,9 @@ type UserDataCtx = {
   effectiveTheme: () => Theme;
   /** Stored themeKind. NULL = never set → treated as dark by consumers. */
   themeKind: () => ThemeKind | null;
+  /** Merge a patch onto the session override. Keys drop from the override
+   *  automatically once the base loader resolves to the same value. */
+  setOptimisticSession: (patch: SessionPatch) => void;
   favoriteLight: () => string | null;
   favoriteDark: () => string | null;
   tabSize: () => number;
@@ -45,8 +57,44 @@ export function UserDataProvider(props: {
     onCleanup(() => mq.removeEventListener("change", onChange));
   });
 
+  const [overrides, setOverrides] = createSignal<SessionPatch>({});
+
+  const setOptimisticSession = (patch: SessionPatch) => {
+    setOverrides((prev) => ({ ...prev, ...patch }));
+  };
+
+  // Reconcile: when the base session resolves to the same value as an
+  // override entry, drop that entry so the base is source-of-truth. If the
+  // base commits a different value (e.g. a concurrent writer), the base
+  // still wins because `session()` only reads overrides to fill gaps.
+  createEffect(() => {
+    const base = props.session();
+    if (!base) return;
+    const curr = overrides();
+    let changed = false;
+    const next: SessionPatch = {};
+    for (const key of Object.keys(curr) as (keyof SessionPatch)[]) {
+      const baseVal = base[key];
+      if (curr[key] === baseVal) {
+        changed = true;
+      } else {
+        // TS can't infer that `curr[key]` matches `next[key]`'s per-key type
+        // through the generic Partial index — the runtime value is correct.
+        (next as Record<string, unknown>)[key] = curr[key];
+      }
+    }
+    if (changed) setOverrides(next);
+  });
+
+  const session = (): SessionSummary => {
+    const base = props.session();
+    if (!base) return base;
+    const curr = overrides();
+    return Object.keys(curr).length === 0 ? base : { ...base, ...curr };
+  };
+
   const themeKind = (): ThemeKind | null => {
-    return props.session()?.themeKind ?? null;
+    return session()?.themeKind ?? null;
   };
 
   const effectiveTheme = (): Theme => {
@@ -60,36 +108,37 @@ export function UserDataProvider(props: {
   };
 
   const favoriteLight = (): string | null => {
-    return props.session()?.favoriteLightTheme ?? null;
+    return session()?.favoriteLightTheme ?? null;
   };
 
   const favoriteDark = (): string | null => {
-    return props.session()?.favoriteDarkTheme ?? null;
+    return session()?.favoriteDarkTheme ?? null;
   };
 
   const tabSize = (): number => {
-    const n = props.session()?.tabSize;
+    const n = session()?.tabSize;
     return typeof n === "number" && Number.isInteger(n) && n > 0
       ? n
       : DEFAULT_TAB_SIZE;
   };
 
   const showMarkdownCopy = (): boolean => {
-    const v = props.session()?.showMarkdownCopy;
+    const v = session()?.showMarkdownCopy;
     return typeof v === "boolean" ? v : true;
   };
 
   const hideTopbarInFullscreen = (): boolean | null => {
-    const v = props.session()?.hideTopbarInFullscreen;
+    const v = session()?.hideTopbarInFullscreen;
     return typeof v === "boolean" ? v : null;
   };
 
   return (
     <UserDataContext.Provider
       value={{
-        session: props.session,
+        session,
         effectiveTheme,
         themeKind,
+        setOptimisticSession,
         favoriteLight,
         favoriteDark,
         tabSize,
@@ -115,12 +164,29 @@ export function useSession(): () => SessionSummary {
 export function useTheme(): {
   effectiveTheme: () => Theme;
   themeKind: () => ThemeKind | null;
+  setOptimisticSession: (patch: SessionPatch) => void;
   favoriteLight: () => string | null;
   favoriteDark: () => string | null;
 } {
-  const { effectiveTheme, themeKind, favoriteLight, favoriteDark } =
-    useUserData();
-  return { effectiveTheme, themeKind, favoriteLight, favoriteDark };
+  const {
+    effectiveTheme,
+    themeKind,
+    setOptimisticSession,
+    favoriteLight,
+    favoriteDark,
+  } = useUserData();
+  return {
+    effectiveTheme,
+    themeKind,
+    setOptimisticSession,
+    favoriteLight,
+    favoriteDark,
+  };
+}
+
+/** Narrow hook for non-theme callers that just need the override setter. */
+export function useSessionMutable(): (patch: SessionPatch) => void {
+  return useUserData().setOptimisticSession;
 }
 
 export function useTabSize(): () => number {

@@ -14,9 +14,8 @@ export const Single: Story = {
     <ul>
       <TransparencyLogEntry date="2026-12-01" title="Extracted packages/ui">
         Moved the headless components from <code>web/src/components</code> into
-        the <code>@learnrobotics/ui</code> workspace package so both{" "}
-        <code>web/</code> and <code>content/</code> can import the same
-        primitives.
+        the <code>@week0/ui</code> workspace package so both <code>web/</code>{" "}
+        and <code>content/</code> can import the same primitives.
       </TransparencyLogEntry>
     </ul>
   ),

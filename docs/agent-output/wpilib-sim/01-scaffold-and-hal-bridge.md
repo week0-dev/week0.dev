@@ -182,8 +182,8 @@ Test suite additions:
 
 The three cross-phase invariants from `00-overview.md`:
 
-1. `pnpm --filter learnrobotics-web test:pipeline` still passes.
-2. `pnpm --filter @learnrobotics/execution test` still passes.
+1. `pnpm --filter week0-web test:pipeline` still passes.
+2. `pnpm --filter @week0/execution test` still passes.
 3. `cargo test --workspace --exclude profile` stays green (now with
    the three new crates).
 
@@ -209,7 +209,7 @@ The three cross-phase invariants from `00-overview.md`:
 - `crates/wpilib_hal/{Cargo.toml, src/lib.rs, src/timer.rs}`
 - `crates/wpilib_sim/{Cargo.toml, src/lib.rs}`
 - `crates/ristretto_wpilib_bridge/{Cargo.toml, src/lib.rs, src/env.rs,
-  src/marshal.rs}`
+src/marshal.rs}`
 - `crates/runtime/src/component.rs` — register bridge
 - `packages/bundling/src/catalog.ts` — add `wpilib` bundle kind
 - `packages/bundling/src/commands/build-wpilib.ts` — new command (even

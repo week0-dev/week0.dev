@@ -2,7 +2,7 @@
 // bundles/ (~50 LOC, zero churn). Staying self-contained keeps this dev
 // harness independent of the web app's module graph.
 
-import type { FsNode } from "@learnrobotics/execution";
+import type { FsNode } from "@week0/execution";
 
 export type TarFile = { path: string; bytes: Uint8Array };
 

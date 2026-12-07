@@ -32,8 +32,8 @@ Constraints from the user:
 
 ### Vertical slice (build now)
 
-- Workspace packages `@learnrobotics/events` and
-  `@learnrobotics/editor` extracted from `web/`.
+- Workspace packages `@week0/events` and
+  `@week0/editor` extracted from `web/`.
 - Event schema (`ReplayEvent` union) and a stable JSON-lines
   serialization format. Includes the new `highlight` and
   `auto-pause` variants.
@@ -83,7 +83,7 @@ Two new workspace packages (added by `packages/*` glob already in
 `pnpm-workspace.yaml`; mirrors `packages/bundling/package.json`
 shape).
 
-### `packages/events` — `@learnrobotics/events`
+### `packages/events` — `@week0/events`
 
 Zero runtime dependencies. Pure types + logic. Both the editor
 package and `web/` depend on this. Designed so it ships
@@ -125,9 +125,9 @@ audioUrl?}>` — browser-side fetch from R2.
 - `src/index.ts` — barrel.
 - `test/*.test.ts` — Vitest.
 
-### `packages/editor` — `@learnrobotics/editor`
+### `packages/editor` — `@week0/editor`
 
-Depends on `@learnrobotics/events`, `monaco-editor`, and
+Depends on `@week0/events`, `monaco-editor`, and
 `@monaco-editor/loader`. Owns all Monaco glue.
 
 Files:
@@ -193,7 +193,7 @@ setSelection`. File create/delete/rename operate on the passed
 - `src/index.ts` — barrel.
 
 Stories (`Monaco.stories.tsx`) move alongside the component and
-re-import from `@learnrobotics/editor`.
+re-import from `@week0/editor`.
 
 ## Event schema
 
@@ -422,7 +422,7 @@ nothing.
 ## Web app integration
 
 - `web/src/routes/playground.tsx` — import `MonacoEditor` from
-  `@learnrobotics/editor` (replaces the current dynamic import
+  `@week0/editor` (replaces the current dynamic import
   from `../components/editor/Monaco/Monaco`). No behavior change
   yet; still editable, no recording.
 - `web/src/routes/dev/record/{index,setup,capture,edit}.tsx` —
@@ -493,8 +493,8 @@ clock-decoupled replay engine with a three-stage recorder POC."
 
 **Modified**:
 
-- `web/package.json` — add `@learnrobotics/editor`,
-  `@learnrobotics/events`; drop any direct Monaco deps that
+- `web/package.json` — add `@week0/editor`,
+  `@week0/events`; drop any direct Monaco deps that
   migrate.
 - `web/src/routes/playground.tsx` — import swap.
 - `web/src/routes/ai-transparency.tsx` — log entry.

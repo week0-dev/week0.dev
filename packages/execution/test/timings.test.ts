@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { withTiming, withTimingSync } from "../src/timings";
-import type { Timing } from "../src/types";
+import { withTiming, withTimingSync } from "../src/core/timings";
+import type { Timing } from "../src/core/types";
 
 describe("withTiming", () => {
   it("emits a timing with a non-negative duration", async () => {
@@ -22,13 +22,9 @@ describe("withTiming", () => {
   it("still emits a timing when the wrapped fn throws", async () => {
     const timings: Timing[] = [];
     await expect(
-      withTiming(
-        { onTiming: (t) => timings.push(t) },
-        "vm-run",
-        async () => {
-          throw new Error("boom");
-        },
-      ),
+      withTiming({ onTiming: (t) => timings.push(t) }, "vm-run", async () => {
+        throw new Error("boom");
+      }),
     ).rejects.toThrow("boom");
     expect(timings).toHaveLength(1);
     expect(timings[0].phase).toBe("vm-run");
@@ -57,13 +53,9 @@ describe("withTimingSync", () => {
   it("emits a timing when the wrapped fn throws", () => {
     const timings: Timing[] = [];
     expect(() =>
-      withTimingSync(
-        { onTiming: (t) => timings.push(t) },
-        "vm-run",
-        () => {
-          throw new Error("boom");
-        },
-      ),
+      withTimingSync({ onTiming: (t) => timings.push(t) }, "vm-run", () => {
+        throw new Error("boom");
+      }),
     ).toThrow("boom");
     expect(timings).toHaveLength(1);
     expect(timings[0].phase).toBe("vm-run");
