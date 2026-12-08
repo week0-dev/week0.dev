@@ -107,29 +107,55 @@ export function bindAudioToEngine(
     volume,
     autoPaused,
     play: async () => {
+      const t = clock.now() / 1000;
+      console.log("[replay-controller] play", {
+        clockMs: clock.now(),
+        audioMs: audio.currentTime * 1000,
+        audioReadyState: audio.readyState,
+        audioDurationS: audio.duration,
+      });
+      // If audio drifted from the clock while paused, snap it before
+      // we start playback — the clock is authoritative.
+      if (Math.abs(audio.currentTime - t) > 0.05) {
+        audio.currentTime = t;
+      }
       clock.play();
       try {
         await audio.play();
       } catch (err) {
-        // Browser refused to start playback (autoplay policy, bad
-        // src). We don't surface this — the clock is authoritative,
-        // so the replay still progresses silently. If the user needs
-        // audio, the next scrub+play usually resolves it (play from
-        // within a gesture is accepted even when autoplay-on-load
-        // isn't).
         console.warn("[replay-audio] audio.play() rejected", err);
       }
     },
     pause: () => {
+      console.log("[replay-controller] pause", {
+        clockMs: clock.now(),
+        audioMs: audio.currentTime * 1000,
+      });
       clock.pause();
       audio.pause();
     },
     seek: (ms: number) => {
+      const before = {
+        clockMs: clock.now(),
+        engineMs: engine.currentMs(),
+        audioMs: audio.currentTime * 1000,
+        playing: clock.playing(),
+      };
       clock.seek(ms);
-      // Direct engine seek so a scrub during auto-pause still moves
-      // the editor. engine.onClockTick (wired via clock.subscribe)
-      // would respect engine.paused and skip the apply.
       engine.seek(ms);
+      const after = {
+        clockMs: clock.now(),
+        engineMs: engine.currentMs(),
+        audioMs: audio.currentTime * 1000,
+      };
+      console.log("[replay-controller] seek", {
+        requestedMs: ms,
+        before,
+        after,
+        clockMoved: Math.round(after.clockMs - before.clockMs),
+        engineMoved: Math.round(after.engineMs - before.engineMs),
+        audioMoved: Math.round(after.audioMs - before.audioMs),
+      });
     },
     setVolume: (v: number) => {
       audio.volume = Math.max(0, Math.min(1, v));

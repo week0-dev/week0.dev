@@ -95,10 +95,42 @@ export function Split(props: SplitProps) {
     const childEls = groupEl.querySelectorAll<HTMLElement>(
       ":scope > [data-panel-id]",
     );
-    const measuredChildren = Array.from(childEls).map((el) => ({
+    const childElByIndex = Array.from(childEls);
+    const measuredChildren = childElByIndex.map((el) => ({
       panelId: el.dataset.panelId,
       width: Math.round(el.getBoundingClientRect().width),
+      // offsetWidth is the *layout* (pre-transform) width. If this
+      // disagrees with rect.width, an ancestor has a CSS transform
+      // or zoom scaling the layout — a 1:1 drag math result would
+      // still visually feel multiplied by the inverse scale.
+      offsetWidth: el.offsetWidth,
     }));
+    const groupLayoutWidth = groupEl.offsetWidth;
+    const scaleFactor = groupLayoutWidth === 0 ? 1 : totalPx / groupLayoutWidth;
+
+    // Walk parents and record any non-`none` transform. That's where
+    // the scale is coming from.
+    const transformedAncestors: Array<{ tag: string; transform: string }> =
+      [];
+    let node: HTMLElement | null = groupEl.parentElement;
+    let depth = 0;
+    while (node && depth < 20) {
+      const t = getComputedStyle(node).transform;
+      if (t && t !== "none") {
+        transformedAncestors.push({
+          tag: `${node.tagName.toLowerCase()}${node.id ? "#" + node.id : ""}${node.className ? "." + String(node.className).split(" ").slice(0, 2).join(".") : ""}`,
+          transform: t,
+        });
+      }
+      node = node.parentElement;
+      depth++;
+    }
+
+    const leftChildEl = childElByIndex[leftIdx];
+    const rightChildEl = childElByIndex[rightIdx];
+    const leftStartWidth = leftChildEl?.getBoundingClientRect().width ?? 0;
+    const rightStartWidth = rightChildEl?.getBoundingClientRect().width ?? 0;
+
     console.log("[Split] pointerdown", {
       splitId: props.node.id,
       direction: props.node.direction,
@@ -106,11 +138,29 @@ export function Split(props: SplitProps) {
       startSizes: startSizes.map((s) => Math.round(s * 100) / 100),
       sizeSum: Math.round(sizeSum * 100) / 100,
       totalPx: Math.round(totalPx),
+      groupLayoutWidth: Math.round(groupLayoutWidth),
+      // If scaleFactor !== 1, an ancestor is transforming. `1 / scale`
+      // is the perceived movement multiplier if the user judges
+      // distance in layout pixels rather than viewport pixels.
+      scaleFactor: Math.round(scaleFactor * 1000) / 1000,
+      perceivedMultiplier:
+        scaleFactor === 0 ? "n/a" : Math.round((1 / scaleFactor) * 1000) / 1000,
       scrollbarsReserved: Math.round(totalPx - groupEl.clientWidth),
       measuredChildren,
       cssTransform: getComputedStyle(groupEl).transform,
+      transformedAncestors,
+      leftStartWidth: Math.round(leftStartWidth),
+      rightStartWidth: Math.round(rightStartWidth),
       viewportInnerWidth: window.innerWidth,
     });
+
+    // Stash for onMove to compute live visual deltas.
+    const dragContext = {
+      leftChildEl,
+      rightChildEl,
+      leftStartWidth,
+      rightStartWidth,
+    };
 
     const sizeSumAtStart = startSizes.reduce((a, b) => a + b, 0);
     const onMove = (e: PointerEvent) => {
@@ -133,20 +183,37 @@ export function Split(props: SplitProps) {
       next[rightIdx] = startSizes[rightIdx] - clamped;
       setLiveSizes(next);
 
-      // One log per frame while dragging. Shows whether (a) `deltaPct`
-      // matches the pixel delta given the split width, (b) sizes sum
-      // to ~100 (we assume percentages). If deltaPct is 2× what it
-      // should be, totalPx is half what it should be — usually a
-      // getBoundingClientRect vs clientX mismatch (CSS transform,
-      // devicePixelRatio, scrollbar reserve).
-      console.log("[Split] move", {
-        splitId: props.node.id,
-        handleIndex,
-        mouseDeltaPx: Math.round(mouseDeltaPx),
-        totalPx: Math.round(totalPx),
-        deltaPct: Math.round(deltaPct * 100) / 100,
-        clampedPct: Math.round(clamped * 100) / 100,
-        sizeSumAtStart: Math.round(sizeSumAtStart * 10) / 10,
+      // Two frames after setLiveSizes, measure what flex actually did.
+      // Compare `mouseDeltaPx` (viewport pixels) to the live child
+      // width changes (post-transform CSS pixels). If they match
+      // 1:1, drag feels correct. If they diverge, we've identified
+      // where the multiplier comes from.
+      requestAnimationFrame(() => {
+        const leftNow =
+          dragContext.leftChildEl?.getBoundingClientRect().width ?? 0;
+        const rightNow =
+          dragContext.rightChildEl?.getBoundingClientRect().width ?? 0;
+        const leftDelta = leftNow - dragContext.leftStartWidth;
+        const rightDelta = rightNow - dragContext.rightStartWidth;
+        console.log("[Split] move", {
+          splitId: props.node.id,
+          handleIndex,
+          mouseDeltaPx: Math.round(mouseDeltaPx),
+          totalPx: Math.round(totalPx),
+          deltaPct: Math.round(deltaPct * 100) / 100,
+          clampedPct: Math.round(clamped * 100) / 100,
+          sizeSumAtStart: Math.round(sizeSumAtStart * 10) / 10,
+          // Visual-vs-math:
+          //   leftDeltaPx should ≈ mouseDeltaPx (grew by mouse delta)
+          //   rightDeltaPx should ≈ -mouseDeltaPx (shrank by mouse delta)
+          //   leftOverMouse = ratio; if != 1.0, we found the multiplier
+          leftDeltaPx: Math.round(leftDelta),
+          rightDeltaPx: Math.round(rightDelta),
+          leftOverMouse:
+            mouseDeltaPx === 0
+              ? "n/a"
+              : Math.round((leftDelta / mouseDeltaPx) * 1000) / 1000,
+        });
       });
     };
 
