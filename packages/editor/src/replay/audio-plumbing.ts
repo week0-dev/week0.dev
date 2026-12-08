@@ -80,43 +80,16 @@ export function bindAudioToEngine(
   audio.addEventListener("volumechange", onVolume);
 
   // MediaRecorder's WebM/Opus output doesn't stamp duration into the
-  // header — the file is streamed, so the Cues/SegmentInfo never gets a
-  // real `Duration` element. Browsers see `audio.duration === Infinity`
-  // and refuse to seek. The fix: nudge `currentTime` past the real end
-  // of the stream; on the resulting `timeupdate` the browser computes
-  // the actual duration and seeks start working.
-  //
-  // We only run the nudge when we see Infinity (real durations load
-  // cleanly). Guard with `onceSettled` so the restore-to-0 seek doesn't
-  // itself fire the nudge logic recursively.
-  let infinityNudgeDone = false;
-  const maybeNudgeInfinityDuration = () => {
-    if (infinityNudgeDone) return;
-    if (!Number.isFinite(audio.duration)) {
-      infinityNudgeDone = true;
-      console.log("[replay-audio] nudging Infinity-duration webm", {
-        before: audio.duration,
-      });
-      const onceSettled = () => {
-        audio.removeEventListener("timeupdate", onceSettled);
-        audio.removeEventListener("durationchange", onceSettled);
-        // Restore to 0 so the first `play()` or scrub starts cleanly.
-        audio.currentTime = 0;
-        console.log("[replay-audio] Infinity nudge settled", {
-          duration: audio.duration,
-        });
-      };
-      audio.addEventListener("timeupdate", onceSettled);
-      audio.addEventListener("durationchange", onceSettled);
-      audio.currentTime = Number.MAX_SAFE_INTEGER;
-    }
-  };
-  if (audio.readyState >= 1) {
-    maybeNudgeInfinityDuration();
-  } else {
-    audio.addEventListener("loadedmetadata", maybeNudgeInfinityDuration, {
-      once: true,
-    });
+  // header, so browsers see `audio.duration === Infinity` and refuse
+  // to seek. The real fix is at record time + upload time — see
+  // `fix-webm-duration` wired into `web/src/routes/dev/record.tsx` and
+  // `scripts/upload-local-recordings.ts`. If you're seeing Infinity
+  // here it means the recording was never passed through either path;
+  // re-record it, or re-run the upload script.
+  if (!Number.isFinite(audio.duration) && audio.readyState >= 1) {
+    console.warn(
+      "[replay-audio] audio.duration is Infinity — the webm wasn't fixed at record/upload time. Seeks will not work until the file is replaced.",
+    );
   }
 
   const pauseUnsub = engine.onPauseChange((paused, reason) => {
