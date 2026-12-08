@@ -37,6 +37,23 @@ function buildCompactChapterIndex(
     .join("\n");
 }
 
+type StudentState = { code?: string; output?: string };
+
+async function parseStudentState(request: Request): Promise<StudentState> {
+  if (request.method !== "POST") return {};
+  try {
+    const body = (await request.json()) as unknown;
+    if (!body || typeof body !== "object") return {};
+    const raw = body as Record<string, unknown>;
+    const out: StudentState = {};
+    if (typeof raw.code === "string") out.code = raw.code;
+    if (typeof raw.output === "string") out.output = raw.output;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 const handler = async ({
   request,
   params,
@@ -111,11 +128,15 @@ const handler = async ({
     hit.lesson.kind === "simulate" ||
     hit.lesson.kind === "sim";
 
+  const studentState = await parseStudentState(request);
+
   const payload = isCode
     ? buildCodePromptBundle({
         lessonTitle: hit.lesson.title,
         lessonMarkdown,
         systemPrompt: summary?.codeSystemPrompt ?? null,
+        code: studentState.code,
+        output: studentState.output,
         ...ctx,
       })
     : buildReadingCopyBundle({
@@ -140,6 +161,7 @@ export const Route = createFileRoute(
   server: {
     handlers: {
       GET: handler,
+      POST: handler,
     },
   },
 });

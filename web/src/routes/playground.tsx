@@ -26,6 +26,7 @@ import { getUserProject } from "~/server/projects";
 import { AutosaveIndicator } from "@week0/ui";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel";
 import { EditorActionsMenu } from "~/components/EditorActionsMenu";
+import { ProjectArchiveMenu } from "~/components/ProjectArchiveMenu";
 import { zipSync } from "fflate";
 
 const PickSchema = v.picklist(["java", "open", "completed"]);
@@ -92,9 +93,9 @@ function Playground() {
   };
 
   return (
-    <>
+    <div class="grid h-screen grid-rows-[auto_1fr]">
       <TopBar />
-      <main class="h-[calc(100vh-56px)] min-h-0">
+      <main class="min-h-0">
         <Show when={search().s} fallback={pickScreen()}>
           {(starterId) => {
             const resolved = resolvePlaygroundSource(starterId());
@@ -173,7 +174,7 @@ function Playground() {
           }}
         </Show>
       </main>
-    </>
+    </div>
   );
 }
 
@@ -240,20 +241,10 @@ function PlaygroundShell(props: {
           registerThemes={registerAllThemes}
           dispatcher={dispatcher}
           toolbarLeft={() => (
-            <>
-              <button
-                type="button"
-                onClick={() =>
-                  props.navigate({ to: "/playground", search: {} })
-                }
-                class="text-xs text-foreground-muted hover:text-foreground"
-              >
-                ← Playground
-              </button>
-              <span class="truncate text-sm font-semibold tracking-tight">
-                {props.resolved.title}
-              </span>
-            </>
+            <ProjectArchiveMenu
+              title={props.resolved.title}
+              mode="playground"
+            />
           )}
           toolbarRight={() => <ExportButton starterId={props.resolved.id} />}
           editorActions={() => (

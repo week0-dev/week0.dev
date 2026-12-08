@@ -43,7 +43,6 @@ export {
   type OverlaySize,
   type OverlayVariant,
 } from "./ModalManager/ModalManager";
-export { TransparencyLogEntry } from "./TransparencyLogEntry/TransparencyLogEntry";
 export { useConfirm, type ConfirmOptions } from "./ConfirmDialog/ConfirmDialog";
 export {
   StartLearningModal,
@@ -67,6 +66,7 @@ export {
   type CitationData,
 } from "./Citation/Citation";
 export { HoverCard, type HoverCardProps } from "./HoverCard/HoverCard";
+export { Hint, type HintProps } from "./Hint/Hint";
 export { Info } from "./Info/Info";
 export {
   ImportanceBadge,
@@ -85,3 +85,9 @@ export {
   type PlacementQuestionCardProps,
   type PlacementCoveredLesson,
 } from "./PlacementQuestionCard/PlacementQuestionCard";
+export {
+  RapidReactField,
+  type RapidReactFieldProps,
+  type RapidReactFieldVariant,
+} from "./fields/RapidReactField/RapidReactField";
+export { Spoiler, type SpoilerProps } from "./Spoiler/Spoiler";

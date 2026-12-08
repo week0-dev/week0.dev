@@ -14,7 +14,6 @@ import {
   findStackById,
   findStackContainingTab,
   focusTab,
-  insertTab,
   openLayoutPanel,
   splitStackWithTab,
   type PanelEntry,
@@ -25,7 +24,11 @@ import { ReplayControls } from "../../Panels/ReplayControls";
 import type { MonacoEditorProps } from "../../CodeEditor";
 import { FormatButton, type FormatLanguage } from "../../Shared/Format";
 import { MarkdownPreview } from "../../Shared/MarkdownPreview";
-import type { ReplayController } from "../../replay";
+import {
+  createReplayHost,
+  type CodeReplayController,
+  type ReplayController,
+} from "../../replay";
 import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { CodeEditorPane } from "../CodeRunner/CodeEditorPane";
 import { ReplayEditorPane } from "../CodeRunner/ReplayEditorPane";
@@ -132,13 +135,33 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
   const store = useCodeRunner();
   const L = () => props.labels ?? {};
   const [replayController, setReplayController] = createSignal<
-    ReplayController | undefined
+    CodeReplayController | undefined
   >(undefined);
+  // Shell-owned audio element for replay. Mounted once (via the JSX
+  // tree) when `props.recording` is set so the controller is live and
+  // ReplayControls isn't disabled even before the student opens the
+  // replay tab. The ReplayEditorPane later calls
+  // `controller.attachEditor(...)` when its Monaco mounts.
+  let replayAudioEl: HTMLAudioElement | undefined;
 
   // Client-only mount gate — SSR'd Run buttons with dead onClick cause
   // e2e clicks that land before hydration to silently no-op.
   const [mounted, setMounted] = createSignal(false);
   onMount(() => setMounted(true));
+
+  // Build the host as soon as `props.recording` and the audio element
+  // are both available. Keep `onReplayReady` fired at the same moment
+  // the shell-local controller is set so downstream callers
+  // (dev/record.tsx -> ReplayControls above the shell) see it.
+  const initReplayHost = () => {
+    if (!props.recording || !replayAudioEl) return;
+    const controller = createReplayHost({
+      events: props.recording.events,
+      audio: replayAudioEl,
+    });
+    setReplayController(controller);
+    props.onReplayReady?.(controller);
+  };
 
   const mode = () => activeFileMode(store.activeFile());
 
@@ -182,19 +205,33 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
       const rec = props.recording;
       entries["replay-editor"] = {
         title: "Replay",
+        // Reactive on `replayController()` via <Show>: when the audio
+        // element ref callback fires and the host builds, Solid swaps
+        // the fallback for the live editor without re-mounting the
+        // whole tab. An imperative `if (!c) return fallback` reads the
+        // signal once at call time and freezes the branch — the tab
+        // was stuck on "Loading editor…" even after the host arrived.
         content: () => (
-          <ReplayEditorPane
-            events={rec.events}
-            audioUrl={rec.audioUrl}
-            monacoTheme={props.monacoTheme}
-            tabSize={props.tabSize}
-            registerThemes={props.registerThemes}
-            onReady={(c) => {
-              setReplayController(c);
-              props.onReplayReady?.(c);
-            }}
-            loadingLabel={L().loadingEditor}
-          />
+          <Show
+            when={replayController()}
+            keyed
+            fallback={
+              <div class="p-3 text-xs text-foreground-muted">
+                {L().loadingEditor ?? "Loading replay…"}
+              </div>
+            }
+          >
+            {(controller) => (
+              <ReplayEditorPane
+                events={rec.events}
+                controller={controller}
+                monacoTheme={props.monacoTheme}
+                tabSize={props.tabSize}
+                registerThemes={props.registerThemes}
+                loadingLabel={L().loadingEditor}
+              />
+            )}
+          </Show>
         ),
       };
     }
@@ -210,11 +247,11 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
     props.rebuildLayout(),
   );
 
-  // Attach the Replay tab to the editor stack when a recording is present
-  // but the persisted (or default) layout doesn't already carry it. This
-  // replaces the earlier `withRecording` branch in `defaultCodeShellLayout`
-  // — it works regardless of whether a stale layout is in localStorage and
-  // avoids every caller having to know about the flag.
+  // Split a Replay stack off the bottom of the editor stack when a
+  // recording is present but the persisted (or default) layout doesn't
+  // already carry it. Top/bottom (vertical split) means the student
+  // watches the replay while their own editor is still visible above —
+  // avoids the tab-swapping dance the sibling-tab layout required.
   createEffect(() => {
     if (!props.recording) return;
     const current = layout();
@@ -232,12 +269,11 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
     }
     const editorStack = findStackById(current, "editor");
     if (!editorStack) return;
-    const next = insertTab(
+    const next = splitStackWithTab(
       current,
-      "editor",
+      editorStack.id,
       "replay-editor",
-      editorStack.tabs.length,
-      { activate: props.autoFocusRecording ?? false },
+      "bottom",
     );
     if (next !== current) setLayout(next);
   });
@@ -257,7 +293,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
     }
     const outputStack = findStackContainingTab(current, "output");
     if (!outputStack) return;
-    const next = splitStackWithTab(current, outputStack.id, "stdin", "right");
+    const next = splitStackWithTab(current, outputStack.id, "stdin", "bottom");
     if (next !== current) setLayout(next);
   });
 
@@ -342,6 +378,19 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
             rebuildLayout={props.rebuildLayout}
           />
         </div>
+        <Show when={props.recording}>
+          {(rec) => (
+            <audio
+              ref={(el) => {
+                replayAudioEl = el;
+                initReplayHost();
+              }}
+              src={rec().audioUrl}
+              preload="auto"
+              class="hidden"
+            />
+          )}
+        </Show>
       </div>
     </Show>
   );

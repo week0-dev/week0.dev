@@ -1,15 +1,14 @@
 # Phase 3 — `@week0/keybindings`
 
-**Status:** planned
-**Depends on:** phase 0 (`vendor/vscode` submodule)
+**Status:** planned **Depends on:** phase 0 (`vendor/vscode` submodule)
 **Parallelizable with:** phase 2
 
 ## Context
 
-Keybinding registry + resolver + rebind UI. Standalone package because keybinding
-control is a cross-cutting primitive every variant + panel will use, and
-students should be able to export their keybindings as `keybindings.json` that
-pastes into real VS Code.
+Keybinding registry + resolver + rebind UI. Standalone package because
+keybinding control is a cross-cutting primitive every variant + panel will use,
+and students should be able to export their keybindings as `keybindings.json`
+that pastes into real VS Code.
 
 ## Pieces
 
@@ -30,8 +29,8 @@ type WhenClause = string; // VS Code syntax: "editorFocus && !inQuickOpen"
 **Context service:** tracks "when" clause variables (`editorFocus`,
 `inputFocus`, `platform`, a handful more as we need them). Narrow surface.
 
-**Resolver:** on keydown, matches chord against registry, respects
-when-clauses, executes handler.
+**Resolver:** on keydown, matches chord against registry, respects when-clauses,
+executes handler.
 
 **Rebind UI:** headless `<KeybindingEditor>` component.
 
@@ -108,14 +107,15 @@ packages/keybindings/
 ## Playwright specs
 
 - `rebind-conflict-export.spec.ts` — full flow: open rebind UI, change
-  `editor.action.format` chord, trigger conflict with existing binding,
-  resolve it, export JSON, assert snapshot matches VS Code's format.
+  `editor.action.format` chord, trigger conflict with existing binding, resolve
+  it, export JSON, assert snapshot matches VS Code's format.
 
 ## Pure-function tests
 
 - Resolver: chord → command for simple + chord-sequence (`Ctrl+K Ctrl+T`).
-- Parser: snapshot against `vendor/vscode/src/vs/base/test/common/keybindingParser.test.ts`'s
-  expected outputs for a representative set.
+- Parser: snapshot against
+  `vendor/vscode/src/vs/base/test/common/keybindingParser.test.ts`'s expected
+  outputs for a representative set.
 - When-clause evaluator: `editorFocus && !inQuickOpen`, operator precedence,
   negation.
 
@@ -131,8 +131,8 @@ Matches VS Code's `keybindings.json`:
 ```
 
 Our commands use the same `workbench.action.*` id convention where there's an
-analog, and prefix our own commands with `learnrobotics.*`. Export produces
-only the diff from defaults; import merges over defaults.
+analog, and prefix our own commands with `learnrobotics.*`. Export produces only
+the diff from defaults; import merges over defaults.
 
 ## Verification
 
@@ -141,8 +141,9 @@ only the diff from defaults; import merges over defaults.
 3. Playwright spec passes.
 4. Exported JSON is byte-identical to a reference snapshot committed in
    `test/__snapshots__/`.
-5. Vendored subtree: `rg "from.*@learnrobotics" packages/keybindings/src/vendored/`
-   is empty (vendored files don't re-depend on our packages).
+5. Vendored subtree:
+   `rg "from.*@learnrobotics" packages/keybindings/src/vendored/` is empty
+   (vendored files don't re-depend on our packages).
 
 ## Downstream dependents
 

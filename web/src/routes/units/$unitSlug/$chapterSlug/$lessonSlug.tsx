@@ -35,7 +35,10 @@ import {
 import {
   CodeRunner,
   CodeRunnerProvider,
+  useCodeRunner,
+  type CodeRunnerStore,
 } from "@week0/editor/variants/code-runner";
+import type { MarkdownCopyPayload } from "@week0/markdown/copy";
 import { QuizLesson } from "@week0/editor/variants/quiz";
 import { Wire } from "@week0/editor/variants/wire";
 import { Simulate } from "@week0/editor/variants/simulate";
@@ -47,6 +50,7 @@ import { ensureUserBoundProject } from "~/server/projects";
 import { ProjectPersist } from "~/components/StarterPicker";
 import { AutosaveIndicator } from "@week0/ui";
 import { EditorActionsMenu } from "~/components/EditorActionsMenu";
+import { ProjectArchiveMenu } from "~/components/ProjectArchiveMenu";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel/ProjectFilesPanel";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { Footer } from "~/components/Footer/Footer";
@@ -513,7 +517,7 @@ function CodeLessonView(props: {
     ).snippets ?? [];
 
   const articleSlot = () => (
-    <LessonArticlePane
+    <CodeLessonArticle
       Body={lesson.Body}
       markdownUrl={props.markdownUrl}
       footer={
@@ -542,9 +546,15 @@ function CodeLessonView(props: {
       : undefined;
 
   const toolbarLeft = () => (
-    <span class="truncate text-sm font-semibold tracking-tight">
-      {lesson.title}
-    </span>
+    <ProjectArchiveMenu
+      title={lesson.title}
+      mode="lesson"
+      starter={{
+        id: starterId ?? "lesson",
+        files: starterSeed.files,
+        activeFile: starterSeed.activeFile,
+      }}
+    />
   );
 
   // Markdown-only lessons used to live on a separate MarkdownRunner, but
@@ -772,9 +782,15 @@ function WireLessonView(props: {
   );
 
   const toolbarLeft = () => (
-    <span class="truncate text-sm font-semibold tracking-tight">
-      {lesson.title}
-    </span>
+    <ProjectArchiveMenu
+      title={lesson.title}
+      mode="lesson"
+      starter={{
+        id: starterId ?? "lesson",
+        files: starterSeed.files,
+        activeFile: starterSeed.activeFile,
+      }}
+    />
   );
 
   const [project, setProject] = createSignal<ProjectRecord | null>(null);
@@ -933,6 +949,72 @@ function QuizLessonView(props: {
       />
     </Show>
   );
+}
+
+// Wrapper that reads the CodeRunner store (available because articleSlot is
+// rendered inside CodeRunnerProvider) and feeds the student's code + output
+// into MarkdownCopy via LessonArticlePane.
+function CodeLessonArticle(props: {
+  Body: import("solid-js").Component;
+  markdownUrl: string | undefined;
+  footer: import("solid-js").JSX.Element;
+}) {
+  const store = useCodeRunner();
+  const getCopyPayload = (): MarkdownCopyPayload | null => {
+    if (!props.markdownUrl) return null;
+    return {
+      code: codeFromStore(store),
+      output: outputFromStore(store),
+    };
+  };
+  return (
+    <LessonArticlePane
+      Body={props.Body}
+      markdownUrl={props.markdownUrl}
+      footer={props.footer}
+      getCopyPayload={getCopyPayload}
+    />
+  );
+}
+
+function codeFromStore(store: CodeRunnerStore): string | undefined {
+  const files = store.files();
+  const entries = Object.entries(files);
+  if (entries.length === 0) return undefined;
+  if (entries.length === 1) return entries[0]![1];
+  // Multi-file lessons: join with per-file headers so the model can tell
+  // files apart. Put the active file first.
+  const active = store.activeFile();
+  const ordered = entries.some(([n]) => n === active)
+    ? [
+        ...entries.filter(([n]) => n === active),
+        ...entries.filter(([n]) => n !== active),
+      ]
+    : entries;
+  return ordered
+    .map(([n, body]) => `// ===== ${n} =====\n${body}`)
+    .join("\n\n");
+}
+
+function outputFromStore(store: CodeRunnerStore): string | undefined {
+  const parts: string[] = [];
+  const compileErr = store.compileError();
+  if (compileErr) parts.push(`Compile error:\n${compileErr}`);
+  const diags = store.diagnostics();
+  if (diags.length > 0) {
+    const lines = diags.map(
+      (d) =>
+        `${d.fileName}:${d.lineNumber}${d.columnNumber ? `:${d.columnNumber}` : ""} ${d.severity}: ${d.message}`,
+    );
+    parts.push(`Diagnostics:\n${lines.join("\n")}`);
+  }
+  const stdout = store.stdout();
+  if (stdout.trim()) parts.push(`stdout:\n${stdout}`);
+  const failure = store.runFailure();
+  if (failure) {
+    parts.push(`Run failure (${failure.reason}): ${failure.message}`);
+  }
+  return parts.length > 0 ? parts.join("\n\n") : undefined;
 }
 
 const DEFAULT_CODE_LESSON_SOURCE = `class Main {

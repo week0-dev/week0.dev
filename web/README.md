@@ -1,6 +1,7 @@
 # week0.dev
 
-TanStack Start (Solid) + Cloudflare Workers + D1 + Better Auth (Drizzle adapter).
+TanStack Start (Solid) + Cloudflare Workers + D1 + Better Auth (Drizzle
+adapter).
 
 ## Setup
 
@@ -49,5 +50,6 @@ pnpm deploy
 ## Layout
 
 - `src/routes/**` — file-based TanStack Router routes (SSR + streaming).
-- `src/server/**` — server-only: DB, auth, env. Imported only from server fns + API routes.
+- `src/server/**` — server-only: DB, auth, env. Imported only from server fns +
+  API routes.
 - `src/lib/**` — isomorphic helpers: auth client, server-fn wrappers, i18n list.

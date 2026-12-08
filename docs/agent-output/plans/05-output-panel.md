@@ -1,25 +1,25 @@
 # Phase 5 — Output / problems panel
 
-**Status:** planned
-**Depends on:** phase 1 (palette for diagnostic colors), phase 2 (workbench)
+**Status:** planned **Depends on:** phase 1 (palette for diagnostic colors),
+phase 2 (workbench)
 
 ## Context
 
-Solid rewrite of VS Code's Output pane + Problems view. Reads diagnostic
-and stdout data from variant stores; renders inside a workbench panel.
+Solid rewrite of VS Code's Output pane + Problems view. Reads diagnostic and
+stdout data from variant stores; renders inside a workbench panel.
 
 **Scope:**
 
 - **Output** — per-channel log buffers, filter, clear, stream.
-- **Problems** — grouped diagnostics view with file:line:col links that jump
-  to source. Replaces the current `CompilePane` content with a VS Code-shaped
+- **Problems** — grouped diagnostics view with file:line:col links that jump to
+  source. Replaces the current `CompilePane` content with a VS Code-shaped
   presentation.
 
 ## Where it lives
 
-Starts as a module inside `@week0/editor` since it's tightly coupled
-to variant state (`store.stdout()`, `store.diagnostics()`). Promote to its
-own package only if it starts needing capabilities outside the editor.
+Starts as a module inside `@week0/editor` since it's tightly coupled to variant
+state (`store.stdout()`, `store.diagnostics()`). Promote to its own package only
+if it starts needing capabilities outside the editor.
 
 **Not a separate package this phase.** New files under
 `packages/editor/src/Views/Output/` + `packages/editor/src/Views/Problems/`.
@@ -51,10 +51,9 @@ Variants expose their diagnostic + stdout signals through the existing
 `useCodeRunner` store. The output/problems views subscribe directly. No new
 protocol; just new views that consume existing state.
 
-When phase 7 migrates CodeRunner onto the workbench, the default layout
-places Output + Problems as tabs in the bottom `Panel` of the workbench. Until
-then, variants can opt in by importing the view components into their current
-shells.
+When phase 7 migrates CodeRunner onto the workbench, the default layout places
+Output + Problems as tabs in the bottom `Panel` of the workbench. Until then,
+variants can opt in by importing the view components into their current shells.
 
 ## Package shape additions (inside `packages/editor`)
 
@@ -91,12 +90,12 @@ Exports from `packages/editor/src/index.ts` so hosts can import.
 
 ## Verification
 
-1. `pnpm --filter @week0/editor test:browser` — all new stories
-   pass their `play` functions.
-2. `rg "bg-red|text-red|bg-yellow|text-yellow"` in `Views/` is empty —
-   colors come from palette roles, not Tailwind presets.
-3. `pnpm --filter week0-web build` clean; existing CompilePane still
-   works (Output/Problems don't replace it until a variant opts in).
+1. `pnpm --filter @week0/editor test:browser` — all new stories pass their
+   `play` functions.
+2. `rg "bg-red|text-red|bg-yellow|text-yellow"` in `Views/` is empty — colors
+   come from palette roles, not Tailwind presets.
+3. `pnpm --filter week0-web build` clean; existing CompilePane still works
+   (Output/Problems don't replace it until a variant opts in).
 
 ## Reference in `vendor/vscode`
 

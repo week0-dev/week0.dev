@@ -14,7 +14,7 @@ import {
 import { setHideTopbarInFullscreen } from "~/server/session";
 import { m } from "~/paraglide/messages";
 import { localizeHref } from "~/paraglide/runtime";
-import { HoverCard, Logo, LogoSquare } from "@week0/ui";
+import { Hint, HoverCard, Logo, LogoSquare } from "@week0/ui";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle";
 import { AppThemePickerButton } from "../ThemePicker/AppThemePickerButton";
 import { ProfileMenu } from "../ProfileMenu/ProfileMenu";
@@ -23,7 +23,11 @@ import { BreadcrumbNav, type BreadcrumbCrumbs } from "./BreadcrumbNav";
 import { OfflineModal } from "~/offline/OfflineModal";
 import { registerInstallPromptListeners } from "~/offline/install-prompt-store";
 
-export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
+const RETURN_HINT_KEY = "week0:hint:return-to-courses-seen";
+
+export function TopBar(
+  props: { crumbs?: BreadcrumbCrumbs; showReturnHint?: boolean } = {},
+) {
   const session = useSession();
   const setOptimisticSession = useSessionMutable();
   const hidePref = useHideTopbarInFullscreen();
@@ -120,10 +124,32 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
           <header class="border-b border-background-offset">
             <div class="flex items-center justify-between gap-2.5 px-3 py-1.5">
               <div class="flex items-center gap-3">
-                <a href={localizeHref("/")} class="block text-inherit">
-                  <Logo class="hidden h-[1.6rem] w-auto sm:block" />
-                  <LogoSquare class="h-[1.6rem] w-[1.6rem] sm:hidden" />
-                </a>
+                <Hint
+                  when={() =>
+                    props.showReturnHint === true &&
+                    typeof window !== "undefined" &&
+                    window.localStorage.getItem(RETURN_HINT_KEY) !== "1"
+                  }
+                  onSeen={() => {
+                    try {
+                      window.localStorage.setItem(RETURN_HINT_KEY, "1");
+                    } catch {
+                      // localStorage can throw in private mode / quota — ignore.
+                    }
+                  }}
+                  content={() => <>To return to courses click here</>}
+                >
+                  {(ref) => (
+                    <a
+                      ref={ref as (el: HTMLAnchorElement) => void}
+                      href={localizeHref("/")}
+                      class="block text-inherit"
+                    >
+                      <Logo class="hidden h-[1.6rem] w-auto sm:block" />
+                      <LogoSquare class="h-[1.6rem] w-[1.6rem] sm:hidden" />
+                    </a>
+                  )}
+                </Hint>
                 <Show
                   when={props.crumbs}
                   fallback={
@@ -134,7 +160,7 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
                       >
                         {m.nav_playground()}
                       </a>
-                      <a
+                      {/*<a
                         href={localizeHref("/discord")}
                         class="text-xs hover:underline"
                       >
@@ -151,7 +177,7 @@ export function TopBar(props: { crumbs?: BreadcrumbCrumbs } = {}) {
                         class="text-xs hover:underline"
                       >
                         {m.nav_about()}
-                      </a>
+                      </a>*/}
                     </div>
                   }
                 >

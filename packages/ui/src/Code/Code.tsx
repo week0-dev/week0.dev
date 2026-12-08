@@ -34,7 +34,7 @@ export function Code(props: CodeProps) {
 
   return (
     <pre
-      class={`overflow-x-auto rounded-md bg-background-offset p-4 text-sm ${props.class ?? ""}`}
+      class={`overflow-x-auto rounded border border-app-border bg-editor-background p-4 leading-relaxed ${props.class ?? ""}`}
     >
       <code class={`font-mono language-${props.language}`} innerHTML={html()} />
     </pre>

@@ -37,7 +37,7 @@ export function DepsPane() {
     DEPS_PHASES.some(({ key }) => timings()[key] != null);
 
   return (
-    <div class="flex h-full flex-col gap-3 overflow-auto p-3 font-mono text-xs">
+    <div class="flex h-full min-h-0 w-full min-w-0 flex-col gap-3 overflow-auto whitespace-nowrap p-3 font-mono text-xs">
       <Show when={store.bundleState() === "ready" && !progress()}>
         <div class="text-foreground-muted">Dependencies ready.</div>
       </Show>

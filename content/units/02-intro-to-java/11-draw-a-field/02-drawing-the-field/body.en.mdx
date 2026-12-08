@@ -2,4 +2,216 @@ import { LoremIpsum } from "@week0/ui";
 
 # Drawing the field
 
-<LoremIpsum />
+Now that we have our reference plane as covered in the last lesson we're going to define our field in
+code.
+
+First we want to describe the shape of the field. We'll
+define a variable inside our main for both the X and Y
+lengths of the field.
+
+Now we have to choose our data type.
+
+| Datatype | Stores | Does it work? |
+| -- |  -- | -- |
+| `Boolean` | `true`/`false` | Booleans store two numbers, 0 and 1. It'd be a pretty sad field if it was only 1 unit by 1 unit. |
+| `Double`/`Float` | fractional numbers | We could use it, but every time we did we'd have to round to figure out what number it means |
+| `String` | Text | This stores text not numbers  |
+| `int` | Integers like 0,1,2,3,4,5 | ding ding ding |
+
+We know that the
+width is going to be a number, since it's a measurement.
+Since we're rendering this with text, there's not really
+such a thing as half the "R" character, so that takes out
+anything that works with fractional values, those being
+doubles and floats.
+
+```java
+class Main {
+    public static void main(String[] args) {
+        int fieldHeight = 8;
+        int fieldWidth = 8;
+    }
+}
+```
+
+Lets start by displaying one row of the line. Since this row will work
+left to right we'll call this the x axis, and the variable we use to
+step through it will be `index.x`. Since this is left and right, we'll
+use our width parameter
+
+```java
+for (int indexX = 0; indexX < fieldWidth; indexX++) {
+    System.out.println(".");
+}
+```
+
+Run this code and see what happens.
+
+Since `println` always creates a new row, this code doesn't work. There
+are a few ways we can get around this, but the easiest way is to take our println
+and only call it once we've constructed the entire row. We'll have to define a
+new variable. Since we want to combine the text from every column in the row,
+we'll use a string. By putting the two quotes next to each other, the string
+will start empty.
+
+```java
+String row = "";
+
+for (int indexX = 0; indexX < fieldWidth; indexX++) {
+    row += ".";
+}
+
+System.out.println(row);
+```
+
+Now since each row is printed row by row. Lets run this. You should get an
+output like below. If you used a different width size, it might be a different
+number of periods.
+
+```
+........
+```
+
+This is a great row, a wonderful row, but it's not what we all came here for.
+In the last chapter you learned about nested for loops, we'll use this concept
+to make our grid. We'll build our grid row by row, using our y value this time.
+
+Try and spot the issue with this code before you run it.
+If not, pressing the button should make it pretty clear.
+
+```java
+String row = "";
+
+for (int indexY = 0; indexY < fieldHeight; indexY++) {
+    for (int indexX = 0; indexX < fieldWidth; indexX++) {
+        row += ".";
+    }
+
+    System.out.println(row);
+}
+```
+
+You'll see something like this.
+
+```
+........
+................
+........................
+................................
+........................................
+................................................
+........................................................
+................................................................
+```
+
+This is because we keep reusing the same row every single time that we add to it,
+so instead of making a new row, it just keeps growing and growing and growing.
+
+Try and figure out where we should put that row to make it work.
+
+```java,spoiler
+for (int indexY = 0; indexY < fieldHeight; indexY++) {
+    // we move our row to here to "reset" it every time we create a new row.
+    String row = "";
+
+    for (int indexX = 0; indexX < fieldWidth; indexX++) {
+        row += ".";
+    }
+
+    System.out.println(row);
+}
+```
+
+Now that that's fixed we should see the following output.
+
+```
+........
+........
+........
+........
+........
+........
+........
+........
+```
+
+We made a grid! Yeaaa woooo we're programming!
+
+Okay it's not that interesting.
+
+A field without a robot is not much of a field.
+
+# Tracking robot position
+
+Lets look at our code now.
+
+Below `fieldHeight` and `fieldWidth` lets add two variables.
+
+```java,spoiler
+int fieldHeight = 8;
+int fieldWidth = 8;
+
+int robotX = 5;
+int robotY = 3;
+```
+
+These will be our robot position variables.
+
+Now, find the inner for loop, and instead of always adding a "."
+we're going to want to add a "R" for robot. I promise by our later
+courses the robots you're working with will be a lot more interesting.
+
+```java
+if (indexX == robotX) {
+    row += "R";
+} else {
+    row += ".";
+}
+```
+
+There's a mistake in that code, can you spot it? Every
+single row reports as saying they have the robot.
+
+```
+.....R..
+.....R..
+.....R..
+.....R..
+.....R..
+.....R..
+.....R..
+.....R..
+```
+
+Here's what the code should look like
+
+```java,spoiler
+if (indexX == robotX && indexY == robotY) {
+    row += "R";
+} else {
+    row += ".";
+}
+```
+
+Now you should get an output like
+
+```
+........
+........
+........
+.....R..
+........
+........
+........
+........
+```
+
+# Play around with it
+
+Try moving the robot, try making the grid bigger
+or smaller, test and figure out the question: what happens
+when the robot's x position is off the grid?
+
+
+I think this would be a lot more interesting if the robot
+could move.

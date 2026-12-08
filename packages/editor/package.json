@@ -33,6 +33,7 @@
     "@week0/vfs": "workspace:*",
     "@week0/vfs-solid": "workspace:*",
     "@week0/workbench": "workspace:*",
+    "anser": "^2.3.6",
     "marked": "^18.2.1",
     "monaco-editor": "^0.57.0",
     "prettier": "^3.10.1",

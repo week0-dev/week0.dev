@@ -66,7 +66,7 @@ function CourseDetailPage() {
 
   return (
     <div class="grid h-screen grid-rows-[auto_1fr]">
-      <TopBar />
+      <TopBar showReturnHint />
       <main class="overflow-y-auto">
         <Show
           when={unit()}

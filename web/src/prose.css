@@ -123,6 +123,7 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 0.9em;
+    margin-bottom: 0.5em;
   }
   .prose th,
   .prose td {

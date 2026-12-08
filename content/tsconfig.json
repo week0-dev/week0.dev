@@ -13,7 +13,8 @@
     "allowImportingTsExtensions": false,
     "isolatedModules": true,
     "resolveJsonModule": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "plugins": [{ "name": "@mdx-js/typescript-plugin" }]
   },
-  "include": ["lib/**/*", "starters/**/*", "units/**/*"]
+  "include": ["lib/**/*", "starters/**/*", "units/**/*", "**/*.mdx"]
 }

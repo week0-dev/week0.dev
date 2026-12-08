@@ -1,69 +1,55 @@
 # CLAUDE.md — build & test reference
 
-Terse pointers for agent work. The user-facing readme lives in `readme.md`;
-this file is agent-only.
+Terse pointers for agent work. The user-facing readme lives in `readme.md`; this
+file is agent-only.
 
 ## Multi-agent workflow
 
-You are one of several agents working in this repo concurrently. The
-working tree may contain uncommitted changes you did not make — from
-the user or from another agent mid-task. Treat those changes as
-someone else's in-progress work.
+You are one of several agents working in this repo concurrently. The working
+tree may contain uncommitted changes you did not make — from the user or from
+another agent mid-task. Treat those changes as someone else's in-progress work.
 
-- Don't touch active changes that aren't part of your task. Don't
-  "fix", revert, reformat, reorganize, or clean them up in passing.
+- Don't touch active changes that aren't part of your task. Don't "fix", revert,
+  reformat, reorganize, or clean them up in passing.
 - Never run `git stash` (or any variant — `stash push/pop/apply/drop`,
-  `stash -u`). It silently hides another agent's work and can lose it.
-  Same goes for `git reset --hard`, `git checkout -- <file>`,
-  `git clean`, or overwriting a file that has unstaged edits.
-- If unrelated in-progress changes block your task: **stop and
-  report** — which files, what you see, what you were about to do —
-  and wait. Don't invent a workaround.
+  `stash -u`). It silently hides another agent's work and can lose it. Same goes
+  for `git reset --hard`, `git checkout -- <file>`, `git clean`, or overwriting
+  a file that has unstaged edits.
+- If unrelated in-progress changes block your task: **stop and report** — which
+  files, what you see, what you were about to do — and wait. Don't invent a
+  workaround.
 
 ## Commits
 
-Don't add Claude (or any AI assistant) to the committers list. Commit
-messages should carry no `Co-Authored-By: Claude …` trailer, no
-`🤖 Generated with Claude Code` footer, nothing of the sort. The
-transparency log at `web/src/routes/ai-transparency.tsx` is where
-AI involvement gets disclosed — git history stays attributable to the
-human author only.
-
-## AI transparency log
-
-All major agent-driven changes (new features, meaningful refactors,
-anything a reader would want disclosed) must be appended to the AI
-transparency log at `web/src/routes/ai-transparency.tsx`, under the
-"Catalog of AI use" list. Use the `TransparencyLogEntry` component with a
-`date` prop (`YYYY-MM-DD`, today's day) and a short `title`; body text
-describes what was done. Newest entries go at the top. Trivial fixes
-(typos, grammar, small style tweaks) don't need an entry.
+Don't add Claude (or any AI assistant) to the committers list. Commit messages
+should carry no `Co-Authored-By: Claude …` trailer, no
+`🤖 Generated with Claude Code` footer, nothing of the sort. Git history stays
+attributable to the human author only.
 
 ## Component ownership
 
-New UI components go in `packages/ui` (workspace package
-`@week0/ui`). Components there must be **headless**: props in, JSX
-out — no context reads, no server function calls, no router/auth imports.
-Layout wiring, data fetching, and app-specific chrome stay in `web/` (or
-`content/` for lesson-authored pieces). If a component needs context, keep
-the headless version in `packages/ui` and put a thin `<AppFoo/>` wrapper in
-`web/` that reads the context and passes data down. The virtual filesystem
-interface (editor files, compiler inputs, persistence, replay sink) lives
-in `packages/vfs` — don't invent another `Record<string, string>` shape.
+New UI components go in `packages/ui` (workspace package `@week0/ui`).
+Components there must be **headless**: props in, JSX out — no context reads, no
+server function calls, no router/auth imports. Layout wiring, data fetching, and
+app-specific chrome stay in `web/` (or `content/` for lesson-authored pieces).
+If a component needs context, keep the headless version in `packages/ui` and put
+a thin `<AppFoo/>` wrapper in `web/` that reads the context and passes data
+down. The virtual filesystem interface (editor files, compiler inputs,
+persistence, replay sink) lives in `packages/vfs` — don't invent another
+`Record<string, string>` shape.
 
 ## Lesson content
 
 Everything under `/content` is authored pedagogy — prose, examples,
-explanations, exercise copy, ordering of ideas. **Agents must not change
-it.** Allowed: file organization (renames, moves, splits), wiring new
-components into existing content, fixing import paths after a rename,
-updating frontmatter required by new tooling, and dropping in Lorem
-Ipsum as filler when the author asks for it (layout work, screenshots,
-seeding a new lesson's body). Not allowed: rewording,
-restructuring arguments, "clarifying" explanations, adding/removing
-examples, changing exercise difficulty or solutions, trimming for
-concision. If something in `/content` looks wrong, flag it in chat —
-don't edit it. The author owns the voice and the curriculum.
+explanations, exercise copy, ordering of ideas. **Agents must not change it.**
+Allowed: file organization (renames, moves, splits), wiring new components into
+existing content, fixing import paths after a rename, updating frontmatter
+required by new tooling, and dropping in Lorem Ipsum as filler when the author
+asks for it (layout work, screenshots, seeding a new lesson's body). Not
+allowed: rewording, restructuring arguments, "clarifying" explanations,
+adding/removing examples, changing exercise difficulty or solutions, trimming
+for concision. If something in `/content` looks wrong, flag it in chat — don't
+edit it. The author owns the voice and the curriculum.
 
 ## Web IDE direction
 
@@ -71,17 +57,17 @@ The project is progressively becoming a web IDE whose graduation target is
 desktop VS Code. The commitment is **Solid-native implementations, VS Code's
 source as a reference document.** Not imports, not
 `@codingame/monaco-vscode-api`, not an extension host. Monaco (the editor
-widget) stays; everything around it we build ourselves in Solid, reading
-VS Code's source for UX details and vendoring small pure utilities
-(fuzzy match, keybinding parsing, URI, path) file-by-file when a phase needs
-them. Long-form roadmap in `docs/agent-output/plans/README.md`.
+widget) stays; everything around it we build ourselves in Solid, reading VS
+Code's source for UX details and vendoring small pure utilities (fuzzy match,
+keybinding parsing, URI, path) file-by-file when a phase needs them. Long-form
+roadmap in `docs/agent-output/plans/README.md`.
 
 ## Theming (colors)
 
 All UI color comes from palette roles defined in `web/src/styles.css`. The
 `@theme` block there maps `--palette-*` CSS vars to Tailwind utilities; the
-palette itself is swapped at runtime by `@week0/themes` (`applyPalette`),
-which writes `[data-palette="…"]` blocks. Light/dark is just two palettes.
+palette itself is swapped at runtime by `@week0/themes` (`applyPalette`), which
+writes `[data-palette="…"]` blocks. Light/dark is just two palettes.
 
 **Don't use raw color utilities** (`bg-white`, `text-black`, `ring-black/10`,
 `bg-neutral-800`, etc.) in components or lessons — they bypass the palette and
@@ -96,16 +82,16 @@ break in dark mode or non-default palettes. Reach for:
   `text-token-function`, `text-token-type`, `text-token-variable`,
   `text-token-operator`.
 
-`@theme { --color-*: initial; }` deliberately wipes the entire color
-namespace, so Tailwind's built-in color utilities (`bg-black`, `shadow-black/50`,
+`@theme { --color-*: initial; }` deliberately wipes the entire color namespace,
+so Tailwind's built-in color utilities (`bg-black`, `shadow-black/50`,
 `ring-white/20`, `border-neutral-800`, etc.) all resolve to `initial` /
-transparent. **They render nothing.** For palette-tracking color, use the
-role utilities above. For things that are genuinely theme-independent (modal
-scrim, drop shadow — depth cues, not palette concerns), use an inline
-`style={{ "background-color": "rgba(…)" }}` or `box-shadow` with a literal
-rgba; don't reach for the Tailwind color classes that look like they'd work.
-If no existing role fits for a palette-tracking need, add one in `styles.css`
-and the themes package — don't invent a one-off hex.
+transparent. **They render nothing.** For palette-tracking color, use the role
+utilities above. For things that are genuinely theme-independent (modal scrim,
+drop shadow — depth cues, not palette concerns), use an inline
+`style={{ "background-color": "rgba(…)" }}` or `box-shadow` with a literal rgba;
+don't reach for the Tailwind color classes that look like they'd work. If no
+existing role fits for a palette-tracking need, add one in `styles.css` and the
+themes package — don't invent a one-off hex.
 
 See the top of `web/src/styles.css` for the full role list and the reasoning
 behind absent aliases (`red`/`blue`/`green` were removed as ambiguous).
@@ -116,69 +102,65 @@ behind absent aliases (`red`/`blue`/`green` were removed as ambiguous).
   `packages/webassembly/*`.
 - `justfile` orchestrates Rust + JS + Gradle builds. Use `just` for the full
   flow, `pnpm --filter <pkg>` for targeted work.
-- `just dev` (and `pnpm --filter week0-web dev`) must run on port
-  **5173**. Don't let Vite auto-pick another port — the Playwright config,
-  Paraglide origin, and the pnpm patch on `@tanstack/start-client-core` all
-  assume it. If 5173 is busy, free it (find the existing dev server) rather
-  than running on a different port.
-- `crates/ristretto/` is a git submodule pointing at **our fork** of
-  ristretto. Treat it as read-only by default: **verify with the user
-  before changing anything in it**, and avoid changes when at all
-  possible — every patch we carry against upstream is maintenance cost.
-  If a change seems unavoidable, make the case in chat first (what
-  needs to change in the VM specifically, why the fix can't live in
-  `crates/runtime/` or on the JS side, whether it can be upstreamed
-  instead), and wait for approval before editing.
+- `just dev` (and `pnpm --filter week0-web dev`) must run on port **5173**.
+  Don't let Vite auto-pick another port — the Playwright config, Paraglide
+  origin, and the pnpm patch on `@tanstack/start-client-core` all assume it. If
+  5173 is busy, free it (find the existing dev server) rather than running on a
+  different port.
+- `crates/ristretto/` is a git submodule pointing at **our fork** of ristretto.
+  Treat it as read-only by default: **verify with the user before changing
+  anything in it**, and avoid changes when at all possible — every patch we
+  carry against upstream is maintenance cost. If a change seems unavoidable,
+  make the case in chat first (what needs to change in the VM specifically, why
+  the fix can't live in `crates/runtime/` or on the JS side, whether it can be
+  upstreamed instead), and wait for approval before editing.
 - `vendor/vscode/` is a shallow reference-only git submodule of
-  `microsoft/vscode`. **Do not import from it at build/runtime.** Pure
-  utilities (fuzzy match, keybinding parsing, URI, path) may be vendored
-  file-by-file with an attribution header into the package that needs them;
-  nothing else. See `docs/agent-output/plans/README.md` for the roadmap this
-  reference supports. Removable with `git submodule deinit vendor/vscode`
-  once no phase still needs it.
-- `crates/compiler`: ristretto-backed Rust compiler + runtime
-  (target `wasm32-wasip2`).
+  `microsoft/vscode`. **Do not import from it at build/runtime.** Pure utilities
+  (fuzzy match, keybinding parsing, URI, path) may be vendored file-by-file with
+  an attribution header into the package that needs them; nothing else. See
+  `docs/agent-output/plans/README.md` for the roadmap this reference supports.
+  Removable with `git submodule deinit vendor/vscode` once no phase still needs
+  it.
+- `crates/compiler`: ristretto-backed Rust compiler + runtime (target
+  `wasm32-wasip2`).
 - `just build-teavm` fetches prebuilt WASM-GC teavm-javac artifacts from
   <https://teavm.org/playground> into
   `packages/webassembly/teavm-compiler/dist/`. We don't build teavm-javac
   locally — upstream's Gradle build depends on an unpublished
-  `org.teavm:teavm-* 0.17.0-SNAPSHOT`. WASM-GC requires Chrome 119+ /
-  Firefox 120+. Longer-term we'll mirror these to R2 (see
-  `web/src/server/r2.ts`) so the build doesn't depend on teavm.org.
+  `org.teavm:teavm-* 0.17.0-SNAPSHOT`. WASM-GC requires Chrome 119+ / Firefox
+  120+. Longer-term we'll mirror these to R2 (see `web/src/server/r2.ts`) so the
+  build doesn't depend on teavm.org.
 - `packages/webassembly/runtime/`: JS wrapper around the ristretto wasm
   artifact. Workspace package `@week0/runtime`.
-- `packages/webassembly/teavm-compiler/`: raw TeaVM javac artifacts staged
-  by `packages/bundling` (`just build-teavm`). Workspace package
-  `@week0/teavm-compiler`. No `build` script of its own — the
-  justfile drives staging from R2 via the bundling CLI.
-- `packages/execution/`: `@week0/execution`. The compile/run
-  pipeline that wires `@week0/runtime` (ristretto) and
-  `@week0/teavm-compiler` to a VFS. Owns the Web Worker entry
-  (`./worker`), `spawn-inner`, and the bench harness (`./bench`).
-- `packages/editor/`: `@week0/editor`. The lesson-editor surface
-  — `CodeEditor` (Monaco wrapper), `Mdx` provider, `Panels`, and the
-  per-variant UIs (`reading`, `code-runner`, `quiz`, `wire`, `simulate`).
-  Composes `@week0/workbench`, `ui`, `vfs`, `hardware`,
-  `execution`, `events`.
-- `packages/workbench/`: `@week0/workbench`. The shared
-  resizable-pane/tab shell every variant renders inside. Headless-ish
-  (context + types) + its own Storybook on port 6007.
-- `packages/hardware/`: `@week0/hardware`. Circuit data model,
-  canvas, device caricatures, wire routing (`libavoid-js`). Backs the
-  Wire and Simulate variants.
-- `packages/metadata/`: `@week0/metadata`. Codegen'd lesson
-  metadata — IDs, naming, sizes, lesson tree. `pnpm --filter
-@week0/metadata codegen` regenerates
-  `src/lesson-ids.generated.ts`. Replaces the old
+- `packages/webassembly/teavm-compiler/`: raw TeaVM javac artifacts staged by
+  `packages/bundling` (`just build-teavm`). Workspace package
+  `@week0/teavm-compiler`. No `build` script of its own — the justfile drives
+  staging from R2 via the bundling CLI.
+- `packages/execution/`: `@week0/execution`. The compile/run pipeline that wires
+  `@week0/runtime` (ristretto) and `@week0/teavm-compiler` to a VFS. Owns the
+  Web Worker entry (`./worker`), `spawn-inner`, and the bench harness
+  (`./bench`).
+- `packages/editor/`: `@week0/editor`. The lesson-editor surface — `CodeEditor`
+  (Monaco wrapper), `Mdx` provider, `Panels`, and the per-variant UIs
+  (`reading`, `code-runner`, `quiz`, `wire`, `simulate`). Composes
+  `@week0/workbench`, `ui`, `vfs`, `hardware`, `execution`, `events`.
+- `packages/workbench/`: `@week0/workbench`. The shared resizable-pane/tab shell
+  every variant renders inside. Headless-ish (context + types) + its own
+  Storybook on port 6007.
+- `packages/hardware/`: `@week0/hardware`. Circuit data model, canvas, device
+  caricatures, wire routing (`libavoid-js`). Backs the Wire and Simulate
+  variants.
+- `packages/metadata/`: `@week0/metadata`. Codegen'd lesson metadata — IDs,
+  naming, sizes, lesson tree. `pnpm --filter @week0/metadata codegen`
+  regenerates `src/lesson-ids.generated.ts`. Replaces the old
   `content/scripts/gen-lesson-ids.mjs`.
-- `packages/db/`: `@week0/db`. Drizzle schema, data access,
-  and the better-auth server glue. **The schema lives here**
-  (`src/schema/*`), but `drizzle.config.ts` and the generated
-  migration SQL both live in `web/` (`web/drizzle/`, pointed at
-  `../packages/db/src/schema/index.ts`), because `wrangler d1
-migrations apply` has to run against `web/wrangler.jsonc`. Edit
-  schema in this package, then run `pnpm db:generate` + `pnpm
-db:migrate` from `web/`.
+- `packages/db/`: `@week0/db`. Drizzle schema, data access, and the better-auth
+  server glue. **The schema lives here** (`src/schema/*`), but
+  `drizzle.config.ts` and the generated migration SQL both live in `web/`
+  (`web/drizzle/`, pointed at `../packages/db/src/schema/index.ts`), because
+  `wrangler d1 migrations apply` has to run against `web/wrangler.jsonc`. Edit
+  schema in this package, then run `pnpm db:generate` + `pnpm db:migrate` from
+  `web/`.
 - `web/`: TanStack **Solid** Start app on Cloudflare Workers (not React).
 
 ## First-run
@@ -206,8 +188,8 @@ Prereqs: Rust with `wasm32-wasip2` target, Node LTS, pnpm, just, ImageMagick.
 - **Patched dep**: `@tanstack/start-client-core` — see
   `patches/@tanstack__start-client-core.patch`, registered in
   `pnpm-workspace.yaml` under `patchedDependencies`. Required for Paraglide
-  locale prefixes to hydrate correctly. If pnpm complains after an upgrade,
-  see [docs/agent-output/client-hydration-renders-object-object.md](docs/agent-output/client-hydration-renders-object-object.md).
+  locale prefixes to hydrate correctly. If pnpm complains after an upgrade, see
+  [docs/agent-output/client-hydration-renders-object-object.md](docs/agent-output/client-hydration-renders-object-object.md).
 
 ## web/ — scripts
 
@@ -232,78 +214,74 @@ From `web/`:
 ## Environments & local R2
 
 - Three envs, keyed by `ENVIRONMENT` in `wrangler.jsonc`: `development`
-  (top-level block, what `pnpm dev` uses), `preview` (`env.preview`,
-  deployed to preview.week0.dev), `production` (`env.production`,
-  deployed to week0.dev). The "Alpha" badge users see on prod is
-  the paraglide message `env_badge_production` — a product-version label,
-  not an env identifier.
-- Import `getEnvironment(env)` / `isLocal(env)` from
-  `@week0/utils/environment` for any env-dependent branch. Don't
-  compare `env.ENVIRONMENT` string-wise; the util throws on unknown values
-  so new envs fail loud instead of silently falling through.
+  (top-level block, what `pnpm dev` uses), `preview` (`env.preview`, deployed to
+  preview.week0.dev), `production` (`env.production`, deployed to week0.dev).
+  The "Alpha" badge users see on prod is the paraglide message
+  `env_badge_production` — a product-version label, not an env identifier.
+- Import `getEnvironment(env)` / `isLocal(env)` from `@week0/utils/environment`
+  for any env-dependent branch. Don't compare `env.ENVIRONMENT` string-wise; the
+  util throws on unknown values so new envs fail loud instead of silently
+  falling through.
 - `pnpm deploy` is explicit: `wrangler deploy --env preview`.
   `pnpm deploy:production` is `--env production`. There is no bare
   `wrangler deploy` target; the top-level config is for `pnpm dev` only.
 - **Local R2**: `pnpm dev` picks up miniflare's local R2 emulator at
-  `web/.wrangler/state/v3/r2/`. The bundles route (`/api/bundles/*`)
-  reads through the `env.R2` binding when `isLocal(env)` so first-time
-  contributors don't need real R2 creds. Run `just seed-local-r2` once
-  after cloning (and again when a bundle pin bumps) — it caches each
-  bundle at `web/.cache/bundles/<kind>-<pin>.tar.gz` and pushes into
-  miniflare via `wrangler r2 object put --local --remote=false`.
-- Preview + production deployments keep presigning + 302 to R2 directly —
-  no Worker proxying of big tarballs.
+  `web/.wrangler/state/v3/r2/`. The bundles route (`/api/bundles/*`) reads
+  through the `env.R2` binding when `isLocal(env)` so first-time contributors
+  don't need real R2 creds. Run `just seed-local-r2` once after cloning (and
+  again when a bundle pin bumps) — it caches each bundle at
+  `web/.cache/bundles/<kind>-<pin>.tar.gz` and pushes into miniflare via
+  `wrangler r2 object put --local --remote=false`.
+- Preview + production deployments keep presigning + 302 to R2 directly — no
+  Worker proxying of big tarballs.
 
 ## Server entry (important)
 
 `wrangler.jsonc` `main` → `./src/ssr.tsx`. **Do not change this back to
-`@tanstack/solid-start/server-entry`** — `ssr.tsx` wraps the Solid Start
-fetch handler with `paraglideMiddleware` so locale prefix stripping works.
-The default entry bypasses it and `/en`, `/pirate` will 404.
+`@tanstack/solid-start/server-entry`** — `ssr.tsx` wraps the Solid Start fetch
+handler with `paraglideMiddleware` so locale prefix stripping works. The default
+entry bypasses it and `/en`, `/pirate` will 404.
 
 ## i18n (Paraglide)
 
 - Config: `web/project.inlang/settings.json`. Locales: `en`, `pirate`.
 - Messages: `web/messages/{en,pirate}.json` (human-edited; compiled into
   `web/src/paraglide/` by the Vite plugin; the directory is git-ignored).
-- Strategy in `vite.config.ts`: `["url", "cookie", "preferredLanguage", "baseLocale"]`.
-  Localized URLs: `/en/...`, `/pirate/...`.
+- Strategy in `vite.config.ts`:
+  `["url", "cookie", "preferredLanguage", "baseLocale"]`. Localized URLs:
+  `/en/...`, `/pirate/...`.
 - Access pattern in components: `import { m } from "~/paraglide/messages"` →
   `m.<id>()`. For links: `import { localizeHref } from "~/paraglide/runtime"`
   then `href={localizeHref("/path")}`. TanStack **Solid** Router has no
-  `rewrite` option, so there's no automatic link rewriting — do it at the
-  call site.
-- Programmatic navigation across locales: use `window.location.href =
-localizeHref("/path")` (not `useNavigate`), because the router's route tree
-  is un-prefixed while the URL must be prefixed.
+  `rewrite` option, so there's no automatic link rewriting — do it at the call
+  site.
+- Programmatic navigation across locales: use
+  `window.location.href = localizeHref("/path")` (not `useNavigate`), because
+  the router's route tree is un-prefixed while the URL must be prefixed.
 - **Client router basepath**: `src/router.tsx` sets
-  `basepath: ``/${getLocale()}``` so the Solid Router sees the locale prefix
-as its mount point. Requires the pnpm patch on `@tanstack/start-client-core`
+  `basepath: ``/${getLocale()}``` so the Solid Router sees the locale prefix as its mount point. Requires the pnpm patch on `@tanstack/start-client-core`
   (see pnpm specifics).
 
 ## Storybook
 
 - Framework: `storybook-solidjs-vite`.
-- Config: `web/.storybook/{main.ts,preview.tsx}`. Stories are picked up
-  from `web/src/**`, `packages/ui/src/**`, `packages/hardware/src/**`,
-  and `packages/workbench/src/**` — the web Storybook is the shared
-  surface for all of them. `packages/workbench` also has its own
-  Storybook on port 6007 (`pnpm --filter @week0/workbench
-storybook`).
-- Addons currently wired: `@chromatic-com/storybook`,
-  `@storybook/addon-vitest`, `@storybook/addon-a11y`,
-  `@storybook/addon-mcp`, `@storybook/addon-themes`.
-- `@storybook/addon-docs` is **deliberately omitted** — it globally
-  hooks `.mdx` in Storybook's Vite dev server and double-compiles
-  lesson content that's eager-imported through
-  `@week0/content`. See the comment in `main.ts` before
+- Config: `web/.storybook/{main.ts,preview.tsx}`. Stories are picked up from
+  `web/src/**`, `packages/ui/src/**`, `packages/hardware/src/**`, and
+  `packages/workbench/src/**` — the web Storybook is the shared surface for all
+  of them. `packages/workbench` also has its own Storybook on port 6007
+  (`pnpm --filter @week0/workbench storybook`).
+- Addons currently wired: `@chromatic-com/storybook`, `@storybook/addon-vitest`,
+  `@storybook/addon-a11y`, `@storybook/addon-mcp`, `@storybook/addon-themes`.
+- `@storybook/addon-docs` is **deliberately omitted** — it globally hooks `.mdx`
+  in Storybook's Vite dev server and double-compiles lesson content that's
+  eager-imported through `@week0/content`. See the comment in `main.ts` before
   re-adding it.
 - Vitest is configured with a **second project** (`storybook`) via
   `@storybook/addon-vitest/vitest-plugin`, running in a Playwright-backed
-  browser. That's why `pnpm test` sometimes shows storybook failures
-  alongside miniflare tests — they're independent suites in the same run.
-- Context on the Solid server-vs-client build condition that bit an
-  earlier Button story:
+  browser. That's why `pnpm test` sometimes shows storybook failures alongside
+  miniflare tests — they're independent suites in the same run.
+- Context on the Solid server-vs-client build condition that bit an earlier
+  Button story:
   [docs/agent-output/vite-cloudflare-solid-jsx-bug.md](docs/agent-output/vite-cloudflare-solid-jsx-bug.md).
 
 ## Playwright (e2e)
@@ -311,28 +289,27 @@ storybook`).
 **Frontend changes must be verified with Playwright.** Type checks and unit
 tests don't exercise the running app — if you touch a route, component, or
 anything a user clicks, either add/extend a spec in `web/e2e/` and run
-`pnpm --filter week0-web test:e2e`, or drive the dev server through
-Playwright manually. Don't call a frontend change done because `tsc` and
-`vitest` passed.
+`pnpm --filter week0-web test:e2e`, or drive the dev server through Playwright
+manually. Don't call a frontend change done because `tsc` and `vitest` passed.
 
 - Config: `web/playwright.config.ts`. Chromium project only.
   `webServer: { command: "pnpm dev", url: http://localhost:5173, reuseExistingServer: !CI }`.
-- Specs: `web/e2e/*.spec.ts`. Vitest excludes this dir
-  (`vitest.config.ts` → `test.exclude`), so there's no double-pickup.
-- Browsers install into `~/.cache/ms-playwright`. On this box Playwright
-  falls back to the Ubuntu 24.04 build — that's expected (Arch isn't an
-  officially supported target).
+- Specs: `web/e2e/*.spec.ts`. Vitest excludes this dir (`vitest.config.ts` →
+  `test.exclude`), so there's no double-pickup.
+- Browsers install into `~/.cache/ms-playwright`. On this box Playwright falls
+  back to the Ubuntu 24.04 build — that's expected (Arch isn't an officially
+  supported target).
 - Tests run with JS on (default). Includes an interactive
-  `client-side nav keeps locale prefix` test that exercises a hydrated
-  click. If that one starts failing after a dep upgrade, suspect the
+  `client-side nav keeps locale prefix` test that exercises a hydrated click. If
+  that one starts failing after a dep upgrade, suspect the
   `@tanstack/start-client-core` patch (see pnpm specifics).
 
 ## Agent docs
 
-Long-form findings live in `docs/agent-output/`. Add new ones there
-rather than inflating this file. Keep this file to pointers.
+Long-form findings live in `docs/agent-output/`. Add new ones there rather than
+inflating this file. Keep this file to pointers.
 
 Multi-phase plans live under `docs/agent-output/plans/`. Start at
 `docs/agent-output/plans/README.md` — it's the index with phase order, status,
-dependency diagram. Each `0N-*.md` is one phase's long-form plan (scope,
-files, verification). Re-plan with the user before executing any phase.
+dependency diagram. Each `0N-*.md` is one phase's long-form plan (scope, files,
+verification). Re-plan with the user before executing any phase.

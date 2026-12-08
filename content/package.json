@@ -13,6 +13,7 @@
     "./components/MarkCompletion": "./lib/components/MarkCompletion/MarkCompletion.tsx",
     "./components/LessonLink": "./lib/components/LessonLink/LessonLink.tsx",
     "./components/PlacementQuestion": "./lib/components/PlacementQuestion/PlacementQuestion.tsx",
+    "./components/InlineMarkdown": "./lib/components/InlineMarkdown/InlineMarkdown.tsx",
     "./completion": "./lib/completion.ts",
     "./lesson-link": "./lib/lesson-link.ts",
     "./faq": "./faq/body.en.mdx",
@@ -37,6 +38,7 @@
     "solid-icons": "catalog:"
   },
   "devDependencies": {
+    "@mdx-js/typescript-plugin": "^0.1.4",
     "solid-js": "^1.9.19",
     "typescript": "^7.0.2",
     "vite": "^7.0.0"

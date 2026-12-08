@@ -43,9 +43,19 @@ export function ReplayControls(props: ReplayControlsProps) {
 
   const onSeek = (e: InputEvent & { currentTarget: HTMLInputElement }) => {
     const c = props.controller;
-    if (!c) return;
+    if (!c) {
+      console.warn("[replay-controls] seek ignored — no controller bound");
+      return;
+    }
     const pct = Number(e.currentTarget.value) / 100;
-    c.seek(pct * durationMs());
+    const targetMs = pct * durationMs();
+    console.log("[replay-controls] scrubber seek", {
+      scrubberValue: e.currentTarget.value,
+      pct,
+      durationMs: durationMs(),
+      targetMs,
+    });
+    c.seek(targetMs);
   };
 
   const onVolume = (e: InputEvent & { currentTarget: HTMLInputElement }) => {

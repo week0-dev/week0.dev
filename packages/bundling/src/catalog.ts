@@ -30,6 +30,20 @@ export function teavmKey(filename: string): string {
   return bundleKey({ kind: "teavm", pin: TEAVM_PIN, filename });
 }
 
+// Corretto-derived compile classlib fragment. Built locally from the
+// extracted java.base.jmod via `build-classlib-jdk`, uploaded to R2 by
+// `upload-compile-classlib`, fetched by `stage-teavm` which concatenates
+// it onto the teavm-provided compile-classlib-teavm.bin. Pinned to the
+// JDK — a new Corretto drop bumps JDK_PIN and re-triggers upload.
+export const COMPILE_CLASSLIB_FILENAME = "classlib.bin.gz";
+export function compileClasslibKey(): string {
+  return bundleKey({
+    kind: "compile-classlib-corretto",
+    pin: JDK_PIN,
+    filename: COMPILE_CLASSLIB_FILENAME,
+  });
+}
+
 // Runtime bundles are single tar.gz per pin, mounted into the browser's
 // WASI preopen tree at <kind>/<pin>/bundle.tar.gz.
 export const JDK_SOURCE_URL = `https://corretto.aws/downloads/resources/${JDK_VERSION}/amazon-corretto-${JDK_VERSION}-linux-x64.tar.gz`;

@@ -7,13 +7,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Once};
 
 use ristretto_classloader::{ClassPath, ClassPathEntry, Memory};
-use ristretto_vm::{Compiler, ConfigurationBuilder, VM};
+use ristretto_vm::{ConfigurationBuilder, VM};
 use tokio::sync::Mutex;
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::fmt::MakeWriter;
 use tracing_subscriber::prelude::*;
-
-use crate::parse::extract_class_name;
 
 wit_bindgen::generate!({
     path: "wit",
@@ -33,11 +31,6 @@ impl Guest for Component {
         tracing::info!(target: env!("CARGO_PKG_NAME"), "ping complete");
     }
 
-    fn compile(source: String) -> Result<Vec<u8>, String> {
-        init_logging();
-        run_compile(&source)
-    }
-
     fn run(
         java_home: String,
         classpath: Vec<String>,
@@ -50,33 +43,6 @@ impl Guest for Component {
 }
 
 export!(Component);
-
-fn run_compile(source: &str) -> Result<Vec<u8>, String> {
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(|e| e.to_string())?;
-    runtime.block_on(compile_async(source))
-}
-
-async fn compile_async(source: &str) -> Result<Vec<u8>, String> {
-    let class_name = extract_class_name(source)
-        .ok_or_else(|| "no class declaration found in source".to_string())?;
-    let configuration = ConfigurationBuilder::new()
-        .build()
-        .map_err(|e| e.to_string())?;
-    let compiler = Compiler::new(configuration)
-        .await
-        .map_err(|e| e.to_string())?;
-    let compiled = compiler
-        .compile_source(&class_name, source)
-        .await
-        .map_err(|e| e.to_string())?;
-    compiled
-        .get(&class_name)
-        .map(<[u8]>::to_vec)
-        .ok_or_else(|| format!("compiled output missing class {class_name}"))
-}
 
 fn run_classes(
     java_home: &str,

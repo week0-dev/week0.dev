@@ -1,20 +1,20 @@
 # Phase 7 — Variant migration onto workbench
 
-**Status:** planned
-**Depends on:** phase 1 (palette), phase 2 (`@week0/workbench`)
+**Status:** planned **Depends on:** phase 1 (palette), phase 2
+(`@week0/workbench`)
 
 ## Context
 
 Port existing editor variants from `CodeRunnerShell` (4-column CSS grid,
 pointer-based resize) onto `<Workbench>` (tree-shaped panels, drag-reorder,
-drag-split). The last major shell migration before the IDE shape is fully
-in place.
+drag-split). The last major shell migration before the IDE shape is fully in
+place.
 
 ## What migrates
 
 - **`CodeRunner`** — the main one. Was a `<CodeRunnerShell>` with 4 fixed
-  columns (article? / files? / editor / console). Becomes a `<Workbench>`
-  with a default layout:
+  columns (article? / files? / editor / console). Becomes a `<Workbench>` with a
+  default layout:
   ```
   horizontal split:
     SideBar (stack: Files view)
@@ -26,9 +26,9 @@ in place.
 - **`CodeRunnerShell`** — deleted after CodeRunner migrates. Its localStorage
   resize persistence replaced by `createPersistedLayout`.
 - **Recording mode** — becomes a layout augmentation. When `recording` is
-  passed, the default layout gets an extra horizontal split under
-  EditorArea with the `ReplayEditor` panel. No `<Show when={recording}>`
-  branches inside CodeRunner.
+  passed, the default layout gets an extra horizontal split under EditorArea
+  with the `ReplayEditor` panel. No `<Show when={recording}>` branches inside
+  CodeRunner.
 
 ## What stays put
 
@@ -54,8 +54,9 @@ const registry: PanelRegistry = {
 ```
 
 Editor tab title is dynamic — pulls from `store.activeFile()`. Phase 2's
-`PanelEntry.title` is a string; this phase either widens it to `string | (() => string)`
-or wraps in a reactive label component. Decide at implementation.
+`PanelEntry.title` is a string; this phase either widens it to
+`string | (() => string)` or wraps in a reactive label component. Decide at
+implementation.
 
 ## Default layout per starter
 
@@ -89,24 +90,24 @@ function defaultCodeRunnerLayout(opts: {
   layout + registry builder.
 - `packages/editor/src/Panels/CodeRunnerShell.tsx` — deleted.
 - `packages/editor/src/Panels/PanelFrame.tsx` — keep (used elsewhere? audit).
-- `web/src/routes/playground.tsx`, lesson route — callers of `<CodeRunner>`
-  may need to pass the same props; no changes if the component's public API
-  is preserved.
-- `packages/editor/test-browser/code-runner-store.test.tsx` — update stub
-  layout expectations.
+- `web/src/routes/playground.tsx`, lesson route — callers of `<CodeRunner>` may
+  need to pass the same props; no changes if the component's public API is
+  preserved.
+- `packages/editor/test-browser/code-runner-store.test.tsx` — update stub layout
+  expectations.
 - `web/e2e/compiler.spec.ts` — selectors may shift; update as needed.
 
 ## Verification
 
-1. `pnpm --filter @week0/editor test:browser` — all existing
-   component tests still pass with the new shell.
-2. `pnpm --filter week0-web test:e2e --grep "compiles hello-world"`
-   still passes. Lesson rendering + Run + stdout all work.
-3. New e2e: open `/en/playground?s=main-hello-world`, drag the Problems
-   tab from the bottom panel to the right side (drag-to-split), verify
-   it moves and the layout persists on reload.
-4. Recording mode: open a lesson with a recording, verify the Replay
-   panel mounts automatically, replay works.
+1. `pnpm --filter @week0/editor test:browser` — all existing component tests
+   still pass with the new shell.
+2. `pnpm --filter week0-web test:e2e --grep "compiles hello-world"` still
+   passes. Lesson rendering + Run + stdout all work.
+3. New e2e: open `/en/playground?s=main-hello-world`, drag the Problems tab from
+   the bottom panel to the right side (drag-to-split), verify it moves and the
+   layout persists on reload.
+4. Recording mode: open a lesson with a recording, verify the Replay panel
+   mounts automatically, replay works.
 5. `pnpm --filter week0-web build` clean.
 6. `rg "CodeRunnerShell"` is empty.
 
@@ -118,8 +119,8 @@ function defaultCodeRunnerLayout(opts: {
 ## Out of scope for this phase
 
 - Reading / Quiz variant changes (they don't need workbench).
-- Adding new panels to the default layout (WpiLib Visualizer, Simulator) —
-  those land per-variant when they exist.
-- Multi-group editors (two editor areas side by side). The workbench
-  primitive supports it; CodeRunner's default layout is single-editor.
-  User can drag-split manually.
+- Adding new panels to the default layout (WpiLib Visualizer, Simulator) — those
+  land per-variant when they exist.
+- Multi-group editors (two editor areas side by side). The workbench primitive
+  supports it; CodeRunner's default layout is single-editor. User can drag-split
+  manually.

@@ -2,9 +2,23 @@ import { createSignal } from "solid-js";
 import { AiOutlineCopy } from "solid-icons/ai/AiOutlineCopy";
 import { AiOutlineCheck } from "solid-icons/ai/AiOutlineCheck";
 
+export type MarkdownCopyPayload = {
+  /** Current editor source(s). For single-file lessons, pass the file
+   *  contents directly; for multi-file lessons, pass a joined string with
+   *  per-file headers. */
+  code?: string;
+  /** Console output — stdout plus any compile errors or run failures the
+   *  student is looking at. */
+  output?: string;
+};
+
 export type MarkdownCopyProps = {
   /** URL that serves the prompt-bundle markdown projection for Copy. */
   markdownUrl: string;
+  /** When provided, the button POSTs this body as JSON so the server can
+   *  interpolate the student's current code and output into the bundle. If
+   *  the callback returns `null`, the button falls back to GET. */
+  getPayload?: () => MarkdownCopyPayload | null;
 };
 
 export function MarkdownCopy(props: MarkdownCopyProps) {
@@ -18,7 +32,14 @@ export function MarkdownCopy(props: MarkdownCopyProps) {
   };
 
   const onCopy = async () => {
-    const res = await fetch(props.markdownUrl);
+    const payloadBody = props.getPayload?.() ?? null;
+    const res = payloadBody
+      ? await fetch(props.markdownUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payloadBody),
+        })
+      : await fetch(props.markdownUrl);
     if (!res.ok) return;
     const payload = await res.text();
     try {

@@ -1,21 +1,36 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-# Install JS deps and build the compiler. Run this once before `just dev`.
-default: install codegen build
+# Full bootstrap: deps → codegen → runtime wasm → teavm artifacts
+# → local miniflare R2 seed. After this, `just dev` runs the full
+# stack with no network for the browser side.
+#
+# Requires R2 creds in web/.dev.vars (R2_ACCESS_KEY_ID /
+# R2_SECRET_ACCESS_KEY) — the staged teavm compile artifacts live on
+# R2 and are pulled fresh each bootstrap.
+default: install codegen build stage-teavm seed-local-r2
+    @printf '\n\033[32m✓ bootstrap complete.\033[0m  Next: \033[36mjust dev\033[0m\n'
+
+# --- Logging helper -----------------------------------------------------
+# Section banner. Called at the top of each recipe body.
+_section MSG:
+    @printf '\n\033[36m━━ %s\033[0m\n' "{{MSG}}"
 
 install:
-    pnpm install
+    @just _section "Installing JS deps"
+    @pnpm install
 
 # Regenerate derived content/* sources (lesson id union, etc). Cheap;
 # re-run whenever a lesson folder is added or renamed.
 codegen:
-    pnpm --filter @week0/metadata codegen
+    @just _section "Codegen (lesson ids)"
+    @pnpm --filter @week0/metadata codegen
 
 # Rust tests. `runtime`'s component glue can't be instantiated by the default
 # test harness (its WIT `host::log` import is unsatisfied), so tests live in
 # `tests/` and run on the host, where the component module is cfg'd out and
 # only pure helpers compile. `profile` is a host-only tool and is excluded.
 test:
+    @just _section "Rust tests"
     cargo test --workspace --exclude profile
 
 # End-to-end playground pipeline test (teavm → JDK → ristretto) running in
@@ -25,6 +40,7 @@ test:
 # Defaults to the preview deploy's /api/bundles proxy; override with
 # JDK_BUNDLE_URL=<direct url> when the deploy is stale or unreachable.
 test-pipeline:
+    @just _section "Pipeline tests (teavm → JDK → ristretto)"
     pnpm --filter week0-web test:pipeline
 
 # Full compile-and-run bench across workloads (hello / loops / classloader),
@@ -33,6 +49,7 @@ test-pipeline:
 # To get a wasm sampling profile, run headful and attach Firefox DevTools:
 #   pnpm --filter week0-web test:bench --browser.headless=false
 bench-pipeline:
+    @just _section "Pipeline bench"
     pnpm --filter week0-web test:bench
 
 # Standalone Vite dev app at packages/execution/dev — plain textarea +
@@ -40,6 +57,7 @@ bench-pipeline:
 # http://localhost:5174, DevTools → Performance → record → click Run.
 # Requires web/.cache/bundles/jdk-*.tar.gz (seed via `just test-pipeline`).
 profile:
+    @just _section "Execution profiler (:5174)"
     pnpm --filter @week0/execution-dev dev
 
 # All bundle pipeline steps are subcommands of the `bundling` CLI
@@ -48,59 +66,94 @@ profile:
 # from env or web/.dev.vars.
 
 # Stage pinned teavm-javac artifacts from R2 → packages/webassembly/teavm-compiler/dist.
-build-teavm:
-    pnpm tsx packages/bundling/bin/cli.ts stage-teavm
+# Also merges the Corretto compile-classlib fragment from R2 if present —
+# that's what gives teavm-javac Scanner and the rest of Corretto's java.base
+# at compile time. Fresh clones get both in one step.
+stage-teavm:
+    @just _section "Staging teavm compiler + Corretto classlib"
+    @pnpm tsx packages/bundling/bin/cli.ts stage-teavm
+
+# Back-compat alias — same as stage-teavm. Kept because muscle memory
+# and existing docs still say `just build-teavm`.
+build-teavm: stage-teavm
 
 # Mirror current teavm-javac artifacts from teavm.org → R2 under TEAVM_PIN.
 upload-teavm:
-    pnpm tsx packages/bundling/bin/cli.ts mirror-teavm
+    @just _section "Mirroring teavm artifacts → R2"
+    @pnpm tsx packages/bundling/bin/cli.ts mirror-teavm
 
 # Build the Corretto-derived JDK runtime bundle into
 # packages/bundling/dist/jdk/<pin>/bundle.tar.gz.
 build-jdk-bundle:
-    pnpm tsx packages/bundling/bin/cli.ts build-jdk
+    @just _section "Building Corretto JDK runtime bundle"
+    @pnpm tsx packages/bundling/bin/cli.ts build-jdk
+
+# Build the Corretto-derived compile classlib fragment
+# (packages/bundling/dist/jdk/<pin>/classlib.bin.gz) and upload to R2.
+# Downstream `stage-teavm` picks it up automatically.
+# Requires `build-jdk-bundle` to have extracted work/jdk/<pin>/ first.
+upload-compile-classlib:
+    @just _section "Uploading Corretto compile classlib → R2"
+    @pnpm tsx packages/bundling/bin/cli.ts upload-compile-classlib
+
+# Local-only: build the Corretto compile classlib fragment and merge
+# it into the staged compile-classlib-teavm.bin without touching R2.
+# Use when iterating on the stripper and you want the dev server to
+# see the change without an upload round-trip.
+#
+# SKIP_CORRETTO_APPEND=1 keeps stage-teavm from pulling the stale R2
+# Corretto blob while we're about to replace it locally.
+stage-classlib-local: build-jdk-bundle
+    @just _section "Building + staging Corretto classlib (local)"
+    @SKIP_CORRETTO_APPEND=1 pnpm tsx packages/bundling/bin/cli.ts stage-teavm
+    @pnpm tsx packages/bundling/bin/cli.ts build-classlib-jdk
+    @pnpm tsx packages/bundling/bin/cli.ts stage-classlib
 
 # Push locally-built runtime bundles to R2. Idempotent; skips existing pins.
 upload-bundles:
-    pnpm tsx packages/bundling/bin/cli.ts upload-runtime
+    @just _section "Uploading runtime bundles → R2"
+    @pnpm tsx packages/bundling/bin/cli.ts upload-runtime
 
 # Seed the local miniflare R2 bucket (web/.wrangler/state/v3/r2/) with
 # pinned runtime bundles so `pnpm dev` serves them through the binding
 # instead of hitting real R2. Downloads once from the preview deployment
 # if the local cache is cold. Re-run after bumping a pin.
 seed-local-r2:
-    pnpm tsx packages/bundling/bin/cli.ts seed-local
+    @just _section "Seeding local miniflare R2 (JDK bundle)"
+    @pnpm tsx packages/bundling/bin/cli.ts seed-local
 
 # Compile the runtime crate to wasm and transpile it into the JS package.
-# Does NOT stage teavm — run `just build-teavm` once (or whenever the pin
-# changes). This target warns if the staged artifacts are missing.
 build:
-    @test -f packages/webassembly/teavm-compiler/dist/compiler.wasm \
-        || echo "warning: packages/webassembly/teavm-compiler/dist is empty — run 'just build-teavm' to stage teavm artifacts" >&2
-    RUSTC_BOOTSTRAP=1 \
-    CARGO_TARGET_WASM32_WASIP2_RUSTFLAGS="-C link-arg=-zstack-size=8388608" \
-    cargo build --release -p runtime --target wasm32-wasip2
-    pnpm --filter @week0/runtime build
+    @just _section "Building ristretto runtime (wasm → JS)"
+    @RUSTC_BOOTSTRAP=1 \
+     CARGO_TARGET_WASM32_WASIP2_RUSTFLAGS="-C link-arg=-zstack-size=8388608" \
+     cargo build --release -p runtime --target wasm32-wasip2
+    @pnpm --filter @week0/runtime build
 
 # Run the web dev server (SSR on workerd via vite).
 dev: codegen
-    pnpm --filter week0-web dev
+    @just _section "Starting web dev server (:5173)"
+    @pnpm --filter week0-web dev
 
 # Run Storybook for the web app.
 storybook:
-    pnpm --filter week0-web storybook
+    @just _section "Starting Storybook (:6006)"
+    @pnpm --filter week0-web storybook
 
 # Apply D1 migrations to the local dev database.
 migrate-local:
-    pnpm --filter week0-web db:migrate
+    @just _section "Applying D1 migrations (local)"
+    @pnpm --filter week0-web db:migrate
 
 # Format Rust (cargo fmt), JS/TS/etc (prettier), and Java (spotless via gradle).
 format:
-    cargo fmt --all
-    pnpm exec prettier --write .
-    cd content/completed-projects && ./gradlew --quiet spotlessApply
+    @just _section "Formatting (Rust / JS / Java)"
+    @cargo fmt --all
+    @pnpm exec prettier --write .
+    @cd content/completed-projects && ./gradlew --quiet spotlessApply
 
 clean:
-    cargo clean
-    pnpm --filter @week0/runtime clean
-    pnpm --filter @week0/teavm-compiler clean
+    @just _section "Cleaning build artifacts"
+    @cargo clean
+    @pnpm --filter @week0/runtime clean
+    @pnpm --filter @week0/teavm-compiler clean

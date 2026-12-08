@@ -1,51 +1,55 @@
 import java.util.Scanner;
 
 class Main {
-    public static int FIELD_HEIGHT = 8;
-    public static int FIELD_HEIGHT_WITH_PADDING = FIELD_HEIGHT + 2;
+public static int PADDING = 1;
 
-    public static int FIELD_WIDTH = 8;
-    public static int FIELD_WIDTH_WITH_PADDING = FIELD_WIDTH + 2;
+public static int FIELD_HEIGHT = 8;
+public static int FIELD_HEIGHT_WITH_PADDING = FIELD_HEIGHT + PADDING * 2;
 
-    public static void main(String[] args) {
-    	int robotX = 5;
-    	int robotY = 3;
+public static int FIELD_WIDTH = 8;
+public static int FIELD_WIDTH_WITH_PADDING = FIELD_WIDTH + PADDING * 2;
 
-    	Scanner scanner = new Scanner(System.in);
+public static void main(String[] args) {
+	int robotX = 5;
+	int robotY = 3;
 
-    	while (true) {
-        	String input = scanner.scanLine();
+	Scanner scanner = new Scanner(System.in);
 
-        	if (input == "up") {
-        		robotY--;
-        	} else if (input == "left") {
-        		robotX--;
-        	} else if (input == "right") {
-        		robotX++;
-        	} else if (input == "down") {
-        		robotY++;
-        	}
+	while (true) {
+	String input = scanner.scanLine();
 
-        	for (int indexY = 0; indexY < FIELD_HEIGHT_WITH_PADDING; indexY++) {
-        		String row = "";
+	if (input.equals("up")) {
+		robotY--;
+	} else if (input.equals("left")) {
+		robotX--;
+	} else if (input.equals("right")) {
+		robotX++;
+	} else if (input.equals("down")) {
+		robotY++;
+	} else {
+		break;
+	}
 
-        		for (int indexX = 0; indexX < FIELD_WIDTH_WITH_PADDING; indexX++) {
-            		if (indexX == robotX && indexY == robotY) {
-            			row += "R";
-            		} else if (indexX == 0 && indexY == 0
-            			|| indexX == FIELD_WIDTH_WITH_PADDING - 1
-            				&& indexY == FIELD_HEIGHT_WITH_PADDING - 1 || indexX == 0
-             				&& indexY == FIELD_HEIGHT_WITH_PADDING - 1
-                 || indexX == FIELD_WIDTH_WITH_PADDING - 1
-              				&& indexY == 0) {
-            			row += "+";
-            		} else {
-            			row += ".";
-            		}
-        		}
+	for (int indexY = 0; indexY < FIELD_HEIGHT_WITH_PADDING; indexY++) {
+		String row = "";
 
-        		System.out.println(row);
-        	}
-    	}
-    }
+		for (int indexX = 0; indexX < FIELD_WIDTH_WITH_PADDING; indexX++) {
+		if (indexX == robotX && indexY == robotY) {
+			row += "R";
+		} else if ((indexX == 0) || indexX == FIELD_WIDTH_WITH_PADDING - 1) {
+			row += "|";
+		} else if ((indexY == 0) || indexY == FIELD_WIDTH_WITH_PADDING - 1) {
+			row += "-";
+		} else {
+			row += ".";
+		}
+		}
+
+		System.out.println(row);
+	}
+
+	System.out.println("");
+	System.out.println("");
+	}
+}
 }

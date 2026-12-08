@@ -1,29 +1,30 @@
-import { createSignal, onMount, Show, type Component } from "solid-js";
+import { createSignal, onCleanup, onMount, Show, type Component } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import type { ReplayEvent } from "@week0/events";
 import type { MonacoEditorProps } from "../../CodeEditor";
-import { createReplayHost, type ReplayController } from "../../replay";
+import type { CodeReplayController } from "../../replay";
 
 export type ReplayEditorPaneProps = {
   events: readonly ReplayEvent[];
-  audioUrl: string;
+  /** Pre-built host, owned by the surrounding shell. The pane attaches
+   *  its Monaco to the host on mount and detaches on unmount, so the
+   *  controller remains live even when the replay tab isn't active. */
+  controller: CodeReplayController;
   monacoTheme: () => string;
   tabSize: () => number;
   registerThemes?: MonacoEditorProps["registerThemes"];
-  /** Fires once the host is constructed and bound to the editor + audio. */
-  onReady?: (controller: ReplayController) => void;
   loadingLabel?: string;
 };
 
 /**
- * Readonly Monaco editor driven by the ReplayEngine. The pane owns the
- * hidden <audio> element whose timeupdate is the engine's clock.
+ * Readonly Monaco editor that attaches to an existing `ReplayController`.
+ * The shell owns the host (audio element + engine); this pane just
+ * contributes a MonacoFileSink via `controller.attachEditor` on mount.
  */
 export function ReplayEditorPane(props: ReplayEditorPaneProps) {
   const [Editor, setEditor] = createSignal<Component<MonacoEditorProps> | null>(
     null,
   );
-  let audioEl!: HTMLAudioElement;
 
   onMount(async () => {
     try {
@@ -34,9 +35,9 @@ export function ReplayEditorPane(props: ReplayEditorPaneProps) {
     }
   });
 
-  // The initial file + language come from the first event (init). We pick
-  // the active file so Monaco mounts against a sensible path from the start;
-  // subsequent file switches go through MonacoFileSink.
+  // Walk the event stream for the initial file path + content so Monaco
+  // mounts against a sensible model from the first paint, instead of a
+  // blank editor that flickers once `attachEditor` replays into it.
   const initEvent = () => {
     const first = props.events[0];
     if (!first || first.type !== "init") return null;
@@ -58,7 +59,10 @@ export function ReplayEditorPane(props: ReplayEditorPaneProps) {
   }
 
   return (
-    <div class="relative flex h-full w-full flex-col">
+    <div
+      class="replay-editor-pane relative flex h-full w-full flex-col"
+      data-testid="replay-editor-pane"
+    >
       <Show
         when={Editor()}
         fallback={
@@ -83,19 +87,11 @@ export function ReplayEditorPane(props: ReplayEditorPaneProps) {
             domReadOnly: true,
           }}
           onMount={(monaco, editor) => {
-            // Replay models live under a separate URI scheme so they don't
-            // collide with the student's live models.
-            const controller = createReplayHost({
-              events: props.events,
-              monaco,
-              editor,
-              audio: audioEl,
-            });
-            props.onReady?.(controller);
+            props.controller.attachEditor(monaco, editor);
+            onCleanup(() => props.controller.detachEditor());
           }}
         />
       </Show>
-      <audio ref={audioEl} src={props.audioUrl} preload="auto" class="hidden" />
     </div>
   );
 }

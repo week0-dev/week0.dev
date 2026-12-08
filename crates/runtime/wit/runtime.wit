@@ -27,7 +27,6 @@ interface host {
 world runtime {
     import host;
     export ping: func();
-    export compile: func(source: string) -> result<list<u8>, string>;
     export run: func(
         java-home: string,
         classpath: list<string>,

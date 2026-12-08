@@ -13,13 +13,17 @@ Error: Cannot find module 'react/jsx-dev-runtime' imported from
     at getWorkerEntryExportTypes (workers/runner-worker/index.js:252:24)
 ```
 
-The `.jsx` file in question is valid Solid source (no actual JSX elements in `awaited.jsx` — just function declarations), but the loader synthesizes `import { jsx } from 'react/jsx-runtime'` because esbuild's default JSX transform is React.
+The `.jsx` file in question is valid Solid source (no actual JSX elements in
+`awaited.jsx` — just function declarations), but the loader synthesizes
+`import { jsx } from 'react/jsx-runtime'` because esbuild's default JSX
+transform is React.
 
 ## Root cause
 
 Three packages interact, and the interaction has a hole in it:
 
-1. **`vite-plugin-solid`** (`configResolved`, `index.mjs` line 308) prepends `"solid"` to every environment's `resolve.conditions`:
+1. **`vite-plugin-solid`** (`configResolved`, `index.mjs` line 308) prepends
+   `"solid"` to every environment's `resolve.conditions`:
    ```js
    config.resolve.conditions = [
      "solid",
@@ -28,7 +32,8 @@ Three packages interact, and the interaction has a hole in it:
      ...config.resolve.conditions,
    ];
    ```
-2. **`@tanstack/solid-router`'s `package.json`** advertises two builds via conditional exports:
+2. **`@tanstack/solid-router`'s `package.json`** advertises two builds via
+   conditional exports:
    ```json
    "exports": {
      ".": {
@@ -37,19 +42,37 @@ Three packages interact, and the interaction has a hole in it:
      }
    }
    ```
-   With the `"solid"` condition active, resolution picks `dist/source/index.jsx`.
-3. **`@cloudflare/vite-plugin`**'s Worker runner (`workers/runner-worker/index.js:252`, `getWorkerEntryExportTypes`) loads the worker entry's module graph through workerd. During this load, `.jsx` files are **not** routed through `vite-plugin-solid`'s transform — they land in Vite's module runner with esbuild/rolldown defaults, which emit React JSX imports.
+   With the `"solid"` condition active, resolution picks
+   `dist/source/index.jsx`.
+3. **`@cloudflare/vite-plugin`**'s Worker runner
+   (`workers/runner-worker/index.js:252`, `getWorkerEntryExportTypes`) loads the
+   worker entry's module graph through workerd. During this load, `.jsx` files
+   are **not** routed through `vite-plugin-solid`'s transform — they land in
+   Vite's module runner with esbuild/rolldown defaults, which emit React JSX
+   imports.
 
-The two package pre-compilations (`dist/esm/*.js` for the `"import"` condition, `dist/source/*.jsx` for `"solid"`) are mutually exclusive escape hatches:
+The two package pre-compilations (`dist/esm/*.js` for the `"import"` condition,
+`dist/source/*.jsx` for `"solid"`) are mutually exclusive escape hatches:
 
-- With `"solid"` kept → `.jsx` reaches the Workers runtime → esbuild defaults to React → missing `react/jsx-runtime`.
-- With `"solid"` removed (e.g. via `pnpm patch`) → falls through to pre-compiled `dist/esm/*.js`, which was compiled for the **browser DOM** target. Top-level calls like `var _tmpl$ = template('<script>')` in `dist/esm/Asset.js:7` then fire at module-eval time on the server, and `solid-js/web`'s SSR build stubs those primitives with `notSup`, throwing `"Client-only API called on the server side."`
+- With `"solid"` kept → `.jsx` reaches the Workers runtime → esbuild defaults to
+  React → missing `react/jsx-runtime`.
+- With `"solid"` removed (e.g. via `pnpm patch`) → falls through to pre-compiled
+  `dist/esm/*.js`, which was compiled for the **browser DOM** target. Top-level
+  calls like `var _tmpl$ = template('<script>')` in `dist/esm/Asset.js:7` then
+  fire at module-eval time on the server, and `solid-js/web`'s SSR build stubs
+  those primitives with `notSup`, throwing
+  `"Client-only API called on the server side."`
 
-So neither leaving the condition nor removing it works — the design assumes the user's bundler sees the raw JSX and compiles it with the correct Solid target (DOM vs SSR) per environment. The Cloudflare plugin's module runner doesn't do that.
+So neither leaving the condition nor removing it works — the design assumes the
+user's bundler sees the raw JSX and compiles it with the correct Solid target
+(DOM vs SSR) per environment. The Cloudflare plugin's module runner doesn't do
+that.
 
 ## Everything we tried
 
-Chronological. "Result" is the status after the change was applied in isolation (on top of the stock stack: Vite 8.3.8 + CF plugin 1.69.1 + Solid Start 1.169.5 + Solid Router 1.170.43).
+Chronological. "Result" is the status after the change was applied in isolation
+(on top of the stock stack: Vite 8.3.8 + CF plugin 1.69.1 + Solid Start
+1.169.5 + Solid Router 1.170.43).
 
 | #   | Attempted change                                                                                                                                                                                                                                                                                                                                                                                                                                   | Outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -72,7 +95,11 @@ Chronological. "Result" is the status after the change was applied in isolation 
 
 ### What actually made #16 work vs. #1–15
 
-The bug is specific to Vite 8's module-runner integration in `@cloudflare/vite-plugin`. On Vite 7 the `getWorkerEntryExportTypes` codepath still goes through the plugin pipeline, so `vite-plugin-solid` sees the `.jsx` files and compiles them against the correct Solid target before the Workers runtime touches them. No config gymnastics required.
+The bug is specific to Vite 8's module-runner integration in
+`@cloudflare/vite-plugin`. On Vite 7 the `getWorkerEntryExportTypes` codepath
+still goes through the plugin pipeline, so `vite-plugin-solid` sees the `.jsx`
+files and compiles them against the correct Solid target before the Workers
+runtime touches them. No config gymnastics required.
 
 ## Resolved package versions
 
@@ -106,22 +133,36 @@ tanstackStart({ customViteSolidPlugin: true }),
 solid({ ssr: true }),
 ```
 
-The `customViteSolidPlugin: true` option tells TanStack Start not to also configure `vite-plugin-solid` (which Solid Start 1.168+ otherwise does by default, and complains about if you add it manually).
+The `customViteSolidPlugin: true` option tells TanStack Start not to also
+configure `vite-plugin-solid` (which Solid Start 1.168+ otherwise does by
+default, and complains about if you add it manually).
 
-Everything else from the experiments (`optimizeDeps.exclude`, `ssr.noExternal`, `environments.ssr.*`, custom `resolveId` plugin, aliases) was **removed** — none of it was carrying weight in the working config.
+Everything else from the experiments (`optimizeDeps.exclude`, `ssr.noExternal`,
+`environments.ssr.*`, custom `resolveId` plugin, aliases) was **removed** — none
+of it was carrying weight in the working config.
 
 ## Workable paths forward if we want Vite 8 back
 
-- **File upstream against `@cloudflare/vite-plugin`**: "Workers module runner (`getWorkerEntryExportTypes`) bypasses user-registered plugin transforms for `.jsx` files loaded from node_modules under the `"solid"` export condition, starting in Vite 8 integration." Include this doc as the reproducer.
-- **Wait for a `@cloudflare/vite-plugin` release** that re-wires the Workers runner through the plugin pipeline, and a `@tanstack/solid-start` release that exposes a `resolve.external` opt-out.
-- **Drop `@cloudflare/vite-plugin`** entirely and run `wrangler dev` alongside a separate Vite process. Loses SSR HMR, complicates D1 bindings in local dev — but sidesteps the plugin interop.
+- **File upstream against `@cloudflare/vite-plugin`**: "Workers module runner
+  (`getWorkerEntryExportTypes`) bypasses user-registered plugin transforms for
+  `.jsx` files loaded from node_modules under the `"solid"` export condition,
+  starting in Vite 8 integration." Include this doc as the reproducer.
+- **Wait for a `@cloudflare/vite-plugin` release** that re-wires the Workers
+  runner through the plugin pipeline, and a `@tanstack/solid-start` release that
+  exposes a `resolve.external` opt-out.
+- **Drop `@cloudflare/vite-plugin`** entirely and run `wrangler dev` alongside a
+  separate Vite process. Loses SSR HMR, complicates D1 bindings in local dev —
+  but sidesteps the plugin interop.
 
 ## Reproducer for the upstream issue
 
 Minimal shape:
 
-1. Scaffold a Vite 8 app with `@cloudflare/vite-plugin@1.69.1`, `vite-plugin-solid@2.11.16`, `@tanstack/solid-router` as a dep.
+1. Scaffold a Vite 8 app with `@cloudflare/vite-plugin@1.69.1`,
+   `vite-plugin-solid@2.11.16`, `@tanstack/solid-router` as a dep.
 2. Create `src/ssr.tsx` that imports anything from `@tanstack/solid-router`.
 3. `pnpm dev` → the error above fires at startup.
 
-The crash is independent of user source — all it takes is importing `@tanstack/solid-router` (or any package shipping `.jsx` source behind a `"solid"` export condition) from the worker entry.
+The crash is independent of user source — all it takes is importing
+`@tanstack/solid-router` (or any package shipping `.jsx` source behind a
+`"solid"` export condition) from the worker entry.

@@ -10,6 +10,7 @@ export type {
   IndexedNonQuizLesson,
   IndexedChapter,
   IndexedUnit,
+  UnitSectionDef,
   IndexedStarter,
   IndexedCompletedProject,
   ContentIndex,

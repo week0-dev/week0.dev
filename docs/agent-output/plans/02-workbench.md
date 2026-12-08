@@ -1,14 +1,13 @@
 # Phase 2 — `@week0/workbench` (paneling primitives)
 
-**Status:** done (2026-12-04)
-**Depends on:** phase 1 (`@week0/theme`)
+**Status:** done (2026-12-04) **Depends on:** phase 1 (`@week0/theme`)
 
 ## Context
 
 The current editor renders through
 `packages/editor/src/Panels/CodeRunnerShell.tsx`, a 4-column CSS Grid that
-implements its own pointer-capture resize, localStorage persistence, and
-column locking. No tabs-out-of-splits abstraction, no drag-to-reorder, no
+implements its own pointer-capture resize, localStorage persistence, and column
+locking. No tabs-out-of-splits abstraction, no drag-to-reorder, no
 drag-to-split. Every variant that wants a different layout rewrites it.
 Recording mode is a conditional branch inside the same shell. The installed
 `solid-resizable-panels` package is dormant.
@@ -54,10 +53,10 @@ flattens single-child splits). Unit-tested as pure functions.
   `registry`, `onLayoutChange?`. Wraps `<DragDropProvider>` from
   `@thisbeyond/solid-dnd`; recursively renders the tree.
 - **`<Split>`** — internal. Wraps `<PanelGroup direction>` from
-  `solid-resizable-panels`; one `<Panel>` per child. Emits `onLayout`
-  back to `<Workbench>` so the tree can emit `onLayoutChange`.
-- **`<TabStack>`** — internal. Tab bar + active-panel content. Each tab is
-  a `<Draggable>`; the stack is also a `<Droppable>` with four edge zones
+  `solid-resizable-panels`; one `<Panel>` per child. Emits `onLayout` back to
+  `<Workbench>` so the tree can emit `onLayoutChange`.
+- **`<TabStack>`** — internal. Tab bar + active-panel content. Each tab is a
+  `<Draggable>`; the stack is also a `<Droppable>` with four edge zones
   - center.
 - **`<PanelContent>`** — wraps a registry entry's `content()` thunk; provides
   panel id/title via context.
@@ -72,14 +71,14 @@ Three interactions via solid-dnd:
 
 1. **Reorder within a stack** — drop a tab on another tab in the same stack.
 2. **Move tab to another stack** — drop on a different stack's center zone.
-3. **Split with a tab** — drop on one of four edge zones (top/bottom/left/right).
-   Replaces the target stack with a `SplitNode` whose children are
-   `[targetMinusTab, newStackWithTab]` ordered per edge. Normalize the
-   result if the source stack is now empty.
+3. **Split with a tab** — drop on one of four edge zones
+   (top/bottom/left/right). Replaces the target stack with a `SplitNode` whose
+   children are `[targetMinusTab, newStackWithTab]` ordered per edge. Normalize
+   the result if the source stack is now empty.
 
 Drop zone visuals: on drag over, the target stack renders four semi-transparent
-overlays + center highlight; active zone brightens. Four `useDroppable`
-children per stack; the body is the center zone.
+overlays + center highlight; active zone brightens. Four `useDroppable` children
+per stack; the body is the center zone.
 
 ## Persistence boundary
 
@@ -167,22 +166,22 @@ serialization round-trip.
 
 ## Package dependencies
 
-- `peerDependencies`: `solid-js`, `@thisbeyond/solid-dnd`, `solid-resizable-panels`.
+- `peerDependencies`: `solid-js`, `@thisbeyond/solid-dnd`,
+  `solid-resizable-panels`.
 - `devDependencies`: `vitest`, `@vitest/browser`, `@vitest/browser-playwright`,
-  `vite-plugin-solid`, `@playwright/test`, `storybook`, `storybook-solidjs-vite`,
-  `@storybook/addon-vitest`, `@axe-core/playwright`, `typescript`,
-  `@week0/theme` (for stories).
+  `vite-plugin-solid`, `@playwright/test`, `storybook`,
+  `storybook-solidjs-vite`, `@storybook/addon-vitest`, `@axe-core/playwright`,
+  `typescript`, `@week0/theme` (for stories).
 
 ## Verification
 
 1. `pnpm --filter @week0/workbench test` — pure tree tests green.
-2. `pnpm --filter @week0/workbench test:browser` — every story
-   passes its `play` function in Chromium.
-3. `pnpm --filter @week0/workbench test:e2e` — all five Playwright
-   specs pass.
+2. `pnpm --filter @week0/workbench test:browser` — every story passes its `play`
+   function in Chromium.
+3. `pnpm --filter @week0/workbench test:e2e` — all five Playwright specs pass.
 4. `pnpm --filter @week0/workbench typecheck` clean.
-5. `pnpm --filter week0-web build` + e2e `--grep "compiles hello-world"`
-   still pass — proves this new package doesn't break anything that touches
+5. `pnpm --filter week0-web build` + e2e `--grep "compiles hello-world"` still
+   pass — proves this new package doesn't break anything that touches
    `@week0/ui`, `packages/editor`, or the web app.
 
 ## Reference in `vendor/vscode`

@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { Component, JSX } from "solid-js";
 
 export type LessonKind =
   "reading" | "code" | "sim" | "quiz" | "wire" | "simulate";
@@ -124,10 +124,35 @@ export type ChapterDef = {
   additionalInfo?: string;
 };
 
+/** Tint role for a section header. Maps to a palette role; names mirror
+ * `styles.css` so there's no ambiguity about "which blue". */
+export type SectionTint = "primary" | "danger" | "success" | "info" | "warning";
+
+export type UnitSectionDef = {
+  /** Chapter slug (= ChapterDef.id, e.g. "hello-java") this section
+   * renders immediately above. */
+  beforeChapter: string;
+  /** Section header text. Supports minimal inline markdown:
+   * `**bold**`, `*italic*`, and `` `code` ``. Flat, non-nested. */
+  title: string;
+  /** Optional short paragraph shown beneath the title. Same inline
+   * markdown subset as `title`. */
+  description?: string;
+  /** Palette role used to tint the title + accent rule. */
+  tint?: SectionTint;
+  /** Optional Solid Component rendered beneath the title. Enables
+   * layout freedom beyond what inline markdown offers; using it
+   * requires the unit's `unit.<locale>.ts` to be renamed `.tsx`. */
+  body?: Component;
+};
+
 export type UnitDef = {
   id: string;
   title: string;
   blurb: string;
+  /** Named phase headers interleaved into the course detail page,
+   * anchored to a specific chapter by slug. */
+  sections?: readonly UnitSectionDef[];
 };
 
 export type StarterDef = {

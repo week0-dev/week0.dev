@@ -14,6 +14,7 @@ import type {
   QuizQuestion,
   StarterDef,
   UnitDef,
+  UnitSectionDef,
 } from "./types";
 
 export { iterLessons, findLesson, findAdjacentLessons, findNextMatchingLesson };
@@ -46,7 +47,7 @@ export type IndexedChapter = ChapterDef & {
   slug: string;
   lessons: IndexedLesson[];
 };
-export type IndexedUnit = UnitDef & {
+export type IndexedUnit = Omit<UnitDef, "sections"> & {
   order: number;
   slug: string;
   chapters: IndexedChapter[];
@@ -54,6 +55,11 @@ export type IndexedUnit = UnitDef & {
    * from a sibling `preview.<locale>.mdx` next to `unit.<locale>.ts`.
    * Author populates however they like (prose, snippets, screenshots). */
   Preview?: Component;
+  /** Phase headers interleaved into the course detail page. Always present
+   * (empty when the author didn't declare any). Sections whose
+   * `beforeChapter` doesn't resolve to a chapter in this unit are dropped
+   * at index time with a dev-mode warning. */
+  sections: readonly UnitSectionDef[];
   /** Static aggregates, pre-computed so renderers don't re-sum per frame. */
   totals: {
     lessonCount: number;
@@ -317,12 +323,15 @@ function buildIndex(
     // Preview is optional — fall back through locale → baseLocale → undefined.
     const Preview =
       b.previewsByLocale.get(locale) ?? b.previewsByLocale.get(baseLocale);
+    const { sections: declaredSections, ...rest } = def;
     unitsByDir.set(b.dir, {
-      ...def,
+      ...rest,
       order,
       slug,
       chapters: [],
       Preview,
+      // Validated against the chapter list after chapters attach.
+      sections: declaredSections ?? [],
       // Placeholder; filled after lessons attach.
       totals: { lessonCount: 0, estMinutes: undefined },
     });
@@ -411,6 +420,18 @@ function buildIndex(
           ? undefined
           : withEstimate.reduce((sum, l) => sum + l.estMinutes, 0),
     };
+    if (u.sections.length > 0) {
+      const chapterSlugs = new Set(u.chapters.map((c) => c.slug));
+      const valid: UnitSectionDef[] = [];
+      for (const s of u.sections) {
+        if (chapterSlugs.has(s.beforeChapter)) valid.push(s);
+        else
+          console.warn(
+            `content: unit "${u.slug}" has section "${s.title}" anchored to "${s.beforeChapter}", which is not a chapter slug in this unit — section dropped`,
+          );
+      }
+      u.sections = valid;
+    }
   }
 
   return { units, starters, completedProjects };

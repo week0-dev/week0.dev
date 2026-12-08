@@ -1,0 +1,103 @@
+import { LoremIpsum } from "@week0/ui";
+import { CoordinateGrid } from "../../../../lib/components/CoordinateGrid/CoordinateGrid";
+
+# Defining the field
+
+Objectives:
+- Understand how to reason about 2d space in code.
+
+# What is a dimension
+
+A dimension is a individual line that can occupy a space. That sentence
+is pretty meaningless, so lets look at a example.
+
+This is 1d space.
+
+To describe a value along that dimension, we only need a single number.
+
+TODO: Put 1d sim
+
+2d space is anything that exists on a single layer. In order to describe
+a space in 2d, we typically use two numbers.
+
+TODO: put 2d sim
+
+3d space is the space of our own world. Now, we need to use three numbers to
+describe a point in 3d space.
+
+TODO: put 3d sim (loading defered)
+
+## Why does this matter for robotics?
+
+In a perfect world, we would write all our code to deal directly with 3d space,
+but in our world we're all just little imperfect programmers running around
+clueless to our own limitations. It is much easier for us to describe different
+operations on our robots in 2d space than it is do describe them in 3d space.
+
+This project we'll build together is specifically a 2d field drawing. The main piece
+of understanding I want you to get from this is to understand how to define a 2d field,
+how to operate on a 2d field, and describe a robots position. All of these will be
+ideas you use quite often as you get further along in your programming journey.
+
+## What is a reference frame
+
+This project uses what is often called a "reference frame". It's the term we describe
+for how you build your 2d grid off of 3d world. Most of the time, the reference frame
+will be either directly horizontal like the floor, or directly vertical, like a
+wall.
+
+Here's an example of what a directly vertical reference frame might look like,
+on the left you describe where you want the robot's arm to go, and on the right,
+you can see that that point is tracked in 3d space, along that 2d plane.
+
+TODO: build this demonstration
+
+
+## Choosing the right reference frame
+
+<CoordinateGrid width={10} height={8} center={{ x: 5, y: 4 }} />
+
+A reference frame is defined by both the plane that is described, and typically
+a point we like to call the "origin".
+
+This origin projects out in 2d two lines, a line to the side and a line to the top.
+
+etc
+
+todo
+
+
+# The coordinate system for this project
+
+For this project we're going to use a reference frame with the top left as
+our reference. This is mostly because it'll make our code a little easier to
+write.
+
+# Fun fact!
+
+When you show something on a screen, it almost always uses this coordinate
+system where the top left works as our origin. This is how the actual
+hardware behind a TV draws pixels. You can see this really well on a
+old CRT "scanline systems", where pixels would be drawn by shooting electrons at
+the screen, working from from left to right, then top to bottom. Citation: https://textbooks.cs.ksu.edu/cs-zero/iii-topics/22-graphics-and-video-games/02-how-tv-works/index.html
+
+The following video is from the slo-mo guys who have a pretty cool video demonstration
+of this happening. **Epilepsy warning: This video contains strobing and flashing images.**
+
+Video: https://youtu.be/3BJU2drrtCM?si=GJ-XTMSR0SjxW1Uz&t=102
+
+{/* Negative numbers can be weird for certain kinds of operations. For that reason
+most of the time we like to keep any value in our reference frame as positive.
+The easiest way to do this is to choose any corner of your reference frame as
+(0, 0).*/}
+
+
+
+
+
+# Sneek peak
+
+By the end of the "describing robot paths with bezier" course you'll have written
+the code to do the following. Try dragging the dots to see what they do:
+
+dots on a 2d plane

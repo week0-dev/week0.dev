@@ -47,6 +47,7 @@ import {
 import { useTabSize, useTheme } from "@week0/db";
 import { getLocale } from "~/paraglide/runtime";
 import { uploadRecordingAsset } from "~/server/recordings";
+import fixWebmDuration from "fix-webm-duration";
 
 export const Route = createFileRoute("/dev/record")({
   component: RecordPage,
@@ -1129,8 +1130,21 @@ function EditStage(props: {
                 lessonTitle: props.session.lessonTitle,
                 durationMs: duration(),
               };
-      const audioBytes = props.audioBlob
-        ? new Uint8Array(await props.audioBlob.arrayBuffer())
+      // MediaRecorder's WebM/Opus output doesn't stamp a `Duration`
+      // element into the SegmentInfo — the file is streamed and the
+      // encoder never knows its own length. Browsers then see
+      // `audio.duration === Infinity` and refuse to seek. `fix-webm-
+      // duration` rewrites the header with the real duration (we know
+      // it from the event clock) so playback-side seeks work and the
+      // scrubber math isn't bogus. Must happen before `hashBundle` so
+      // the derived recording id stays reproducible across re-uploads.
+      const fixedAudioBlob = props.audioBlob
+        ? await fixWebmDuration(props.audioBlob, duration(), {
+            logger: false,
+          })
+        : null;
+      const audioBytes = fixedAudioBlob
+        ? new Uint8Array(await fixedAudioBlob.arrayBuffer())
         : null;
       const bundle = encodeBundle({
         events: events(),

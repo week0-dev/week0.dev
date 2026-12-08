@@ -1,19 +1,19 @@
 # Phase 6 — Preferences UI
 
-**Status:** planned
-**Depends on:** phase 1 (palette catalog drives theme picker), phase 3 (keybinding link)
-**Parallelizable with:** phase 2 and beyond; can ship as soon as phase 1 lands with keybindings stub
+**Status:** planned **Depends on:** phase 1 (palette catalog drives theme
+picker), phase 3 (keybinding link) **Parallelizable with:** phase 2 and beyond;
+can ship as soon as phase 1 lands with keybindings stub
 
 ## Context
 
 Minimal, honest settings. Teaches Java, doesn't configure an IDE. The current
 `web/src/routes/settings.tsx` already covers theme + tab size + markdown-copy
-toggle + lesson progress + system prompts. This phase grows it one section
-per new setting, plus a palette-aware theme picker driven by
-`@week0/theme`'s catalog.
+toggle + lesson progress + system prompts. This phase grows it one section per
+new setting, plus a palette-aware theme picker driven by `@week0/theme`'s
+catalog.
 
-**Not a VS Code-style settings editor.** No search, no categories, no
-"Also available via JSON." Just labeled form inputs.
+**Not a VS Code-style settings editor.** No search, no categories, no "Also
+available via JSON." Just labeled form inputs.
 
 ## Exposed settings — full target table
 
@@ -29,8 +29,9 @@ per new setting, plus a palette-aware theme picker driven by
 | `keybindings`                      | `Record<commandId, chord>`      | `{}` (overrides over defaults) | New                        | Owned by `@week0/keybindings`. Its own UI, linked from here.                                            |
 | `systemPrompt`, `codeSystemPrompt` | text                            | `""`                           | Exists                     | Keep.                                                                                                   |
 
-**Not exposing:** font family, minimap, autosave interval, insert-spaces-vs-tabs,
-rulers, bracket-pair colorization, any of VS Code's 2000+ `editor.*` knobs.
+**Not exposing:** font family, minimap, autosave interval,
+insert-spaces-vs-tabs, rulers, bracket-pair colorization, any of VS Code's 2000+
+`editor.*` knobs.
 
 ## Storage
 
@@ -58,21 +59,21 @@ Form at `web/src/routes/settings.tsx`. New sections added in order:
 4. **Interface** — markdown copy toggle, existing system prompts.
 5. **Danger zone** — clear lesson progress (existing).
 
-Each setting two-way-bound to a `@week0/db` pref hook. Debounced
-writes where the input is scalar (font size slider); immediate on toggle.
+Each setting two-way-bound to a `@week0/db` pref hook. Debounced writes where
+the input is scalar (font size slider); immediate on toggle.
 
 ## Files touched
 
 - `web/src/routes/settings.tsx` — expanded with new sections.
 - `packages/db/src/schema/users.ts` — new columns.
 - `packages/db/src/data/session.ts` — read + write for new fields.
-- `packages/db/src/contexts/user.tsx` — new accessor hooks
-  (`useFontSize`, `useWordWrap`, `useFormatOnSave`).
+- `packages/db/src/contexts/user.tsx` — new accessor hooks (`useFontSize`,
+  `useWordWrap`, `useFormatOnSave`).
 - `web/src/server/session.ts` — new server fns (validator + persistence).
 - New migration file under `web/drizzle/`.
 - Variants/panes that need `fontSize` / `wordWrap` / `formatOnSave`:
-  `packages/editor/src/CodeEditor/*` reads them and passes to Monaco or
-  the format button.
+  `packages/editor/src/CodeEditor/*` reads them and passes to Monaco or the
+  format button.
 
 ## Verification
 
@@ -80,18 +81,18 @@ writes where the input is scalar (font size slider); immediate on toggle.
 2. Change each setting; reload page; value persists.
 3. `KeybindingEditor` modal/section mounts correctly, binds + unbinds without
    leaving the settings route.
-4. `pnpm --filter week0-web test:e2e --grep "compiles hello-world"`
-   still passes.
+4. `pnpm --filter week0-web test:e2e --grep "compiles hello-world"` still
+   passes.
 5. Storybook: existing settings stories (if any) still pass; new
    `SettingsForm.stories.tsx` covers each section.
 
 ## Out of scope for this phase
 
 - Export / import of all settings as a single file. User-portable keybindings
-  are exported via `@week0/keybindings`'s own JSON format; everything
-  else is small enough to re-enter on another device.
+  are exported via `@week0/keybindings`'s own JSON format; everything else is
+  small enough to re-enter on another device.
 - Settings sync across devices (would need accounts + a sync protocol; D1
-  already backs the row, so the authenticated user is already synced by
-  virtue of login — nothing extra to build).
+  already backs the row, so the authenticated user is already synced by virtue
+  of login — nothing extra to build).
 - A VS Code-style settings search.
 - Theme preview mode (hover a theme to see it apply temporarily). Future.

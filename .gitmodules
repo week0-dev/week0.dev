@@ -1,3 +1,6 @@
 [submodule "crates/ristretto"]
 	path = crates/ristretto
 	url = git@github.com:KennanHunter/ristretto.git
+[submodule "vendor/allwpilib"]
+	path = vendor/allwpilib
+	url = git@github.com:wpilibsuite/allwpilib.git

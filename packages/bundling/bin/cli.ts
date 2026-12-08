@@ -1,23 +1,51 @@
 #!/usr/bin/env -S tsx
 // Single entrypoint for every bundle pipeline step. CI calls `ci`; local
 // devs call individual subcommands. The behavior is identical across both.
+import { buildClasslib } from "../src/commands/build-classlib.ts";
 import { buildJdk } from "../src/commands/build-jdk.ts";
 import { mirrorTeavm } from "../src/commands/mirror-teavm.ts";
 import { seedLocal } from "../src/commands/seed-local.ts";
+import { stageClasslib } from "../src/commands/stage-classlib.ts";
 import { stageTeavm } from "../src/commands/stage-teavm.ts";
+import { uploadCompileClasslib } from "../src/commands/upload-compile-classlib.ts";
 import { uploadRuntime } from "../src/commands/upload-runtime.ts";
+import { JDK_PIN } from "../src/catalog.ts";
+import { pkgRoot } from "../src/paths.ts";
+import { join } from "node:path";
 
 const COMMANDS: Record<string, () => Promise<void>> = {
   "mirror-teavm": mirrorTeavm,
   "stage-teavm": stageTeavm,
   "build-jdk": buildJdk,
+  async "build-classlib-jdk"() {
+    // Convenience wrapper: build a classlib fragment from the locally
+    // extracted java.base.jmod + jdk.zipfs.jmod and write to
+    // dist/jdk/<pin>/classlib.bin.gz (one per module, concatenated
+    // later by compose.ts). Uses whatever `build-jdk` already staged.
+    const work = join(pkgRoot(), "work", "jdk", JDK_PIN);
+    const extractedJmods = join(work, "extracted", "jmods");
+    const out = join(pkgRoot(), "dist", "jdk", JDK_PIN, "classlib.bin.gz");
+    await buildClasslib({
+      archivePath: join(extractedJmods, "java.base.jmod"),
+      outPath: out,
+      entryPrefix: "classes/",
+    });
+  },
+  "stage-classlib": stageClasslib,
+  "upload-compile-classlib": uploadCompileClasslib,
   "upload-runtime": uploadRuntime,
   "seed-local": seedLocal,
-  // Composite: what CI runs end-to-end. Sequential — upload-runtime needs
-  // build-jdk's output on disk.
+  // Composite: what bundles.yml runs end-to-end. Sequential —
+  // upload-compile-classlib + upload-runtime both need build-jdk's
+  // output on disk (extracted jmods for the classlib fragment, the
+  // packaged tar.gz for the runtime bundle). The compile-classlib
+  // upload happens before upload-runtime so a bundles-yml failure
+  // between them doesn't leave the compile side missing while runtime
+  // is up-to-date.
   async ci() {
     await mirrorTeavm();
     await buildJdk();
+    await uploadCompileClasslib();
     await uploadRuntime();
   },
 };

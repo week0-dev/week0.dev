@@ -23,6 +23,14 @@ export type MonacoFileSinkOptions = {
 
 export class MonacoFileSink implements FileSink {
   private readonly prefix: string;
+  // A ContentWidget rendered at the recorded caret's (line, column).
+  // Lets us visualize the recorder's cursor without moving the real
+  // Monaco caret (which would steal focus + scroll the live editor if
+  // the model were ever shared, and shows a jumpy cursor-line-highlight
+  // on readOnly editors). CSS for `.replay-cursor-marker` draws a thin
+  // accent-colored bar at the widget's position.
+  private cursorPosition: { lineNumber: number; column: number } | null = null;
+  private cursorWidget: monacoEditor.editor.IContentWidget | null = null;
 
   constructor(
     private readonly monaco: Monaco,
@@ -34,6 +42,29 @@ export class MonacoFileSink implements FileSink {
 
   private uriFor(path: string): string {
     return `${this.prefix}${path}`;
+  }
+
+  private ensureCursorWidget(): monacoEditor.editor.IContentWidget {
+    if (this.cursorWidget) return this.cursorWidget;
+    const dom = document.createElement("div");
+    dom.className = "replay-cursor-marker";
+    dom.setAttribute("aria-hidden", "true");
+    const widget: monacoEditor.editor.IContentWidget = {
+      getId: () => "replay-cursor",
+      getDomNode: () => dom,
+      getPosition: () => {
+        if (!this.cursorPosition) return null;
+        return {
+          position: this.cursorPosition,
+          preference: [
+            this.monaco.editor.ContentWidgetPositionPreference.EXACT,
+          ],
+        };
+      },
+    };
+    this.editor.addContentWidget(widget);
+    this.cursorWidget = widget;
+    return widget;
   }
 
   replaceAllFiles(files: Record<string, string>, activeFile: string): void {
@@ -101,29 +132,25 @@ export class MonacoFileSink implements FileSink {
   setCursor(file: string, line: number, column: number): void {
     const model = this.getModel(file);
     if (this.editor.getModel() !== model) this.editor.setModel(model);
-    this.editor.setPosition({ lineNumber: line, column });
+    // Move the virtual replay caret only — a content widget — and keep
+    // the real Monaco cursor out of the way. CSS hides the real caret
+    // in replay panes (see `web/src/styles.css`); `editor.setPosition`
+    // would still focus + scroll the viewport, so we re-use Monaco's
+    // reveal logic without touching position state.
+    this.cursorPosition = { lineNumber: line, column };
+    const widget = this.ensureCursorWidget();
+    this.editor.layoutContentWidget(widget);
     this.editor.revealPositionInCenterIfOutsideViewport({
       lineNumber: line,
       column,
     });
   }
 
-  setSelection(file: string, ranges: readonly MonacoRange[]): void {
-    const model = this.getModel(file);
-    if (this.editor.getModel() !== model) this.editor.setModel(model);
-    if (ranges.length === 0) return;
-    const [primary, ...rest] = ranges;
-    this.editor.setSelection(primary);
-    if (rest.length > 0) {
-      this.editor.setSelections(
-        ranges.map((r) => ({
-          selectionStartLineNumber: r.startLineNumber,
-          selectionStartColumn: r.startColumn,
-          positionLineNumber: r.endLineNumber,
-          positionColumn: r.endColumn,
-        })),
-      );
-    }
+  setSelection(_file: string, _ranges: readonly MonacoRange[]): void {
+    // Intentional no-op in replay: moving the real Monaco selection
+    // steals focus + highlights the readOnly editor's current line in
+    // a way that reads as a live edit indicator. Selection replay in
+    // a non-caret-moving form is a follow-up (overlay decorations).
   }
 
   private getModel(file: string): monacoEditor.editor.ITextModel {

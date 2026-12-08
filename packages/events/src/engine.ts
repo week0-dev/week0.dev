@@ -45,7 +45,7 @@ export type PauseReason = "auto-pause" | "manual" | "end";
 export class ReplayEngine {
   private readonly events: readonly ReplayEvent[];
   private readonly snapshots: Snapshot[];
-  private readonly sink: FileSink;
+  private sink: FileSink;
   private readonly clock: Clock;
   private readonly recordingDispatcher?: ReplayEngineOptions["recordingDispatcher"];
   private readonly onHighlight?: ReplayEngineOptions["onHighlight"];
@@ -62,6 +62,12 @@ export class ReplayEngine {
   private currentIndex = -1;
   private paused = false;
   private pauseReason: PauseReason | null = null;
+  /** True during a `swapSink` catch-up seek. Lets the seek loop skip
+   *  the `triggerAutoPause` side effect for `auto-pause` events the
+   *  engine has already advanced past — if the student clicked
+   *  Continue and the ReplayEditorPane later unmounts + remounts, the
+   *  re-seek would otherwise re-trigger the auto-pause state. */
+  private silentCatchUp = false;
   private clockUnsub: Disposer | null = null;
   private pauseCbs = new Set<
     (paused: boolean, reason: PauseReason | null) => void
@@ -128,13 +134,40 @@ export class ReplayEngine {
   /** Seek to the given target time. Applies forward or snapshot-restores
    * backward as needed. Stops at any `auto-pause` event in the apply range. */
   seek(targetMs: number): void {
-    if (this.events.length === 0) return;
+    if (this.events.length === 0) {
+      console.log("[replay-engine] seek: no events, skipping", { targetMs });
+      return;
+    }
     const plan = resolveSeek(
       this.events,
       this.snapshots,
       this.currentIndex,
       targetMs,
     );
+    // Only log "interesting" seeks: restores (= backward or snapshot
+    // jumps) or large forward applies. Normal clock ticks apply 0–few
+    // events and would spam the console at 60 Hz.
+    const isLargeApply =
+      plan.applyRange !== null &&
+      plan.applyRange.to - plan.applyRange.from > 10;
+    if (plan.restore || isLargeApply) {
+      console.log("[replay-engine] seek", {
+        targetMs,
+        fromIndex: this.currentIndex,
+        restore: plan.restore
+          ? plan.restore.kind === "init"
+            ? { kind: "init" }
+            : {
+                kind: "snapshot",
+                eventIndex: plan.restore.snapshot.eventIndex,
+                fileCount: Object.keys(plan.restore.snapshot.files).length,
+              }
+          : null,
+        applyRange: plan.applyRange ?? null,
+        silentCatchUp: this.silentCatchUp,
+        sinkKind: this.sink.constructor.name,
+      });
+    }
     this.withRecordingPaused(() => {
       if (plan.restore) {
         if (plan.restore.kind === "init") {
@@ -186,8 +219,21 @@ export class ReplayEngine {
           if (e.type === "auto-pause") {
             flushPending();
             this.currentIndex = i;
-            this.triggerAutoPause(e.resumeOn ?? "button");
-            return;
+            console.log("[replay-engine] auto-pause event reached", {
+              index: i,
+              t: e.t,
+              resumeOn: e.resumeOn ?? "button",
+              silentCatchUp: this.silentCatchUp,
+              clockNow: this.clock.now(),
+            });
+            if (!this.silentCatchUp) {
+              this.triggerAutoPause(e.resumeOn ?? "button");
+              return;
+            }
+            // Silent catch-up: just pass over the event. The student
+            // already handled this pause (hit Continue); we're only
+            // reconstructing sink state, not re-driving the UI flow.
+            continue;
           }
           applyEventToSink(this.sink, e);
           this.currentIndex = i;
@@ -250,6 +296,37 @@ export class ReplayEngine {
     this.endCbs.clear();
   }
 
+  /**
+   * Replace the FileSink and re-apply every event from t=0 up to the current
+   * clock position into the new sink. Used by hosts that start audio-only
+   * (NullFileSink) and later attach an editor: the engine stays live, the
+   * new sink catches up to current state in one synchronous pass.
+   *
+   * Callers must own flushing any UI state tied to the old sink before
+   * swapping — this method only rewires the engine side.
+   */
+  swapSink(newSink: FileSink): void {
+    this.sink = newSink;
+    this.currentIndex = -1;
+    // Re-init so the new sink has valid starting files before catch-up.
+    if (this.events.length > 0 && this.events[0].type === "init") {
+      this.withRecordingPaused(() => {
+        applyEventToSink(this.sink, this.events[0]);
+      });
+      this.currentIndex = 0;
+    }
+    // Catch up to the clock. `seek` applies forward from `currentIndex` to
+    // the target, so the new sink reconstructs the exact state the old
+    // sink was in when it was detached. Silent-mode so any auto-pauses
+    // the student already resumed past don't re-trigger the UI pause.
+    this.silentCatchUp = true;
+    try {
+      this.seek(this.clock.now());
+    } finally {
+      this.silentCatchUp = false;
+    }
+  }
+
   private onClockTick(t: number): void {
     if (this.paused) return;
     this.seek(t);
@@ -259,6 +336,11 @@ export class ReplayEngine {
     this.paused = true;
     this.pauseReason = "auto-pause";
     this.pendingAutoPauseResume = resumeOn;
+    console.log("[replay-engine] triggerAutoPause fired", {
+      resumeOn,
+      currentIndex: this.currentIndex,
+      pauseCbCount: this.pauseCbs.size,
+    });
     this.notifyPause();
   }
 

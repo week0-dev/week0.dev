@@ -1,1 +1,5 @@
-export { MarkdownCopy, type MarkdownCopyProps } from "./MarkdownCopy";
+export {
+  MarkdownCopy,
+  type MarkdownCopyProps,
+  type MarkdownCopyPayload,
+} from "./MarkdownCopy";

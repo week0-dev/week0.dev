@@ -18,6 +18,7 @@
   "dependencies": {
     "@week0/editor": "workspace:*",
     "@week0/events": "workspace:*",
-    "@week0/teavm-compiler": "workspace:*"
+    "@week0/teavm-compiler": "workspace:*",
+    "fix-webm-duration": "^1.0.6"
   }
 }

@@ -1,6 +1,7 @@
 import { Dynamic } from "solid-js/web";
 import { splitProps, type JSX } from "solid-js";
 import Prism from "prismjs";
+import { Spoiler } from "@week0/ui";
 import "prismjs/components/prism-java";
 // prism-markup is a prerequisite for prism-markdown.
 import "prismjs/components/prism-markup";
@@ -45,11 +46,17 @@ function tag(name: string) {
   };
 }
 
-// Pull "java" out of "language-java", "hljs language-java foo", etc.
-function detectLanguage(className: string | undefined): string | undefined {
-  if (!className) return undefined;
-  const m = className.match(/language-([a-z0-9+#.-]+)/i);
-  return m?.[1];
+// Pull "java" and any comma-separated modifiers out of
+// "language-java", "language-java,spoiler", "hljs language-java foo", etc.
+function parseCodeMeta(className: string | undefined): {
+  language: string | undefined;
+  modifiers: Set<string>;
+} {
+  if (!className) return { language: undefined, modifiers: new Set() };
+  const m = className.match(/language-([a-z0-9+#.,-]+)/i);
+  if (!m) return { language: undefined, modifiers: new Set() };
+  const [language, ...modifiers] = m[1].split(",");
+  return { language, modifiers: new Set(modifiers) };
 }
 
 function highlight(source: string, language: string): string {
@@ -65,15 +72,19 @@ function highlight(source: string, language: string): string {
 function CodeTag(props: AnyProps) {
   const [local, rest] = splitProps(props, ["children", "className", "class"]);
   const className = (local.className ?? local.class) as string | undefined;
-  const language = detectLanguage(className);
+  const { language, modifiers } = parseCodeMeta(className);
 
   if (language && typeof local.children === "string") {
-    return (
+    const highlighted = (
       <code
         class={`font-mono language-${language}`}
         innerHTML={highlight(local.children, language)}
       />
     );
+    if (modifiers.has("spoiler")) {
+      return <Spoiler overlayClass="inset-[-1rem]">{highlighted}</Spoiler>;
+    }
+    return highlighted;
   }
 
   return (

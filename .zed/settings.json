@@ -16,6 +16,31 @@
           }
         }
       }
+    },
+    "typescript-language-server": {
+      "initialization_options": {
+        "preferences": {
+          "includeCompletionsForModuleExports": true
+        }
+      }
+    },
+    "mdx-analyzer": {
+      "initialization_options": {
+        "typescript": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  "languages": {
+    "MDX": {
+      "language_servers": ["mdx-analyzer", "typescript-language-server"],
+      "formatter": "prettier",
+      "prettier": { "allowed": true }
+    },
+    "Markdown": {
+      "formatter": "prettier",
+      "prettier": { "allowed": true }
     }
   }
 }

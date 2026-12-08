@@ -1,23 +1,24 @@
 class Main {
-public static int FIELD_HEIGHT = 8;
-public static int FIELD_WIDTH = 8;
 
-public static void main(String[] args) {
-	int robotX = 5;
-	int robotY = 3;
+    public static void main(String[] args) {
+    	int fieldHeight = 8;
+    	int fieldWidth = 8;
 
-	for (int indexY = 0; indexY < FIELD_HEIGHT; indexY++) {
-	String row = "";
+    	int robotX = 5;
+    	int robotY = 3;
 
-	for (int indexX = 0; indexX < FIELD_WIDTH; indexX++) {
-		if (indexX == robotX && indexY == robotY) {
-		row += "R";
-		} else {
-		row += ".";
-		}
-	}
+    	for (int indexY = 0; indexY < fieldHeight; indexY++) {
+        	String row = "";
 
-	System.out.println(row);
-	}
-}
+        	for (int indexX = 0; indexX < fieldWidth; indexX++) {
+        		if (indexX == robotX && indexY == robotY) {
+              		row += "R";
+        		} else {
+              		row += ".";
+        		}
+        	}
+
+        	System.out.println(row);
+    	}
+    }
 }

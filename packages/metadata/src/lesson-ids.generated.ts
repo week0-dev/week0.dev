@@ -52,9 +52,10 @@ export type LessonId =
   | "intro-to-java/advanced-control-flow/switch-statements"
   | "intro-to-java/advanced-control-flow/do-while-loops"
   | "intro-to-java/advanced-control-flow/nested-for-loops"
-  | "intro-to-java/draw-a-field/defining-the-field"
+  | "intro-to-java/draw-a-field/2d-and-3d-space"
   | "intro-to-java/draw-a-field/drawing-the-field"
   | "intro-to-java/draw-a-field/move-with-user-input"
+  | "intro-to-java/draw-a-field/using-variables-for-understanding"
   | "intro-to-java/draw-a-field/using-grid-characters"
   | "intro-to-java/draw-a-field/make-it-a-game"
   | "intro-to-java/oop/why-use-oop"
@@ -154,9 +155,10 @@ export const LESSON_IDS: readonly LessonId[] = [
   "intro-to-java/advanced-control-flow/switch-statements",
   "intro-to-java/advanced-control-flow/do-while-loops",
   "intro-to-java/advanced-control-flow/nested-for-loops",
-  "intro-to-java/draw-a-field/defining-the-field",
+  "intro-to-java/draw-a-field/2d-and-3d-space",
   "intro-to-java/draw-a-field/drawing-the-field",
   "intro-to-java/draw-a-field/move-with-user-input",
+  "intro-to-java/draw-a-field/using-variables-for-understanding",
   "intro-to-java/draw-a-field/using-grid-characters",
   "intro-to-java/draw-a-field/make-it-a-game",
   "intro-to-java/oop/why-use-oop",

@@ -139,6 +139,58 @@
   }
 }
 
+/* Replay panes render a virtual caret via a Monaco content widget so
+ * the real cursor doesn't get dragged around on every `cursor` event.
+ * The user's own cursor (click-to-position in the readOnly editor)
+ * stays visible via the default Monaco cursor layer — the two render
+ * side-by-side in different colors so the student can tell their
+ * cursor apart from the recorder's. */
+.replay-cursor-marker {
+  width: 2px;
+  height: 1.25em;
+  background-color: var(--palette-accent-primary);
+  pointer-events: none;
+  /* Content widgets are positioned at the top of the glyph; nudge up
+   * slightly so the bar aligns with the line baseline instead of
+   * floating above it. */
+  transform: translateY(-1px);
+  animation: replay-cursor-blink 1s steps(2, start) infinite;
+}
+@keyframes replay-cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Anser (ANSI → HTML) emits class-tagged spans when invoked with
+ * `use_classes: true`. Map its class names to palette roles so output
+ * colors track the active theme instead of baking in anser's hex
+ * defaults. 256/truecolor sequences fall back to anser's inline style —
+ * rare, user-asked-for-literal. */
+.ansi-black-fg,   .ansi-bright-black-fg   { color: var(--palette-app-foregroundMuted); }
+.ansi-red-fg,     .ansi-bright-red-fg     { color: var(--palette-diagnostic-errorForeground); }
+.ansi-green-fg,   .ansi-bright-green-fg   { color: var(--palette-diagnostic-successForeground); }
+.ansi-yellow-fg,  .ansi-bright-yellow-fg  { color: var(--palette-diagnostic-warningForeground); }
+.ansi-blue-fg,    .ansi-bright-blue-fg    { color: var(--palette-token-function); }
+.ansi-magenta-fg, .ansi-bright-magenta-fg { color: var(--palette-token-keyword); }
+.ansi-cyan-fg,    .ansi-bright-cyan-fg    { color: var(--palette-token-type); }
+.ansi-white-fg,   .ansi-bright-white-fg   { color: var(--palette-app-foreground); }
+
+.ansi-black-bg,   .ansi-bright-black-bg   { background-color: var(--palette-app-backgroundOffset); }
+.ansi-red-bg,     .ansi-bright-red-bg     { background-color: var(--palette-diagnostic-errorForeground); }
+.ansi-green-bg,   .ansi-bright-green-bg   { background-color: var(--palette-diagnostic-successForeground); }
+.ansi-yellow-bg,  .ansi-bright-yellow-bg  { background-color: var(--palette-diagnostic-warningForeground); }
+.ansi-blue-bg,    .ansi-bright-blue-bg    { background-color: var(--palette-token-function); }
+.ansi-magenta-bg, .ansi-bright-magenta-bg { background-color: var(--palette-token-keyword); }
+.ansi-cyan-bg,    .ansi-bright-cyan-bg    { background-color: var(--palette-token-type); }
+.ansi-white-bg,   .ansi-bright-white-bg   { background-color: var(--palette-app-foreground); }
+
+.ansi-bold          { font-weight: 600; }
+.ansi-dim           { opacity: 0.6; }
+.ansi-italic        { font-style: italic; }
+.ansi-underline     { text-decoration: underline; }
+.ansi-strikethrough { text-decoration: line-through; }
+
 /* Tippy.js ships its own dark-pill chrome; our HoverCard puts a fully
  * styled panel inside the tippy-box, so strip the wrapper visuals. */
 .tippy-box {
