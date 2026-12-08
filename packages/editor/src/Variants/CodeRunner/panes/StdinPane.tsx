@@ -17,7 +17,7 @@ export function StdinPane() {
 
   return (
     <div
-      class="flex h-full flex-col gap-2 p-3 font-mono text-xs"
+      class="flex h-full w-full min-w-0 flex-col gap-2 p-3 font-mono text-xs"
       data-testid="playground-stdin"
     >
       <Show

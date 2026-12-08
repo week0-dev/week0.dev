@@ -225,7 +225,14 @@ export function Workbench(props: WorkbenchProps) {
         <DragDropSensors />
         <div
           data-testid="wb-root"
-          class="relative flex h-full min-h-0 w-full min-w-0"
+          // `overflow-hidden` is the hard structural guarantee: nothing
+          // inside the layout tree can grow the workbench wider or
+          // taller than its slot. Individual Split/TabStack/pane layers
+          // already carry `min-w-0 / min-h-0 / overflow-hidden`, but a
+          // single leaf that forgets one of those would otherwise be
+          // able to push the whole page wider than the viewport. This
+          // clips the leak at the root so panel bugs stay local.
+          class="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden"
         >
           <LayoutNode node={props.layout} />
         </div>

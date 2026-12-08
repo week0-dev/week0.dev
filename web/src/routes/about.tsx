@@ -62,7 +62,7 @@ function About() {
           </p>
         </section>
 
-        <section class="space-y-3 border-t border-background-offset pt-8">
+        {/*        <section class="space-y-3 border-t border-background-offset pt-8">
           <h2 class="text-xl font-semibold tracking-tight">A letter</h2>
           <p>
             I still remember the first day I joined an FTC team. I was in 6th
@@ -150,7 +150,7 @@ function About() {
             watch it happen all over again.
           </p>
           <p>- Kennan</p>
-        </section>
+        </section> */}
 
         <section class="space-y-4 border-t border-background-offset pt-8">
           <h2 class="text-xl font-semibold tracking-tight">Licensing</h2>

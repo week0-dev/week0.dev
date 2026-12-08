@@ -15,20 +15,24 @@ export function StdoutPane() {
     if (!text) return "";
     return Anser.ansiToHtml(Anser.escapeForHtml(text), { use_classes: true });
   });
+  // `min-w-0 + w-full` on the outer, plus `absolute inset-0` for the
+  // scroll container, is what keeps wide output (long stack traces,
+  // decorative ASCII banners) from pushing the pane's intrinsic size
+  // out through the workbench's flex sizing. See DepsPane for the
+  // same pattern + a longer explanation.
   return (
-    <div
-      class="h-full overflow-auto p-3 font-mono text-xs"
-      data-testid="playground-output"
-    >
+    <div class="relative h-full w-full" data-testid="playground-output">
       <Show
         when={store.stdout()}
         fallback={
-          <div class="flex h-full items-center justify-center text-foreground-subtle">
+          <div class="absolute inset-0 flex items-center justify-center text-foreground-subtle">
             no output yet
           </div>
         }
       >
-        <pre class="whitespace-pre-wrap" innerHTML={html()} />
+        <div class="absolute inset-0 overflow-auto p-3 font-mono text-xs">
+          <pre class="whitespace-pre-wrap" innerHTML={html()} />
+        </div>
       </Show>
     </div>
   );

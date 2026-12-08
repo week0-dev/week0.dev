@@ -2,7 +2,7 @@ import { onCleanup, type Accessor } from "solid-js";
 import type { Monaco } from "@monaco-editor/loader";
 import type * as monacoEditor from "monaco-editor";
 import { NullFileSink, ReplayEngine, type ReplayEvent } from "@week0/events";
-import { createAudioClock } from "./AudioClock";
+import { createReplayClock } from "./ReplayClock";
 import { MonacoFileSink } from "./MonacoFileSink";
 import { bindAudioToEngine } from "./audio-plumbing";
 
@@ -70,10 +70,15 @@ export function createReplayHost(params: {
     params.monaco && params.editor
       ? new MonacoFileSink(params.monaco, params.editor)
       : new NullFileSink();
-  const clock = createAudioClock(audio);
+  // Duration = last event's `t`. Prefer events over `audio.duration`
+  // because MediaRecorder WebM often reports `Infinity` until the
+  // whole file is scanned (see `fix-webm-duration` in
+  // scripts/upload-local-recordings.ts).
+  const totalDurationMs = events.length > 0 ? events[events.length - 1].t : 0;
+  const clock = createReplayClock({ totalDurationMs });
   onCleanup(() => clock.dispose());
   const engine = new ReplayEngine({ events, sink: initialSink, clock });
-  const base = bindAudioToEngine(audio, engine);
+  const base = bindAudioToEngine(audio, engine, clock);
   return {
     ...base,
     attachEditor(monaco, editor) {

@@ -52,8 +52,12 @@ export function CompilePane() {
     return null;
   };
 
+  // Outer: sized exactly by slot. Inner: `absolute inset-0 overflow-
+  // auto` so wide diagnostic lines scroll inside the pane instead of
+  // pushing the pane's intrinsic width out through the workbench.
   return (
-    <div class="h-full overflow-auto p-3 font-mono text-xs">
+    <div class="relative h-full w-full">
+      <div class="absolute inset-0 overflow-auto p-3 font-mono text-xs">
       <Show
         when={hasContent()}
         fallback={
@@ -171,6 +175,7 @@ export function CompilePane() {
           </div>
         </Show>
       </Show>
+      </div>
     </div>
   );
 }

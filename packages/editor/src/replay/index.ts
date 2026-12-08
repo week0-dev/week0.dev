@@ -1,5 +1,5 @@
 export { MonacoFileSink } from "./MonacoFileSink";
-export { createAudioClock } from "./AudioClock";
+export { createReplayClock, type ReplayClock } from "./ReplayClock";
 export {
   createReplayHost,
   type ReplayController,

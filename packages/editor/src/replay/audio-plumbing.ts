@@ -1,5 +1,6 @@
 import { createSignal, onCleanup, type Accessor } from "solid-js";
 import type { ReplayEngine } from "@week0/events";
+import type { ReplayClock } from "./ReplayClock";
 
 export type AudioBindings = {
   playing: Accessor<boolean>;
@@ -15,245 +16,120 @@ export type AudioBindings = {
 };
 
 /**
- * Wires an <audio> element's lifecycle events into Solid signals, pauses the
- * audio when the engine hits an auto-pause, and exposes play/seek/volume
- * controls. Shared by the Monaco-backed and reading-backed replay hosts.
+ * Wires the audio element + engine around a `ReplayClock` that owns the
+ * replay position. See `ReplayClock.ts` for why we don't let the audio
+ * element be the clock.
+ *
+ * Direction of writes:
+ *   - `play/pause/seek` → `clock` (the source of truth) → fires the
+ *     engine's `Clock.subscribe` callback (= `engine.onClockTick`).
+ *   - `play/pause/seek` → `audio.currentTime` / `audio.play()` /
+ *     `audio.pause()` as an **advisory** push. If the audio drops a
+ *     seek (readyState, broken webm, buffering, whatever), the clock
+ *     keeps advancing cleanly — playback just goes silent instead of
+ *     snapping backwards.
+ *   - `seek()` additionally calls `engine.seek(ms)` **directly** so a
+ *     user scrub during an auto-pause still moves the editor to the
+ *     scrubbed position (`engine.onClockTick` short-circuits while
+ *     paused; the direct call bypasses that guard).
+ *
+ * Direction of reads:
+ *   - `playing` / `currentMs` → `clock` (not audio). Scrubber math
+ *     and tab UIs track the clock, not the audio element.
+ *   - `durationMs` → `engine.durationMs()` (= last event's `t`).
+ *     `audio.duration` is advisory-only and often `Infinity`.
+ *   - `volume` → `audio.volume` (still native).
  */
 export function bindAudioToEngine(
   audio: HTMLAudioElement,
   engine: ReplayEngine,
+  clock: ReplayClock,
 ): AudioBindings {
-  const [playing, setPlaying] = createSignal(false);
-  const [currentMs, setCurrentMs] = createSignal(0);
-  const [durationMs, setDurationMs] = createSignal(engine.durationMs());
   const [volume, setVolumeSig] = createSignal(audio.volume);
   const [autoPaused, setAutoPaused] = createSignal(false);
+  // Duration lives on the engine — events are authoritative, and audio's
+  // own duration is often Infinity for MediaRecorder WebM (see
+  // fix-webm-duration in scripts/upload-local-recordings.ts). We expose
+  // it as a signal so stories/tests can mutate the engine's catalog and
+  // have the UI update, but it never updates in practice.
+  const [durationMs] = createSignal(engine.durationMs());
 
-  const engineDuration = engine.durationMs();
-
-  // `timeupdate` only fires ~4 Hz, so the scrubber would stutter if it were
-  // our only source. Poll on requestAnimationFrame while playing so the
-  // scrubber stays smooth.
-  let rafId: number | null = null;
-  const pollTime = () => {
-    rafId = null;
-    setCurrentMs(audio.currentTime * 1000);
-    if (!audio.paused) {
-      rafId = requestAnimationFrame(pollTime);
-    }
-  };
-
-  const onTime = () => setCurrentMs(audio.currentTime * 1000);
-  const onPlayEv = () => {
-    setPlaying(true);
-    if (rafId === null) rafId = requestAnimationFrame(pollTime);
-  };
-  const onPauseEv = () => {
-    setPlaying(false);
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    setCurrentMs(audio.currentTime * 1000);
-  };
-  const onEndedEv = () => {
-    setPlaying(false);
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-  };
-  const onDurationChange = () => {
-    if (isFinite(audio.duration)) {
-      setDurationMs(Math.max(engineDuration, audio.duration * 1000));
-    }
-  };
   const onVolume = () => setVolumeSig(audio.volume);
-
-  audio.addEventListener("timeupdate", onTime);
-  audio.addEventListener("seeking", onTime);
-  audio.addEventListener("seeked", onTime);
-  audio.addEventListener("play", onPlayEv);
-  audio.addEventListener("pause", onPauseEv);
-  audio.addEventListener("ended", onEndedEv);
-  audio.addEventListener("durationchange", onDurationChange);
   audio.addEventListener("volumechange", onVolume);
 
-  // MediaRecorder's WebM/Opus output doesn't stamp duration into the
-  // header, so browsers see `audio.duration === Infinity` and refuse
-  // to seek. The real fix is at record time + upload time — see
-  // `fix-webm-duration` wired into `web/src/routes/dev/record.tsx` and
-  // `scripts/upload-local-recordings.ts`. If you're seeing Infinity
-  // here it means the recording was never passed through either path;
-  // re-record it, or re-run the upload script.
-  if (!Number.isFinite(audio.duration) && audio.readyState >= 1) {
-    console.warn(
-      "[replay-audio] audio.duration is Infinity — the webm wasn't fixed at record/upload time. Seeks will not work until the file is replaced.",
-    );
-  }
+  // Advisory: whenever the clock position changes (play tick or seek),
+  // nudge the <audio> element toward the same spot. Large drift →
+  // explicit assignment; small drift (< one frame of audio) → ignore so
+  // we don't fight natural audio playback tempo frame-by-frame.
+  const AUDIO_SYNC_THRESHOLD_SEC = 0.1;
+  const syncAudioUnsub = clock.subscribe((t) => {
+    const targetSec = t / 1000;
+    if (Math.abs(audio.currentTime - targetSec) > AUDIO_SYNC_THRESHOLD_SEC) {
+      try {
+        audio.currentTime = targetSec;
+      } catch {
+        // Assignment can throw if the audio element hit a fatal error
+        // (bad src, decode failure). Silent — clock keeps the UI
+        // honest.
+      }
+    }
+  });
 
+  // Engine's auto-pause stops the clock too. The clock doesn't know
+  // about engine-level pause reasons; this bridge is the one place
+  // they meet.
   const pauseUnsub = engine.onPauseChange((paused, reason) => {
     const nextAutoPaused = paused && reason === "auto-pause";
-    console.log("[replay-audio] onPauseChange", {
-      paused,
-      reason,
-      nextAutoPaused,
-      audioPaused: audio.paused,
-      audioCurrentTime: audio.currentTime,
-    });
     setAutoPaused(nextAutoPaused);
     if (nextAutoPaused) {
+      clock.pause();
       audio.pause();
     }
   });
 
+  if (!Number.isFinite(audio.duration) && audio.readyState >= 1) {
+    console.warn(
+      "[replay-audio] audio.duration is Infinity — the webm wasn't fixed at record/upload time. Playback is silent but the replay still runs on the clock. Re-record or run `pnpm tsx scripts/upload-local-recordings.ts`.",
+    );
+  }
+
   onCleanup(() => {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    audio.removeEventListener("timeupdate", onTime);
-    audio.removeEventListener("seeking", onTime);
-    audio.removeEventListener("seeked", onTime);
-    audio.removeEventListener("play", onPlayEv);
-    audio.removeEventListener("pause", onPauseEv);
-    audio.removeEventListener("ended", onEndedEv);
-    audio.removeEventListener("durationchange", onDurationChange);
     audio.removeEventListener("volumechange", onVolume);
+    syncAudioUnsub();
     pauseUnsub();
     engine.stop();
   });
 
   return {
-    playing,
-    currentMs,
+    playing: clock.playing,
+    currentMs: clock.currentMs,
     durationMs,
     volume,
     autoPaused,
     play: async () => {
-      // A scrub before the audio's metadata loaded (readyState <
-      // HAVE_METADATA = 1) is accepted by the engine (events jump
-      // instantly) but silently dropped by the <audio> element; the
-      // next clock tick after play() would then snap the engine back
-      // to audio.currentTime (usually 0). To make the position stick
-      // we have to: (1) force a load if metadata isn't there yet, (2)
-      // assign currentTime and wait for the `seeked` event to
-      // confirm, (3) only then call .play().
-      const targetSec = engine.currentMs() / 1000;
-      const drift = Math.abs(audio.currentTime - targetSec);
-      console.log("[replay-audio] play: entering", {
-        engineMs: engine.currentMs(),
-        audioMs: audio.currentTime * 1000,
-        readyState: audio.readyState,
-        driftSec: drift,
-      });
-
-      if (drift > 0.05) {
-        if (audio.readyState < 1) {
-          // Nudge the loader. `preload="auto"` is a hint, not a
-          // guarantee — hidden <audio> elements often stay at
-          // readyState=0 until the user interacts.
-          console.log("[replay-audio] play: forcing audio.load()");
-          audio.load();
-          try {
-            await Promise.race([
-              new Promise<void>((resolve, reject) => {
-                const onLoaded = () => {
-                  cleanup();
-                  resolve();
-                };
-                const onError = () => {
-                  cleanup();
-                  reject(new Error("audio load failed"));
-                };
-                const cleanup = () => {
-                  audio.removeEventListener("loadedmetadata", onLoaded);
-                  audio.removeEventListener("error", onError);
-                };
-                audio.addEventListener("loadedmetadata", onLoaded);
-                audio.addEventListener("error", onError);
-              }),
-              new Promise<void>((_, reject) =>
-                setTimeout(
-                  () => reject(new Error("audio load timed out after 10s")),
-                  10_000,
-                ),
-              ),
-            ]);
-          } catch (err) {
-            console.warn(
-              "[replay-audio] play: load didn't complete, proceeding anyway",
-              err,
-            );
-          }
-          console.log("[replay-audio] play: metadata loaded", {
-            audioDuration: audio.duration,
-            readyState: audio.readyState,
-          });
-        }
-
-        // Assign + wait for the `seeked` event. Without this wait,
-        // play() can start before the seek takes effect in some
-        // browsers (Firefox especially), still landing audio at the
-        // pre-seek position.
-        const seekTarget = targetSec;
-        const seekedPromise = new Promise<void>((resolve) => {
-          const onSeeked = () => {
-            audio.removeEventListener("seeked", onSeeked);
-            resolve();
-          };
-          audio.addEventListener("seeked", onSeeked);
-        });
-        audio.currentTime = seekTarget;
-        // Race against a short timeout — some browsers coalesce
-        // seek-to-current-position into a no-op and never fire
-        // `seeked`. 250 ms is long enough for a real seek on cached
-        // audio.
-        await Promise.race([
-          seekedPromise,
-          new Promise<void>((resolve) => setTimeout(resolve, 250)),
-        ]);
-        console.log("[replay-audio] play: seek settled", {
-          requested: seekTarget,
-          actual: audio.currentTime,
-        });
+      clock.play();
+      try {
+        await audio.play();
+      } catch (err) {
+        // Browser refused to start playback (autoplay policy, bad
+        // src). We don't surface this — the clock is authoritative,
+        // so the replay still progresses silently. If the user needs
+        // audio, the next scrub+play usually resolves it (play from
+        // within a gesture is accepted even when autoplay-on-load
+        // isn't).
+        console.warn("[replay-audio] audio.play() rejected", err);
       }
-
-      await audio.play();
     },
     pause: () => {
+      clock.pause();
       audio.pause();
     },
     seek: (ms: number) => {
-      const clampedMs = Math.max(0, ms);
-      const beforeAudio = audio.currentTime;
-      const beforeDuration = audio.duration;
-      const beforeReadyState = audio.readyState;
-      try {
-        audio.currentTime = clampedMs / 1000;
-      } catch (err) {
-        console.error("[replay-audio] seek: audio.currentTime assignment threw", {
-          clampedMs,
-          err,
-        });
-      }
-      console.log("[replay-audio] seek", {
-        requestedMs: ms,
-        clampedMs,
-        beforeAudioTimeMs: beforeAudio * 1000,
-        afterAudioTimeMs: audio.currentTime * 1000,
-        audioDurationS: beforeDuration,
-        audioReadyState: beforeReadyState, // 0=HAVE_NOTHING, 4=HAVE_ENOUGH_DATA
-        audioPaused: audio.paused,
-      });
-      // Drive the engine directly rather than relying on the audio
-      // element's `seeking`/`seeked` events to propagate through
-      // AudioClock. Those events don't fire reliably when the audio
-      // hasn't finished loading its metadata, and even when they do,
-      // `engine.onClockTick` short-circuits while `engine.paused` is
-      // true (after an auto-pause) — but authors in the recorder's
-      // edit stage need to scrub past pauses. `engine.seek` is
-      // idempotent, so the redundant call once the clock tick
-      // arrives is harmless.
-      engine.seek(clampedMs);
-      setCurrentMs(clampedMs);
+      clock.seek(ms);
+      // Direct engine seek so a scrub during auto-pause still moves
+      // the editor. engine.onClockTick (wired via clock.subscribe)
+      // would respect engine.paused and skip the apply.
+      engine.seek(ms);
     },
     setVolume: (v: number) => {
       audio.volume = Math.max(0, Math.min(1, v));
@@ -261,6 +137,10 @@ export function bindAudioToEngine(
     resume: () => {
       engine.resume();
       setAutoPaused(false);
+      // Note: don't auto-resume the clock here — the user might have
+      // clicked Continue intending to seek first. `play()` resumes
+      // the clock; `resume()` only clears the engine-level auto-pause
+      // flag.
     },
   };
 }

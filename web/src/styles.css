@@ -123,6 +123,13 @@
   body {
     background-color: var(--color-background);
     color: var(--color-primary);
+    /* Nuclear structural guarantee: the viewport is the hard width
+     * boundary. Any descendant that tries to grow past it gets
+     * clipped. This covers every layout bug a panel could introduce —
+     * workbench, lesson chrome, modal, anything — without relying on
+     * every ancestor to have `min-w-0 + overflow-hidden` correctly. */
+    max-width: 100vw;
+    overflow-x: hidden;
   }
 
   body {

@@ -5,7 +5,7 @@ import {
   ReplayEngine,
   type ReplayEvent,
 } from "@week0/events";
-import { createAudioClock } from "./AudioClock";
+import { createReplayClock } from "./ReplayClock";
 import { bindAudioToEngine } from "./audio-plumbing";
 import type { ReplayController } from "./useReplayHost";
 
@@ -28,7 +28,8 @@ export function createReadingReplayHost(params: {
   const overlayDispatcher = new EventDispatcher();
   overlayDispatcher.setTrace(false);
   const sink = new NullFileSink();
-  const clock = createAudioClock(audio);
+  const totalDurationMs = events.length > 0 ? events[events.length - 1].t : 0;
+  const clock = createReplayClock({ totalDurationMs });
   onCleanup(() => clock.dispose());
   const engine = new ReplayEngine({
     events,
@@ -37,6 +38,6 @@ export function createReadingReplayHost(params: {
     onHighlight: (e) => overlayDispatcher.emit(e),
     onHighlightClear: (e) => overlayDispatcher.emit(e),
   });
-  const controller = bindAudioToEngine(audio, engine);
+  const controller = bindAudioToEngine(audio, engine, clock);
   return { ...controller, overlayDispatcher };
 }

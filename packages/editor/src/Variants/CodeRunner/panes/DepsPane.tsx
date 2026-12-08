@@ -36,8 +36,16 @@ export function DepsPane() {
   const hasAnyTiming = () =>
     DEPS_PHASES.some(({ key }) => timings()[key] != null);
 
+  // Layout isolation: outer div is a plain `relative` box with
+  // `h-full w-full` so it sizes exactly to its slot — no intrinsic
+  // growth possible. The scrollable content is `absolute inset-0`
+  // underneath, so its min-content width can't leak into flex-sizing
+  // calculations further up. `min-w-0` alone wasn't enough; some
+  // ancestor's intrinsic-size resolver was still picking up the
+  // nowrap text width and refusing to shrink the panel below it.
   return (
-    <div class="flex h-full min-h-0 w-full min-w-0 flex-col gap-3 overflow-auto whitespace-nowrap p-3 font-mono text-xs">
+    <div class="relative h-full w-full">
+      <div class="absolute inset-0 flex flex-col gap-3 overflow-auto whitespace-nowrap p-3 font-mono text-xs">
       <Show when={store.bundleState() === "ready" && !progress()}>
         <div class="text-foreground-muted">Dependencies ready.</div>
       </Show>
@@ -114,6 +122,7 @@ export function DepsPane() {
       >
         <div class="text-foreground-muted">Dependencies not loaded yet.</div>
       </Show>
+      </div>
     </div>
   );
 }

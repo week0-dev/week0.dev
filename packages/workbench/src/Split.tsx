@@ -83,9 +83,40 @@ export function Split(props: SplitProps) {
     const leftIdx = handleIndex;
     const rightIdx = handleIndex + 1;
 
+    // Snapshot everything the drag math depends on so a mismatch is
+    // easy to spot in the console.
+    //  - `sizeSum` ≠ 100 → sizes aren't percentages (persist bug).
+    //  - `rect.width` ≠ visual width of the split → CSS transform, zoom,
+    //    or fractional-pixel oddity. `scrollbarsReserved` compares the
+    //    content-box inner width via `clientWidth` against the rect.
+    //  - `measuredChildren` sums each child's actual DOM width so we
+    //    can tell whether flex is honoring the sizes or scaling them.
+    const sizeSum = startSizes.reduce((a, b) => a + b, 0);
+    const childEls = groupEl.querySelectorAll<HTMLElement>(
+      ":scope > [data-panel-id]",
+    );
+    const measuredChildren = Array.from(childEls).map((el) => ({
+      panelId: el.dataset.panelId,
+      width: Math.round(el.getBoundingClientRect().width),
+    }));
+    console.log("[Split] pointerdown", {
+      splitId: props.node.id,
+      direction: props.node.direction,
+      handleIndex,
+      startSizes: startSizes.map((s) => Math.round(s * 100) / 100),
+      sizeSum: Math.round(sizeSum * 100) / 100,
+      totalPx: Math.round(totalPx),
+      scrollbarsReserved: Math.round(totalPx - groupEl.clientWidth),
+      measuredChildren,
+      cssTransform: getComputedStyle(groupEl).transform,
+      viewportInnerWidth: window.innerWidth,
+    });
+
+    const sizeSumAtStart = startSizes.reduce((a, b) => a + b, 0);
     const onMove = (e: PointerEvent) => {
       const currentAxis = isHorizontal() ? e.clientX : e.clientY;
-      const deltaPct = ((currentAxis - startAxis) / totalPx) * 100;
+      const mouseDeltaPx = currentAxis - startAxis;
+      const deltaPct = (mouseDeltaPx / totalPx) * 100;
 
       // Clamp so neither neighbor shrinks below MIN_PCT. The pair (left,
       // right) always sums to the same total it started with, so the rest
@@ -101,6 +132,22 @@ export function Split(props: SplitProps) {
       next[leftIdx] = startSizes[leftIdx] + clamped;
       next[rightIdx] = startSizes[rightIdx] - clamped;
       setLiveSizes(next);
+
+      // One log per frame while dragging. Shows whether (a) `deltaPct`
+      // matches the pixel delta given the split width, (b) sizes sum
+      // to ~100 (we assume percentages). If deltaPct is 2× what it
+      // should be, totalPx is half what it should be — usually a
+      // getBoundingClientRect vs clientX mismatch (CSS transform,
+      // devicePixelRatio, scrollbar reserve).
+      console.log("[Split] move", {
+        splitId: props.node.id,
+        handleIndex,
+        mouseDeltaPx: Math.round(mouseDeltaPx),
+        totalPx: Math.round(totalPx),
+        deltaPct: Math.round(deltaPct * 100) / 100,
+        clampedPct: Math.round(clamped * 100) / 100,
+        sizeSumAtStart: Math.round(sizeSumAtStart * 10) / 10,
+      });
     };
 
     const onUp = (e: PointerEvent) => {

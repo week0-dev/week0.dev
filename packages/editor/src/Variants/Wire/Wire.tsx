@@ -40,7 +40,7 @@ import {
   type WireSink,
 } from "@week0/events";
 import { ReplayControls } from "../../Panels/ReplayControls";
-import { createAudioClock } from "../../replay/AudioClock";
+import { createReplayClock } from "../../replay/ReplayClock";
 import { bindAudioToEngine } from "../../replay/audio-plumbing";
 import type { ReplayController } from "../../replay/useReplayHost";
 import type { RecordingPlayback } from "../_shared/types";
@@ -190,7 +190,9 @@ export function Wire(props: WireProps) {
       audioEl.style.display = "none";
       document.body.appendChild(audioEl);
 
-      const clock = createAudioClock(audioEl);
+      const totalDurationMs =
+        rec.events.length > 0 ? rec.events[rec.events.length - 1].t : 0;
+      const clock = createReplayClock({ totalDurationMs });
       const overlayDispatcher = new EventDispatcher();
       overlayDispatcher.setTrace(false);
       const wireSink: WireSink = {
@@ -229,7 +231,7 @@ export function Wire(props: WireProps) {
           setReplayCamera(computeContentBounds(parsed.circuit, DEVICES));
         }
       }
-      const controller = bindAudioToEngine(audioEl, engine);
+      const controller = bindAudioToEngine(audioEl, engine, clock);
       setReplayController(controller);
       props.onReplayReady?.(controller);
       onCleanup(() => {
