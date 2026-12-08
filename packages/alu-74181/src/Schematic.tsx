@@ -6,10 +6,10 @@ import { type Bit, type SignalName } from "./signals";
 import { PIN_MAP } from "./pin-map";
 import { useAluState } from "./state";
 
-const WIRE_SIGNAL: Record<string, SignalName> = wiresJson as Record<string, SignalName>;
-
-/** SVG path id of the top-right NOT gate — marked broken via `brokenGateIds`. */
-export const TOP_RIGHT_NOT_GATE_ID = "path92788-2-2";
+const WIRE_SIGNAL: Record<string, SignalName> = wiresJson as Record<
+  string,
+  SignalName
+>;
 
 export interface SchematicProps {
   highColor?: string;
@@ -17,8 +17,6 @@ export interface SchematicProps {
   bgColor?: string;
   strokeWidth?: number;
   activeStrokeWidth?: number;
-  /** Gate SVG path ids to visually mark as broken (dashed red). */
-  brokenGateIds?: readonly string[];
 }
 
 const PIN_RADIUS = 1.6;
@@ -31,7 +29,6 @@ export function Schematic(props: SchematicProps) {
   const strokeWidth = () => props.strokeWidth ?? 0.7;
   const activeStrokeWidth = () =>
     props.activeStrokeWidth ?? strokeWidth() * 2.4;
-  const broken = () => new Set(props.brokenGateIds ?? []);
 
   const signals = () => state.result().signals;
   const netValues = () => state.netValues();
@@ -103,19 +100,9 @@ export function Schematic(props: SchematicProps) {
     const tintActive = (hex: string) => hex + "66";
     for (const g of netlistGates()) {
       if (!g.output) continue;
-      const el = svg.querySelector(
-        `#${CSS.escape(g.id)}`,
-      ) as SVGElement | null;
+      const el = svg.querySelector(`#${CSS.escape(g.id)}`) as SVGElement | null;
       if (!el) continue;
       createEffect(() => {
-        if (broken().has(g.id)) {
-          // Visually mark as broken: red dashed outline, no fill.
-          el.style.fill = "#ffffff";
-          el.style.stroke = "#dc2626";
-          el.style.strokeWidth = String(activeStrokeWidth());
-          el.style.strokeDasharray = "1.5 1";
-          return;
-        }
         const v = netValues().get(g.output!);
         const active = v === 1;
         el.style.fill = active ? tintActive(high()) : "#ffffff";
@@ -123,7 +110,6 @@ export function Schematic(props: SchematicProps) {
         el.style.strokeWidth = String(
           active ? activeStrokeWidth() : strokeWidth(),
         );
-        el.style.strokeDasharray = "";
       });
     }
 

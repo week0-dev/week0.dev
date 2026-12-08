@@ -16,7 +16,7 @@ configure(subprojects.findAll { it.name.startsWith('stage-') }) {
 
     java {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(17)
+            languageVersion = JavaLanguageVersion.of(25)
         }
     }
 
@@ -41,7 +41,7 @@ configure(subprojects.findAll { it.name.startsWith('stage-') }) {
                 exclude 'build/**', '.gradle/**', 'bin/**'
             }
             googleJavaFormat('1.22.0')
-            indentWithTabs(2)
+            leadingSpacesToTabs()
             trimTrailingWhitespace()
             endWithNewline()
         }

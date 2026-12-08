@@ -1,10 +1,6 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { CourseDetail } from "./CourseDetail";
-import type {
-  IndexedChapter,
-  IndexedLesson,
-  IndexedUnit,
-} from "~/lib/content";
+import type { IndexedChapter, IndexedLesson, IndexedUnit } from "~/lib/content";
 import { getContentIndex } from "~/lib/content";
 import { baseLocale } from "~/paraglide/runtime";
 

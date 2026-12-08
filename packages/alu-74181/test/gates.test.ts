@@ -43,8 +43,10 @@ describe("gate primitives via simulator", () => {
 
   it("full-adder behaviour via S=1001 M=0 arithmetic", () => {
     // Cn=1 means no carry in. Verify a few sums with and without carry in.
-    const addNoCarry = (a: number, b: number) => simulate({ a, b, s: 0b1001, m: 0, cn: 1 });
-    const addCarry   = (a: number, b: number) => simulate({ a, b, s: 0b1001, m: 0, cn: 0 });
+    const addNoCarry = (a: number, b: number) =>
+      simulate({ a, b, s: 0b1001, m: 0, cn: 1 });
+    const addCarry = (a: number, b: number) =>
+      simulate({ a, b, s: 0b1001, m: 0, cn: 0 });
     expect(addNoCarry(5, 3).f).toBe(8);
     expect(addNoCarry(15, 1).f).toBe(0);
     expect(addNoCarry(15, 1).cout).toBe(1);

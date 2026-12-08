@@ -116,7 +116,7 @@ export function ReadingLesson(props: ReadingLessonProps) {
   const overlayDispatcher = () => host()?.overlayDispatcher ?? props.dispatcher;
 
   return (
-    <article class="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-5">
+    <article class="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-5">
       <header class="flex items-center justify-between gap-4 border-b border-app-border pb-5 pt-5">
         <h1 class="text-3xl font-semibold tracking-tight">{props.title}</h1>
         <Show when={props.markdownUrl}>

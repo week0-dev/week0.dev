@@ -1,6 +1,7 @@
 import { Citation } from "@week0/ui";
 import { Note } from "@week0/ui";
 import { Info } from "@week0/ui";
+import { ALU74181 } from "@week0/alu-74181";
 
 # The CPU
 
@@ -26,6 +27,14 @@ Every CPU has what's called a instruction set. A instruction set is the lowest l
 interface between a CPU and user code. Instruction sets describe how a CPU does basic
 math, branches between different parts of the code, and reads and writes data for future
 operations in the form of memory.
+
+EXAMPLE EXAMPLE Don't try to make sense of the whole schematic — it's a few
+hundred logic gates wired together. But every single one of those gates is
+just one of these three shapes: EXAMPLE EXAMPLE
+
+<div style={{ height: "560px", display: "flex", margin: "24px 0" }}>
+  <ALU74181 />
+</div>
 
 # The problem
 

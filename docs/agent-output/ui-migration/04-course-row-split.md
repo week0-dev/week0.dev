@@ -9,13 +9,13 @@ after this, the landing page no longer shows chapters inline.
 `web/src/components/CourseRow/CourseRow.tsx` currently exports one
 component and privately holds four more:
 
-| Symbol             | Role                                                            | After this phase                                                      |
-| ------------------ | --------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `CourseRow`        | Section with button that toggles collapse, chapters grid below. | Replaced by `CourseCard` — summary only, links to `/units/<slug>`.    |
-| `OfflineBadge`     | "offline" / "N/M" pill.                                         | Keep as-is, move into `CourseCard`.                                   |
-| `CourseProgress`   | Multi-segment progress bar + hover card.                        | **Extract to its own file** — `web/src/components/CourseProgress/`. Both `CourseCard` (landing) and `CourseDetail` (phase 3) use it. |
-| `ChapterBox`       | Card with chapter header + lesson list.                         | Moves to `CourseDetail` (phase 3 already references it). Remove from here. |
-| `LessonRow`        | Single-row lesson link.                                         | **Extract** — `web/src/components/LessonRow/`. Course page uses it.   |
+| Symbol           | Role                                                            | After this phase                                                                                                                     |
+| ---------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `CourseRow`      | Section with button that toggles collapse, chapters grid below. | Replaced by `CourseCard` — summary only, links to `/units/<slug>`.                                                                   |
+| `OfflineBadge`   | "offline" / "N/M" pill.                                         | Keep as-is, move into `CourseCard`.                                                                                                  |
+| `CourseProgress` | Multi-segment progress bar + hover card.                        | **Extract to its own file** — `web/src/components/CourseProgress/`. Both `CourseCard` (landing) and `CourseDetail` (phase 3) use it. |
+| `ChapterBox`     | Card with chapter header + lesson list.                         | Moves to `CourseDetail` (phase 3 already references it). Remove from here.                                                           |
+| `LessonRow`      | Single-row lesson link.                                         | **Extract** — `web/src/components/LessonRow/`. Course page uses it.                                                                  |
 
 Phase 3 writes `CourseDetail.tsx` assuming the extractions in this
 phase have landed. If phase 3 is done first (likely, since it's where
@@ -68,18 +68,14 @@ does (`createUnitDownloadedStatus` for offline state). Keep it in
 `web/src/routes/index.tsx` currently does:
 
 ```tsx
-<For each={index().units}>
-  {(unit) => <CourseRow course={unit} />}
-</For>
+<For each={index().units}>{(unit) => <CourseRow course={unit} />}</For>
 ```
 
 After this phase:
 
 ```tsx
 <div class="grid gap-6 md:grid-cols-2">
-  <For each={index().units}>
-    {(unit) => <CourseCard course={unit} />}
-  </For>
+  <For each={index().units}>{(unit) => <CourseCard course={unit} />}</For>
 </div>
 ```
 

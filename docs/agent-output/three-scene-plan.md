@@ -15,7 +15,7 @@ Two abstractions drive everything:
   per-frame allocation after build.
 - **`World`** — composes a `Robot`, a field, lights, camera, and a flat list
   of other objects (game pieces, zones, HUD meshes). Owns the `THREE.Scene`
-  + `THREE.WebGLRenderer` and the per-frame render loop.
+  - `THREE.WebGLRenderer` and the per-frame render loop.
 
 Both work the same whether they render on the main thread (Storybook,
 lesson hero shots, playground pages) or on an `OffscreenCanvas` inside the
@@ -98,19 +98,34 @@ fetches); mutation is sync and allocation-free.
 // packages/three-scene/src/robot/types.ts
 export type Drivetrain =
   | { kind: "tank"; wheelCount: 4 | 6; wheelRadius: number; trackWidth: number }
-  | { kind: "mecanum"; wheelRadius: number; trackWidth: number; wheelBase: number }
-  | { kind: "swerve"; moduleCount: 4; wheelRadius: number; trackWidth: number; wheelBase: number };
+  | {
+      kind: "mecanum";
+      wheelRadius: number;
+      trackWidth: number;
+      wheelBase: number;
+    }
+  | {
+      kind: "swerve";
+      moduleCount: 4;
+      wheelRadius: number;
+      trackWidth: number;
+      wheelBase: number;
+    };
 
 export type Attachment =
-  | { kind: "arm"; segments: Array<{ length: number; axis: "pitch" | "yaw" | "roll" }>; mountAt: Vec3 }
+  | {
+      kind: "arm";
+      segments: Array<{ length: number; axis: "pitch" | "yaw" | "roll" }>;
+      mountAt: Vec3;
+    }
   | { kind: "elevator"; stages: number; maxHeight: number; mountAt: Vec3 }
   | { kind: "intake"; width: number; mountAt: Vec3 };
 
 export type RobotParameters = {
   frame: { width: number; length: number; height: number };
-  mass: number;                     // kg; three-scene doesn't use it,
-                                    // but keep it here so the sim and the
-                                    // renderer share one param object
+  mass: number; // kg; three-scene doesn't use it,
+  // but keep it here so the sim and the
+  // renderer share one param object
   drivetrain: Drivetrain;
   bumpers?: { color: string; team?: "red" | "blue" };
   attachments?: Attachment[];
@@ -133,9 +148,9 @@ export async function buildRobot(
   root.add(chassis);
 
   const drive = await buildDrivetrain(params.drivetrain, cache);
-  chassis.add(drive.group);        // drive.group is the wheel group; it
-                                   // hangs off the chassis so it inherits
-                                   // chassis pose for free
+  chassis.add(drive.group); // drive.group is the wheel group; it
+  // hangs off the chassis so it inherits
+  // chassis pose for free
 
   const attachmentHandles: Record<string, AttachmentHandle> = {};
   for (const att of params.attachments ?? []) {
@@ -163,11 +178,15 @@ export class Robot {
   readonly params: RobotParameters;
 
   setChassisPose(position: Vec3, rotation: Quat): void;
-  setWheelAngles(angles: Float32Array): void;      // length matches drivetrain
-  setModuleSteer(angles: Float32Array): void;      // swerve only; no-op otherwise
-  setJointAngle(attachmentKey: string, jointIndex: number, radians: number): void;
+  setWheelAngles(angles: Float32Array): void; // length matches drivetrain
+  setModuleSteer(angles: Float32Array): void; // swerve only; no-op otherwise
+  setJointAngle(
+    attachmentKey: string,
+    jointIndex: number,
+    radians: number,
+  ): void;
 
-  dispose(): void;                                  // frees geometries + textures
+  dispose(): void; // frees geometries + textures
 }
 ```
 
@@ -193,18 +212,18 @@ zero or more "other objects" (game pieces, scoring zones, debug gizmos).
 ```ts
 // packages/three-scene/src/world/types.ts
 export type WorldDescription = {
-  field: FieldDesc;                 // mesh + surface tint
-  lighting: LightingPreset;         // "studio" | "field" | "flat"
-  camera: CameraConfig;             // orbit | follow { target: "robot" } | fixed
+  field: FieldDesc; // mesh + surface tint
+  lighting: LightingPreset; // "studio" | "field" | "flat"
+  camera: CameraConfig; // orbit | follow { target: "robot" } | fixed
   objects?: Array<WorldObjectSpec>; // game pieces, decor
-  zones?: ZoneDesc[];               // wireframe-only
-  hud?: HudConfig;                  // optional overlay
+  zones?: ZoneDesc[]; // wireframe-only
+  hud?: HudConfig; // optional overlay
   debug?: { axes?: boolean; stats?: boolean };
 };
 
 export type WorldObjectSpec = {
   id: string;
-  catalog: string;                  // e.g. "piece/cube"
+  catalog: string; // e.g. "piece/cube"
   initial: { position: Vec3; rotation: Quat };
   tint?: string;
 };
@@ -291,8 +310,14 @@ still renders. Lifts directly from the phase-3 sketch; nothing novel.
 ```ts
 // packages/three-scene/src/assets/registry.ts
 export const ASSET_URLS: Record<string, string> = {
-  "robot/chassis-frame": new URL("../../assets/robot/chassis-frame.glb", import.meta.url).href,
-  "robot/wheel-colson": new URL("../../assets/robot/wheel-colson.glb", import.meta.url).href,
+  "robot/chassis-frame": new URL(
+    "../../assets/robot/chassis-frame.glb",
+    import.meta.url,
+  ).href,
+  "robot/wheel-colson": new URL(
+    "../../assets/robot/wheel-colson.glb",
+    import.meta.url,
+  ).href,
   // …
 };
 ```

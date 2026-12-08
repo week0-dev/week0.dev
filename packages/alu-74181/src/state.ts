@@ -47,9 +47,20 @@ export function createAluState(initial?: Partial<Inputs>): AluState {
   };
 
   return {
-    a, b, s, m, cn,
-    setA, setB, setS, setM, setCn,
-    inputs, result, netValues, load,
+    a,
+    b,
+    s,
+    m,
+    cn,
+    setA,
+    setB,
+    setS,
+    setM,
+    setCn,
+    inputs,
+    result,
+    netValues,
+    load,
   };
 }
 

@@ -2,6 +2,11 @@ rootProject.name = 'completed-projects'
 
 include 'robot-speed-calculator:stage-0'
 include 'robot-speed-calculator-table:stage-0'
+
 include 'scouting-app:stage-0'
+
 include 'drive-to-point:stage-0'
+
 include 'draw-a-field-text:stage-0'
+include 'draw-a-field-text:stage-1'
+include 'draw-a-field-text:stage-2'

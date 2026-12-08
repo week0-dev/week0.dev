@@ -2,8 +2,8 @@ import { defineCompletedProject } from "../../../lib/define";
 
 export default defineCompletedProject({
   id: "draw-a-field-text",
-  title: "Robot speed table",
-  blurb: "Print a table of wheel speeds across several configurations.",
+  title: "Draw A Field With Text",
+  blurb: "Draw a field with a robot and move it around.",
   language: "java",
   activeFile: "Main.java",
   files: ["Main.java", "readme.md"],

@@ -57,19 +57,14 @@ export function CourseDetail(props: { unit: IndexedUnit }) {
 
       <section class="mt-2 flex flex-col">
         <For each={props.unit.chapters}>
-          {(chapter) => (
-            <ChapterSection unit={props.unit} chapter={chapter} />
-          )}
+          {(chapter) => <ChapterSection unit={props.unit} chapter={chapter} />}
         </For>
       </section>
     </div>
   );
 }
 
-function ChapterSection(props: {
-  unit: IndexedUnit;
-  chapter: IndexedChapter;
-}) {
+function ChapterSection(props: { unit: IndexedUnit; chapter: IndexedChapter }) {
   return (
     <div
       id={`chapter-${props.chapter.id}`}

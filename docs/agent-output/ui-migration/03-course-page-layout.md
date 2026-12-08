@@ -26,6 +26,7 @@ it for proportions, hierarchy, and what-goes-next-to-what, not for CSS.
 
    If `unit.Preview` is undefined, skip this section entirely — the
    lesson list flows directly under the header.
+
 4. **Chapter-sectioned lesson list** — one section per chapter. Each
    section:
    - Chapter title + description header. Keep the current

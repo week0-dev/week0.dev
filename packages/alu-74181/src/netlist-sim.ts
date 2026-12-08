@@ -25,11 +25,12 @@ const evalGate = (kind: string, inputs: Bit[]): Bit => {
   if (kind === "not") return (1 - inputs[0]) as Bit;
   if (kind === "and") return (inputs.every((x) => x === 1) ? 1 : 0) as Bit;
   if (kind === "or") return (inputs.some((x) => x === 1) ? 1 : 0) as Bit;
-  if (kind === "xor") return (inputs.reduce((a, b) => (a ^ b) as Bit, 0 as Bit)) as Bit;
+  if (kind === "xor")
+    return inputs.reduce((a, b) => (a ^ b) as Bit, 0 as Bit) as Bit;
   return 0;
 };
 
-const bit = (v: number, i: number): Bit => (((v >> i) & 1) as Bit);
+const bit = (v: number, i: number): Bit => ((v >> i) & 1) as Bit;
 
 /**
  * Compute the logic value of every net in the schematic for the given inputs.
@@ -67,21 +68,30 @@ export function simulateNetlist(inputs: Inputs): Map<string, Bit> {
       let ready = true;
       for (let i = 0; i < g.inputs.length; i++) {
         const n = g.inputs[i];
-        if (!n || !nets.has(n)) { ready = false; break; }
+        if (!n || !nets.has(n)) {
+          ready = false;
+          break;
+        }
         vals.push(((nets.get(n)! ^ (g.invertInputs[i] ? 1 : 0)) & 1) as Bit);
       }
       if (!ready) continue;
       let out = evalGate(g.kind, vals);
       if (g.invertOutput) out = (1 - out) as Bit;
       const prev = nets.get(g.output);
-      if (prev !== out) { nets.set(g.output, out); changed = true; }
+      if (prev !== out) {
+        nets.set(g.output, out);
+        changed = true;
+      }
     }
   }
   return nets;
 }
 
 /** Lookup: SVG path id → its net value (0, 1, or undefined if unresolved). */
-export function pathValue(nets: Map<string, Bit>, pathId: string): Bit | undefined {
+export function pathValue(
+  nets: Map<string, Bit>,
+  pathId: string,
+): Bit | undefined {
   const net = NETLIST.pathToNet[pathId];
   return net ? nets.get(net) : undefined;
 }

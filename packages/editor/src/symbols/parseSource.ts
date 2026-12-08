@@ -71,7 +71,8 @@ function extractModifiers(modifiersNode: Node | null): string[] {
   for (let i = 0; i < modifiersNode.namedChildCount; i++) {
     const child = modifiersNode.namedChild(i);
     if (!child) continue;
-    if (child.type === "marker_annotation" || child.type === "annotation") continue;
+    if (child.type === "marker_annotation" || child.type === "annotation")
+      continue;
     out.push(child.type);
   }
   // Tree-sitter also surfaces modifier keywords as *anonymous* children;
@@ -118,7 +119,9 @@ function extractJavadoc(node: Node): string | undefined {
     .trim();
   // First paragraph only (up to the first `@tag` line or blank line).
   const firstParaEnd = unStarred.search(/\n\s*\n|\n\s*@/);
-  return firstParaEnd >= 0 ? unStarred.slice(0, firstParaEnd).trim() : unStarred;
+  return firstParaEnd >= 0
+    ? unStarred.slice(0, firstParaEnd).trim()
+    : unStarred;
 }
 
 /** Internal names of top-level types declared in a program, plus
@@ -144,7 +147,9 @@ function walkProgram(
     // `extends Foo` (including the keyword). Strip the keyword to
     // match the rendering convention.
     const extendsSource = superclassNode
-      ? nodeText(superclassNode).replace(/^\s*extends\s+/, "").trim() || undefined
+      ? nodeText(superclassNode)
+          .replace(/^\s*extends\s+/, "")
+          .trim() || undefined
       : undefined;
     // Implements / super-interfaces: the field name differs by
     // declaration kind. class_declaration uses `interfaces`;

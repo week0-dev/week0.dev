@@ -11,6 +11,7 @@ Each item is a short grep + edit. None of them individually is big;
 collectively they are the "is the migration actually done" signal.
 
 ### 1. `BreadcrumbNav`
+
 `web/src/components/TopBar/BreadcrumbNav.tsx` — currently the active
 unit's crumb either has no href or points at
 `/#chapter-<id>`-style anchors on the landing page. Point the unit
@@ -21,6 +22,7 @@ Verify against `BreadcrumbNav.stories.tsx` — update the
 "all done" and progress stories to expect the new unit href.
 
 ### 2. `StartLearningModal`
+
 `packages/ui` — exports `StartLearningModal`, used from
 `web/src/routes/index.tsx` "Start Learning" CTA. It currently links
 into the first lesson of each column. Keep that direct-to-lesson
@@ -29,6 +31,7 @@ discoverable via the landing card next to it; no need to funnel
 through it from the modal.
 
 ### 3. `LessonNav` previous/next
+
 `packages/editor/src/Shared/LessonNav/LessonNav.tsx` — renders
 prev/next lesson cards. Current back-at-boundary behaviour is
 "previous" crosses chapter/unit boundaries. Decide whether the course
@@ -38,6 +41,7 @@ on the first lesson of a unit, pointing at `/units/<slug>`. Keeps the
 simple two-card UI everywhere else untouched.
 
 ### 4. Offline / downloaded-unit UI
+
 `createUnitDownloadedStatus` in `web/src/offline/status.ts` surfaces
 per-unit cache state. The ref's course page header is a natural place
 to show "download this course for offline". Not required for this
@@ -45,6 +49,7 @@ migration; flag that the feature will fit naturally at the top of
 `CourseDetail`.
 
 ### 5. Anchor links
+
 Grep `#chapter-` across the repo and fix each hit to point at
 `/units/<slug>#chapter-<id>`. `ChapterBox` emits
 `id={`chapter-${chapter.id}`}`; that id moves to the course page
@@ -53,11 +58,13 @@ rewritten. External links (bookmarks, Discord posts) just break —
 no redirect.
 
 ### 6. Lesson list context menu
+
 `createLessonRowContextMenu` (per phase 4) now has two call sites:
 the course page's `LessonRow` and whatever else was using it. Verify
 the "open in new tab" link still forms a valid URL in both contexts.
 
 ### 7. AI transparency log
+
 `web/src/routes/ai-transparency.tsx` — the migration (phases 1–4) is
 a "meaningful refactor" under CLAUDE.md's definition. Add a
 `TransparencyLogEntry` at the top of "Catalog of AI use" with
@@ -66,6 +73,7 @@ split into landing card + course page, metadata shape extension.
 Short — one paragraph.
 
 ### 8. Content author documentation
+
 The new `preview.<locale>.mdx` convention should be documented
 somewhere a content author (not an agent) will see them. Candidates:
 a comment above the `unitPreviews` glob in

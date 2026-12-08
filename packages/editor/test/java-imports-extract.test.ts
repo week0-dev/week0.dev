@@ -14,13 +14,19 @@ describe("extractImports", () => {
 
   it("multiple imports preserved in order", () => {
     const src = "import java.util.Scanner;\nimport java.util.List;\n";
-    expect(extractImports(src)).toEqual(["java.util.Scanner", "java.util.List"]);
+    expect(extractImports(src)).toEqual([
+      "java.util.Scanner",
+      "java.util.List",
+    ]);
   });
 
   it("static imports filtered out", () => {
     const src =
       "import java.util.Scanner;\nimport static java.lang.Math.PI;\nimport java.util.List;\n";
-    expect(extractImports(src)).toEqual(["java.util.Scanner", "java.util.List"]);
+    expect(extractImports(src)).toEqual([
+      "java.util.Scanner",
+      "java.util.List",
+    ]);
   });
 
   it("wildcard imports preserved as package.*", () => {
@@ -35,8 +41,7 @@ describe("extractImports", () => {
   });
 
   it("line beginning with '// import …' is ignored", () => {
-    const src =
-      "// import java.util.Scanner;\nimport java.util.List;\n";
+    const src = "// import java.util.Scanner;\nimport java.util.List;\n";
     expect(extractImports(src)).toEqual(["java.util.List"]);
   });
 });

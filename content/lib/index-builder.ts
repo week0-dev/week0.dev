@@ -88,9 +88,15 @@ const unitModules = import.meta.glob<UnitDef>("../units/*/unit.*.ts", {
 });
 
 // Optional per-unit preview body for the course detail page. Sibling of
-// `unit.<locale>.ts`. Free-form MDX — same provider as lesson bodies.
-const unitPreviews = import.meta.glob<Component>(
-  "../units/*/preview.*.mdx",
+// `unit.<locale>.ts`. Prose-heavy courses use MDX; layout-heavy courses
+// (side-by-side code panels, custom grids) use TSX. If both exist for a
+// locale, TSX wins — see `collectBuckets`.
+const unitPreviews = import.meta.glob<Component>("../units/*/preview.*.mdx", {
+  eager: true,
+  import: "default",
+});
+const unitPreviewsTsx = import.meta.glob<Component>(
+  "../units/*/preview.*.tsx",
   { eager: true, import: "default" },
 );
 const chapterModules = import.meta.glob<ChapterDef>(
@@ -198,7 +204,21 @@ function collectBuckets(): {
     units.set(parts[0]!, b);
   }
 
+  // MDX first, then TSX — if both exist for a locale, the TSX overwrite
+  // wins. Lets a course opt into layout-heavy authoring without blocking
+  // prose-first authors.
   for (const [path, Preview] of Object.entries(unitPreviews)) {
+    const parts = segments(path);
+    const { locale } = parseLocaleFile(parts[1]!, "preview");
+    const b = units.get(parts[0]!) ?? {
+      dir: parts[0]!,
+      byLocale: new Map(),
+      previewsByLocale: new Map<string, Component>(),
+    };
+    b.previewsByLocale.set(locale, Preview);
+    units.set(parts[0]!, b);
+  }
+  for (const [path, Preview] of Object.entries(unitPreviewsTsx)) {
     const parts = segments(path);
     const { locale } = parseLocaleFile(parts[1]!, "preview");
     const b = units.get(parts[0]!) ?? {

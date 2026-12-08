@@ -372,10 +372,12 @@ export async function createSession(
   function runCompile(
     input: PipelineInput,
     hooks: PipelineHooks | undefined,
-  ): { ok: true; classes: CompiledClass[]; diagnostics: Diagnostic[] } | {
-    ok: false;
-    diagnostics: Diagnostic[];
-  } {
+  ):
+    | { ok: true; classes: CompiledClass[]; diagnostics: Diagnostic[] }
+    | {
+        ok: false;
+        diagnostics: Diagnostic[];
+      } {
     const javaEntries = Object.entries(input.files).filter(([n]) =>
       n.endsWith(".java"),
     );
@@ -402,9 +404,7 @@ export async function createSession(
     const classes: CompiledClass[] = compiler.listOutputFiles().map((name) => {
       const bytes = compiler.getOutputFile(name);
       if (!bytes)
-        throw new Error(
-          `teavm listed ${name} but getOutputFile returned null`,
-        );
+        throw new Error(`teavm listed ${name} but getOutputFile returned null`);
       return {
         name,
         bytes: new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength),

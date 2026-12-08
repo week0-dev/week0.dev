@@ -290,8 +290,8 @@ Internally: when `recording` is present,
   from outside without breaking the uncontrolled default,
 - mount the engine with
   `wireSink = {
-  setCircuit: (json) => setCircuitState(fromJSON(json)),
-  setView: (v) => setCameraState(v),
+setCircuit: (json) => setCircuitState(fromJSON(json)),
+setView: (v) => setCameraState(v),
 }`,
 - render the `ReplayTimeline` controls + audio alongside (existing
   pattern, shared with CodeRunner/ReadingLesson).

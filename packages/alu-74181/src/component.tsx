@@ -6,7 +6,7 @@ import {
   type PanelLayout,
   type PanelRegistry,
 } from "@week0/workbench";
-import { Schematic, TOP_RIGHT_NOT_GATE_ID } from "./Schematic";
+import { Schematic } from "./Schematic";
 import { AdvancedControls } from "./AdvancedControls";
 import { SimpleControls } from "./SimpleControls";
 import { AluStateProvider, createAluState } from "./state";
@@ -51,7 +51,6 @@ export function ALU74181(props: ALU74181Props = {}) {
           bgColor={props.bgColor}
           strokeWidth={props.strokeWidth}
           activeStrokeWidth={props.activeStrokeWidth}
-          brokenGateIds={[TOP_RIGHT_NOT_GATE_ID]}
         />
       ),
     },

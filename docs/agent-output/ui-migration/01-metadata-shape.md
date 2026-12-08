@@ -29,7 +29,7 @@ happens in the index builder.
 export type UnitDef = {
   id: string;
   title: string;
-  blurb: string;  // existing — one-liner for landing card
+  blurb: string; // existing — one-liner for landing card
 };
 ```
 
@@ -63,7 +63,7 @@ Two additions:
      order: number;
      slug: string;
      chapters: IndexedChapter[];
-     Preview?: Component;              // NEW — undefined if no preview.<locale>.mdx
+     Preview?: Component; // NEW — undefined if no preview.<locale>.mdx
      totals: {
        lessonCount: number;
        estMinutes: number | undefined; // undefined if any lesson lacks estMinutes

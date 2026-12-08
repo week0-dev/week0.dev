@@ -54,7 +54,7 @@ store) and composes the headless pieces.
   emitted as `dist/client/lesson-asset-graph.json`, sibling to the
   existing `lesson-sizes.json`. Runtime just reads the JSON; no
   `registerAssetSource` side-effect ordering, no runtime mutation of a
-  shared map, no barrel file. Each variant exports a *pure* collector
+  shared map, no barrel file. Each variant exports a _pure_ collector
   function (`(lesson: LessonDef) => AssetRef[]`) that is imported by the
   Vite plugin during `generateBundle` and run over every lesson in the
   content index. The collectors are plain TypeScript, no Solid, no
@@ -66,7 +66,7 @@ store) and composes the headless pieces.
   `sw.ts` keep their current shape — lessons the user navigates to
   without pressing "Download" still cache naturally. The "Download"
   flow is an explicit, foregrounded version of the same fetches, not
-  a replacement. The download *status* badge reflects both paths: a
+  a replacement. The download _status_ badge reflects both paths: a
   unit shows "cached" if its asset graph has landed in any cache,
   whether that happened through navigation or an explicit download.
 - **Invalidation falls out of content-addressing.** Route chunks are
@@ -94,7 +94,7 @@ store) and composes the headless pieces.
   the SW to fetch.
 - Fixing figure assets that are `<img src="/content/...">` strings
   instead of ES imports. That's a content-authoring convention problem;
-  the plan here only *declares* that they exist so future work can
+  the plan here only _declares_ that they exist so future work can
   address it.
 - Service-worker skeleton changes. `sw.ts` stays a Workbox
   `injectManifest` entry under `web/` because `vite-plugin-pwa`'s
@@ -111,8 +111,8 @@ store) and composes the headless pieces.
     | { kind: "route-chunk"; to: string; params: object }
     | { kind: "same-origin-url"; url: string }
     | { kind: "bundle"; bundleKind: string; pin: string } // → /api/bundles/<k>/<p>
-    | { kind: "vfs-seed"; starter: string }               // → files served by the starter loader
-    | { kind: "figure"; url: string };                    // same-origin, image destination
+    | { kind: "vfs-seed"; starter: string } // → files served by the starter loader
+    | { kind: "figure"; url: string }; // same-origin, image destination
   ```
 - `type LessonAssetSource<LD = LessonDef>` — the strategy:
   ```ts
@@ -125,7 +125,7 @@ store) and composes the headless pieces.
   own entries (see below).
 - `function collectLessonAssets(lesson, locale): AssetRef[]` — pure;
   resolves the right collector + always includes the `route-chunk` ref,
-  dedupes by URL. Used by the Vite plugin at build time *and* by the
+  dedupes by URL. Used by the Vite plugin at build time _and_ by the
   dev-only fallback registry.
 - `function resolveUrl(ref, origin): string` — mapping from `AssetRef` to a
   concrete URL the SW can fetch (`vfs-seed` → `/api/starters/<id>` or
@@ -181,16 +181,19 @@ export function lessonAssetGraphPlugin(opts: {
               "slug": "variables/declaration",
               "route": "/assets/variables-declaration.a1b2.js",
               "assets": [
-                { "kind": "route-chunk", "url": "/assets/variables-declaration.a1b2.js" },
-                { "kind": "bundle",      "url": "/api/bundles/jdk/<JDK_PIN>" },
-                { "kind": "vfs-seed",    "url": "/api/starters/main-hello-world" }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  }
+                {
+                  "kind": "route-chunk",
+                  "url": "/assets/variables-declaration.a1b2.js",
+                },
+                { "kind": "bundle", "url": "/api/bundles/jdk/<JDK_PIN>" },
+                { "kind": "vfs-seed", "url": "/api/starters/main-hello-world" },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
 }
 ```
 
@@ -352,10 +355,10 @@ packages/offline/
 ```jsonc
 {
   "exports": {
-    "./core":  "./src/core/index.ts",
+    "./core": "./src/core/index.ts",
     "./solid": "./src/solid/index.ts",
-    "./build": "./src/build/index.ts"
-  }
+    "./build": "./src/build/index.ts",
+  },
 }
 ```
 
@@ -366,16 +369,16 @@ Added to `pnpm-workspace.yaml` under `packages`. Nothing extra in
 
 Moved (keep git history via `git mv`):
 
-- `web/src/offline/prefetcher.ts`           → `packages/offline/src/core/prefetcher.ts`
+- `web/src/offline/prefetcher.ts` → `packages/offline/src/core/prefetcher.ts`
   (split: core batching logic moves; the `useRouter` / `getLocale` wiring
   stays in `web/src/offline/wiring.ts`)
-- `web/src/offline/lesson-deps.ts`          → `packages/offline/src/core/sw-protocol.ts`
+- `web/src/offline/lesson-deps.ts` → `packages/offline/src/core/sw-protocol.ts`
   (just `requestSWPrefetch` + `PROGRESS_CHANNEL`; the kind→deps table is
   replaced by the registry, so delete, don't move)
-- `web/src/offline/size-manifest.ts`        → `packages/offline/src/core/size-manifest.ts`
+- `web/src/offline/size-manifest.ts` → `packages/offline/src/core/size-manifest.ts`
   (loader + format helpers)
-- `web/src/offline/status.ts`               → `packages/offline/src/solid/createUnitDownloadedStatus.ts`
-  + split framework-agnostic recompute into `packages/offline/src/core/status.ts`
+- `web/src/offline/status.ts` → `packages/offline/src/solid/createUnitDownloadedStatus.ts`
+  - split framework-agnostic recompute into `packages/offline/src/core/status.ts`
 - `web/vite-plugins/lesson-size-manifest.ts` → `packages/offline/src/build/lesson-size-manifest.ts`
 
 Created:
@@ -416,8 +419,8 @@ Deleted:
 ## `vite.config.ts` + `wrangler.jsonc` touchpoints
 
 - `web/vite.config.ts` swaps `import { lessonSizeManifest } from
-  "./vite-plugins/lesson-size-manifest"` for `import {
-  lessonSizeManifestPlugin } from "@week0/offline/build"`.
+"./vite-plugins/lesson-size-manifest"` for `import {
+lessonSizeManifestPlugin } from "@week0/offline/build"`.
 - No change in `wrangler.jsonc` — the SW entry path is unchanged, the
   emitted `lesson-sizes.json` lands in the same place.
 
@@ -440,7 +443,7 @@ double-counted. Verification 6 below guards it.
 
 Not splitting this off as a hotfix because the plugin moves in this
 phase anyway; fixing in place now and then moving creates a merge
-churn window. If the user wants the bug gone *now* in advance of the
+churn window. If the user wants the bug gone _now_ in advance of the
 rest of the phase, remove the `break` + add a one-line regression test
 in `web/` and ship separately — I'd recommend that, actually.
 
@@ -454,7 +457,7 @@ in `web/` and ship separately — I'd recommend that, actually.
 3. `pnpm --filter week0-web build` — clean. `dist/client/lesson-sizes.json`
    contains entries for every `content/units/<unit>/<chapter>/<lesson>/body.en.mdx`
    file on disk (count matches `find content/units -name 'body.en.mdx'
-   | wc -l`). Guards the single-course regression.
+| wc -l`). Guards the single-course regression.
 4. `pnpm --filter week0-web test:e2e --grep "offline"` — new spec:
    open the modal, click "Download" on a unit that has `code` lessons,
    assert `/api/bundles/jdk/*` appears in Service Worker fetches and
@@ -470,8 +473,8 @@ in `web/` and ship separately — I'd recommend that, actually.
 7. `rg "lesson-deps"` is empty. `rg "offline-progress"` returns only
    the shared constant (sw.ts + core/sw-protocol.ts).
 8. **Opportunistic-cache parity.** Spin up `pnpm --filter week0-web
-   preview` (production build served locally so `lesson-asset-graph.json`
-   exists), navigate through three lessons in a unit *without* opening
+preview` (production build served locally so `lesson-asset-graph.json`
+   exists), navigate through three lessons in a unit _without_ opening
    the modal, reload, open the modal — the unit shows "partial" or
    "all" based on how many of its asset URLs the SW has cached.
    Downloading the unit afterwards is a no-op fetch-wise (304 /
@@ -500,7 +503,7 @@ in `web/` and ship separately — I'd recommend that, actually.
 5. Move collectors to variant packages
    (`packages/editor/src/Variants/*/offline.ts` + the
    `offline-collectors.ts` barrel). Delete the shim. `web/vite.config.ts`
-   + `web/src/offline/wiring.ts` both import the barrel.
+   - `web/src/offline/wiring.ts` both import the barrel.
 6. Expand `CodeRunner/offline.ts` to emit `vfs-seed` refs with
    content-hashed query strings; expand `Wire/offline.ts` +
    `Simulate/offline.ts` with hardware fixtures from

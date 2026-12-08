@@ -64,7 +64,13 @@ describe("seeded fuzz", () => {
       const cn = Math.floor(rng() * 2) as Bit;
       const sim = simulate({ a, b, s, m, cn });
       const ref = referenceModel({ a, b, s, m, cn });
-      expect({ f: sim.f, cout: sim.cout, p: sim.pOut, g: sim.gOut, aeqb: sim.aeqb }).toEqual({
+      expect({
+        f: sim.f,
+        cout: sim.cout,
+        p: sim.pOut,
+        g: sim.gOut,
+        aeqb: sim.aeqb,
+      }).toEqual({
         f: ref.f,
         cout: ref.cout,
         p: ref.pOut,

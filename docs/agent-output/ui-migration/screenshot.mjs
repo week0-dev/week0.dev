@@ -12,7 +12,9 @@ const targets = [
 ];
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const ctx = await browser.newContext({
+  viewport: { width: 1280, height: 900 },
+});
 const page = await ctx.newPage();
 for (const t of targets) {
   await page.goto(t.url, { waitUntil: "networkidle" });

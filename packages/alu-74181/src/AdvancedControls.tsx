@@ -10,10 +10,7 @@ function clamp(n: number, lo: number, hi: number): number {
 
 const nib = (v: number) => (v & 0xf).toString(2).padStart(4, "0");
 
-function BitChecks(props: {
-  value: number;
-  set: (v: number) => void;
-}) {
+function BitChecks(props: { value: number; set: (v: number) => void }) {
   return (
     <div style={{ display: "flex", gap: "4px" }}>
       <For each={[3, 2, 1, 0]}>
@@ -58,7 +55,9 @@ export function AdvancedControls() {
         "box-sizing": "border-box",
       }}
     >
-      <label style={{ display: "flex", "flex-direction": "column", gap: "4px" }}>
+      <label
+        style={{ display: "flex", "flex-direction": "column", gap: "4px" }}
+      >
         <span>Mode (M)</span>
         <select
           value={state.m()}
@@ -71,7 +70,9 @@ export function AdvancedControls() {
         </select>
       </label>
 
-      <label style={{ display: "flex", "flex-direction": "column", gap: "4px" }}>
+      <label
+        style={{ display: "flex", "flex-direction": "column", gap: "4px" }}
+      >
         <span>Function select (S)</span>
         <div style={{ display: "flex", gap: "8px", "align-items": "center" }}>
           <input
@@ -91,7 +92,9 @@ export function AdvancedControls() {
         </code>
       </label>
 
-      <label style={{ display: "flex", "flex-direction": "column", gap: "4px" }}>
+      <label
+        style={{ display: "flex", "flex-direction": "column", gap: "4px" }}
+      >
         <span>Carry in (Cn)</span>
         <div style={{ display: "flex", gap: "8px", "align-items": "center" }}>
           <input
@@ -107,7 +110,9 @@ export function AdvancedControls() {
         </div>
       </label>
 
-      <label style={{ display: "flex", "flex-direction": "column", gap: "4px" }}>
+      <label
+        style={{ display: "flex", "flex-direction": "column", gap: "4px" }}
+      >
         <span>A</span>
         <div style={{ display: "flex", gap: "8px", "align-items": "center" }}>
           <input
@@ -127,7 +132,9 @@ export function AdvancedControls() {
         </div>
       </label>
 
-      <label style={{ display: "flex", "flex-direction": "column", gap: "4px" }}>
+      <label
+        style={{ display: "flex", "flex-direction": "column", gap: "4px" }}
+      >
         <span>B</span>
         <div style={{ display: "flex", gap: "8px", "align-items": "center" }}>
           <input
@@ -147,7 +154,14 @@ export function AdvancedControls() {
         </div>
       </label>
 
-      <hr style={{ width: "100%", border: "none", "border-top": "1px solid currentcolor", opacity: 0.15 }} />
+      <hr
+        style={{
+          width: "100%",
+          border: "none",
+          "border-top": "1px solid currentcolor",
+          opacity: 0.15,
+        }}
+      />
 
       <div
         style={{

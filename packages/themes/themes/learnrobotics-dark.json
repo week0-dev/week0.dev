@@ -6,7 +6,7 @@
   "source": "owner",
   "colors": {
     "app.background": "#121212",
-    "app.backgroundOffset": "#30332e",
+    "app.backgroundOffset": "#222020",
     "app.foreground": "#fffbfc",
     "app.foregroundMuted": "#f4f0f1",
     "app.foregroundSubtle": "#bab6b7",
@@ -27,7 +27,7 @@
 
     "editor.lineNumberForeground": "#5a5859",
     "editor.lineNumberActiveForeground": "#f4f0f1",
-    "editor.indentGuideBackground": "#30332e",
+    "editor.indentGuideBackground": "#222020",
     "editor.indentGuideActiveBackground": "#5a5859",
     "editor.bracketMatchBackground": "#264f78",
     "editor.bracketMatchBorder": "#58a6ff",

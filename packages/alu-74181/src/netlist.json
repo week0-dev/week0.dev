@@ -363,13 +363,9 @@
     {
       "id": "path92788-9",
       "kind": "not",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "1270,1016"
-      ],
+      "inputs": ["1270,1016"],
       "output": "14859,12827",
       "origin": {
         "x": 8.8899969482421,
@@ -383,13 +379,9 @@
     {
       "id": "path92788-2-3",
       "kind": "not",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "6350,1016"
-      ],
+      "inputs": ["6350,1016"],
       "output": "5080,5207",
       "origin": {
         "x": 43.179996948242106,
@@ -403,13 +395,9 @@
     {
       "id": "path92788-2-7",
       "kind": "not",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "12954,1461"
-      ],
+      "inputs": ["12954,1461"],
       "output": "10668,5207",
       "origin": {
         "x": 106.6799969482421,
@@ -423,13 +411,9 @@
     {
       "id": "path92788-2-1",
       "kind": "not",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "17399,1905"
-      ],
+      "inputs": ["17399,1905"],
       "output": "17780,5207",
       "origin": {
         "x": 170.1799969482421,
@@ -443,13 +427,9 @@
     {
       "id": "path92788-2-2",
       "kind": "not",
-      "invertInputs": [
-        true
-      ],
+      "invertInputs": [true],
       "invertOutput": false,
-      "inputs": [
-        "25654,1016"
-      ],
+      "inputs": ["25654,1016"],
       "output": "24130,5207",
       "origin": {
         "x": 233.67999694824212,
@@ -463,13 +443,9 @@
     {
       "id": "rect92826-6",
       "kind": "and",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "6096,5207"
-      ],
+      "inputs": ["6096,5207"],
       "output": "2794,6987",
       "origin": {
         "x": 16.5099969482421,
@@ -483,15 +459,9 @@
     {
       "id": "rect92826-5",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "6350,1016",
-        "22352,2985"
-      ],
+      "inputs": ["6350,1016", "22352,2985"],
       "output": "3048,7049",
       "origin": {
         "x": 26.6699969482421,
@@ -505,15 +475,9 @@
     {
       "id": "rect92826-0",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "22860,3366",
-        "5080,5207"
-      ],
+      "inputs": ["22860,3366", "5080,5207"],
       "output": "3302,6987",
       "origin": {
         "x": 36.8299969482421,
@@ -527,17 +491,9 @@
     {
       "id": "rect92826-03",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "5080,5207",
-        "24384,3747",
-        "6096,5207"
-      ],
+      "inputs": ["5080,5207", "24384,3747", "6096,5207"],
       "output": "5715,7035",
       "origin": {
         "x": 49.5299969482421,
@@ -551,17 +507,9 @@
     {
       "id": "rect92826-4",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "6096,5207",
-        "6350,1016",
-        "25336,4191"
-      ],
+      "inputs": ["6096,5207", "6350,1016", "25336,4191"],
       "output": "5969,7035",
       "origin": {
         "x": 59.6899969482421,
@@ -575,17 +523,9 @@
     {
       "id": "rect92909-7-6",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "2794,6987",
-        "3048,7049",
-        "3302,6987"
-      ],
+      "inputs": ["2794,6987", "3048,7049", "3302,6987"],
       "output": "9398,12827",
       "origin": {
         "x": 26.6699969482421,
@@ -599,15 +539,9 @@
     {
       "id": "rect92909-7-5",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "5715,7035",
-        "5969,7035"
-      ],
+      "inputs": ["5715,7035", "5969,7035"],
       "output": "19431,12827",
       "origin": {
         "x": 54.6099969482421,
@@ -621,13 +555,9 @@
     {
       "id": "rect92826-7",
       "kind": "and",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "8382,4509"
-      ],
+      "inputs": ["8382,4509"],
       "output": "9144,6987",
       "origin": {
         "x": 80.0099969482421,
@@ -641,15 +571,9 @@
     {
       "id": "rect92826-8",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "12954,1461",
-        "22352,2985"
-      ],
+      "inputs": ["12954,1461", "22352,2985"],
       "output": "9398,7048",
       "origin": {
         "x": 90.1699969482421,
@@ -663,15 +587,9 @@
     {
       "id": "rect92826-21",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "22860,3366",
-        "10668,5207"
-      ],
+      "inputs": ["22860,3366", "10668,5207"],
       "output": "9652,6987",
       "origin": {
         "x": 100.3299969482421,
@@ -685,17 +603,9 @@
     {
       "id": "rect92826-05",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "10668,5207",
-        "24384,3747",
-        "8382,4509"
-      ],
+      "inputs": ["10668,5207", "24384,3747", "8382,4509"],
       "output": "12065,7035",
       "origin": {
         "x": 113.0299969482421,
@@ -709,17 +619,9 @@
     {
       "id": "rect92826-85",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "8382,4509",
-        "25336,4191",
-        "12954,1461"
-      ],
+      "inputs": ["8382,4509", "25336,4191", "12954,1461"],
       "output": "12319,7035",
       "origin": {
         "x": 123.1899969482421,
@@ -733,17 +635,9 @@
     {
       "id": "rect92909-7-9",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "9144,6987",
-        "9398,7048",
-        "9652,6987"
-      ],
+      "inputs": ["9144,6987", "9398,7048", "9652,6987"],
       "output": "23876,12827",
       "origin": {
         "x": 90.1699969482421,
@@ -757,15 +651,9 @@
     {
       "id": "rect92909-7-8",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "12065,7035",
-        "12319,7035"
-      ],
+      "inputs": ["12065,7035", "12319,7035"],
       "output": "23029,12827",
       "origin": {
         "x": 118.1099969482421,
@@ -779,13 +667,9 @@
     {
       "id": "rect92826-3",
       "kind": "and",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "18796,5207"
-      ],
+      "inputs": ["18796,5207"],
       "output": "15494,6987",
       "origin": {
         "x": 143.5099969482421,
@@ -799,15 +683,9 @@
     {
       "id": "rect92826-70",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "17399,1905",
-        "22352,2985"
-      ],
+      "inputs": ["17399,1905", "22352,2985"],
       "output": "15748,7048",
       "origin": {
         "x": 153.6699969482421,
@@ -821,15 +699,9 @@
     {
       "id": "rect92826-69",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "22860,3366",
-        "17780,5207"
-      ],
+      "inputs": ["22860,3366", "17780,5207"],
       "output": "16002,6987",
       "origin": {
         "x": 163.82999694824213,
@@ -843,17 +715,9 @@
     {
       "id": "rect92826-217",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "17780,5207",
-        "24384,3747",
-        "18796,5207"
-      ],
+      "inputs": ["17780,5207", "24384,3747", "18796,5207"],
       "output": "18415,7035",
       "origin": {
         "x": 176.52999694824211,
@@ -867,17 +731,9 @@
     {
       "id": "rect92826-79",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "18796,5207",
-        "25336,4191",
-        "17399,1905"
-      ],
+      "inputs": ["18796,5207", "25336,4191", "17399,1905"],
       "output": "18669,7035",
       "origin": {
         "x": 186.6899969482421,
@@ -891,17 +747,9 @@
     {
       "id": "rect92909-7-7",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "15494,6987",
-        "15748,7048",
-        "16002,6987"
-      ],
+      "inputs": ["15494,6987", "15748,7048", "16002,6987"],
       "output": "24892,12827",
       "origin": {
         "x": 153.6699969482421,
@@ -915,15 +763,9 @@
     {
       "id": "rect92909-7-50",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "18415,7035",
-        "18669,7035"
-      ],
+      "inputs": ["18415,7035", "18669,7035"],
       "output": "18542,9715",
       "origin": {
         "x": 181.6099969482421,
@@ -937,13 +779,9 @@
     {
       "id": "rect92826-32",
       "kind": "and",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "24638,4509"
-      ],
+      "inputs": ["24638,4509"],
       "output": "21844,6987",
       "origin": {
         "x": 207.0099969482421,
@@ -957,15 +795,9 @@
     {
       "id": "rect92826-72",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "25654,1016",
-        "22352,2985"
-      ],
+      "inputs": ["25654,1016", "22352,2985"],
       "output": "22098,7048",
       "origin": {
         "x": 217.1699969482421,
@@ -979,15 +811,9 @@
     {
       "id": "rect92826-1",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "22860,3366",
-        "24130,5207"
-      ],
+      "inputs": ["22860,3366", "24130,5207"],
       "output": "22352,6987",
       "origin": {
         "x": 227.32999694824213,
@@ -1001,17 +827,9 @@
     {
       "id": "rect92826-34",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "24130,5207",
-        "24384,3747",
-        "24638,4509"
-      ],
+      "inputs": ["24130,5207", "24384,3747", "24638,4509"],
       "output": "24765,7035",
       "origin": {
         "x": 240.02999694824211,
@@ -1025,17 +843,9 @@
     {
       "id": "rect92826-9",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "24638,4509",
-        "25336,4191",
-        "25654,1016"
-      ],
+      "inputs": ["24638,4509", "25336,4191", "25654,1016"],
       "output": "25019,7035",
       "origin": {
         "x": 250.1899969482421,
@@ -1049,17 +859,9 @@
     {
       "id": "rect92909-7-61",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": true,
-      "inputs": [
-        "21844,6987",
-        "22098,7048",
-        "22352,6987"
-      ],
+      "inputs": ["21844,6987", "22098,7048", "22352,6987"],
       "output": "22098,7747",
       "origin": {
         "x": 217.1699969482421,
@@ -1073,15 +875,9 @@
     {
       "id": "rect92909-7-3",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": true,
-      "inputs": [
-        "24765,7035",
-        "25019,7035"
-      ],
+      "inputs": ["24765,7035", "25019,7035"],
       "output": "24892,7747",
       "origin": {
         "x": 245.1099969482421,
@@ -1095,13 +891,9 @@
     {
       "id": "path92788-7",
       "kind": "not",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "9398,12827"
-      ],
+      "inputs": ["9398,12827"],
       "output": "2286,14859",
       "origin": {
         "x": 19.049997948242098,
@@ -1115,13 +907,9 @@
     {
       "id": "path92788-8",
       "kind": "not",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "23876,12827"
-      ],
+      "inputs": ["23876,12827"],
       "output": "6604,14859",
       "origin": {
         "x": 62.2299979482421,
@@ -1135,13 +923,9 @@
     {
       "id": "path92788-6",
       "kind": "not",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "24892,12827"
-      ],
+      "inputs": ["24892,12827"],
       "output": "11430,14859",
       "origin": {
         "x": 110.48999694824211,
@@ -1155,13 +939,9 @@
     {
       "id": "path92788-0",
       "kind": "not",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "22098,7747"
-      ],
+      "inputs": ["22098,7747"],
       "output": "17653,14859",
       "origin": {
         "x": 172.7199969482421,
@@ -1175,15 +955,9 @@
     {
       "id": "rect92826-2-9",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "20701,12827",
-        "14859,12827"
-      ],
+      "inputs": ["20701,12827", "14859,12827"],
       "output": "635,17020",
       "origin": {
         "x": 2.5399969482420985,
@@ -1197,19 +971,9 @@
     {
       "id": "rect92826-2-1",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "19431,12827",
-        "23029,12827",
-        "18542,9715",
-        "24892,7747"
-      ],
+      "inputs": ["19431,12827", "23029,12827", "18542,9715", "24892,7747"],
       "output": "19685,19431",
       "origin": {
         "x": 193.03999694824213,
@@ -1223,17 +987,9 @@
     {
       "id": "path92846-4-6",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "19431,12827",
-        "23029,12827",
-        "18542,9715"
-      ],
+      "inputs": ["19431,12827", "23029,12827", "18542,9715"],
       "output": "21209,16866",
       "origin": {
         "x": 208.27999694824211,
@@ -1247,15 +1003,9 @@
     {
       "id": "rect92826-49",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "14859,12827",
-        "9398,12827"
-      ],
+      "inputs": ["14859,12827", "9398,12827"],
       "output": "4191,14988",
       "origin": {
         "x": 35.5599969482421,
@@ -1269,17 +1019,9 @@
     {
       "id": "rect92826-24",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "14859,12827",
-        "19431,12827",
-        "20701,12827"
-      ],
+      "inputs": ["14859,12827", "19431,12827", "20701,12827"],
       "output": "4699,14988",
       "origin": {
         "x": 45.7199969482421,
@@ -1293,15 +1035,9 @@
     {
       "id": "rect92826-45",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "14859,12827",
-        "23876,12827"
-      ],
+      "inputs": ["14859,12827", "23876,12827"],
       "output": "9144,14988",
       "origin": {
         "x": 80.0099979482421,
@@ -1315,17 +1051,9 @@
     {
       "id": "rect92826-91",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "14859,12827",
-        "9398,12827",
-        "23029,12827"
-      ],
+      "inputs": ["14859,12827", "9398,12827", "23029,12827"],
       "output": "9398,15049",
       "origin": {
         "x": 90.1699969482421,
@@ -1339,19 +1067,9 @@
     {
       "id": "rect92826-28",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "14859,12827",
-        "20701,12827",
-        "19431,12827",
-        "23029,12827"
-      ],
+      "inputs": ["14859,12827", "20701,12827", "19431,12827", "23029,12827"],
       "output": "9652,14988",
       "origin": {
         "x": 100.3299969482421,
@@ -1365,15 +1083,9 @@
     {
       "id": "rect92826-96",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "14859,12827",
-        "24892,12827"
-      ],
+      "inputs": ["14859,12827", "24892,12827"],
       "output": "14351,14988",
       "origin": {
         "x": 126.9999969482421,
@@ -1387,17 +1099,9 @@
     {
       "id": "rect92826-06",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "14859,12827",
-        "23876,12827",
-        "18542,9715"
-      ],
+      "inputs": ["14859,12827", "23876,12827", "18542,9715"],
       "output": "14520,15043",
       "origin": {
         "x": 137.1599969482421,
@@ -1411,19 +1115,9 @@
     {
       "id": "rect92826-40",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "14859,12827",
-        "9398,12827",
-        "23029,12827",
-        "18542,9715"
-      ],
+      "inputs": ["14859,12827", "9398,12827", "23029,12827", "18542,9715"],
       "output": "14690,15043",
       "origin": {
         "x": 147.3199969482421,
@@ -1437,19 +1131,9 @@
     {
       "id": "rect92826-54",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "9398,12827",
-        "23029,12827",
-        "18542,9715",
-        "24892,7747"
-      ],
+      "inputs": ["9398,12827", "23029,12827", "18542,9715", "24892,7747"],
       "output": "24384,14988",
       "origin": {
         "x": 227.32999694824213,
@@ -1463,17 +1147,9 @@
     {
       "id": "rect92826-66",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "23876,12827",
-        "18542,9715",
-        "24892,7747"
-      ],
+      "inputs": ["23876,12827", "18542,9715", "24892,7747"],
       "output": "24553,15043",
       "origin": {
         "x": 237.48999694824212,
@@ -1487,15 +1163,9 @@
     {
       "id": "rect92826-39",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "24892,12827",
-        "24892,7747"
-      ],
+      "inputs": ["24892,12827", "24892,7747"],
       "output": "24723,15043",
       "origin": {
         "x": 247.64999694824212,
@@ -1509,13 +1179,9 @@
     {
       "id": "rect92826-95",
       "kind": "and",
-      "invertInputs": [
-        false
-      ],
+      "invertInputs": [false],
       "invertOutput": false,
-      "inputs": [
-        "22098,7747"
-      ],
+      "inputs": ["22098,7747"],
       "output": "24892,14988",
       "origin": {
         "x": 257.8099969482421,
@@ -1529,15 +1195,9 @@
     {
       "id": "rect92826-213",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "17653,14859",
-        "24892,7747"
-      ],
+      "inputs": ["17653,14859", "24892,7747"],
       "output": "15113,17020",
       "origin": {
         "x": 175.2599969482421,
@@ -1551,15 +1211,9 @@
     {
       "id": "rect92826-09",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "11430,14859",
-        "18542,9715"
-      ],
+      "inputs": ["11430,14859", "18542,9715"],
       "output": "9906,17020",
       "origin": {
         "x": 113.0299969482421,
@@ -1573,15 +1227,9 @@
     {
       "id": "rect92826-913",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "6604,14859",
-        "23029,12827"
-      ],
+      "inputs": ["6604,14859", "23029,12827"],
       "output": "4953,17020",
       "origin": {
         "x": 64.7699969482421,
@@ -1595,15 +1243,9 @@
     {
       "id": "rect92826-458",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "2286,14859",
-        "19431,12827"
-      ],
+      "inputs": ["2286,14859", "19431,12827"],
       "output": "1143,17020",
       "origin": {
         "x": 21.5899969482421,
@@ -1617,19 +1259,9 @@
     {
       "id": "rect92826-57",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "6985,17526",
-        "6985,17526",
-        "9652,19431",
-        "9652,19431"
-      ],
+      "inputs": ["6985,17526", "6985,17526", "9652,19431", "9652,19431"],
       "output": "7112,19431",
       "origin": {
         "x": 67.3099969482421,
@@ -1643,15 +1275,9 @@
     {
       "id": "rect92909-7-38",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "4191,14988",
-        "4699,14988"
-      ],
+      "inputs": ["4191,14988", "4699,14988"],
       "output": "4445,17020",
       "origin": {
         "x": 40.6399969482421,
@@ -1665,17 +1291,9 @@
     {
       "id": "rect92909-7-386",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "9144,14988",
-        "9398,15049",
-        "9652,14988"
-      ],
+      "inputs": ["9144,14988", "9398,15049", "9652,14988"],
       "output": "9398,17020",
       "origin": {
         "x": 90.1699969482421,
@@ -1689,19 +1307,9 @@
     {
       "id": "rect92909-7-1",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "14351,14988",
-        "14520,15043",
-        "14690,15043",
-        "14859,14988"
-      ],
+      "inputs": ["14351,14988", "14520,15043", "14690,15043", "14859,14988"],
       "output": "14605,17020",
       "origin": {
         "x": 142.2399969482421,
@@ -1715,19 +1323,9 @@
     {
       "id": "rect92909-7-11",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "24384,14988",
-        "24553,15043",
-        "24723,15043",
-        "24892,14988"
-      ],
+      "inputs": ["24384,14988", "24553,15043", "24723,15043", "24892,14988"],
       "output": "24638,19304",
       "origin": {
         "x": 242.56999694824214,
@@ -1741,15 +1339,9 @@
     {
       "id": "rect92909-4",
       "kind": "xor",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "635,17020",
-        "1143,17020"
-      ],
+      "inputs": ["635,17020", "1143,17020"],
       "output": "6985,17526",
       "origin": {
         "x": 5.0799959482421,
@@ -1763,15 +1355,9 @@
     {
       "id": "rect92909-2",
       "kind": "xor",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "4445,17020",
-        "4953,17020"
-      ],
+      "inputs": ["4445,17020", "4953,17020"],
       "output": "6985,17526",
       "origin": {
         "x": 43.179995948242095,
@@ -1785,15 +1371,9 @@
     {
       "id": "rect92909-9",
       "kind": "xor",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "9398,17020",
-        "9906,17020"
-      ],
+      "inputs": ["9398,17020", "9906,17020"],
       "output": "9652,19431",
       "origin": {
         "x": 92.7099959482421,
@@ -1807,15 +1387,9 @@
     {
       "id": "rect92909-8",
       "kind": "xor",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        "14605,17020",
-        "15113,17020"
-      ],
+      "inputs": ["14605,17020", "15113,17020"],
       "output": "9652,19431",
       "origin": {
         "x": 144.7799959482421,
@@ -1829,15 +1403,9 @@
     {
       "id": "rect92909-7-63",
       "kind": "or",
-      "invertInputs": [
-        false,
-        false
-      ],
+      "invertInputs": [false, false],
       "invertOutput": false,
-      "inputs": [
-        null,
-        null
-      ],
+      "inputs": [null, null],
       "output": "21463,19304",
       "origin": {
         "x": 210.8199969482421,
@@ -1851,17 +1419,9 @@
     {
       "id": "path92846-1",
       "kind": "and",
-      "invertInputs": [
-        false,
-        false,
-        false
-      ],
+      "invertInputs": [false, false, false],
       "invertOutput": false,
-      "inputs": [
-        "20701,12827",
-        "19431,12827",
-        "23029,12827"
-      ],
+      "inputs": ["20701,12827", "19431,12827", "23029,12827"],
       "output": "14859,14988",
       "origin": {
         "x": 160.0199969482421,

@@ -57,8 +57,8 @@ export const InReadingFlow: Story = {
       <p style={{ "line-height": "1.6" }}>
         The 74181 is a 4-bit arithmetic logic unit from 1970 — a few hundred
         logic gates on one chip that can add, subtract, compare, and do all 16
-        bitwise operations. Below is its full schematic, with a small walkthrough
-        panel on the side.
+        bitwise operations. Below is its full schematic, with a small
+        walkthrough panel on the side.
       </p>
       <div style={{ height: "560px", display: "flex" }}>
         <ALU74181 />

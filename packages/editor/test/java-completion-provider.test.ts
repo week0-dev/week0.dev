@@ -204,10 +204,7 @@ describe("registerJavaCompletion", () => {
       });
 
       const result = captured.provider.provideCompletionItems(
-        stubModel(
-          "Main.java",
-          "import java.util.*;\n\npublic class Main {}\n",
-        ),
+        stubModel("Main.java", "import java.util.*;\n\npublic class Main {}\n"),
         position,
       );
       const details = result.suggestions.map(
