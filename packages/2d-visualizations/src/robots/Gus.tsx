@@ -35,7 +35,7 @@ export function Gus(props: GusProps): JSX.Element {
 
   return (
     <svg
-      viewBox="-20 -20 140 140"
+      viewBox="-75 -75 250 250"
       width={props.size}
       height={props.size}
       class={props.class}

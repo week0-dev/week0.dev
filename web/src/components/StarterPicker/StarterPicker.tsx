@@ -36,11 +36,21 @@ function loadLegacyDrafts(): LegacyDraft[] {
 
 export type StarterPickerView = "starters" | "projects" | "all";
 
-export function StarterPicker(props: { view?: StarterPickerView }) {
+/** Where a chosen starter/project opens into. The playground has two
+ *  sibling editor routes — `/playground/java` (lean) and
+ *  `/playground/simulate` (WPILib). Caller decides which; the picker
+ *  stays agnostic. */
+export type StarterTargetRoute = "/playground/java" | "/playground/simulate";
+
+export function StarterPicker(props: {
+  view?: StarterPickerView;
+  openStarterTo?: StarterTargetRoute;
+}) {
   const navigate = useNavigate();
   const view = () => props.view ?? "all";
   const showStarters = () => view() === "starters" || view() === "all";
   const showProjects = () => view() === "projects" || view() === "all";
+  const target = () => props.openStarterTo ?? "/playground/java";
   const [legacyDrafts, setLegacyDrafts] = createSignal<LegacyDraft[]>([]);
   onMount(() => setLegacyDrafts(loadLegacyDrafts()));
 
@@ -57,11 +67,11 @@ export function StarterPicker(props: { view?: StarterPickerView }) {
   const starters = Object.values(getStarters()) as IndexedStarter[];
 
   const openStarter = (id: string) =>
-    navigate({ to: "/playground", search: { s: id } });
+    navigate({ to: target(), search: { s: id } });
 
   const openProject = (p: ProjectSummary) =>
     navigate({
-      to: "/playground",
+      to: target(),
       search: { s: p.starterId ?? undefined, project: p.id },
     });
 
