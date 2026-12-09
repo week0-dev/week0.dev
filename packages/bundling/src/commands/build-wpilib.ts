@@ -16,6 +16,7 @@
 import { spawnSync } from "node:child_process";
 import {
   createWriteStream,
+  existsSync,
   mkdirSync,
   readdirSync,
   rmSync,
@@ -46,6 +47,24 @@ function allwpilibRoot(): string {
 
 function gradlewPath(): string {
   return join(allwpilibRoot(), "gradlew");
+}
+
+/** Mirror of the preflight in `build-teavm.ts`: give a clear error
+ *  when the submodule is missing, instead of a bare ENOENT from
+ *  spawn. Catches CI runs that forgot `submodules: recursive`. */
+function assertSubmoduleReady(): void {
+  const root = allwpilibRoot();
+  const wrapper = gradlewPath();
+  if (!existsSync(wrapper)) {
+    throw new Error(
+      [
+        `allwpilib submodule not initialized at ${root}.`,
+        `expected executable: ${wrapper}`,
+        `fix:  git submodule update --init --recursive vendor/allwpilib`,
+        `(or re-checkout with \`actions/checkout@v4 { submodules: recursive }\` in CI)`,
+      ].join("\n  "),
+    );
+  }
 }
 
 /** Pick a JDK Gradle 9 can parse. Gradle 9.4 supports up to classfile
@@ -93,12 +112,17 @@ function runGradle(tasks: readonly string[]): Promise<void> {
   if (jdkHome) {
     env.JAVA_HOME = jdkHome;
     env.PATH = `${jdkHome}/bin:${env.PATH ?? ""}`;
-    console.log(`Using JDK: ${jdkHome}`);
+    console.log(`  JAVA_HOME = ${jdkHome}`);
   } else if (!process.env.JAVA_HOME) {
     console.log(
-      "warning: no JAVA_HOME set and no JDK 25 found at known paths — Gradle may reject ambient Java 26+.",
+      "  warning: no JAVA_HOME set and no JDK 25 found at known paths — Gradle may reject ambient Java 26+.",
     );
+  } else {
+    console.log(`  JAVA_HOME = ${env.JAVA_HOME}  (ambient)`);
   }
+  console.log(`  gradlew   = ${gradlewPath()}`);
+  console.log(`  cwd       = ${allwpilibRoot()}`);
+  console.log(`  args      = ${args.join(" ")}`);
   return new Promise((resolve, reject) => {
     const child = spawn(gradlewPath(), args, {
       cwd: allwpilibRoot(),
@@ -109,7 +133,13 @@ function runGradle(tasks: readonly string[]): Promise<void> {
       if (code === 0) resolve();
       else reject(new Error(`gradlew ${args.join(" ")} exited ${code}`));
     });
-    child.on("error", reject);
+    child.on("error", (err) =>
+      reject(
+        new Error(
+          `failed to spawn ${gradlewPath()}: ${(err as NodeJS.ErrnoException).code ?? ""} ${err.message}`,
+        ),
+      ),
+    );
   });
 }
 
@@ -164,6 +194,9 @@ function auditNoNativeEntries(jarPath: string): void {
 }
 
 export async function buildWpilib(): Promise<void> {
+  const t0 = Date.now();
+  console.log(`[build-wpilib] starting`);
+  assertSubmoduleReady();
   const bundle = RUNTIME_BUNDLES.find((b) => b.kind === "wpilib");
   if (!bundle) {
     throw new Error("wpilib runtime bundle missing from catalog");
@@ -172,8 +205,12 @@ export async function buildWpilib(): Promise<void> {
   mkdirSync(dirname(out), { recursive: true });
 
   const tasks = SUBPROJECTS.map((sub) => `:${sub}:jar`);
-  console.log(`Gradle: ${tasks.join(" ")}  (in ${allwpilibRoot()})`);
+  console.log(`[build-wpilib] Gradle: ${tasks.join(" ")}`);
+  const gradleStart = Date.now();
   await runGradle(tasks);
+  console.log(
+    `[build-wpilib] Gradle finished in ${((Date.now() - gradleStart) / 1000).toFixed(1)}s`,
+  );
 
   // Collect produced jars and normalize their names to the bundle's
   // `keep` list — the manifest's `classpathJars` is `wpilibj.jar`, not
@@ -231,4 +268,7 @@ export async function buildWpilib(): Promise<void> {
 
   const outSize = statSync(out).size;
   console.log(`  bundle.tar.gz = ${(outSize / 1024 / 1024).toFixed(1)} MB`);
+  console.log(
+    `[build-wpilib] done in ${((Date.now() - t0) / 1000).toFixed(1)}s → ${out}`,
+  );
 }

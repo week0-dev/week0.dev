@@ -16,6 +16,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   rmSync,
   statSync,
@@ -79,6 +80,34 @@ function pickGradleJdk(): string | undefined {
   return undefined;
 }
 
+/** Verify the submodule is actually checked out. A CI job with
+ *  `submodules: false` (or a local clone without `--recursive`) leaves
+ *  `vendor/teavm-javac/` empty; calling `spawn(./gradlew)` then fails
+ *  with a bare ENOENT. This preflight gives a human-readable error
+ *  with the fix. */
+function assertSubmoduleReady(): void {
+  const root = teavmJavacRoot();
+  const wrapper = gradlewPath();
+  if (!existsSync(wrapper)) {
+    throw new Error(
+      [
+        `teavm-javac submodule not initialized at ${root}.`,
+        `expected executable: ${wrapper}`,
+        `fix:  git submodule update --init --recursive vendor/teavm-javac`,
+        `(or re-checkout with \`actions/checkout@v4 { submodules: recursive }\` in CI)`,
+      ].join("\n  "),
+    );
+  }
+  try {
+    const st = statSync(wrapper);
+    if (!st.isFile()) {
+      throw new Error(`${wrapper} exists but is not a regular file`);
+    }
+  } catch (err) {
+    throw new Error(`stat ${wrapper}: ${(err as Error).message}`);
+  }
+}
+
 function runGradle(tasks: readonly string[]): Promise<void> {
   // -x test skips the browser-runner test task (needs Chrome).
   // --no-daemon keeps Gradle's lifecycle stateless — good hygiene in
@@ -89,8 +118,17 @@ function runGradle(tasks: readonly string[]): Promise<void> {
   if (jdkHome) {
     env.JAVA_HOME = jdkHome;
     env.PATH = `${jdkHome}/bin:${env.PATH ?? ""}`;
-    console.log(`Using JDK: ${jdkHome}`);
+    console.log(`  JAVA_HOME = ${jdkHome}`);
+  } else if (!env.JAVA_HOME) {
+    console.log(
+      "  warning: no JAVA_HOME set and no JDK 25 found at known paths — Gradle may reject ambient Java 26+.",
+    );
+  } else {
+    console.log(`  JAVA_HOME = ${env.JAVA_HOME}  (ambient)`);
   }
+  console.log(`  gradlew   = ${gradlewPath()}`);
+  console.log(`  cwd       = ${teavmJavacRoot()}`);
+  console.log(`  args      = ${args.join(" ")}`);
   return new Promise((resolve, reject) => {
     const child = spawn(gradlewPath(), args, {
       cwd: teavmJavacRoot(),
@@ -101,12 +139,21 @@ function runGradle(tasks: readonly string[]): Promise<void> {
       if (code === 0) resolve();
       else reject(new Error(`gradlew ${args.join(" ")} exited ${code}`));
     });
-    child.on("error", reject);
+    child.on("error", (err) =>
+      reject(
+        new Error(
+          `failed to spawn ${gradlewPath()}: ${(err as NodeJS.ErrnoException).code ?? ""} ${err.message}`,
+        ),
+      ),
+    );
   });
 }
 
 export async function buildTeavm(): Promise<void> {
-  console.log(`Gradle: :compiler:build  (in ${teavmJavacRoot()})`);
+  const t0 = Date.now();
+  console.log(`[build-teavm] starting`);
+  assertSubmoduleReady();
+  console.log(`[build-teavm] Gradle: :compiler:build  (in ${teavmJavacRoot()})`);
   // Skip the `build` meta-task's test dependency — ask for exactly
   // the artifact-producing tasks. Gradle resolves the DAG from
   // generate+compile dependencies.
@@ -115,6 +162,9 @@ export async function buildTeavm(): Promise<void> {
     ":compiler:buildTeaVMClassLib",
     ":compiler:generateClassLib",
   ]);
+  console.log(
+    `[build-teavm] Gradle finished in ${((Date.now() - t0) / 1000).toFixed(1)}s`,
+  );
 
   const compilerBuildDir = join(teavmJavacRoot(), "compiler", "build");
 
@@ -131,6 +181,14 @@ export async function buildTeavm(): Promise<void> {
 
   for (const { name, srcRelative } of ARTIFACTS) {
     const src = join(compilerBuildDir, srcRelative);
+    if (!existsSync(src)) {
+      // Early-signal a missing artifact rather than failing at the copy
+      // with a less obvious ENOENT. If this fires the Gradle task graph
+      // changed upstream and ARTIFACTS needs updating.
+      throw new Error(
+        `expected teavm-javac artifact missing: ${src} — upstream build layout may have changed`,
+      );
+    }
     const distPath = join(distDir, name);
     const stagePath = join(stageDir, name);
     copyFileSync(src, distPath);
@@ -138,5 +196,7 @@ export async function buildTeavm(): Promise<void> {
     const size = statSync(src).size;
     console.log(`  ${name}  (${(size / 1024 / 1024).toFixed(1)} MB)`);
   }
-  console.log(`Staged to ${stageDir} and ${distDir}`);
+  console.log(
+    `[build-teavm] done in ${((Date.now() - t0) / 1000).toFixed(1)}s — staged to ${stageDir} and ${distDir}`,
+  );
 }

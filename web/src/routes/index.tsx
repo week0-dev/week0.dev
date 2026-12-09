@@ -241,7 +241,7 @@ function Landing() {
           "background-size": "520px 520px",
         }}
       />
-      <TopBar />
+      <TopBar variant="floating" />
       <main>
         <div class="mx-auto max-w-6xl max-md:px-2 min-md:px-4 pt-2">
           <div class="mb-2 space-y-3">

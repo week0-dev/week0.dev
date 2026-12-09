@@ -59,6 +59,24 @@ export const SignedOut: Story = {
   ],
 };
 
+export const Floating: Story = {
+  args: { variant: "floating" },
+  decorators: [
+    withSession(signedInSession),
+    withEnvironment(undefined),
+    withModal,
+  ],
+};
+
+export const FloatingSignedOut: Story = {
+  args: { variant: "floating" },
+  decorators: [
+    withSession(anonymousSession),
+    withEnvironment(undefined),
+    withModal,
+  ],
+};
+
 export const DevelopmentBadge: Story = {
   decorators: [
     withSession(anonymousSession),
@@ -96,6 +114,16 @@ export const MobileSignedOut: Story = {
 
 export const MobileSignedIn: Story = {
   name: "Mobile · signed in",
+  decorators: [
+    withSession(signedInSession),
+    withEnvironment(undefined),
+    phoneFrame(390),
+  ],
+};
+
+export const MobileFloating: Story = {
+  name: "Mobile · floating",
+  args: { variant: "floating" },
   decorators: [
     withSession(signedInSession),
     withEnvironment(undefined),
@@ -158,6 +186,15 @@ const crumbs = {
 
 export const WithBreadcrumbs: Story = {
   args: { crumbs },
+  decorators: [
+    withSession(signedInSession),
+    withEnvironment(undefined),
+    withModal,
+  ],
+};
+
+export const FloatingWithBreadcrumbs: Story = {
+  args: { crumbs, variant: "floating" },
   decorators: [
     withSession(signedInSession),
     withEnvironment(undefined),

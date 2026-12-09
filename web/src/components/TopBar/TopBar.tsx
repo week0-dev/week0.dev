@@ -14,7 +14,14 @@ import {
 import { setHideTopbarInFullscreen } from "~/server/session";
 import { m } from "~/paraglide/messages";
 import { localizeHref } from "~/paraglide/runtime";
-import { Hint, HoverCard, Logo, LogoSquare } from "@week0/ui";
+import {
+  Hint,
+  HoverCard,
+  Logo,
+  LogoSquare,
+  TopBarShell,
+  type TopBarVariant,
+} from "@week0/ui";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle";
 import { AppThemePickerButton } from "../ThemePicker/AppThemePickerButton";
 import { ProfileMenu } from "../ProfileMenu/ProfileMenu";
@@ -26,7 +33,11 @@ import { registerInstallPromptListeners } from "~/offline/install-prompt-store";
 const RETURN_HINT_KEY = "week0:hint:return-to-courses-seen";
 
 export function TopBar(
-  props: { crumbs?: BreadcrumbCrumbs; showReturnHint?: boolean } = {},
+  props: {
+    crumbs?: BreadcrumbCrumbs;
+    showReturnHint?: boolean;
+    variant?: TopBarVariant;
+  } = {},
 ) {
   const session = useSession();
   const setOptimisticSession = useSessionMutable();
@@ -121,9 +132,53 @@ export function TopBar(
         onPointerLeave={() => shouldHide() && setPeeking(false)}
       >
         <div class="min-h-0 overflow-hidden">
-          <header class="border-b border-background-offset">
-            <div class="flex items-center justify-between gap-2.5 px-3 py-1.5">
-              <div class="flex items-center gap-3">
+          <TopBarShell
+            variant={props.variant}
+            mobileRow={
+              <>
+                <Show when={props.crumbs}>
+                  <div
+                    class="flex items-center border-t border-app-border py-1.5 sm:hidden"
+                    classList={{
+                      "px-3": (props.variant ?? "docked") === "docked",
+                      "px-5": props.variant === "floating",
+                    }}
+                  >
+                    <BreadcrumbNav crumbs={props.crumbs!} />
+                  </div>
+                </Show>
+                <Show when={!props.crumbs}>
+                  <div
+                    class="flex items-center gap-3 border-t border-app-border py-1.5 sm:hidden"
+                    classList={{
+                      "px-3": (props.variant ?? "docked") === "docked",
+                      "px-5": props.variant === "floating",
+                    }}
+                  >
+                    <a
+                      href={localizeHref("/playground")}
+                      class="text-xs hover:underline"
+                    >
+                      {m.nav_playground()}
+                    </a>
+                    <a
+                      href={localizeHref("/discord")}
+                      class="text-xs hover:underline"
+                    >
+                      {m.nav_discord()}
+                    </a>
+                    <a
+                      href={localizeHref("/about")}
+                      class="text-xs hover:underline"
+                    >
+                      {m.nav_about()}
+                    </a>
+                  </div>
+                </Show>
+              </>
+            }
+          >
+            <div class="flex items-center gap-3">
                 <Hint
                   when={() =>
                     props.showReturnHint === true &&
@@ -295,41 +350,13 @@ export function TopBar(
                   <ProfileMenu />
                 </Show>
               </div>
-            </div>
-            <Show when={props.crumbs}>
-              <div class="flex items-center border-t border-app-border px-3 py-1.5 sm:hidden">
-                <BreadcrumbNav crumbs={props.crumbs!} />
-              </div>
-            </Show>
-            <Show when={!props.crumbs}>
-              <div class="flex items-center gap-3 border-t border-app-border px-3 py-1.5 sm:hidden">
-                <a
-                  href={localizeHref("/playground")}
-                  class="text-xs hover:underline"
-                >
-                  {m.nav_playground()}
-                </a>
-                <a
-                  href={localizeHref("/discord")}
-                  class="text-xs hover:underline"
-                >
-                  {m.nav_discord()}
-                </a>
-                <a
-                  href={localizeHref("/about")}
-                  class="text-xs hover:underline"
-                >
-                  {m.nav_about()}
-                </a>
-              </div>
-            </Show>
-            <OfflineModal
-              open={offlineOpen()}
-              onClose={() => setOfflineOpen(false)}
-            />
-          </header>
+          </TopBarShell>
         </div>
       </div>
+      <OfflineModal
+        open={offlineOpen()}
+        onClose={() => setOfflineOpen(false)}
+      />
       <FullscreenTopbarPrompt
         open={promptOpen()}
         onDismiss={() => setPromptOpen(false)}

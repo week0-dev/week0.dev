@@ -24,9 +24,38 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (with submodules)
+        uses: actions/checkout@v4
+        with:
+          # `vendor/teavm-javac`, `vendor/allwpilib`, and `crates/ristretto`
+          # are vendored submodules. `build-teavm` and `build-wpilib`
+          # shell out to each submodule's `./gradlew`; without recursive
+          # init they'd ENOENT.
+          submodules: recursive
+      - name: Set up JDK 25
+        # teavm-javac's build downloads its own OpenJDK 25 langtools for
+        # the cross-compile, but Gradle itself still needs a Java 21+
+        # runtime to execute. Same JDK powers allwpilib's Gradle build.
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Cache Gradle (user + submodule caches)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            vendor/teavm-javac/.gradle
+            vendor/teavm-javac/javac/build/jdk-*
+            vendor/allwpilib/.gradle
+          # Keyed on the submodule SHAs (via .gitmodules + submodule
+          # describe) so a vendor bump busts the cache cleanly.
+          key: gradle-${{ runner.os }}-${{ hashFiles('.gitmodules', 'vendor/teavm-javac/gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - uses: pnpm/action-setup@v4
         with:
           version: 12
@@ -35,8 +64,27 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Preflight submodule check
+        # Fail with a clear message if any submodule gradlew is missing,
+        # rather than an opaque spawn ENOENT from build-teavm /
+        # build-wpilib. The `submodules: recursive` above should make
+        # this a no-op, but it's cheap insurance.
+        run: |
+          set -euo pipefail
+          for g in vendor/teavm-javac/gradlew vendor/allwpilib/gradlew; do
+            if [ ! -x "$g" ]; then
+              echo "::error::expected executable at $g — submodules not initialized?"
+              ls -la "$(dirname "$g")" || true
+              exit 1
+            fi
+          done
+          java -version
+          echo "JAVA_HOME=$JAVA_HOME"
       - name: Run bundle pipeline
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          # Steer build-teavm + build-wpilib at the setup-java JDK.
+          WPILIB_JDK_HOME: ${{ env.JAVA_HOME }}
+          TEAVM_JDK_HOME: ${{ env.JAVA_HOME }}
         run: pnpm tsx packages/bundling/bin/cli.ts ci

@@ -47,12 +47,29 @@ const COMMANDS: Record<string, () => Promise<void>> = {
   // between them doesn't leave the compile side missing while runtime
   // is up-to-date. teavm is built + uploaded first because stage-teavm
   // consumers (web dev, pipeline tests) depend on it being in R2.
+  // buildWpilib runs before uploadRuntime so RUNTIME_BUNDLES's wpilib
+  // entry has bytes on disk to push.
   async ci() {
+    const t0 = Date.now();
+    const phase = (name: string) => {
+      const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+      console.log(`\n=== ci: ${name}  (+${elapsed}s) ===`);
+    };
+    phase("build-teavm");
     await buildTeavm();
+    phase("upload-teavm");
     await uploadTeavm();
+    phase("build-jdk");
     await buildJdk();
+    phase("upload-compile-classlib (corretto)");
     await uploadCompileClasslib();
+    phase("build-wpilib");
+    await buildWpilib();
+    phase("upload-runtime (jdk + wpilib bundles)");
     await uploadRuntime();
+    console.log(
+      `\nci complete in ${((Date.now() - t0) / 1000).toFixed(1)}s`,
+    );
   },
 };
 

@@ -91,3 +91,8 @@ export {
   type RapidReactFieldVariant,
 } from "./fields/RapidReactField/RapidReactField";
 export { Spoiler, type SpoilerProps } from "./Spoiler/Spoiler";
+export {
+  TopBarShell,
+  type TopBarShellProps,
+  type TopBarVariant,
+} from "./TopBarShell/TopBarShell";
