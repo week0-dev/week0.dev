@@ -73,20 +73,38 @@ stage-teavm:
     @just _section "Staging teavm compiler + Corretto classlib"
     @pnpm tsx packages/bundling/bin/cli.ts stage-teavm
 
-# Back-compat alias — same as stage-teavm. Kept because muscle memory
-# and existing docs still say `just build-teavm`.
-build-teavm: stage-teavm
+# Build teavm-javac from vendor/teavm-javac submodule using JDK 25.
+# Produces compiler.wasm + classlib bins into packages/bundling/dist/teavm/<pin>/
+# AND stages them into packages/webassembly/teavm-compiler/dist/ for local use.
+# First run downloads OpenJDK 25 langtools from GitHub (~100 MB) — cached by
+# Gradle afterwards. Subsequent runs are ~1 minute.
+build-teavm-wasm:
+    @just _section "Building teavm-javac (vendor/teavm-javac → wasm)"
+    @pnpm tsx packages/bundling/bin/cli.ts build-teavm
 
-# Mirror current teavm-javac artifacts from teavm.org → R2 under TEAVM_PIN.
+# Back-compat alias — same as build-teavm-wasm. Kept because muscle memory
+# still says `just build-teavm`.
+build-teavm: build-teavm-wasm
+
+# Push locally-built teavm artifacts to R2 under teavm/<pin>/.
 upload-teavm:
-    @just _section "Mirroring teavm artifacts → R2"
-    @pnpm tsx packages/bundling/bin/cli.ts mirror-teavm
+    @just _section "Uploading teavm artifacts → R2"
+    @pnpm tsx packages/bundling/bin/cli.ts upload-teavm
 
 # Build the Corretto-derived JDK runtime bundle into
 # packages/bundling/dist/jdk/<pin>/bundle.tar.gz.
 build-jdk-bundle:
     @just _section "Building Corretto JDK runtime bundle"
     @pnpm tsx packages/bundling/bin/cli.ts build-jdk
+
+# Build the WPILib runtime bundle from the vendored allwpilib submodule
+# via Gradle. Produces packages/bundling/dist/wpilib/<pin>/bundle.tar.gz
+# with wpilibj / wpimath / wpiutil / hal jars (JNI artifacts filtered).
+# Upstream Gradle needs network access to frcmaven + Maven Central the
+# first time; after that Gradle's own cache keeps it offline.
+build-wpilib-bundle:
+    @just _section "Building WPILib runtime bundle (Gradle in vendor/allwpilib)"
+    @pnpm tsx packages/bundling/bin/cli.ts build-wpilib
 
 # Build the Corretto-derived compile classlib fragment
 # (packages/bundling/dist/jdk/<pin>/classlib.bin.gz) and upload to R2.

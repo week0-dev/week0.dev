@@ -35,6 +35,13 @@ for (const name of coresManifest as readonly string[]) {
 
 export type BrowserProviderOptions = {
   onDepsProgress?: (received: number, total: number | null) => void;
+  /**
+   * Additional bundles to mount at session start, beyond the JDK.
+   * Each name must appear in `web/src/lib/bundles/manifest.ts`. Order
+   * decides classpath ordering (deps first). Omit for lean Java
+   * sessions that don't need WPILib.
+   */
+  libraries?: readonly import("~/lib/bundles").BundleName[];
 };
 
 export function createBrowserProviders(
@@ -51,5 +58,17 @@ export function createBrowserProviders(
     },
     jdkPreopen: () =>
       ensureBundle("jdk", { onProgress: options.onDepsProgress }),
+    libraryPreopens: options.libraries?.length
+      ? async () => {
+          // Fetch all library bundles in parallel, then return in the
+          // caller-declared order so classpath ordering is stable.
+          const resolved = await Promise.all(
+            options.libraries!.map((name) =>
+              ensureBundle(name, { onProgress: options.onDepsProgress }),
+            ),
+          );
+          return resolved;
+        }
+      : undefined,
   };
 }

@@ -14,6 +14,10 @@ export type TeavmDiagnostic = {
 
 export type TeavmCompiler = {
   setSdk(content: Int8Array): void;
+  /** Add a jar to the compile classpath. Used for library bundles
+   *  (WPILib + future vendor libs) whose packages aren't in the stdlib
+   *  SDK blob set via setSdk. */
+  addJarFile(content: Int8Array): void;
   clearSourceFiles(): void;
   clearInputClassFiles(): void;
   clearOutputFiles(): void;

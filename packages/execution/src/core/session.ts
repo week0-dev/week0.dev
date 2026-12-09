@@ -22,6 +22,7 @@ import type {
   CompiledClass,
   CompileResult,
   Diagnostic,
+  FsNode,
   PipelineHooks,
   PipelineInput,
   PipelineResult,
@@ -79,6 +80,10 @@ export type CreateSessionOptions = {
 
 type TeavmCompiler = {
   setSdk(content: Int8Array): void;
+  /** Add a jar file to the compile classpath. Used for library bundles
+   *  (WPILib + future vendor libs) whose packages aren't in the stdlib
+   *  SDK blob. Bytes are the raw jar bytes. */
+  addJarFile(content: Int8Array): void;
   clearSourceFiles(): void;
   clearInputClassFiles(): void;
   clearOutputFiles(): void;
@@ -117,11 +122,18 @@ export async function createSession(
 ): Promise<Session> {
   const { providers, hooks: initHooks } = opts;
 
-  // Fetch everything we can in parallel.
-  const [wasmBytes, sdkBytes, jdk] = await Promise.all([
+  // Fetch everything we can in parallel. `libraryPreopens` is optional
+  // — a plain-Java session has no extra bundles; a WPILib session returns
+  // one. Timed under the jdk-fetch phase since it's structurally the same
+  // work (fetch tarball, gunzip, parse tar, build FsNode tree) and lives
+  // on the same critical path.
+  const [wasmBytes, sdkBytes, jdk, libraries] = await Promise.all([
     withTiming(initHooks, "teavm-wasm-load", () => providers.teavmWasm()),
     withTiming(initHooks, "teavm-sdk-load", () => providers.teavmSdk()),
     withTiming(initHooks, "jdk-fetch", () => providers.jdkPreopen()),
+    withTiming(initHooks, "library-fetch", async () =>
+      providers.libraryPreopens ? providers.libraryPreopens() : [],
+    ),
   ]);
 
   // Kick off the classlib walk BEFORE teavm instantiate so the editor
@@ -148,6 +160,41 @@ export async function createSession(
     })();
   }
 
+  // Pre-extract library jar bytes from each library preopen's tree
+  // for teavm-javac. The classpath paths look like
+  // `/bundles/wpilib/wpilibj.jar` — strip the mountPath prefix to walk
+  // the subtree, then descend by path segment to the leaf `source` node.
+  const libraryJars: Uint8Array[] = [];
+  for (const lib of libraries) {
+    for (const classpathEntry of lib.classpath) {
+      if (!classpathEntry.startsWith(lib.mountPath + "/")) {
+        throw new Error(
+          `library classpath entry ${classpathEntry} is not under mountPath ${lib.mountPath}`,
+        );
+      }
+      const relative = classpathEntry.slice(lib.mountPath.length + 1);
+      const segments = relative.split("/");
+      let node: FsNode | undefined = lib.tree;
+      for (const segment of segments) {
+        if (!node || !("dir" in node)) {
+          node = undefined;
+          break;
+        }
+        node = node.dir[segment];
+      }
+      if (!node || !("source" in node)) {
+        const topLevel =
+          lib.tree && "dir" in lib.tree
+            ? Object.keys(lib.tree.dir).join(", ")
+            : "(not a dir)";
+        throw new Error(
+          `library jar not found in preopen: ${classpathEntry}; mountPath=${lib.mountPath}; top-level=${topLevel}`,
+        );
+      }
+      libraryJars.push(node.source);
+    }
+  }
+
   // Boot teavm once. The compiler object is stateful (addSourceFile
   // accumulates), but clearSourceFiles / clearInputClassFiles / clearOutputFiles
   // resets it between runs — the existing pipeline already called those.
@@ -160,6 +207,12 @@ export async function createSession(
       const sdk =
         sdkBytes instanceof Uint8Array ? sdkBytes : new Uint8Array(sdkBytes);
       c.setSdk(new Int8Array(sdk.buffer, sdk.byteOffset, sdk.byteLength));
+      // Library jars (WPILib + any future vendor libs) go on the compile
+      // classpath AFTER setSdk. The same bytes already went to ristretto
+      // via the preopen; this is the compile-time side of the split.
+      for (const jar of libraryJars) {
+        c.addJarFile(new Int8Array(jar.buffer, jar.byteOffset, jar.byteLength));
+      }
       return c;
     },
   )) as TeavmCompiler;
@@ -184,9 +237,24 @@ export async function createSession(
   // Build the WASIShim once. The stdout/stderr writers route through a
   // mutable `currentLog` closure so each run can collect its own lines.
   let currentLog: (line: string) => void = () => {};
+  const preopens: Record<string, FsNode> = { [jdk.mountPath]: jdk.tree };
+  for (const lib of libraries) {
+    if (preopens[lib.mountPath]) {
+      throw new Error(
+        `library preopen mountPath collision: ${lib.mountPath}`,
+      );
+    }
+    preopens[lib.mountPath] = lib.tree;
+  }
+  // JDK's classpath is empty (bootstrap classloader reads lib/modules);
+  // library bundles contribute jars in declaration order (deps first).
+  const fullClasspath = [
+    ...jdk.classpath,
+    ...libraries.flatMap((lib) => lib.classpath),
+  ];
   const filesystem = createFilesystem({
     adapter: new InMemoryFilesystemAdapter(),
-    preopens: { [jdk.mountPath]: jdk.tree },
+    preopens,
   });
   const shim = new WASIShim({
     filesystem,
@@ -392,6 +460,15 @@ export async function createSession(
         compiler.clearSourceFiles();
         compiler.clearInputClassFiles();
         compiler.clearOutputFiles();
+        // clearInputClassFiles drops jars added via addJarFile too, so
+        // library classpath has to be re-pushed every compile. These are
+        // the same `libraryJars` captured at session init — the bytes
+        // are stable across runs.
+        for (const jar of libraryJars) {
+          compiler.addJarFile(
+            new Int8Array(jar.buffer, jar.byteOffset, jar.byteLength),
+          );
+        }
         for (const [name, content] of javaEntries) {
           compiler.addSourceFile(name, content);
         }
@@ -496,7 +573,7 @@ export async function createSession(
           await withTiming(hooks, "vm-run", () =>
             runtime.run(
               jdk.mountPath,
-              jdk.classpath,
+              fullClasspath,
               classes.map((c) => [c.name, c.bytes] as [string, Uint8Array]),
               mainClass,
             ),

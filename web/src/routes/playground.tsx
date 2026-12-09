@@ -24,6 +24,7 @@ import { CompletedProjectsPicker } from "~/components/CompletedProjectsPicker";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
 import { getUserProject } from "~/server/projects";
 import { AutosaveIndicator } from "@week0/ui";
+import { downloadBlob } from "@week0/utils";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel";
 import { EditorActionsMenu } from "~/components/EditorActionsMenu";
 import { ProjectArchiveMenu } from "~/components/ProjectArchiveMenu";
@@ -294,15 +295,10 @@ function ExportButton(props: { starterId: string }) {
     // about ArrayBufferLike vs BlobPart).
     const bytes = new Uint8Array(zipped.byteLength);
     bytes.set(zipped);
-    const blob = new Blob([bytes], { type: "application/zip" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${props.starterId}.zip`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(
+      new Blob([bytes], { type: "application/zip" }),
+      `${props.starterId}.zip`,
+    );
   };
   return (
     <button

@@ -32,6 +32,7 @@ import {
   type WireMenuAction,
 } from "@week0/hardware";
 import { ActionsMenu, HoverCard } from "@week0/ui";
+import { downloadBlob } from "@week0/utils";
 import { AiOutlineClose } from "solid-icons/ai/AiOutlineClose";
 import {
   EventDispatcher,
@@ -352,15 +353,10 @@ export function Wire(props: WireProps) {
       console.warn("[Wire] export: hardware.json missing from vfs");
       return;
     }
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "hardware.json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(
+      new Blob([json], { type: "application/json" }),
+      "hardware.json",
+    );
     console.info("[Wire] exported hardware.json", { bytes: json.length });
   };
 

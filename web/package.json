@@ -49,6 +49,8 @@
     "@week0/ui": "workspace:*",
     "@week0/utils": "workspace:*",
     "@week0/vfs": "workspace:*",
+    "@week0/workbench": "workspace:*",
+    "@week0/2d-visualizations": "workspace:*",
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.23",
     "chart.js": "^4.6.1",

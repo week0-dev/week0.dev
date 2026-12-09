@@ -4,3 +4,6 @@
 [submodule "vendor/allwpilib"]
 	path = vendor/allwpilib
 	url = git@github.com:wpilibsuite/allwpilib.git
+[submodule "vendor/teavm-javac"]
+	path = vendor/teavm-javac
+	url = https://github.com/konsoletyper/teavm-javac

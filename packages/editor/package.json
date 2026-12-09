@@ -30,6 +30,7 @@
     "@week0/hardware": "workspace:*",
     "@week0/markdown": "workspace:*",
     "@week0/ui": "workspace:*",
+    "@week0/utils": "workspace:*",
     "@week0/vfs": "workspace:*",
     "@week0/vfs-solid": "workspace:*",
     "@week0/workbench": "workspace:*",

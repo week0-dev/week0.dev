@@ -231,7 +231,16 @@ function Landing() {
   };
 
   return (
-    <>
+    <div class="relative">
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 pointer-events-none mix-blend-screen opacity-5"
+        style={{
+          "background-image": "url(/tile-field.svg)",
+          "background-repeat": "repeat",
+          "background-size": "520px 520px",
+        }}
+      />
       <TopBar />
       <main>
         <div class="mx-auto max-w-6xl max-md:px-2 min-md:px-4 pt-2">
@@ -335,6 +344,6 @@ function Landing() {
         </div>
         <Footer />
       </main>
-    </>
+    </div>
   );
 }

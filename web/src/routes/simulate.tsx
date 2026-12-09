@@ -19,7 +19,8 @@ import {
   ProjectPersist,
   DRAFT_STORAGE_PREFIX,
 } from "~/components/StarterPicker";
-import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
+import { createCodeSimWorker } from "~/workers/create-code-sim-worker";
+import { downloadBlob } from "@week0/utils";
 import { getUserProject } from "~/server/projects";
 import { AutosaveIndicator } from "@week0/ui";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel";
@@ -198,7 +199,7 @@ function SimulateShell(props: {
     >
       <CodeRunnerProvider
         starter={props.initialSeed}
-        createWorker={createCodeRunnerWorker}
+        createWorker={createCodeSimWorker}
       >
         <ProjectPersist
           starterId={props.resolved.id}
@@ -272,15 +273,10 @@ function ExportButton(props: { starterId: string }) {
     const zipped = zipSync(zipInput, { level: 6 });
     const bytes = new Uint8Array(zipped.byteLength);
     bytes.set(zipped);
-    const blob = new Blob([bytes], { type: "application/zip" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${props.starterId}.zip`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(
+      new Blob([bytes], { type: "application/zip" }),
+      `${props.starterId}.zip`,
+    );
   };
   return (
     <button

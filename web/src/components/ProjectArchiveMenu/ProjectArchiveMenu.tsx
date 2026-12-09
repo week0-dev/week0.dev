@@ -8,6 +8,7 @@ import { AiOutlineDownload } from "solid-icons/ai/AiOutlineDownload";
 import { zipSync, unzipSync } from "fflate";
 import { useCodeRunner } from "@week0/editor/variants/code-runner";
 import { useConfirm } from "@week0/ui";
+import { downloadBlob } from "@week0/utils";
 import { createUserProject } from "~/server/projects";
 
 export type ProjectArchiveMenuProps = {
@@ -111,15 +112,7 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
   }
 
   function triggerDownload(bytes: Uint8Array, filename: string) {
-    const blob = new Blob([bytes], { type: "application/zip" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([bytes], { type: "application/zip" }), filename);
   }
 
   /** Replace the VFS with the contents of a zip archive. Strips a shared

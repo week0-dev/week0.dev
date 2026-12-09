@@ -3,18 +3,21 @@
 // devs call individual subcommands. The behavior is identical across both.
 import { buildClasslib } from "../src/commands/build-classlib.ts";
 import { buildJdk } from "../src/commands/build-jdk.ts";
-import { mirrorTeavm } from "../src/commands/mirror-teavm.ts";
+import { buildTeavm } from "../src/commands/build-teavm.ts";
+import { buildWpilib } from "../src/commands/build-wpilib.ts";
 import { seedLocal } from "../src/commands/seed-local.ts";
 import { stageClasslib } from "../src/commands/stage-classlib.ts";
 import { stageTeavm } from "../src/commands/stage-teavm.ts";
 import { uploadCompileClasslib } from "../src/commands/upload-compile-classlib.ts";
 import { uploadRuntime } from "../src/commands/upload-runtime.ts";
+import { uploadTeavm } from "../src/commands/upload-teavm.ts";
 import { JDK_PIN } from "../src/catalog.ts";
 import { pkgRoot } from "../src/paths.ts";
 import { join } from "node:path";
 
 const COMMANDS: Record<string, () => Promise<void>> = {
-  "mirror-teavm": mirrorTeavm,
+  "build-teavm": buildTeavm,
+  "upload-teavm": uploadTeavm,
   "stage-teavm": stageTeavm,
   "build-jdk": buildJdk,
   async "build-classlib-jdk"() {
@@ -33,6 +36,7 @@ const COMMANDS: Record<string, () => Promise<void>> = {
   },
   "stage-classlib": stageClasslib,
   "upload-compile-classlib": uploadCompileClasslib,
+  "build-wpilib": buildWpilib,
   "upload-runtime": uploadRuntime,
   "seed-local": seedLocal,
   // Composite: what bundles.yml runs end-to-end. Sequential —
@@ -41,9 +45,11 @@ const COMMANDS: Record<string, () => Promise<void>> = {
   // packaged tar.gz for the runtime bundle). The compile-classlib
   // upload happens before upload-runtime so a bundles-yml failure
   // between them doesn't leave the compile side missing while runtime
-  // is up-to-date.
+  // is up-to-date. teavm is built + uploaded first because stage-teavm
+  // consumers (web dev, pipeline tests) depend on it being in R2.
   async ci() {
-    await mirrorTeavm();
+    await buildTeavm();
+    await uploadTeavm();
     await buildJdk();
     await uploadCompileClasslib();
     await uploadRuntime();

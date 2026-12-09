@@ -8,9 +8,13 @@
 // decides where in the WASI virtual FS the extracted tree lives; the Rust
 // runtime treats `java_home` + `classpath` paths as preopen paths.
 
-import { JDK_PIN } from "@week0/bundling/pins";
+import { JDK_PIN, WPILIB_PIN } from "@week0/bundling/pins";
 
-export type BundleKind = "jdk" | "library";
+// Each bundle's `kind` is the R2 path segment AND the API route path
+// segment (`/api/bundles/<kind>/<pin>`). Must match the `kind` in
+// `packages/bundling/src/catalog.ts::RUNTIME_BUNDLES` byte-for-byte —
+// otherwise the Worker queries a key the uploader never wrote.
+export type BundleKind = "jdk" | "wpilib";
 
 export type BundleManifestEntry = {
   kind: BundleKind;
@@ -31,15 +35,22 @@ export const BUNDLES = {
     classpathJars: [],
     approxBytes: 140 * 1024 * 1024,
   },
-  // Example shape for a future library bundle. Enable by uploading via
-  // packages/bundling (bundling CLI `build-*` + `upload-runtime`) and adding the kind here.
-  // wpilib: {
-  //   kind: "library",
-  //   pin: "2026.1.1",
-  //   mountPath: "/bundles/wpilib",
-  //   classpathJars: ["wpilibj.jar", "wpiutil.jar"],
-  //   approxBytes: 30 * 1024 * 1024,
-  // },
+  wpilib: {
+    kind: "wpilib",
+    pin: WPILIB_PIN,
+    mountPath: "/bundles/wpilib",
+    // Classpath order: wpiutil + hal are low-level; wpimath depends on
+    // wpiutil; wpilibj depends on all three. Ristretto's classloader
+    // walks the list in order, so leaf deps first keeps the first
+    // resolution attempt hot.
+    classpathJars: [
+      "wpiutil.jar",
+      "wpimath.jar",
+      "hal.jar",
+      "wpilibj.jar",
+    ],
+    approxBytes: 30 * 1024 * 1024,
+  },
 } as const satisfies Record<string, BundleManifestEntry>;
 
 export type BundleName = keyof typeof BUNDLES;

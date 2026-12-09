@@ -5,6 +5,7 @@
 // through the callbacks.
 
 import { createEffect, createMemo, createSignal, type JSX } from "solid-js";
+import { downloadBlob } from "@week0/utils";
 import type { Palette, PaletteRole, Theme } from "../types";
 import { findBuiltinTheme, builtinThemes } from "../catalog";
 import { applyPaletteTheme } from "../applyPalette";
@@ -91,16 +92,11 @@ export function ThemeBuilder(props: ThemeBuilderProps): JSX.Element {
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${
+    const slug =
       meta()
         .name.toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-") || "theme"
-    }.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+        .replace(/[^a-z0-9]+/g, "-") || "theme";
+    downloadBlob(blob, `${slug}.json`);
   }
 
   function loadFromJson(parsed: {

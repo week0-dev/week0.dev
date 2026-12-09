@@ -2,14 +2,20 @@
 // data, no filesystem or network — imported by every subcommand so the
 // list of things we mirror lives in one place.
 import { bundleKey, R2_BUCKET } from "./key.ts";
-import { JDK_PIN, JDK_VERSION, TEAVM_PIN } from "./pins.ts";
+import {
+  JDK_PIN,
+  JDK_VERSION,
+  TEAVM_PIN,
+  WPILIB_PIN,
+  WPILIB_VERSION,
+} from "./pins.ts";
 
 export { R2_BUCKET };
 
 // Teavm artifacts are served flat under teavm/<pin>/<file>. This layout
 // predates the runtime-bundle tar.gz pattern; keeping it avoids orphaning
-// existing R2 objects.
-export const TEAVM_UPSTREAM = "https://teavm.org/playground";
+// existing R2 objects. Built locally from `vendor/teavm-javac` via
+// `build-teavm` + `upload-teavm` (we no longer mirror teavm.org).
 
 export type TeavmFile = { name: string; contentType: string };
 
@@ -60,6 +66,16 @@ export type RuntimeBundle = {
 
 export const RUNTIME_BUNDLES: readonly RuntimeBundle[] = [
   { kind: "jdk", pin: JDK_PIN, source: JDK_SOURCE_URL, keep: JDK_KEEP },
+  // WPILib's `source` is a local path — the Gradle build runs out of the
+  // vendored submodule, not an upstream URL. `keep` lists the jar basenames
+  // that wind up in bundle.tar.gz; everything else (native .so/.dll, docs,
+  // sources jars) is filtered during pack.
+  {
+    kind: "wpilib",
+    pin: WPILIB_PIN,
+    source: "vendor/allwpilib",
+    keep: ["wpilibj.jar", "wpimath.jar", "wpiutil.jar", "hal.jar"],
+  },
 ];
 
 export function runtimeBundleKey(
@@ -70,4 +86,4 @@ export function runtimeBundleKey(
   return bundleKey({ prefix: "bundles", kind, pin, filename });
 }
 
-export { JDK_PIN, JDK_VERSION, TEAVM_PIN };
+export { JDK_PIN, JDK_VERSION, TEAVM_PIN, WPILIB_PIN, WPILIB_VERSION };

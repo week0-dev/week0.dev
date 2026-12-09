@@ -16,9 +16,9 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { Providers } from "@week0/execution";
+import type { Preopen, Providers } from "@week0/execution";
 import { buildPreopenTree, gunzip, parseTar } from "@week0/execution/bundle";
-import { JDK_PIN } from "@week0/bundling/pins";
+import { JDK_PIN, WPILIB_PIN } from "@week0/bundling/pins";
 import { CORES } from "@week0/runtime/cores.js";
 
 const require = createRequire(import.meta.url);
@@ -42,6 +42,13 @@ export type NodeProvidersOptions = {
   jdkCacheDir?: string;
   /** Override the JDK pin (default: `JDK_PIN` from @week0/bundling). */
   jdkPin?: string;
+  /**
+   * Include the WPILib bundle. Reads
+   * `packages/bundling/dist/wpilib/<WPILIB_PIN>/bundle.tar.gz` (produced
+   * by `just build-wpilib-bundle`). Defaults to false so legacy tests
+   * stay JDK-only.
+   */
+  withWpilib?: boolean;
 };
 
 /** Build a lazy Providers set — fetchers are called by createSession /
@@ -52,13 +59,53 @@ export function createNodeProviders(
 ): Providers {
   const jdkCacheDir = options.jdkCacheDir ?? defaultBundleCacheDir();
   const jdkPin = options.jdkPin ?? JDK_PIN;
+  const withWpilib = options.withWpilib ?? false;
 
   let teavmWasmPromise: Promise<Uint8Array> | undefined;
   let teavmSdkPromise: Promise<Uint8Array> | undefined;
   let jdkPromise:
     | Promise<{ mountPath: string; classpath: string[]; tree: unknown }>
     | undefined;
+  let wpilibPromise: Promise<Preopen> | undefined;
   const coreCache = new Map<string, Promise<WebAssembly.Module>>();
+
+  async function loadWpilibPreopen(): Promise<Preopen> {
+    // packages/execution/node/fixtures/providers.ts → repo root → packages/bundling
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const bundlePath = path.resolve(
+      here,
+      "../../../..",
+      "packages/bundling/dist/wpilib",
+      WPILIB_PIN,
+      "bundle.tar.gz",
+    );
+    if (!existsSync(bundlePath)) {
+      throw new Error(
+        `WPILib bundle not found at ${bundlePath}. Run \`just build-wpilib-bundle\` first.`,
+      );
+    }
+    const buf = await readFile(bundlePath);
+    const compressed = new Uint8Array(
+      buf.buffer,
+      buf.byteOffset,
+      buf.byteLength,
+    );
+    const unpacked = await gunzip(compressed);
+    const files = parseTar(unpacked);
+    const tree = buildPreopenTree(files);
+    // Classpath order mirrors web/src/lib/bundles/manifest.ts:
+    // wpiutil → wpimath → hal → wpilibj (deps-first).
+    return {
+      mountPath: "/bundles/wpilib",
+      classpath: [
+        "/bundles/wpilib/wpiutil.jar",
+        "/bundles/wpilib/wpimath.jar",
+        "/bundles/wpilib/hal.jar",
+        "/bundles/wpilib/wpilibj.jar",
+      ],
+      tree,
+    };
+  }
 
   return {
     teavmWasm: () => {
@@ -119,5 +166,13 @@ export function createNodeProviders(
       }
       return jdkPromise as ReturnType<Providers["jdkPreopen"]>;
     },
+    libraryPreopens: withWpilib
+      ? () => {
+          if (!wpilibPromise) {
+            wpilibPromise = loadWpilibPreopen();
+          }
+          return wpilibPromise.then((preopen) => [preopen]);
+        }
+      : undefined,
   };
 }

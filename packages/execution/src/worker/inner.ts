@@ -17,6 +17,7 @@ import type {
   FsNode,
   PipelineHooks,
   PipelineResult,
+  Preopen,
   Providers,
 } from "../core/types";
 
@@ -27,6 +28,7 @@ type InnerIn =
       teavmSdk: ArrayBuffer;
       ristrettoModules: Record<string, WebAssembly.Module>;
       jdk: { mountPath: string; classpath: string[]; tree: FsNode };
+      libraries: readonly Preopen[];
     }
   | { type: "run"; files: Record<string, string>; activeFile?: string }
   | { type: "compile"; files: Record<string, string>; activeFile?: string }
@@ -191,6 +193,7 @@ ctx.addEventListener("message", (event: MessageEvent<InnerIn>) => {
     const teavmSdk = new Uint8Array(msg.teavmSdk);
     const modules = msg.ristrettoModules;
     const jdk = msg.jdk;
+    const libraries = msg.libraries;
     providers = {
       teavmWasm: async () => teavmWasm,
       teavmSdk: async () => teavmSdk,
@@ -204,6 +207,7 @@ ctx.addEventListener("message", (event: MessageEvent<InnerIn>) => {
         return mod;
       },
       jdkPreopen: async () => jdk,
+      libraryPreopens: async () => libraries,
     };
     // Pre-warm the session eagerly on init. Two reasons:
     // (1) classlib-names / classlib-entries fire during createSession

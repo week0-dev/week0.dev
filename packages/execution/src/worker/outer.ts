@@ -18,6 +18,7 @@ import type {
   ExecutionEvent,
   ExecutionRequest,
   FsNode,
+  Preopen,
   Providers,
 } from "../core/types";
 
@@ -49,6 +50,7 @@ type InitData = {
   teavmSdk: ArrayBuffer;
   ristrettoModules: Record<string, WebAssembly.Module>;
   jdk: { mountPath: string; classpath: string[]; tree: FsNode };
+  libraries: readonly Preopen[];
 };
 
 type InnerReadyPing = { type: "__inner_ready__" };
@@ -73,10 +75,11 @@ export function startExecutionWorker(options: StartOptions): void {
     if (!initDataPromise) {
       initDataPromise = (async () => {
         const p = ensureProviders();
-        const [teavmBytes, teavmSdkBytes, jdk] = await Promise.all([
+        const [teavmBytes, teavmSdkBytes, jdk, libraries] = await Promise.all([
           p.teavmWasm(),
           p.teavmSdk(),
           p.jdkPreopen(),
+          p.libraryPreopens ? p.libraryPreopens() : Promise.resolve([]),
         ]);
         // Pre-compile every ristretto core Module jco emits for this
         // runtime build. The exhaustive name list is read from the
@@ -106,6 +109,7 @@ export function startExecutionWorker(options: StartOptions): void {
           teavmSdk: toBuffer(teavmSdkBytes),
           ristrettoModules,
           jdk,
+          libraries,
         };
       })();
       initDataPromise.catch(() => {
@@ -131,6 +135,7 @@ export function startExecutionWorker(options: StartOptions): void {
             teavmSdk: initData.teavmSdk,
             ristrettoModules: initData.ristrettoModules,
             jdk: initData.jdk,
+            libraries: initData.libraries,
           });
           resolve(w);
         }

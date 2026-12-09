@@ -3,7 +3,10 @@ import { isLocal } from "@week0/utils/environment";
 import { getEnv } from "~/server/env";
 import { presignPublicDownload } from "~/server/r2";
 
-const VALID_KINDS = new Set(["jdk", "library"]);
+// One entry per `BundleKind` in web/src/lib/bundles/manifest.ts. Keep
+// in sync with that file — the discriminator doubles as both an R2 path
+// segment and the public API path segment.
+const VALID_KINDS = new Set(["jdk", "wpilib"]);
 
 const handler = async ({
   params,
