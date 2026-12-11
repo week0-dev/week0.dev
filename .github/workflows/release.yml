@@ -12,6 +12,8 @@ on:
 
 permissions:
   contents: write
+  # required to dispatch ci.yml via `gh workflow run`
+  actions: write
 
 jobs:
   tag:
