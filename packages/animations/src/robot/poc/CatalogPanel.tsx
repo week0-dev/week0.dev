@@ -85,7 +85,8 @@ function PoseSection() {
 }
 
 function PoseTile(props: { desc: KipPoseDescriptor<any> }) {
-  const pose = (): KipPose => props.desc.build(poseDefaults(props.desc) as never);
+  const pose = (): KipPose =>
+    props.desc.build(poseDefaults(props.desc) as never);
   const armOrOff = (): KipArm => pose().arm ?? { kind: "off" };
   return (
     <div class="flex flex-col gap-1 rounded border border-background-offset p-2">

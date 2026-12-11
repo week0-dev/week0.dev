@@ -14,13 +14,7 @@
 // just producing the artifacts.
 
 import { spawn, spawnSync } from "node:child_process";
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { TEAVM_PIN } from "../catalog.ts";
 import { pkgRoot, teavmStageDir } from "../paths.ts";
@@ -29,7 +23,10 @@ const ARTIFACTS: readonly {
   name: string;
   srcRelative: string;
 }[] = [
-  { name: "compiler.wasm", srcRelative: "generated/teavm/wasm-gc/compiler.wasm" },
+  {
+    name: "compiler.wasm",
+    srcRelative: "generated/teavm/wasm-gc/compiler.wasm",
+  },
   {
     name: "compiler.wasm-runtime.js",
     srcRelative: "generated/teavm/wasm-gc/compiler.wasm-runtime.js",
@@ -153,7 +150,9 @@ export async function buildTeavm(): Promise<void> {
   const t0 = Date.now();
   console.log(`[build-teavm] starting`);
   assertSubmoduleReady();
-  console.log(`[build-teavm] Gradle: :compiler:build  (in ${teavmJavacRoot()})`);
+  console.log(
+    `[build-teavm] Gradle: :compiler:build  (in ${teavmJavacRoot()})`,
+  );
   // Skip the `build` meta-task's test dependency — ask for exactly
   // the artifact-producing tasks. Gradle resolves the DAG from
   // generate+compile dependencies.

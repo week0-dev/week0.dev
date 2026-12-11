@@ -67,9 +67,7 @@ const COMMANDS: Record<string, () => Promise<void>> = {
     await buildWpilib();
     phase("upload-runtime (jdk + wpilib bundles)");
     await uploadRuntime();
-    console.log(
-      `\nci complete in ${((Date.now() - t0) / 1000).toFixed(1)}s`,
-    );
+    console.log(`\nci complete in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   },
 };
 

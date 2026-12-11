@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import * as v from "valibot";
-import { AnimatedKip, kipSleep, wakeOnHover } from "@week0/animations/robot";
+import {
+  AnimatedKip,
+  kipSleep,
+  swerveSleep,
+  wakeOnHover,
+} from "@week0/animations/robot";
 import { armVariants } from "@week0/2d-visualizations";
 import { Logo } from "@week0/ui";
 import {
@@ -91,11 +96,17 @@ function Landing() {
             <div class="flex items-end justify-center">
               <div class="aspect-square w-full">
                 <AnimatedKip
-                  drive={{ kind: "fixed" }}
+                  drive={{
+                    kind: "swerve",
+                    topLeft: 30,
+                    topRight: -30,
+                    bottomLeft: -30,
+                    bottomRight: 30,
+                  }}
                   face={{ kind: "asleep" }}
                   arm={armVariants.stowed}
                   effects={["sleeping"]}
-                  animations={[kipSleep(), wakeOnHover()]}
+                  animations={[kipSleep(), swerveSleep(), wakeOnHover()]}
                 />
               </div>
             </div>

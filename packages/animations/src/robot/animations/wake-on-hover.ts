@@ -14,7 +14,7 @@ export interface WakeOnHoverOptions {
 
 // Pick the equivalent target angle that's reached via the shortest rotation.
 function nearestWrap(from: number, to: number): number {
-  const delta = (((to - from) % 360) + 540) % 360 - 180;
+  const delta = ((((to - from) % 360) + 540) % 360) - 180;
   return from + delta;
 }
 

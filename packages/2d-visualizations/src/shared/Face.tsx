@@ -20,7 +20,11 @@ export function FaceLayer(props: {
   return (
     <g data-layer="face">
       <Show when={props.face.kind === "satisfied"}>
-        <ArchedEyesFace kind="satisfied" config={props.config} geom={props.geom} />
+        <ArchedEyesFace
+          kind="satisfied"
+          config={props.config}
+          geom={props.geom}
+        />
       </Show>
       <Show when={props.face.kind === "asleep"}>
         <ArchedEyesFace kind="asleep" config={props.config} geom={props.geom} />

@@ -126,18 +126,18 @@ behind absent aliases (`red`/`blue`/`green` were removed as ambiguous).
 - `vendor/teavm-javac/` is a git submodule of `konsoletyper/teavm-javac`.
   `just build-teavm-wasm` runs Gradle inside the submodule to produce
   `compiler.wasm` + classlib bins and stages them into
-  `packages/webassembly/teavm-compiler/dist/`. First build downloads
-  OpenJDK 25 langtools (~100 MB) via the submodule's `jdk.revision` pin;
-  subsequent builds use Gradle's cache. `just stage-teavm` instead
-  fetches the last `upload-teavm`'d build from R2 — use it for fresh
-  clones or CI. WASM-GC requires Chrome 119+ / Firefox 120+.
+  `packages/webassembly/teavm-compiler/dist/`. First build downloads OpenJDK 25
+  langtools (~100 MB) via the submodule's `jdk.revision` pin; subsequent builds
+  use Gradle's cache. `just stage-teavm` instead fetches the last
+  `upload-teavm`'d build from R2 — use it for fresh clones or CI. WASM-GC
+  requires Chrome 119+ / Firefox 120+.
 - `packages/webassembly/runtime/`: JS wrapper around the ristretto wasm
   artifact. Workspace package `@week0/runtime`.
 - `packages/webassembly/teavm-compiler/`: raw TeaVM javac artifacts staged by
-  `packages/bundling` (`just build-teavm-wasm` for a local build; `just
-  stage-teavm` for an R2 pull). Workspace package `@week0/teavm-compiler`.
-  No `build` script of its own — the justfile drives staging from R2 or
-  a local Gradle build in the submodule via the bundling CLI.
+  `packages/bundling` (`just build-teavm-wasm` for a local build;
+  `just stage-teavm` for an R2 pull). Workspace package `@week0/teavm-compiler`.
+  No `build` script of its own — the justfile drives staging from R2 or a local
+  Gradle build in the submodule via the bundling CLI.
 - `packages/execution/`: `@week0/execution`. The compile/run pipeline that wires
   `@week0/runtime` (ristretto) and `@week0/teavm-compiler` to a VFS. Owns the
   Web Worker entry (`./worker`), `spawn-inner`, and the bench harness
@@ -173,9 +173,8 @@ just dev        # pnpm --filter week0-web dev (port 5173)
 ```
 
 Prereqs: Rust with `wasm32-wasip2` target, Node LTS, pnpm, just, ImageMagick,
-JDK 25 (for Gradle builds of `vendor/allwpilib` and `vendor/teavm-javac`;
-probed at `/usr/lib/jvm/java-25-openjdk` or set `WPILIB_JDK_HOME` /
-`TEAVM_JDK_HOME`).
+JDK 25 (for Gradle builds of `vendor/allwpilib` and `vendor/teavm-javac`; probed
+at `/usr/lib/jvm/java-25-openjdk` or set `WPILIB_JDK_HOME` / `TEAVM_JDK_HOME`).
 
 ## pnpm specifics
 

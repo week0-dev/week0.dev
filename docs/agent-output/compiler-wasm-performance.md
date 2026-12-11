@@ -129,13 +129,14 @@ Two big changes landed together:
   Gradle); subsequent builds ~10s. The resulting teavm-javac accepts classfile
   69 (Java 25) natively, so we no longer need the stripper's version-downgrade
   hack for WPILib's classes. The old `mirror-teavm` command (fetched from
-  `teavm.org/playground`) is gone; `upload-teavm` now publishes our local
-  build to R2 under a pin tied to the submodule SHA.
+  `teavm.org/playground`) is gone; `upload-teavm` now publishes our local build
+  to R2 under a pin tied to the submodule SHA.
 
-- **WPILib runtime bundle** (`wpilib/wpilib-v2027.0.0-alpha-8-197-ge74d9b954-min1/bundle.tar.gz`,
-  1.3 MB gzipped) carries unmodified Java 25 jars (`wpiutil`, `wpimath`, `hal`,
-  `wpilibj` — 933 classfiles total) straight from WPILib's own Gradle. The
-  jars go to both ristretto (via the preopen tree at `/bundles/wpilib/`) AND
+- **WPILib runtime bundle**
+  (`wpilib/wpilib-v2027.0.0-alpha-8-197-ge74d9b954-min1/bundle.tar.gz`, 1.3 MB
+  gzipped) carries unmodified Java 25 jars (`wpiutil`, `wpimath`, `hal`,
+  `wpilibj` — 933 classfiles total) straight from WPILib's own Gradle. The jars
+  go to both ristretto (via the preopen tree at `/bundles/wpilib/`) AND
   teavm-javac (via `compiler.addJarFile(...)` on each classpath jar after
   `setSdk`). No separate compile-time artifact.
 
@@ -143,37 +144,37 @@ Two big changes landed together:
 
 `pnpm --filter @week0/execution test:bench` warm medians, 3 iters each:
 
-| workload    | no WPILib | +WPILib | delta   | relative |
-| ----------- | --------: | ------: | ------: | -------: |
-| hello       | 39 ms     | 82 ms   | +43 ms  | +111%    |
-| loops       | 35 ms     | 86 ms   | +51 ms  | +146%    |
-| classloader | 54 ms     | 102 ms  | +48 ms  | +89%     |
+| workload    | no WPILib | +WPILib |  delta | relative |
+| ----------- | --------: | ------: | -----: | -------: |
+| hello       |     39 ms |   82 ms | +43 ms |    +111% |
+| loops       |     35 ms |   86 ms | +51 ms |    +146% |
+| classloader |     54 ms |  102 ms | +48 ms |     +89% |
 
 Teavm-compile roughly doubles with WPILib present. The absolute cost (~50 ms
 added per compile) comes from teavm-javac indexing 933 extra classfiles at
 `addJarFile`-time; the proportional cost is high because these workloads are
 small (3 synthetic Main.java sources). For a real lesson that imports
-`org.wpilib.*` types the compile step necessarily traverses that index, so
-the +50 ms is paid regardless.
+`org.wpilib.*` types the compile step necessarily traverses that index, so the
++50 ms is paid regardless.
 
-Teavm-instantiate also goes up ~60 ms warm — the four extra `addJarFile`
-calls parse jar bytes. One-time per session, so it's amortized.
+Teavm-instantiate also goes up ~60 ms warm — the four extra `addJarFile` calls
+parse jar bytes. One-time per session, so it's amortized.
 
-Total warm session+run goes from ~370 ms (hello, no WPILib) to ~490 ms
-(hello, WPILib) — the +120 ms covers both the extra `addJarFile` parse
-and the extra classpath indexing. Comfortable for an IDE-paced edit/run
-loop; still the single largest remaining opportunity if it ever becomes
-the bottleneck.
+Total warm session+run goes from ~370 ms (hello, no WPILib) to ~490 ms (hello,
+WPILib) — the +120 ms covers both the extra `addJarFile` parse and the extra
+classpath indexing. Comfortable for an IDE-paced edit/run loop; still the single
+largest remaining opportunity if it ever becomes the bottleneck.
 
-Toggle with `BENCH_WITH_WPILIB=0 pnpm --filter @week0/execution test:bench`
-to re-measure the baseline.
+Toggle with `BENCH_WITH_WPILIB=0 pnpm --filter @week0/execution test:bench` to
+re-measure the baseline.
 
 ### Cost of shipping our own teavm
 
 Build time: ~2m 20s cold (Gradle + OpenJDK 25 langtools download), ~10s
-subsequent. `vendor/teavm-javac` submodule is ~70 MB after the Gradle
-checkout; `.gradle/` cache under the submodule reaches ~500 MB after the
-jdk25u download lands. Per upstream bump: re-run `just build-teavm-wasm`
-+ `upload-teavm`. Any patches we carry (currently zero — tip-of-main
-already supports Java 25 via its pinned `jdk.revision`) live on our fork
-in git history, same shape as the one ristretto patch we carry.
+subsequent. `vendor/teavm-javac` submodule is ~70 MB after the Gradle checkout;
+`.gradle/` cache under the submodule reaches ~500 MB after the jdk25u download
+lands. Per upstream bump: re-run `just build-teavm-wasm`
+
+- `upload-teavm`. Any patches we carry (currently zero — tip-of-main already
+  supports Java 25 via its pinned `jdk.revision`) live on our fork in git
+  history, same shape as the one ristretto patch we carry.

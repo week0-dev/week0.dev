@@ -1,4 +1,10 @@
-import { createSignal, onCleanup, onMount, Show, type Component } from "solid-js";
+import {
+  createSignal,
+  onCleanup,
+  onMount,
+  Show,
+  type Component,
+} from "solid-js";
 import { Dynamic } from "solid-js/web";
 import type { ReplayEvent } from "@week0/events";
 import type { MonacoEditorProps } from "../../CodeEditor";

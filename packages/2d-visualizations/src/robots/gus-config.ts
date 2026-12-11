@@ -1,7 +1,4 @@
-import {
-  SHARED_DEFAULT_CONFIG,
-  type SharedConfig,
-} from "../shared/config";
+import { SHARED_DEFAULT_CONFIG, type SharedConfig } from "../shared/config";
 
 // Config fields that only exist on Gus (the pusher robot).
 export interface PusherConfig {

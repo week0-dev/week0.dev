@@ -240,9 +240,7 @@ export async function createSession(
   const preopens: Record<string, FsNode> = { [jdk.mountPath]: jdk.tree };
   for (const lib of libraries) {
     if (preopens[lib.mountPath]) {
-      throw new Error(
-        `library preopen mountPath collision: ${lib.mountPath}`,
-      );
+      throw new Error(`library preopen mountPath collision: ${lib.mountPath}`);
     }
     preopens[lib.mountPath] = lib.tree;
   }

@@ -1,7 +1,9 @@
 import { driver, type KipDriverDescriptor } from "./descriptor";
 import { resolveDefaults } from "./schema";
 
-export interface BoundStep<O extends Record<string, unknown> = Record<string, unknown>> {
+export interface BoundStep<
+  O extends Record<string, unknown> = Record<string, unknown>,
+> {
   desc: KipDriverDescriptor<O>;
   opts: Partial<O>;
 }
@@ -15,7 +17,10 @@ export function bound<O extends Record<string, unknown>>(
   return { desc, opts: opts ?? {} };
 }
 
-function assertTimelineKind(step: BoundStep, parent: "sequence" | "parallel"): void {
+function assertTimelineKind(
+  step: BoundStep,
+  parent: "sequence" | "parallel",
+): void {
   if (step.desc.body.kind !== "timeline") {
     throw new Error(
       `${parent}() requires timeline-kind drivers. "${step.desc.id}" is imperative.`,
@@ -44,10 +49,15 @@ export function sequence(
         const master = controls.gsap.timeline();
         for (const step of steps) {
           const resolvedOpts = resolveDefaults(step.desc.options, step.opts);
-          const child = (step.desc.body as {
-            kind: "timeline";
-            create: (o: unknown, c: typeof controls) => gsap.core.Timeline | gsap.core.Tween;
-          }).create(resolvedOpts, controls);
+          const child = (
+            step.desc.body as {
+              kind: "timeline";
+              create: (
+                o: unknown,
+                c: typeof controls,
+              ) => gsap.core.Timeline | gsap.core.Tween;
+            }
+          ).create(resolvedOpts, controls);
           master.add(child); // ">" position default — append after previous
         }
         return master;
@@ -77,10 +87,15 @@ export function parallel(
         const master = controls.gsap.timeline();
         for (const step of steps) {
           const resolvedOpts = resolveDefaults(step.desc.options, step.opts);
-          const child = (step.desc.body as {
-            kind: "timeline";
-            create: (o: unknown, c: typeof controls) => gsap.core.Timeline | gsap.core.Tween;
-          }).create(resolvedOpts, controls);
+          const child = (
+            step.desc.body as {
+              kind: "timeline";
+              create: (
+                o: unknown,
+                c: typeof controls,
+              ) => gsap.core.Timeline | gsap.core.Tween;
+            }
+          ).create(resolvedOpts, controls);
           master.add(child, 0); // all children at t=0
         }
         return master;

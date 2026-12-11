@@ -32,8 +32,11 @@ const registry: PanelRegistry = {
         <span class="text-token-operator">:</span>{" "}
         <span class="text-token-type">string</span>
         <span class="text-token-operator">)</span> {"{"}
-        {"\n"}  <span class="text-token-keyword">return</span>{" "}
-        <span class="text-token-string">`Hello, ${"${"}name{"}"}!`</span>;{"\n"}
+        {"\n"} <span class="text-token-keyword">return</span>{" "}
+        <span class="text-token-string">
+          `Hello, ${"${"}name{"}"}!`
+        </span>
+        ;{"\n"}
         {"}"}
       </pre>
     ),

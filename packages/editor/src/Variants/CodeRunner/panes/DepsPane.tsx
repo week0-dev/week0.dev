@@ -46,82 +46,82 @@ export function DepsPane() {
   return (
     <div class="relative h-full w-full">
       <div class="absolute inset-0 flex flex-col gap-3 overflow-auto whitespace-nowrap p-3 font-mono text-xs">
-      <Show when={store.bundleState() === "ready" && !progress()}>
-        <div class="text-foreground-muted">Dependencies ready.</div>
-      </Show>
+        <Show when={store.bundleState() === "ready" && !progress()}>
+          <div class="text-foreground-muted">Dependencies ready.</div>
+        </Show>
 
-      <Show when={store.bundleState() === "fetching" || progress()}>
-        <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between text-foreground-subtle">
-            <span>
-              {store.bundleState() === "ready"
-                ? "Ready"
-                : "Downloading dependencies…"}
-            </span>
-            <Show when={progress()}>
+        <Show when={store.bundleState() === "fetching" || progress()}>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between text-foreground-subtle">
               <span>
-                {formatBytes(progress()!.received)}
-                <Show when={progress()!.total != null}>
-                  {" "}
-                  / {formatBytes(progress()!.total!)}
-                </Show>
+                {store.bundleState() === "ready"
+                  ? "Ready"
+                  : "Downloading dependencies…"}
               </span>
-            </Show>
-          </div>
-          <div class="h-2 overflow-hidden rounded bg-background-offset">
-            <Show
-              when={percent() !== null}
-              fallback={
-                <div class="h-full w-1/3 animate-pulse rounded bg-primary" />
-              }
-            >
-              <div
-                class="h-full rounded bg-primary transition-all"
-                style={{ width: `${percent()}%` }}
-              />
-            </Show>
-          </div>
-        </div>
-      </Show>
-
-      <Show when={store.bundleState() === "failed"}>
-        <div class="flex flex-col gap-2">
-          <div class="text-diagnostic-error">Dependency download failed.</div>
-          <button
-            type="button"
-            onClick={store.retryDeps}
-            class="self-start rounded bg-primary px-3 py-1 text-background hover:opacity-80"
-          >
-            Retry
-          </button>
-        </div>
-      </Show>
-
-      <Show when={hasAnyTiming()}>
-        <div class="flex flex-col gap-0.5 text-foreground-subtle">
-          <div class="text-foreground-muted">init timings</div>
-          <For each={DEPS_PHASES}>
-            {({ key, label }) => (
-              <Show when={timings()[key] != null}>
-                <div class="flex justify-between">
-                  <span>{label}</span>
-                  <span>{formatMs(timings()[key]!)}</span>
-                </div>
+              <Show when={progress()}>
+                <span>
+                  {formatBytes(progress()!.received)}
+                  <Show when={progress()!.total != null}>
+                    {" "}
+                    / {formatBytes(progress()!.total!)}
+                  </Show>
+                </span>
               </Show>
-            )}
-          </For>
-        </div>
-      </Show>
+            </div>
+            <div class="h-2 overflow-hidden rounded bg-background-offset">
+              <Show
+                when={percent() !== null}
+                fallback={
+                  <div class="h-full w-1/3 animate-pulse rounded bg-primary" />
+                }
+              >
+                <div
+                  class="h-full rounded bg-primary transition-all"
+                  style={{ width: `${percent()}%` }}
+                />
+              </Show>
+            </div>
+          </div>
+        </Show>
 
-      <Show
-        when={
-          store.bundleState() === "unknown" &&
-          !progress() &&
-          store.runState() === "idle"
-        }
-      >
-        <div class="text-foreground-muted">Dependencies not loaded yet.</div>
-      </Show>
+        <Show when={store.bundleState() === "failed"}>
+          <div class="flex flex-col gap-2">
+            <div class="text-diagnostic-error">Dependency download failed.</div>
+            <button
+              type="button"
+              onClick={store.retryDeps}
+              class="self-start rounded bg-primary px-3 py-1 text-background hover:opacity-80"
+            >
+              Retry
+            </button>
+          </div>
+        </Show>
+
+        <Show when={hasAnyTiming()}>
+          <div class="flex flex-col gap-0.5 text-foreground-subtle">
+            <div class="text-foreground-muted">init timings</div>
+            <For each={DEPS_PHASES}>
+              {({ key, label }) => (
+                <Show when={timings()[key] != null}>
+                  <div class="flex justify-between">
+                    <span>{label}</span>
+                    <span>{formatMs(timings()[key]!)}</span>
+                  </div>
+                </Show>
+              )}
+            </For>
+          </div>
+        </Show>
+
+        <Show
+          when={
+            store.bundleState() === "unknown" &&
+            !progress() &&
+            store.runState() === "idle"
+          }
+        >
+          <div class="text-foreground-muted">Dependencies not loaded yet.</div>
+        </Show>
       </div>
     </div>
   );

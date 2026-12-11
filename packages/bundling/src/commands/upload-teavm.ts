@@ -43,9 +43,7 @@ export async function uploadTeavm(): Promise<void> {
           `  ${name}  PUT  (${(size / 1024 / 1024).toFixed(1)} MB, sha256=${sha256.slice(0, 12)}…) → r2://${R2_BUCKET}/${key}`,
         );
       } else {
-        console.log(
-          `  ${name}  SKIP  (already at r2://${R2_BUCKET}/${key})`,
-        );
+        console.log(`  ${name}  SKIP  (already at r2://${R2_BUCKET}/${key})`);
       }
     } catch (err) {
       console.error(`  ${name}  FAILED  ${(err as Error).message}`);

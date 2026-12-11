@@ -1,8 +1,4 @@
-import type {
-  KipArm,
-  RobotEffect,
-  RobotFace,
-} from "@week0/2d-visualizations";
+import type { KipArm, RobotEffect, RobotFace } from "@week0/2d-visualizations";
 import type { OptionSchema } from "./schema";
 
 // A pose is a target configuration over the non-drive slots. `arm` and `face`
@@ -15,7 +11,9 @@ export interface KipPose {
   effects: readonly RobotEffect[];
 }
 
-export interface KipPoseDescriptor<P extends Record<string, unknown> = Record<string, unknown>> {
+export interface KipPoseDescriptor<
+  P extends Record<string, unknown> = Record<string, unknown>,
+> {
   id: string;
   name: string;
   description: string;
@@ -61,7 +59,11 @@ export const kipPoses = {
     description: "Arm straight up, eyes tracking a target direction.",
     params: {
       gaze: { type: "number", default: 0, min: 0, max: 360, step: 5 },
-      variant: { type: "enum", default: "close", options: ["close", "far"] as const },
+      variant: {
+        type: "enum",
+        default: "close",
+        options: ["close", "far"] as const,
+      },
     },
     build: ({ gaze, variant }) => ({
       arm: { kind: "on", base: 0, joint: 0 },

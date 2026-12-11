@@ -12,12 +12,7 @@ export interface SleepZOptions {
 }
 
 export function sleepZ(options: SleepZOptions = {}): KipAnimation {
-  const {
-    duration = 2.2,
-    xTravel = 12,
-    yTravel = 14,
-    gap = 0.3,
-  } = options;
+  const { duration = 2.2, xTravel = 12, yTravel = 14, gap = 0.3 } = options;
 
   return ({ root, gsap }) => {
     const z = root.querySelector<SVGTextElement>('[data-effect="sleeping-z"]');

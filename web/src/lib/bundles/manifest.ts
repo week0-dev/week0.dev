@@ -43,12 +43,7 @@ export const BUNDLES = {
     // wpiutil; wpilibj depends on all three. Ristretto's classloader
     // walks the list in order, so leaf deps first keeps the first
     // resolution attempt hot.
-    classpathJars: [
-      "wpiutil.jar",
-      "wpimath.jar",
-      "hal.jar",
-      "wpilibj.jar",
-    ],
+    classpathJars: ["wpiutil.jar", "wpimath.jar", "hal.jar", "wpilibj.jar"],
     approxBytes: 30 * 1024 * 1024,
   },
 } as const satisfies Record<string, BundleManifestEntry>;

@@ -52,9 +52,7 @@ export type CreateReplayClockOptions = {
   totalDurationMs: number;
 };
 
-export function createReplayClock(
-  opts: CreateReplayClockOptions,
-): ReplayClock {
+export function createReplayClock(opts: CreateReplayClockOptions): ReplayClock {
   const [currentMs, setCurrentMs] = createSignal(0);
   const [playing, setPlaying] = createSignal(false);
   const subscribers = new Set<(t: number) => void>();

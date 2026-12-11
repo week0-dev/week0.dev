@@ -8,11 +8,7 @@ import {
 } from "../shared/config";
 import { Effects } from "../shared/Effects";
 import { FaceLayer } from "../shared/Face";
-import type {
-  RobotDrive,
-  RobotEffect,
-  RobotFace,
-} from "../shared/types";
+import type { RobotDrive, RobotEffect, RobotFace } from "../shared/types";
 import {
   KIP_DEFAULT_CONFIG,
   resolveKipConfig,

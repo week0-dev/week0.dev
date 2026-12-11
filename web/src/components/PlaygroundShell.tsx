@@ -19,7 +19,10 @@ import { useTabSize, useTheme } from "@week0/db";
 import { m } from "~/paraglide/messages";
 import { resolvePlaygroundSource } from "~/lib/starters";
 import { PlaygroundLessonPicker } from "~/components/PlaygroundLessonPicker";
-import { ProjectPersist, DRAFT_STORAGE_PREFIX } from "~/components/StarterPicker";
+import {
+  ProjectPersist,
+  DRAFT_STORAGE_PREFIX,
+} from "~/components/StarterPicker";
 import { getUserProject } from "~/server/projects";
 import { AutosaveIndicator } from "@week0/ui";
 import { downloadBlob } from "@week0/utils";
@@ -39,11 +42,13 @@ type SeededStarter = {
  *  that in UI chrome. */
 export type PlaygroundVariant = "java" | "simulate";
 
-const ROUTE_FOR_VARIANT: Record<PlaygroundVariant, "/playground/java" | "/playground/simulate"> =
-  {
-    java: "/playground/java",
-    simulate: "/playground/simulate",
-  };
+const ROUTE_FOR_VARIANT: Record<
+  PlaygroundVariant,
+  "/playground/java" | "/playground/simulate"
+> = {
+  java: "/playground/java",
+  simulate: "/playground/simulate",
+};
 
 /** Read a locally-persisted draft for a starter. Mirrors the shape
  *  ProjectPersist writes on dirty, so a reload after unsaved edits
@@ -95,8 +100,9 @@ export function PlaygroundShell(props: PlaygroundShellProps) {
   // Snapshot URL state at mount — later URL rewrites (ProjectPersist's
   // create redirect) must not remount the workbench.
   const initialProjectId = untrack(() => props.projectId);
-  const [serverProject, setServerProject] =
-    createSignal<ProjectRecord | null>(null);
+  const [serverProject, setServerProject] = createSignal<ProjectRecord | null>(
+    null,
+  );
   const [loading, setLoading] = createSignal(initialProjectId !== null);
 
   onMount(async () => {
@@ -121,7 +127,12 @@ export function PlaygroundShell(props: PlaygroundShellProps) {
           </p>
           <button
             type="button"
-            onClick={() => props.navigate({ to: ROUTE_FOR_VARIANT[props.variant], search: {} })}
+            onClick={() =>
+              props.navigate({
+                to: ROUTE_FOR_VARIANT[props.variant],
+                search: {},
+              })
+            }
             class="mt-4 rounded border border-background-offset px-4 py-2 text-sm hover:bg-background-offset"
           >
             Back to picker
@@ -196,7 +207,8 @@ function ShellInner(props: {
       fallback={(err, reset) => (
         <div class="p-6 text-sm">
           <div class="font-mono text-diagnostic-error">
-            Workbench crashed: {err instanceof Error ? err.message : String(err)}
+            Workbench crashed:{" "}
+            {err instanceof Error ? err.message : String(err)}
           </div>
           <pre class="mt-3 max-h-96 overflow-auto whitespace-pre-wrap text-xs text-foreground-muted">
             {err instanceof Error ? err.stack : String(err)}
@@ -243,7 +255,9 @@ function ShellInner(props: {
           )}
           filesSlot={() => <ProjectFilesPanel />}
           articleSlot={() => (
-            <PlaygroundLessonPicker storageKey={`workbench:playground:${props.variant}:selected-lesson`} />
+            <PlaygroundLessonPicker
+              storageKey={`workbench:playground:${props.variant}:selected-lesson`}
+            />
           )}
           capabilities={
             props.resolved.language === "markdown" ? ["output"] : undefined

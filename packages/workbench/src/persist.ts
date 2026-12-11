@@ -28,7 +28,10 @@ function renormalizeLayoutSizes(layout: PanelLayout): PanelLayout {
   const fixedSizes: readonly number[] = needsNormalize
     ? splitLayout.sizes.length === splitLayout.children.length && total > 0
       ? splitLayout.sizes.map((s) => (s / total) * 100)
-      : Array.from({ length: splitLayout.children.length }, () => 100 / splitLayout.children.length)
+      : Array.from(
+          { length: splitLayout.children.length },
+          () => 100 / splitLayout.children.length,
+        )
     : splitLayout.sizes;
   const childrenChanged = fixedChildren.some(
     (c, i) => c !== splitLayout.children[i],
@@ -85,7 +88,12 @@ function loadLayout(key: string): PanelLayout | null {
  *  depth. */
 function summarizeSizes(
   layout: PanelLayout,
-): Array<{ id: string; direction: string; sizes: readonly number[]; sum: number }> {
+): Array<{
+  id: string;
+  direction: string;
+  sizes: readonly number[];
+  sum: number;
+}> {
   if (layout.kind === "stack") return [];
   const splitLayout = layout as SplitNode;
   const sum = splitLayout.sizes.reduce((a, b) => a + b, 0);

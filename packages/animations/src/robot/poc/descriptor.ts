@@ -25,7 +25,10 @@ export interface KipDriverDescriptor<
   body:
     | {
         kind: "timeline";
-        create(opts: O, controls: KipAnimationControls): gsap.core.Timeline | gsap.core.Tween;
+        create(
+          opts: O,
+          controls: KipAnimationControls,
+        ): gsap.core.Timeline | gsap.core.Tween;
       }
     | {
         kind: "imperative";

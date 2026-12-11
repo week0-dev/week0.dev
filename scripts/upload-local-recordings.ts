@@ -89,11 +89,9 @@ function listLocalObjects(indexPath: string): ObjectRow[] {
                  FROM _mf_objects
                  WHERE key LIKE '${PREFIX}%'
                  ORDER BY key;`;
-  const res = spawnSync(
-    "sqlite3",
-    ["-separator", SEP, indexPath, query],
-    { encoding: "utf8" },
-  );
+  const res = spawnSync("sqlite3", ["-separator", SEP, indexPath, query], {
+    encoding: "utf8",
+  });
   if (res.status !== 0) {
     throw new Error(
       `sqlite3 failed (${res.status}): ${res.stderr || res.stdout}`,
@@ -107,7 +105,12 @@ function listLocalObjects(indexPath: string): ObjectRow[] {
       log.warn(`skipping malformed row: ${line}`);
       continue;
     }
-    const [key, blobId, sizeStr, metaJson] = parts as [string, string, string, string];
+    const [key, blobId, sizeStr, metaJson] = parts as [
+      string,
+      string,
+      string,
+      string,
+    ];
     out.push({
       key,
       blobId,
@@ -203,7 +206,16 @@ async function main(): Promise<void> {
   // Find the only matching .sqlite that isn't `metadata.sqlite`.
   const sqliteFiles = spawnSync(
     "find",
-    [indexDir, "-maxdepth", "1", "-name", "*.sqlite", "!", "-name", "metadata.sqlite"],
+    [
+      indexDir,
+      "-maxdepth",
+      "1",
+      "-name",
+      "*.sqlite",
+      "!",
+      "-name",
+      "metadata.sqlite",
+    ],
     { encoding: "utf8" },
   );
   const indexPath = sqliteFiles.stdout
@@ -232,7 +244,9 @@ async function main(): Promise<void> {
   log.hdr(`Enumerating local objects under ${R2_BUCKET}/${PREFIX}`);
   const rows = listLocalObjects(indexPath);
   if (rows.length === 0) {
-    log.warn(`no local objects matched prefix "${PREFIX}" — nothing to upload.`);
+    log.warn(
+      `no local objects matched prefix "${PREFIX}" — nothing to upload.`,
+    );
     return;
   }
   log.info(`found ${rows.length} object(s)`);
@@ -360,7 +374,9 @@ async function main(): Promise<void> {
   const elapsed = ((Date.now() - started) / 1000).toFixed(1);
   log.hdr("Summary");
   console.log(`  objects uploaded : ${C.green}${okCount}${C.reset}`);
-  console.log(`  objects failed   : ${failCount > 0 ? C.red : C.gray}${failCount}${C.reset}`);
+  console.log(
+    `  objects failed   : ${failCount > 0 ? C.red : C.gray}${failCount}${C.reset}`,
+  );
   console.log(`  bytes transferred: ${fmtBytes(totalBytes)} (${totalBytes} B)`);
   console.log(`  elapsed          : ${elapsed}s`);
 

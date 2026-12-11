@@ -98,13 +98,17 @@ export const tweenToPose = driver<TweenToPoseOpts>({
               immediateRender: false,
               onStart: function (this: gsap.core.Tween) {
                 const cur = state.face as { kind: string; gaze?: number };
-                if (cur.kind !== tgt.kind || typeof cur.gaze !== "number") return;
+                if (cur.kind !== tgt.kind || typeof cur.gaze !== "number")
+                  return;
                 faceTarget.gaze = cur.gaze;
                 this.vars.gaze = nearestWrap(cur.gaze, tgt.gaze!);
                 this.invalidate();
               },
               onUpdate: () => {
-                set("face", { ...(target.face as object), gaze: faceTarget.gaze } as never);
+                set("face", {
+                  ...(target.face as object),
+                  gaze: faceTarget.gaze,
+                } as never);
               },
             },
             0,

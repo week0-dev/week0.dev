@@ -31,9 +31,7 @@ function PlaygroundJava() {
           when={search().s}
           fallback={
             <div class="mx-auto max-w-2xl px-6 py-16 text-center">
-              <p class="text-sm text-foreground-muted">
-                No starter selected.
-              </p>
+              <p class="text-sm text-foreground-muted">No starter selected.</p>
               <button
                 type="button"
                 onClick={() => navigate({ to: "/playground" })}

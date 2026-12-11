@@ -107,8 +107,7 @@ class Main extends TimedRobot {
         const failure = result as { ok: false; diagnostics: Diagnostic[] };
         const msgs = failure.diagnostics
           .map(
-            (d) =>
-              `${d.fileName}:${d.lineNumber}: ${d.severity}: ${d.message}`,
+            (d) => `${d.fileName}:${d.lineNumber}: ${d.severity}: ${d.message}`,
           )
           .join("\n");
         throw new Error(`compile failed:\n${msgs}`);
@@ -146,8 +145,7 @@ class Main {
         const failure = result as { ok: false; diagnostics: Diagnostic[] };
         const msgs = failure.diagnostics
           .map(
-            (d) =>
-              `${d.fileName}:${d.lineNumber}: ${d.severity}: ${d.message}`,
+            (d) => `${d.fileName}:${d.lineNumber}: ${d.severity}: ${d.message}`,
           )
           .join("\n");
         throw new Error(`compile failed:\n${msgs}`);

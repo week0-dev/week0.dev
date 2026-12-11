@@ -3,11 +3,7 @@ import { Base } from "../shared/Base";
 import { APPENDAGE_FILL, deriveGeometry } from "../shared/config";
 import { Effects } from "../shared/Effects";
 import { FaceLayer } from "../shared/Face";
-import type {
-  RobotDrive,
-  RobotEffect,
-  RobotFace,
-} from "../shared/types";
+import type { RobotDrive, RobotEffect, RobotFace } from "../shared/types";
 import {
   GUS_DEFAULT_CONFIG,
   resolveGusConfig,

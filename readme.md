@@ -58,7 +58,7 @@ just dev # runs a dev server on localhost:5173
 
 # Readings
 
-I've tried to design this with a research background 
+I've tried to design this with a research background
 
 read [readings](./readings.md)
 

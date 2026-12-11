@@ -1,9 +1,5 @@
 // Shared types used by every robot
-export type {
-  RobotDrive,
-  RobotEffect,
-  RobotFace,
-} from "./shared/types";
+export type { RobotDrive, RobotEffect, RobotFace } from "./shared/types";
 
 // Shared variants
 export {

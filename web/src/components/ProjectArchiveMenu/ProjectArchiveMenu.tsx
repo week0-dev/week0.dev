@@ -1,4 +1,11 @@
-import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
+import {
+  createSignal,
+  For,
+  onCleanup,
+  onMount,
+  Show,
+  type JSX,
+} from "solid-js";
 import { Portal } from "solid-js/web";
 import { useNavigate } from "@tanstack/solid-router";
 import { AiOutlineDown } from "solid-icons/ai/AiOutlineDown";
@@ -185,9 +192,8 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
       title: "Replace project with archive?",
       description: (
         <>
-          Every file in the current project will be overwritten by the
-          contents of{" "}
-          <span class="font-medium text-foreground">{file.name}</span>. This
+          Every file in the current project will be overwritten by the contents
+          of <span class="font-medium text-foreground">{file.name}</span>. This
           cannot be undone from inside the editor.
         </>
       ),
@@ -203,7 +209,8 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
 
   const onOpenInPlayground = async () => {
     const files = { ...store.files() };
-    const activeFile = store.activeFile() ?? Object.keys(files)[0] ?? "Main.java";
+    const activeFile =
+      store.activeFile() ?? Object.keys(files)[0] ?? "Main.java";
     const title =
       props.mode === "lesson"
         ? `${props.title} (playground copy)`

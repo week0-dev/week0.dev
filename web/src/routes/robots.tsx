@@ -59,14 +59,23 @@ interface ConfigField<C> {
   step: number;
 }
 
-const SHARED_CONFIG_GROUPS: { title: string; fields: ConfigField<KipConfig & GusConfig>[] }[] = [
+const SHARED_CONFIG_GROUPS: {
+  title: string;
+  fields: ConfigField<KipConfig & GusConfig>[];
+}[] = [
   {
     title: "Body",
     fields: [
       { key: "bodyWidth", label: "width", min: 0, max: 270, step: 1 },
       { key: "bodyHeight", label: "height", min: 0, max: 270, step: 1 },
       { key: "bodyRadius", label: "corner radius", min: 0, max: 60, step: 0.5 },
-      { key: "bumperWidth", label: "bumper width", min: 0, max: 20, step: 0.25 },
+      {
+        key: "bumperWidth",
+        label: "bumper width",
+        min: 0,
+        max: 20,
+        step: 0.25,
+      },
     ],
   },
   {
@@ -95,7 +104,13 @@ const SHARED_CONFIG_GROUPS: { title: string; fields: ConfigField<KipConfig & Gus
     title: "Face lines",
     fields: [
       { key: "faceStrokeWidth", label: "face", min: 0, max: 15, step: 0.25 },
-      { key: "eyeStrokeWidth", label: "eye outline", min: 0, max: 10, step: 0.1 },
+      {
+        key: "eyeStrokeWidth",
+        label: "eye outline",
+        min: 0,
+        max: 10,
+        step: 0.1,
+      },
     ],
   },
   {
@@ -188,8 +203,20 @@ const KIP_ARM_FIELDS: ConfigField<KipConfig>[] = [
     max: 10,
     step: 0.1,
   },
-  { key: "armGripperLength", label: "gripper length", min: 0, max: 45, step: 0.5 },
-  { key: "armGripperSpread", label: "gripper spread", min: 0, max: 25, step: 0.25 },
+  {
+    key: "armGripperLength",
+    label: "gripper length",
+    min: 0,
+    max: 45,
+    step: 0.5,
+  },
+  {
+    key: "armGripperSpread",
+    label: "gripper spread",
+    min: 0,
+    max: 25,
+    step: 0.25,
+  },
   {
     key: "armShadowOffset",
     label: "shadow offset",
@@ -197,7 +224,13 @@ const KIP_ARM_FIELDS: ConfigField<KipConfig>[] = [
     max: 30,
     step: 0.25,
   },
-  { key: "armShadowOpacity", label: "shadow opacity", min: 0, max: 1, step: 0.05 },
+  {
+    key: "armShadowOpacity",
+    label: "shadow opacity",
+    min: 0,
+    max: 1,
+    step: 0.05,
+  },
 ];
 
 const GUS_PUSHER_FIELDS: ConfigField<GusConfig>[] = [
@@ -208,7 +241,13 @@ const GUS_PUSHER_FIELDS: ConfigField<GusConfig>[] = [
   { key: "prongY", label: "prongs y", min: -50, max: 100, step: 0.5 },
   { key: "prongWidth", label: "prong width", min: 0, max: 20, step: 0.1 },
   { key: "prongHeight", label: "prong height", min: 0, max: 80, step: 0.5 },
-  { key: "curveStrokeWidth", label: "pusher curve", min: 0, max: 45, step: 0.25 },
+  {
+    key: "curveStrokeWidth",
+    label: "pusher curve",
+    min: 0,
+    max: 45,
+    step: 0.25,
+  },
   { key: "curveLeftX", label: "curve left x", min: 0, max: 100, step: 0.5 },
   { key: "curveLeftY", label: "curve left y", min: -50, max: 100, step: 0.5 },
   { key: "curveRightX", label: "curve right x", min: 0, max: 100, step: 0.5 },
@@ -252,17 +291,24 @@ function RobotsPage() {
   const [effects, setEffects] = createSignal<readonly RobotEffect[]>([]);
 
   // Per-robot state.
-  const [kipConfig, setKipConfig] = createSignal<KipConfig>({ ...KIP_DEFAULT_CONFIG });
+  const [kipConfig, setKipConfig] = createSignal<KipConfig>({
+    ...KIP_DEFAULT_CONFIG,
+  });
   const [kipArm, setKipArm] = createSignal<KipArm>(armVariants.bentUpRight);
-  const [gusConfig, setGusConfig] = createSignal<GusConfig>({ ...GUS_DEFAULT_CONFIG });
-  const [gusPusher, setGusPusher] = createSignal<GusPusher>(pusherVariants.pusher);
+  const [gusConfig, setGusConfig] = createSignal<GusConfig>({
+    ...GUS_DEFAULT_CONFIG,
+  });
+  const [gusPusher, setGusPusher] = createSignal<GusPusher>(
+    pusherVariants.pusher,
+  );
 
   const [exportOpen, setExportOpen] = createSignal(false);
   const [copied, setCopied] = createSignal(false);
   const [translate, setTranslate] = createSignal({ x: 0, y: 0 });
   const [scale, setScale] = createSignal(1);
   let svgContainer: HTMLDivElement | undefined;
-  let dragStart: { px: number; py: number; tx: number; ty: number } | null = null;
+  let dragStart: { px: number; py: number; tx: number; ty: number } | null =
+    null;
 
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
@@ -305,9 +351,12 @@ function RobotsPage() {
     if (!clone.getAttribute("width")) clone.setAttribute("width", "512");
     if (!clone.getAttribute("height")) clone.setAttribute("height", "512");
     const source = new XMLSerializer().serializeToString(clone);
-    const blob = new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${source}`], {
-      type: "image/svg+xml",
-    });
+    const blob = new Blob(
+      [`<?xml version="1.0" encoding="UTF-8"?>\n${source}`],
+      {
+        type: "image/svg+xml",
+      },
+    );
     downloadBlob(blob, `${robot()}.svg`);
   };
 
@@ -331,7 +380,9 @@ function RobotsPage() {
     corner: "topLeft" | "topRight" | "bottomLeft" | "bottomRight",
     value: number,
   ) => {
-    setDrive((prev) => (prev.kind === "swerve" ? { ...prev, [corner]: value } : prev));
+    setDrive((prev) =>
+      prev.kind === "swerve" ? { ...prev, [corner]: value } : prev,
+    );
   };
 
   const setGaze = (value: number) => {
@@ -343,7 +394,9 @@ function RobotsPage() {
   };
 
   const setArmAngle = (which: "base" | "joint", value: number) => {
-    setKipArm((prev) => (prev.kind === "on" ? { ...prev, [which]: value } : prev));
+    setKipArm((prev) =>
+      prev.kind === "on" ? { ...prev, [which]: value } : prev,
+    );
   };
 
   const toggleEffect = (effect: RobotEffect, enabled: boolean) => {
@@ -355,10 +408,16 @@ function RobotsPage() {
     });
   };
 
-  const updateKipConfig = <K extends keyof KipConfig>(key: K, value: KipConfig[K]) => {
+  const updateKipConfig = <K extends keyof KipConfig>(
+    key: K,
+    value: KipConfig[K],
+  ) => {
     setKipConfig((prev) => ({ ...prev, [key]: value }));
   };
-  const updateGusConfig = <K extends keyof GusConfig>(key: K, value: GusConfig[K]) => {
+  const updateGusConfig = <K extends keyof GusConfig>(
+    key: K,
+    value: GusConfig[K],
+  ) => {
     setGusConfig((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -539,25 +598,31 @@ function RobotsPage() {
                 <div class="mt-3 grid grid-cols-2 gap-3">
                   <AngleSlider
                     label="top-left"
-                    value={(sw() as Extract<RobotDrive, { kind: "swerve" }>).topLeft}
+                    value={
+                      (sw() as Extract<RobotDrive, { kind: "swerve" }>).topLeft
+                    }
                     onInput={(v) => setSwerveAngle("topLeft", v)}
                   />
                   <AngleSlider
                     label="top-right"
-                    value={(sw() as Extract<RobotDrive, { kind: "swerve" }>).topRight}
+                    value={
+                      (sw() as Extract<RobotDrive, { kind: "swerve" }>).topRight
+                    }
                     onInput={(v) => setSwerveAngle("topRight", v)}
                   />
                   <AngleSlider
                     label="bottom-left"
                     value={
-                      (sw() as Extract<RobotDrive, { kind: "swerve" }>).bottomLeft
+                      (sw() as Extract<RobotDrive, { kind: "swerve" }>)
+                        .bottomLeft
                     }
                     onInput={(v) => setSwerveAngle("bottomLeft", v)}
                   />
                   <AngleSlider
                     label="bottom-right"
                     value={
-                      (sw() as Extract<RobotDrive, { kind: "swerve" }>).bottomRight
+                      (sw() as Extract<RobotDrive, { kind: "swerve" }>)
+                        .bottomRight
                     }
                     onInput={(v) => setSwerveAngle("bottomRight", v)}
                   />
@@ -658,7 +723,9 @@ function RobotsPage() {
                     <input
                       type="checkbox"
                       checked={effects().includes(effect)}
-                      onChange={(e) => toggleEffect(effect, e.currentTarget.checked)}
+                      onChange={(e) =>
+                        toggleEffect(effect, e.currentTarget.checked)
+                      }
                     />
                     {effect}
                   </label>
@@ -678,30 +745,46 @@ function RobotsPage() {
                         fallback={
                           <NumberSlider
                             label={field.label}
-                            value={gusConfig()[field.key as keyof GusConfig] as number}
+                            value={
+                              gusConfig()[
+                                field.key as keyof GusConfig
+                              ] as number
+                            }
                             defaultValue={
-                              GUS_DEFAULT_CONFIG[field.key as keyof GusConfig] as number
+                              GUS_DEFAULT_CONFIG[
+                                field.key as keyof GusConfig
+                              ] as number
                             }
                             min={field.min}
                             max={field.max}
                             step={field.step}
                             onInput={(v) =>
-                              updateGusConfig(field.key as keyof GusConfig, v as GusConfig[keyof GusConfig])
+                              updateGusConfig(
+                                field.key as keyof GusConfig,
+                                v as GusConfig[keyof GusConfig],
+                              )
                             }
                           />
                         }
                       >
                         <NumberSlider
                           label={field.label}
-                          value={kipConfig()[field.key as keyof KipConfig] as number}
+                          value={
+                            kipConfig()[field.key as keyof KipConfig] as number
+                          }
                           defaultValue={
-                            KIP_DEFAULT_CONFIG[field.key as keyof KipConfig] as number
+                            KIP_DEFAULT_CONFIG[
+                              field.key as keyof KipConfig
+                            ] as number
                           }
                           min={field.min}
                           max={field.max}
                           step={field.step}
                           onInput={(v) =>
-                            updateKipConfig(field.key as keyof KipConfig, v as KipConfig[keyof KipConfig])
+                            updateKipConfig(
+                              field.key as keyof KipConfig,
+                              v as KipConfig[keyof KipConfig],
+                            )
                           }
                         />
                       </Show>
@@ -725,7 +808,10 @@ function RobotsPage() {
                       max={field.max}
                       step={field.step}
                       onInput={(v) =>
-                        updateKipConfig(field.key, v as KipConfig[typeof field.key])
+                        updateKipConfig(
+                          field.key,
+                          v as KipConfig[typeof field.key],
+                        )
                       }
                     />
                   )}
@@ -747,7 +833,10 @@ function RobotsPage() {
                       max={field.max}
                       step={field.step}
                       onInput={(v) =>
-                        updateGusConfig(field.key, v as GusConfig[typeof field.key])
+                        updateGusConfig(
+                          field.key,
+                          v as GusConfig[typeof field.key],
+                        )
                       }
                     />
                   )}
@@ -827,7 +916,9 @@ function VariantSelect<T extends string>(props: {
         }}
       >
         <option value="">pick a variant…</option>
-        <For each={props.names}>{(name) => <option value={name}>{name}</option>}</For>
+        <For each={props.names}>
+          {(name) => <option value={name}>{name}</option>}
+        </For>
       </select>
     </div>
   );
@@ -869,7 +960,9 @@ function NumberSlider(props: {
   return (
     <label class="flex flex-col text-foreground-muted text-xs">
       <span class="flex justify-between items-center gap-2">
-        <span classList={{ "text-accent-primary": changed() }}>{props.label}</span>
+        <span classList={{ "text-accent-primary": changed() }}>
+          {props.label}
+        </span>
         <span class="flex items-center gap-2">
           <span class="tabular-nums">{props.value}</span>
           <Show when={changed()}>

@@ -2,11 +2,7 @@ import { For } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Kip } from "../../robots/Kip";
 import { armVariants } from "../../robots/kip-variants";
-import {
-  driveVariants,
-  faceVariants,
-  gazeDirections,
-} from "../../variants";
+import { driveVariants, faceVariants, gazeDirections } from "../../variants";
 import type { RobotFace } from "../../shared/types";
 
 const meta = {

@@ -110,8 +110,7 @@ export function Split(props: SplitProps) {
 
     // Walk parents and record any non-`none` transform. That's where
     // the scale is coming from.
-    const transformedAncestors: Array<{ tag: string; transform: string }> =
-      [];
+    const transformedAncestors: Array<{ tag: string; transform: string }> = [];
     let node: HTMLElement | null = groupEl.parentElement;
     let depth = 0;
     while (node && depth < 20) {

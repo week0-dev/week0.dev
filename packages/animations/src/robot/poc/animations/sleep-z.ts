@@ -28,8 +28,12 @@ export const sleepZ = driver<Options>({
     kind: "timeline",
     create(opts, { state, gsap, root }) {
       const tl = gsap.timeline({ repeat: -1, repeatDelay: opts.gap });
-      const z = root.querySelector<SVGTextElement>('[data-effect="sleeping-z"]');
-      const zGroup = root.querySelector<SVGGElement>('[data-effect="sleeping"]');
+      const z = root.querySelector<SVGTextElement>(
+        '[data-effect="sleeping-z"]',
+      );
+      const zGroup = root.querySelector<SVGGElement>(
+        '[data-effect="sleeping"]',
+      );
       if (!z) return tl;
 
       tl.set(z, { x: 0, y: 0, opacity: 0 });
