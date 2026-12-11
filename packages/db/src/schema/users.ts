@@ -13,6 +13,14 @@ export const user = sqliteTable("user", {
     .default(false),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  // Refreshed by `requireUser` on each request with a 15-minute debounce
+  // (so we don't write to D1 on every page view). Drives the anonymous-user
+  // cleanup cutoff and the deletion-date shown to anonymous users in
+  // settings. Nullable so pre-existing rows don't need a backfill; cleanup
+  // falls back to `updatedAt` when NULL.
+  lastInteractionDebouncedAt: integer("last_interaction_debounced_at", {
+    mode: "timestamp",
+  }),
 });
 
 export const session = sqliteTable(

@@ -16,6 +16,8 @@ import {
 } from "@week0/db/data";
 import type { SessionSummary } from "@week0/db";
 import { logger } from "~/lib/logger";
+import { anonymousDeletionAt } from "./cleanup";
+import { getEnv } from "./env";
 
 const log = logger.child({ scope: "session" });
 
@@ -23,6 +25,14 @@ export const getSession = createServerFn({ method: "GET" }).handler(
   async (): Promise<SessionSummary> => {
     const user = await requireUser();
     const summary = await summarizeSession(user);
+    if (summary && summary.isAnonymous) {
+      // Cron string lives in env; the computed date is what the settings
+      // UI renders, so it must land before the client reads the summary.
+      summary.userDeletionAt = anonymousDeletionAt(
+        summary.userLastInteractionDebouncedAt,
+        getEnv().ANON_CLEANUP_CRON,
+      );
+    }
     log.debug({ summary }, "getSession returning");
     return summary;
   },

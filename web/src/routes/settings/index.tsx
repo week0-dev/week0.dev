@@ -298,6 +298,8 @@ function Settings() {
 
         <FullscreenTopbarSection session={session} />
 
+        <AnonymousRetentionSection session={session} />
+
         <LessonProgressSection />
 
         <section id="prompts" class="space-y-8 scroll-mt-20">
@@ -700,6 +702,67 @@ function FullscreenTopbarSection(props: {
         <span>{enabled() ? "Hidden in fullscreen" : "Always shown"}</span>
       </button>
     </section>
+  );
+}
+
+function AnonymousRetentionSection(props: {
+  session: () =>
+    { isAnonymous: boolean; userDeletionAt: number | null } | null | undefined;
+}) {
+  // `userDeletionAt` is server-computed in getSession from the account's
+  // last interaction + anonymous TTL + the cleanup cron configured in
+  // wrangler.jsonc, so the displayed moment is the actual scheduled sweep
+  // (not just the TTL boundary). Null for signed-in users.
+  const isAnonymous = () => props.session()?.isAnonymous === true;
+  const deletionAt = createMemo(() => {
+    const s = props.session();
+    if (!s || !s.isAnonymous || s.userDeletionAt == null) return null;
+    return new Date(s.userDeletionAt);
+  });
+
+  const formatted = createMemo(() => {
+    const d = deletionAt();
+    if (!d) return null;
+
+    // TODO: Should we pull locale from the site language? there's arguments
+    // for and against, low priority regardless
+    return d.toLocaleString(undefined, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+  });
+
+  async function onGithub() {
+    await authClient.signIn.social({
+      provider: "github",
+      callbackURL: localizeHref("/"),
+    });
+  }
+
+  return (
+    <Show when={isAnonymous()}>
+      <section id="account-retention" class="scroll-mt-20">
+        <h2 class="text-xl font-medium mb-3">Account retention</h2>
+        <p class="mb-3 text-sm text-foreground-muted">
+          Your account data will be deleted on{" "}
+          <strong class="text-foreground">{formatted()}</strong>. This date
+          rolls forward to 30 days after your most recent interaction with the
+          site, then to the next scheduled cleanup run. Sign in with GitHub to
+          save your data.
+        </p>
+        <button
+          type="button"
+          onClick={onGithub}
+          class="inline-flex items-center gap-2 rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset"
+        >
+          Sign in with GitHub
+        </button>
+      </section>
+    </Show>
   );
 }
 

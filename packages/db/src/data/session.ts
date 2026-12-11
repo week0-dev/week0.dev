@@ -4,7 +4,12 @@ import { getAuth } from "../auth";
 import { getDb } from "../client";
 import { getDbEnv } from "../env";
 import { logger } from "../log";
-import { account, userConfig } from "../schema";
+import { account, user as userTable, userConfig } from "../schema";
+
+// Every page load hits `requireUser`, so without this we'd
+// write to D1 on every request. 15 minutes gives good granularity for the
+// 30-day cleanup window while keeping D1 writes cheap.
+const INTERACTION_WRITE_DEBOUNCE_MS = 15 * 60 * 1000;
 
 const log = logger.child({ scope: "session" });
 
@@ -17,6 +22,19 @@ export type SessionSummary = {
   image: string | null;
   isAnonymous: boolean;
   isAdmin: boolean;
+  /** When the underlying `user` row was created, in epoch ms. */
+  userCreatedAt: number;
+  /** Most recent interaction with the site for this user, in epoch ms,
+   *  with a 15-minute write debounce (so the stored value lags live time
+   *  by up to that much). For anonymous accounts this drives the deletion
+   *  schedule shown in settings and used by `cleanupAnonymousUsers`. */
+  userLastInteractionDebouncedAt: number;
+  /** For anonymous accounts: epoch ms of the next scheduled cleanup cron
+   *  run on or after this account's TTL boundary — the exact moment the
+   *  account is projected to be deleted. Null for signed-in users (which
+   *  are not subject to automatic deletion). Populated server-side so the
+   *  client doesn't need to parse cron expressions. */
+  userDeletionAt: number | null;
   /** Active mode. NULL = never set → default to dark. "system" = follow
    *  `prefers-color-scheme`. The active palette is derived:
    *  "light" → favoriteLightTheme; "dark" (or NULL) → favoriteDarkTheme;
@@ -41,6 +59,11 @@ type AuthUser = {
   name: string;
   image: string | null;
   isAnonymous: boolean;
+  /** epoch ms */
+  createdAt: number;
+  /** epoch ms — most recent interaction, after this request's debounced
+   *  bump. May lag live time by up to the debounce window. */
+  lastInteractionDebouncedAt: number;
 };
 
 export async function requireUser(): Promise<AuthUser> {
@@ -52,11 +75,21 @@ export async function requireUser(): Promise<AuthUser> {
       { userId: existing.user.id, isAnonymous: existing.user.isAnonymous },
       "requireUser: existing session",
     );
+    const createdAt = toEpochMs(existing.user.createdAt);
+    const lastInteractionDebouncedAt = await touchLastInteraction(
+      existing.user.id,
+      existing.user as {
+        lastInteractionDebouncedAt?: Date | number | string | null;
+      },
+      createdAt,
+    );
     return {
       id: existing.user.id,
       name: existing.user.name,
       image: existing.user.image ?? null,
       isAnonymous: Boolean(existing.user.isAnonymous),
+      createdAt,
+      lastInteractionDebouncedAt,
     };
   }
   log.info("requireUser: no session, creating anonymous user");
@@ -67,12 +100,63 @@ export async function requireUser(): Promise<AuthUser> {
   if (!created || !created.response)
     throw new Error("Failed to sign in anonymously");
   forwardSetCookies(created.headers);
+  const createdAt = toEpochMs(created.response.user.createdAt);
+  // Brand-new anonymous user: set the initial interaction marker directly,
+  // no debounce, so the settings UI shows a correct deletion date on the
+  // very first page view.
+  const now = Date.now();
+  await getDb()
+    .update(userTable)
+    .set({ lastInteractionDebouncedAt: new Date(now) })
+    .where(eq(userTable.id, created.response.user.id));
   return {
     id: created.response.user.id,
     name: created.response.user.name,
     image: created.response.user.image ?? null,
     isAnonymous: true,
+    createdAt,
+    lastInteractionDebouncedAt: now,
   };
+}
+
+async function touchLastInteraction(
+  userId: string,
+  existingUser: {
+    lastInteractionDebouncedAt?: Date | number | string | null;
+  },
+  createdAt: number,
+): Promise<number> {
+  const now = Date.now();
+  const previous =
+    existingUser.lastInteractionDebouncedAt != null
+      ? toEpochMs(existingUser.lastInteractionDebouncedAt)
+      : createdAt;
+  if (now - previous < INTERACTION_WRITE_DEBOUNCE_MS) {
+    return previous;
+  }
+  try {
+    await getDb()
+      .update(userTable)
+      .set({ lastInteractionDebouncedAt: new Date(now) })
+      .where(eq(userTable.id, userId));
+    return now;
+  } catch (err) {
+    log.warn(
+      { err, userId },
+      "touchLastInteraction: write failed; keeping previous",
+    );
+    return previous;
+  }
+}
+
+function toEpochMs(v: Date | number | string | undefined | null): number {
+  if (v instanceof Date) return v.getTime();
+  if (typeof v === "number") return v < 1e12 ? v * 1000 : v;
+  if (typeof v === "string") {
+    const n = Date.parse(v);
+    return Number.isNaN(n) ? Date.now() : n;
+  }
+  return Date.now();
 }
 
 function forwardSetCookies(headers: Headers | undefined) {
@@ -164,6 +248,11 @@ export async function summarizeSession(
     image: user.image,
     isAnonymous: user.isAnonymous,
     isAdmin,
+    userCreatedAt: user.createdAt,
+    userLastInteractionDebouncedAt: user.lastInteractionDebouncedAt,
+    // Deletion date depends on env (cron string) that only `web/` knows;
+    // the caller fills this in for anonymous users before returning.
+    userDeletionAt: null,
     themeKind,
     systemPrompt,
     codeSystemPrompt,

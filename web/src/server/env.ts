@@ -14,6 +14,9 @@ export type Bindings = {
   R2_ACCOUNT_ID: string;
   R2_ACCESS_KEY_ID: string;
   R2_SECRET_ACCESS_KEY: string;
+  /** Mirrors `triggers.crons` in wrangler.jsonc. Read by the settings
+   *  deletion-date computation so the UI shows the next cron run. */
+  ANON_CLEANUP_CRON?: string;
 };
 
 export function getEnv(): Bindings {

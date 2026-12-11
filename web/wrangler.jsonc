@@ -32,7 +32,10 @@
     "DEPLOYMENT_URL": "http://localhost:5173",
     "ENVIRONMENT": "development",
     "ADMIN_GITHUB_USER_ID": "64097683",
-    "R2_ACCOUNT_ID": "1de9d7646d10b16be16d4afc4ac9a19b"
+    "R2_ACCOUNT_ID": "1de9d7646d10b16be16d4afc4ac9a19b",
+    // Mirrors `triggers.crons` above. Used by the settings UI to show the
+    // next scheduled anonymous-cleanup run after an account's TTL expires.
+    "ANON_CLEANUP_CRON": "*/5 * * * *"
   },
   "env": {
     "preview": {
@@ -60,7 +63,8 @@
         "DEPLOYMENT_URL": "https://preview.week0.dev",
         "ENVIRONMENT": "preview",
         "ADMIN_GITHUB_USER_ID": "64097683",
-        "R2_ACCOUNT_ID": "1de9d7646d10b16be16d4afc4ac9a19b"
+        "R2_ACCOUNT_ID": "1de9d7646d10b16be16d4afc4ac9a19b",
+        "ANON_CLEANUP_CRON": "*/5 * * * *"
       }
     },
     "production": {
@@ -82,13 +86,14 @@
       ],
       "triggers": {
         // Production: weekly, Sunday 03:00 UTC.
-        "crons": ["0 3 * * 0"]
+        "crons": ["0 3 * * SUN"]
       },
       "vars": {
         "DEPLOYMENT_URL": "https://week0.dev",
         "ENVIRONMENT": "production",
         "ADMIN_GITHUB_USER_ID": "64097683",
-        "R2_ACCOUNT_ID": "1de9d7646d10b16be16d4afc4ac9a19b"
+        "R2_ACCOUNT_ID": "1de9d7646d10b16be16d4afc4ac9a19b",
+        "ANON_CLEANUP_CRON": "0 3 * * SUN"
       }
     }
   }
