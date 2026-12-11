@@ -58,8 +58,9 @@ just dev # runs a dev server on localhost:5173
 
 # Readings
 
-https://stanford.edu/~cpiech/bio/papers/modelingHowStudentsLearn.pdf
-https://compedu.stanford.edu/karel-reader/docs/python/en/chapter1.html
+I've tried to design this with a research background 
+
+read [readings](./readings.md)
 
 # Contributing
 

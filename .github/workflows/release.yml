@@ -46,3 +46,41 @@ jobs:
             --target "$TARGET" \
             --title "$TAG" \
             --generate-notes
+
+      # A tag push authenticated as GITHUB_TOKEN does not fire the `push: tags`
+      # trigger on ci.yml, so dispatch CI against the new tag ref explicitly.
+      # github.ref inside that run is refs/tags/<TAG>, so CI's release run-name
+      # and production-deploy step both match without extra conditions.
+      - name: Trigger CI on release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          gh workflow run ci.yml --ref "$TAG"
+
+          # gh workflow run doesn't return the dispatched run id; poll until the
+          # run appears (filtered by this tag ref) and record its URL.
+          RUN_URL=""
+          for _ in $(seq 1 15); do
+            RUN_URL=$(gh run list \
+              --workflow=ci.yml \
+              --event=workflow_dispatch \
+              --branch="$TAG" \
+              --limit=1 \
+              --json url \
+              --jq '.[0].url // ""')
+            [ -n "$RUN_URL" ] && break
+            sleep 2
+          done
+
+          {
+            echo "## CI deploy"
+            echo ""
+            if [ -n "$RUN_URL" ]; then
+              echo "- **Release tag:** \`$TAG\`"
+              echo "- **CI run:** $RUN_URL"
+            else
+              echo "- **Release tag:** \`$TAG\`"
+              echo "- **CI run:** dispatched, but did not appear in \`gh run list\` within 30s — check the Actions tab."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
