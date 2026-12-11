@@ -3,7 +3,6 @@ export type {
   RobotDrive,
   RobotEffect,
   RobotFace,
-  RobotMouth,
 } from "./shared/types";
 
 // Shared variants
@@ -12,12 +11,10 @@ export {
   effectsVariants,
   faceVariants,
   gazeDirections,
-  mouthVariants,
   type DriveVariantName,
   type EffectsVariantName,
   type FaceVariantName,
   type GazeDirectionName,
-  type MouthVariantName,
 } from "./variants";
 
 // Kip (arm robot)

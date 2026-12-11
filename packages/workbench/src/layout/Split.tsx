@@ -1,6 +1,6 @@
 import { For, Show, createMemo, createSignal } from "solid-js";
-import type { PanelLayout, SplitNode } from "./types";
-import { useWorkbench } from "./context";
+import type { PanelLayout, SplitNode } from "../types";
+import { useWorkbench } from "../context";
 import { LayoutNode } from "./LayoutNode";
 
 export type SplitProps = {

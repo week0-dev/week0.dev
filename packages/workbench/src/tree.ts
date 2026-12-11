@@ -35,10 +35,12 @@ export function split(
   if (children.length === 0) {
     throw new Error("split(): refusing to build a split with no children");
   }
+
   const resolved =
     sizes && sizes.length === children.length
       ? normalizeSizes(sizes)
       : evenSizes(children.length);
+
   return {
     kind: "split",
     id: id ?? makeId("split"),
@@ -55,7 +57,9 @@ function evenSizes(n: number): number[] {
 
 function normalizeSizes(sizes: readonly number[]): number[] {
   const total = sizes.reduce((a, b) => a + b, 0);
+
   if (total <= 0) return evenSizes(sizes.length);
+
   return sizes.map((s) => (s / total) * 100);
 }
 

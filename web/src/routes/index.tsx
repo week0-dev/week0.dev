@@ -1,42 +1,27 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { createMemo, For, Show } from "solid-js";
-import { NoHydration } from "solid-js/web";
-import { iterLessons, type LessonLocation } from "@week0/metadata/tree";
-import { useEnvironment } from "~/lib/environment-context";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import * as v from "valibot";
-import { CourseCard } from "~/components/CourseCard/CourseCard";
+import { AnimatedKip, kipSleep, wakeOnHover } from "@week0/animations/robot";
+import { armVariants } from "@week0/2d-visualizations";
+import { Logo } from "@week0/ui";
 import {
-  FIRST,
-  LessonLink,
-  showModal,
-  StartLearningModal,
-  type StartLearningColumn,
-} from "@week0/ui";
-import { Footer } from "~/components/Footer/Footer";
-import { Info, Note } from "@week0/ui";
-import { TopBar } from "~/components/TopBar/TopBar";
-import type { IndexedChapter, IndexedLesson, IndexedUnit } from "~/lib/content";
-import { getContentIndex } from "~/lib/content";
+  computeCourseProgress,
+  type CourseProgressCounts,
+} from "~/components/CourseProgress/CourseProgress";
+import { useEnvironment } from "~/lib/environment-context";
+import { getContentIndex, type IndexedUnit } from "~/lib/content";
 import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
+import { getLocale, localizeHref } from "~/paraglide/runtime";
 import {
-  loadLessonsStarted,
   loadLessonsFinished,
+  loadLessonsStarted,
 } from "~/server/lesson-started";
 import { loadPlacementPassedIds } from "~/server/placement";
-import { getLocale, localizeHref } from "~/paraglide/runtime";
-import { m } from "~/paraglide/messages";
 
 const SearchSchema = v.object({});
 
 export const Route = createFileRoute("/")({
   validateSearch: (search) => v.parse(SearchSchema, search),
-  // Prevent the client from re-running this loader after hydration.
-  // The server-rendered value is authoritative for progress icons; a
-  // client re-run returns a new JSON identity for the same data and
-  // tears down the hydrated <For> children, which Solid can't destroy
-  // cleanly against the SSR'd DOM — the result is the chapter rendering
-  // twice. Server fns we care about (markLessonStarted etc.) do their
-  // own router.invalidate() when they want fresh data.
   staleTime: Infinity,
   shouldReload: false,
   loader: async () => {
@@ -71,6 +56,7 @@ export const Route = createFileRoute("/")({
 function Landing() {
   const loaderData = Route.useLoaderData();
   const environment = useEnvironment();
+  const [revealed, setRevealed] = createSignal(false);
   const progress = createMemo(() =>
     buildProgress(
       loaderData().startedEntries ?? [],
@@ -83,267 +69,116 @@ function Landing() {
   const index = createMemo(() =>
     applyStatuses(getContentIndex(getLocale()), progress(), placementPassed()),
   );
-  type Loc = LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson>;
-  const locHref = (loc: Loc) =>
-    localizeHref(
-      `/units/${loc.unit.slug}/${loc.chapter.slug}/${loc.lesson.slug}`,
-    );
-  const isComplete = (l: IndexedLesson) =>
-    l.status === "done" || l.status === "placement-passed";
-
-  const locs = createMemo<Loc[]>(() => [...iterLessons(index())]);
-  const firstLoc = () => locs()[0];
-  const firstIncomplete = () => locs().find((l) => !isComplete(l.lesson));
-  const firstIncompleteEssential = () =>
-    locs().find(
-      (l) => !isComplete(l.lesson) && l.lesson.importance === "essential",
-    );
-  const mostRecent = () => {
-    let best: Loc | undefined;
-    let bestAt = -Infinity;
-    for (const loc of locs()) {
-      const at = loc.lesson.startedAt;
-      if (at != null && at > bestAt) {
-        bestAt = at;
-        best = loc;
-      }
-    }
-    return best;
-  };
-  const continueRecent = () => {
-    const r = mostRecent();
-    return r && !isComplete(r.lesson) ? r : undefined;
-  };
-  const nextAfterRecent = () => {
-    const r = mostRecent();
-    if (!r) return undefined;
-    const list = locs();
-    const idx = list.findIndex((l) => l.lesson.id === r.lesson.id);
-    return idx >= 0 ? list[idx + 1] : undefined;
-  };
-
-  const startDirectHref = () => {
-    const first = firstLoc();
-    return first ? locHref(first) : "#";
-  };
-  const hasProgress = () =>
-    (loaderData().startedEntries?.length ?? 0) > 0 ||
-    (loaderData().finishedEntries?.length ?? 0) > 0;
-  const shouldPromptOnStart = () => {
-    const first = firstLoc();
-    return !!first && isComplete(first.lesson);
-  };
-  const lessonLabel = (prefix: string, loc: Loc) => (
-    <span class="flex flex-col gap-2">
-      <span class="text-sm text-foreground-muted">{prefix}</span>
-      <LessonLink
-        href={locHref(loc)}
-        unitTitle={loc.unit.title}
-        chapterTitle={loc.chapter.title}
-        lessonTitle={loc.lesson.title}
-      />
-    </span>
-  );
-  const buildColumns = (): StartLearningColumn[] => {
-    const first = firstLoc();
-    const incomplete = firstIncomplete();
-    const essential = firstIncompleteEssential();
-    const essentialDiffersFromIncomplete =
-      essential != null && essential.lesson.id !== incomplete?.lesson.id;
-    const recent = continueRecent();
-    const next = nextAfterRecent();
-    return [
-      {
-        heading: m.home_start_col_review(),
-        options: first
-          ? [
-              {
-                label: lessonLabel(m.home_start_from_beginning(), first),
-                href: locHref(first),
-              },
-            ]
-          : [],
-      },
-      {
-        heading: m.home_start_col_fill_gaps(),
-        options: [
-          ...(incomplete
-            ? [
-                {
-                  label: lessonLabel(
-                    m.home_start_first_incomplete(),
-                    incomplete,
-                  ),
-                  href: locHref(incomplete),
-                },
-              ]
-            : []),
-          ...(essentialDiffersFromIncomplete && essential
-            ? [
-                {
-                  label: lessonLabel(
-                    m.home_start_first_incomplete_essential(),
-                    essential,
-                  ),
-                  href: locHref(essential),
-                },
-              ]
-            : []),
-        ],
-      },
-      {
-        heading: m.home_start_col_continue(),
-        options: [
-          ...(recent
-            ? [
-                {
-                  label: lessonLabel(m.home_start_continue_recent(), recent),
-                  href: locHref(recent),
-                },
-              ]
-            : []),
-          ...(next
-            ? [
-                {
-                  label: lessonLabel(m.home_start_next_after_recent(), next),
-                  href: locHref(next),
-                },
-              ]
-            : []),
-        ],
-      },
-    ];
-  };
-
-  const onStartClick = (e: MouseEvent) => {
-    if (!shouldPromptOnStart()) return;
-    e.preventDefault();
-    const columns = buildColumns();
-    showModal(
-      () => (
-        <StartLearningModal
-          title={m.home_start_modal_title()}
-          columns={columns}
-        />
-      ),
-      { size: "xl", anchor: "center" },
-    );
-  };
 
   return (
     <div class="relative">
       <div
         aria-hidden="true"
-        class="absolute inset-0 pointer-events-none mix-blend-screen opacity-5"
+        class="pointer-events-none absolute inset-0 opacity-5 mix-blend-screen"
         style={{
           "background-image": "url(/tile-field.svg)",
           "background-repeat": "repeat",
-          "background-size": "520px 520px",
+          "background-size": "140px 140px",
+          "background-position": "center",
         }}
       />
-      <TopBar variant="floating" />
       <main>
-        <div class="mx-auto max-w-6xl max-md:px-2 min-md:px-4 pt-2">
-          <div class="mb-2 space-y-3">
-            <Show when={environment() === "production"}>
-              <Note>{m.home_pre_alpha_notice()}</Note>
-            </Show>
-            <NoHydration>
-              <noscript>
-                <div
-                  role="note"
-                  class="rounded-md border-l-4 border-l-primary bg-background-offset px-4 py-3 text-sm"
-                >
-                  {m.home_noscript_prefix()}
-                  <a
-                    href="https://www.enable-javascript.com"
-                    class="underline underline-offset-4 hover:text-primary"
-                  >
-                    {m.home_noscript_linktext()}
-                  </a>
-                  {m.home_noscript_suffix()}
-                </div>
-              </noscript>
-            </NoHydration>
-            <Note class="md:hidden">
-              {m.home_mobile_notice_prefix()}
-              <a
-                href="mailto:contact@kennan.dev"
-                class="underline underline-offset-4 hover:text-primary"
-              >
-                contact@kennan.dev
-              </a>
-              {m.home_mobile_notice_suffix()}
-            </Note>
-          </div>
-          <section class="flex flex-col gap-6 py-2 md:flex-row md:items-center md:justify-between">
-            <div class="max-w-2xl flex-1 space-y-3">
-              <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">
-                {m.home_tagline_prefix()}
-                <FIRST />
-                {m.home_tagline_suffix()}
+        <div class="grid h-screen w-screen place-content-center grid-cols-[min(92vw,560px)] grid-rows-[auto_auto_auto]">
+          <div class="col-span-full row-span-3 grid grid-rows-subgrid">
+            <div class="-mb-20 flex justify-center">
+              <Logo class="h-14 w-auto" />
+            </div>
+            <div class="flex items-end justify-center">
+              <div class="aspect-square w-full">
+                <AnimatedKip
+                  drive={{ kind: "fixed" }}
+                  face={{ kind: "asleep" }}
+                  arm={armVariants.stowed}
+                  effects={["sleeping"]}
+                  animations={[kipSleep(), wakeOnHover()]}
+                />
+              </div>
+            </div>
+            <section class="-mt-24 space-y-5 text-center">
+              <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
+                This site is being developed, come back later!
               </h1>
-              <p class="text-sm text-foreground-muted">
-                {m.home_affiliation_prefix()}
-                <FIRST />
-                {m.home_affiliation_suffix()}
-              </p>
-              <p class="text-sm text-foreground-muted">
-                {m.home_systemcore_note()}
-              </p>
-              <p class="text-sm text-foreground-muted">
-                {m.home_handwritten_prefix()}
-                <a
-                  href={localizeHref("/ai-transparency")}
-                  class="underline underline-offset-4 hover:text-primary"
+              <Show when={environment() !== "production" && !revealed()}>
+                <button
+                  type="button"
+                  onClick={() => setRevealed(true)}
+                  class="text-xs text-foreground-muted underline underline-offset-4 hover:text-primary"
                 >
-                  {m.home_handwritten_linktext()}
-                </a>
-                {m.home_handwritten_suffix()}
-              </p>
-            </div>
-            <div class="flex shrink-0 items-center gap-2">
-              <a
-                href={localizeHref("/placement")}
-                class="rounded-md border border-background-offset px-4 py-2 text-sm font-medium transition-colors hover:bg-background-offset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
-              >
-                {m.home_cta_placement()}
-              </a>
-              <a
-                href={startDirectHref()}
-                onClick={onStartClick}
-                class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
-              >
-                {hasProgress() ? m.home_cta_continue() : m.home_cta_start()}
-              </a>
-            </div>
-          </section>
-
-          <div class="flex flex-col">
-            <For each={index().units}>
-              {(course) => <CourseCard course={course} />}
-            </For>
+                  take me to it anyway
+                </button>
+              </Show>
+            </section>
           </div>
-
-          <section class="mt-8 space-y-3 pt-6 text-center">
-            <h2 class="text-lg font-semibold tracking-tight text-foreground-muted">
-              {m.home_more_coming_soon()}
-            </h2>
-            <ol
-              start={5}
-              class="mx-auto grid w-fit grid-cols-1 gap-x-6 gap-y-1.5 list-decimal list-inside text-left text-sm text-foreground-muted sm:w-auto sm:max-w-xl sm:grid-cols-2"
-            >
-              <li>{m.home_upcoming_endofectors()}</li>
-              <li>{m.home_upcoming_git()}</li>
-              <li>{m.home_upcoming_drivetrains()}</li>
-              <li>{m.home_upcoming_cs_concepts()}</li>
-              <li>{m.home_upcoming_controls()}</li>
-              <li>{m.home_upcoming_bezier()}</li>
-            </ol>
-          </section>
         </div>
-        <Footer />
+
+        <Show when={revealed()}>
+          <div class="mx-auto max-w-2xl px-4 pb-16">
+            <ul>
+              <For each={index().units}>
+                {(course) => <MiniCourseRow course={course} />}
+              </For>
+            </ul>
+          </div>
+        </Show>
       </main>
+    </div>
+  );
+}
+
+function MiniCourseRow(props: { course: IndexedUnit }) {
+  const p = () => computeCourseProgress(props.course);
+  const completed = () => p().done + p().placedOut;
+  const href = () => localizeHref(`/units/${props.course.slug}`);
+  return (
+    <li>
+      <a
+        href={href()}
+        class="-mx-2 block rounded border-t border-app-border px-2 py-4 hover:bg-background-offset"
+      >
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="text-sm font-medium text-primary">{props.course.title}</h2>
+          <span class="font-mono text-xs tabular-nums text-foreground-subtle">
+            {completed()} / {p().total}
+          </span>
+        </div>
+        <p class="mt-1 text-xs text-foreground-muted">{props.course.blurb}</p>
+        <div class="mt-2">
+          <MiniProgress counts={p()} />
+        </div>
+      </a>
+    </li>
+  );
+}
+
+function MiniProgress(props: { counts: CourseProgressCounts }) {
+  const pct = (n: number) =>
+    props.counts.total === 0 ? 0 : (n / props.counts.total) * 100;
+
+  return (
+    <div
+      class="flex h-1 overflow-hidden rounded-full bg-background-offset"
+      role="progressbar"
+      aria-valuenow={props.counts.done + props.counts.placedOut}
+      aria-valuemin="0"
+      aria-valuemax={props.counts.total}
+    >
+      <div
+        class="h-full bg-diagnostic-info"
+        style={{ width: `${pct(props.counts.placedOut)}%` }}
+      />
+      <div
+        class="h-full bg-diagnostic-success"
+        style={{ width: `${pct(props.counts.done)}%` }}
+      />
+      <div
+        class="h-full bg-diagnostic-warning"
+        style={{ width: `${pct(props.counts.started)}%` }}
+      />
     </div>
   );
 }

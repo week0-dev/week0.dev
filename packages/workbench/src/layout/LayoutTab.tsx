@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { useWorkbench } from "./context";
+import { useWorkbench } from "../context";
 import { LayoutTree } from "./LayoutTree";
 
 /**

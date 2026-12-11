@@ -1,4 +1,4 @@
-// Config fields common to every robot: body, bumper, wheels, face, mouth.
+// Config fields common to every robot: body, bumper, wheels, face.
 // Each robot's own appendage config extends this with its own fields.
 
 export interface SharedConfig {
@@ -25,9 +25,6 @@ export interface SharedConfig {
   pupilOffsetFar: number;
   archedLidWidth: number;
   archedLidArch: number;
-  mouthWidth: number;
-  mouthOffsetY: number;
-  mouthHeight: number;
 }
 
 export const SHARED_DEFAULT_CONFIG: SharedConfig = {
@@ -54,9 +51,6 @@ export const SHARED_DEFAULT_CONFIG: SharedConfig = {
   pupilOffsetFar: 1.8,
   archedLidWidth: 4,
   archedLidArch: 4,
-  mouthWidth: 12,
-  mouthOffsetY: 19.5,
-  mouthHeight: 4,
 };
 
 export const BODY_CENTER = 50;
@@ -67,10 +61,6 @@ export interface Geometry {
   eyeLeftX: number;
   eyeRightX: number;
   eyeY: number;
-  mouthLeftX: number;
-  mouthRightX: number;
-  mouthY: number;
-  mouthControlY: number;
 }
 
 export function deriveGeometry(c: SharedConfig): Geometry {
@@ -80,10 +70,6 @@ export function deriveGeometry(c: SharedConfig): Geometry {
     eyeLeftX: BODY_CENTER - c.eyeSpacing / 2,
     eyeRightX: BODY_CENTER + c.eyeSpacing / 2,
     eyeY: BODY_CENTER + c.eyeOffsetY,
-    mouthLeftX: BODY_CENTER - c.mouthWidth / 2,
-    mouthRightX: BODY_CENTER + c.mouthWidth / 2,
-    mouthY: BODY_CENTER + c.mouthOffsetY,
-    mouthControlY: BODY_CENTER + c.mouthOffsetY + c.mouthHeight,
   };
 }
 

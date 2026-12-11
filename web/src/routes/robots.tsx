@@ -9,7 +9,6 @@ import {
   Gus,
   KIP_DEFAULT_CONFIG,
   Kip,
-  mouthVariants,
   pusherVariants,
   type ArmVariantName,
   type DriveVariantName,
@@ -19,12 +18,10 @@ import {
   type GusPusher,
   type KipArm,
   type KipConfig,
-  type MouthVariantName,
   type PusherVariantName,
   type RobotDrive,
   type RobotEffect,
   type RobotFace,
-  type RobotMouth,
 } from "@week0/2d-visualizations";
 import {
   split,
@@ -35,7 +32,6 @@ import {
 } from "@week0/workbench";
 import { downloadBlob } from "@week0/utils";
 import { TopBar } from "~/components/TopBar/TopBar";
-import "solid-resizable-panels/styles.css";
 
 export const Route = createFileRoute("/robots")({
   component: RobotsPage,
@@ -158,20 +154,6 @@ const SHARED_CONFIG_GROUPS: { title: string; fields: ConfigField<KipConfig & Gus
       },
     ],
   },
-  {
-    title: "Mouth",
-    fields: [
-      { key: "mouthWidth", label: "width", min: 0, max: 120, step: 0.5 },
-      {
-        key: "mouthOffsetY",
-        label: "Δy (from center)",
-        min: -60,
-        max: 90,
-        step: 0.5,
-      },
-      { key: "mouthHeight", label: "curve depth", min: -30, max: 30, step: 0.25 },
-    ],
-  },
 ];
 
 const KIP_ARM_FIELDS: ConfigField<KipConfig>[] = [
@@ -267,7 +249,6 @@ function RobotsPage() {
   // Shared state — persists when switching robots.
   const [drive, setDrive] = createSignal<RobotDrive>(driveVariants.fixed);
   const [face, setFace] = createSignal<RobotFace>(faceVariants.satisfied);
-  const [mouth, setMouth] = createSignal<RobotMouth>(mouthVariants.smile);
   const [effects, setEffects] = createSignal<readonly RobotEffect[]>([]);
 
   // Per-robot state.
@@ -336,9 +317,6 @@ function RobotsPage() {
   const applyFaceVariant = (name: FaceVariantName) => {
     setFace({ ...faceVariants[name] });
   };
-  const applyMouthVariant = (name: MouthVariantName) => {
-    setMouth({ ...mouthVariants[name] });
-  };
   const applyArmVariant = (name: ArmVariantName) => {
     setKipArm({ ...armVariants[name] });
   };
@@ -397,7 +375,6 @@ function RobotsPage() {
       robot: robot(),
       drive: drive(),
       face: face(),
-      mouth: mouth(),
       effects: effects(),
     };
     if (robot() === "kip") {
@@ -451,7 +428,6 @@ function RobotsPage() {
                 <Kip
                   drive={drive()}
                   face={face()}
-                  mouth={mouth()}
                   arm={kipArm()}
                   effects={effects()}
                   config={kipConfig()}
@@ -461,7 +437,6 @@ function RobotsPage() {
                 <Gus
                   drive={drive()}
                   face={face()}
-                  mouth={mouth()}
                   pusher={gusPusher()}
                   effects={effects()}
                   config={gusConfig()}
@@ -637,14 +612,6 @@ function RobotsPage() {
                 </div>
               )}
             </Show>
-          </Section>
-
-          <Section title="Mouth">
-            <VariantSelect
-              names={Object.keys(mouthVariants) as MouthVariantName[]}
-              current={matchingVariantName(mouth(), mouthVariants)}
-              onPick={applyMouthVariant}
-            />
           </Section>
 
           <Show when={robot() === "kip"}>

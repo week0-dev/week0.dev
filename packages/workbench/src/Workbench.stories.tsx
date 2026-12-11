@@ -5,7 +5,6 @@ import { split, stack } from "./tree";
 import { createPersistedLayout } from "./persist";
 import { openLayoutPanel } from "./ids";
 import type { PanelLayout, PanelRegistry } from "./types";
-import "solid-resizable-panels/styles.css";
 
 const demoRegistry: PanelRegistry = {
   readme: {

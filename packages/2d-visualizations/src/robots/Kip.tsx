@@ -8,12 +8,10 @@ import {
 } from "../shared/config";
 import { Effects } from "../shared/Effects";
 import { FaceLayer } from "../shared/Face";
-import { MouthLayer } from "../shared/Mouth";
 import type {
   RobotDrive,
   RobotEffect,
   RobotFace,
-  RobotMouth,
 } from "../shared/types";
 import {
   KIP_DEFAULT_CONFIG,
@@ -27,7 +25,6 @@ export type KipArm =
 export interface KipProps {
   drive: RobotDrive;
   face: RobotFace;
-  mouth: RobotMouth;
   arm: KipArm;
   effects?: readonly RobotEffect[];
   config?: Partial<KipConfig>;
@@ -75,7 +72,6 @@ export function Kip(props: KipProps): JSX.Element {
 
       <Base drive={props.drive} config={config()} geom={geom()} />
       <FaceLayer face={props.face} config={config()} geom={geom()} />
-      <MouthLayer mouth={props.mouth} config={config()} geom={geom()} />
 
       <Show when={props.arm.kind === "on" ? props.arm : null}>
         {(arm) => (

@@ -40,8 +40,7 @@
     "prettier": "^3.10.1",
     "prettier-plugin-java": "2.9.7",
     "prismjs": "^1.30.0",
-    "solid-icons": "catalog:",
-    "solid-resizable-panels": "^0.5.4"
+    "solid-icons": "catalog:"
   },
   "peerDependencies": {
     "solid-js": "^1.9.0"

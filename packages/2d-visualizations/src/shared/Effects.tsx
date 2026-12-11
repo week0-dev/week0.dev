@@ -1,5 +1,5 @@
 import { Show, type JSX } from "solid-js";
-import { EFFECT_FILL, FEATURE_FILL } from "./config";
+import { EFFECT_FILL } from "./config";
 import type { RobotEffect } from "./types";
 
 export function Effects(props: {
@@ -14,39 +14,22 @@ export function Effects(props: {
   );
 }
 
+// A single Z node that external animations (see @week0/animations) target via
+// [data-effect="sleeping-z"]. Rendered with opacity 0 so nothing flashes
+// before the animation attaches on client hydration.
 function SleepingEffect(): JSX.Element {
   return (
     <g data-effect="sleeping" fill={EFFECT_FILL}>
       <text
-        x={83}
+        data-effect="sleeping-z"
+        x={84}
         y={16}
-        font-size="5"
-        font-family="ui-sans-serif, system-ui, sans-serif"
-        font-weight="600"
-        text-anchor="middle"
-        transform="rotate(12 83 16)"
-      >
-        z
-      </text>
-      <text
-        x={89}
-        y={10}
         font-size="7"
         font-family="ui-sans-serif, system-ui, sans-serif"
         font-weight="600"
         text-anchor="middle"
-        transform="rotate(12 89 10)"
-      >
-        z
-      </text>
-      <text
-        x={96}
-        y={3}
-        font-size="9"
-        font-family="ui-sans-serif, system-ui, sans-serif"
-        font-weight="600"
-        text-anchor="middle"
-        transform="rotate(12 96 3)"
+        transform="rotate(12 84 16)"
+        opacity="0"
       >
         z
       </text>

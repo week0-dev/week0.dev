@@ -6,7 +6,6 @@ import {
   driveVariants,
   faceVariants,
   gazeDirections,
-  mouthVariants,
 } from "../../variants";
 import type { RobotFace } from "../../shared/types";
 
@@ -30,7 +29,6 @@ export const Default: Story = {
   args: {
     drive: driveVariants.fixed,
     face: faceVariants.satisfied,
-    mouth: mouthVariants.smile,
     arm: armVariants.bentUpRight,
   },
 };
@@ -39,7 +37,6 @@ export const SwerveAll45: Story = {
   args: {
     drive: driveVariants.swerveAll45,
     face: faceVariants.satisfied,
-    mouth: mouthVariants.smile,
     arm: armVariants.bentUpRight,
   },
 };
@@ -48,7 +45,6 @@ export const Asleep: Story = {
   args: {
     drive: driveVariants.fixed,
     face: faceVariants.asleep,
-    mouth: mouthVariants.none,
     arm: armVariants.off,
     effects: ["sleeping"],
   },
@@ -58,13 +54,11 @@ export const Playground: Story = {
   args: {
     drive: driveVariants.fixed,
     face: faceVariants.satisfied,
-    mouth: mouthVariants.smile,
     arm: armVariants.bentUpRight,
   },
   argTypes: {
     drive: { control: "object" },
     face: { control: "object" },
-    mouth: { control: "object" },
     arm: { control: "object" },
     effects: { control: "object" },
     config: { control: "object" },
@@ -75,7 +69,6 @@ export const ArmJointMatrix: Story = {
   args: {
     drive: driveVariants.fixed,
     face: faceVariants.satisfied,
-    mouth: mouthVariants.smile,
     arm: armVariants.bentUpRight,
   },
   parameters: { layout: "padded" },
@@ -124,7 +117,6 @@ export const ArmJointMatrix: Story = {
                     <Kip
                       drive={driveVariants.fixed}
                       face={faceVariants.satisfied}
-                      mouth={mouthVariants.smile}
                       arm={{ kind: "on", base: b, joint: j }}
                     />
                   </div>
@@ -142,7 +134,6 @@ export const FaceMatrix: Story = {
   args: {
     drive: driveVariants.fixed,
     face: faceVariants.satisfied,
-    mouth: mouthVariants.smile,
     arm: armVariants.off,
   },
   parameters: { layout: "padded" },
@@ -169,7 +160,6 @@ export const FaceMatrix: Story = {
                 <Kip
                   drive={driveVariants.fixed}
                   face={face}
-                  mouth={mouthVariants.smile}
                   arm={armVariants.off}
                 />
               </div>
@@ -189,7 +179,6 @@ export const FaceMatrix: Story = {
                 <Kip
                   drive={driveVariants.fixed}
                   face={{ kind: "looking-close", gaze }}
-                  mouth={mouthVariants.none}
                   arm={armVariants.off}
                 />
               </div>
@@ -201,7 +190,6 @@ export const FaceMatrix: Story = {
                 <Kip
                   drive={driveVariants.fixed}
                   face={{ kind: "looking-far", gaze }}
-                  mouth={mouthVariants.none}
                   arm={armVariants.off}
                 />
               </div>
@@ -217,7 +205,6 @@ export const WithSleepingEffect: Story = {
   args: {
     drive: driveVariants.swerveRotate,
     face: { kind: "looking-close", gaze: gazeDirections.right },
-    mouth: mouthVariants.none,
     arm: armVariants.off,
     effects: ["sleeping"],
   },

@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "@fontsource/fira-code/400.css";
+@import "@fontsource/fira-code/500.css";
+@import "@fontsource/fira-code/600.css";
+@import "@fontsource-variable/fira-code";
 @import "./prose.css";
 @source "../../packages/editor/src/**/*.{ts,tsx}";
 @source "../../packages/ui/src/**/*.{ts,tsx}";
@@ -29,6 +33,10 @@
  */
 @theme {
   --color-*: initial;
+
+  --font-mono:
+    "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
 
   /* Chrome aliases — used across already-written components. */
   --color-primary: var(--palette-app-foreground);
@@ -69,6 +77,14 @@
   --color-token-type: var(--palette-token-type);
   --color-token-variable: var(--palette-token-variable);
   --color-token-operator: var(--palette-token-operator);
+}
+
+@supports (font-variation-settings: normal) {
+  :root {
+    --font-mono:
+      "Fira Code Variable", ui-monospace, SFMono-Regular, Menlo, Monaco,
+      Consolas, monospace;
+  }
 }
 
 /**

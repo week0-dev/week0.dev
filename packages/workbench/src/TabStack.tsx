@@ -2,7 +2,7 @@ import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
 import { createDroppable, useDragDropContext } from "@thisbeyond/solid-dnd";
 import { useWorkbench } from "./context";
 import { setActiveTab } from "./tree";
-import { TabChip } from "./TabChip";
+import { TabChip } from "./visuals/TabChip";
 import { PanelContent } from "./PanelContent";
 import { computeZone, zoneToOverlayRect } from "./zone";
 import type { DropZone, StackNode } from "./types";

@@ -26,9 +26,9 @@ import {
   normalizeLayout,
   removeTab,
 } from "./tree";
-import { LayoutNode } from "./LayoutNode";
+import { LayoutNode } from "./layout/LayoutNode";
 import { WORKBENCH_LAYOUT_PANEL_ID } from "./ids";
-import { LayoutTab } from "./LayoutTab";
+import { LayoutTab } from "./layout/LayoutTab";
 
 export type WorkbenchProps = {
   readonly layout: PanelLayout;

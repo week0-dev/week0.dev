@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { createDraggable } from "@thisbeyond/solid-dnd";
-import { useWorkbench } from "./context";
+import { useWorkbench } from "../context";
 
 export type TabChipProps = {
   readonly tabId: string;

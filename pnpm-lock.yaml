@@ -122,6 +122,22 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@22.20.5)(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@28.1.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@7.3.8(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15))
 
+  packages/animations:
+    dependencies:
+      '@week0/2d-visualizations':
+        specifier: workspace:*
+        version: link:../2d-visualizations
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
+    devDependencies:
+      solid-js:
+        specifier: ^1.9.19
+        version: 1.9.19
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   packages/bundling:
     dependencies:
       aws4fetch:
@@ -234,9 +250,6 @@ importers:
       solid-icons:
         specifier: 'catalog:'
         version: https://codeload.github.com/KennanHunter/solid-icons/tar.gz/7f0bd98a3e33b74a61b53fcbba45a23456f2ff51(solid-js@1.9.19)
-      solid-resizable-panels:
-        specifier: ^0.5.4
-        version: 0.5.4(solid-js@1.9.19)
     devDependencies:
       '@types/prismjs':
         specifier: ^1.26.6
@@ -529,6 +542,10 @@ importers:
         version: link:../../bundling
 
   packages/workbench:
+    dependencies:
+      '@week0/markdown':
+        specifier: workspace:*
+        version: link:../markdown
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.10.1
@@ -590,6 +607,12 @@ importers:
       '@bytecodealliance/preview2-shim':
         specifier: ^0.31.1
         version: 0.31.1
+      '@fontsource-variable/fira-code':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/fira-code':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@inlang/paraglide-js':
         specifier: ^3.2.2
         version: 3.2.2(typescript@7.0.2)(vite@7.3.8(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15))
@@ -614,6 +637,9 @@ importers:
       '@week0/2d-visualizations':
         specifier: workspace:*
         version: link:../packages/2d-visualizations
+      '@week0/animations':
+        specifier: workspace:*
+        version: link:../packages/animations
       '@week0/bundling':
         specifier: workspace:*
         version: link:../packages/bundling
@@ -719,9 +745,6 @@ importers:
       solid-js:
         specifier: ^1.9.19
         version: 1.9.19
-      solid-resizable-panels:
-        specifier: ^0.5.4
-        version: 0.5.4(solid-js@1.9.19)
       valibot:
         specifier: ^1.5.0
         version: 1.5.0(typescript@7.0.2)
@@ -2155,6 +2178,12 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource-variable/fira-code@5.3.1':
+    resolution: {integrity: sha512-oAo260uOuppbU9jM3fHISk7EFMiV2Rl9s1Lfd5NGVS9yJIUAjdtraTTz1iCL/glrum7T8oWOuiqj2MnoSdBIrg==}
+
+  '@fontsource/fira-code@5.3.1':
+    resolution: {integrity: sha512-8wNl/W7XnXCLCK7NP53+Va3MMfiyrynTX9Zqx08U3GRYmVpZgXM5lCFdFM/9cfsHJ/b8tIpSVzKnch502O7cBQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -4522,6 +4551,9 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
+  gsap@3.15.1:
+    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
+
   h3@2.0.1-rc.20:
     resolution: {integrity: sha512-28ljodXuUp0fZovdiSRq4G9OgrxCztrJe5VdYzXAB7ueRvI7pIUqLU14Xi3XqdYJ/khXjfpUOOD2EQa6CmBgsg==}
     engines: {node: '>=20.11.1'}
@@ -5574,11 +5606,6 @@ packages:
     resolution: {integrity: sha512-F3aPsX6hVw9ttm5LYlth8Q15x6MlI/J3Dn+o3EQyRTtTxidepSTwAYdozt01/YA+7ObcciagGEyXIopGZzQtbA==}
     peerDependencies:
       solid-js: ^1.3
-
-  solid-resizable-panels@0.5.4:
-    resolution: {integrity: sha512-f6YdO6loNufLc7jDc9XHXT1gv+daeFi0viK23qc/Qq5SncTke4BZQ5vw3TmbHhB5ZOzp6JnrQEUfLULt2ck7ng==}
-    peerDependencies:
-      solid-js: ^1.7
 
   sonic-boom@4.2.1:
     resolution: {integrity: sha512-w6AxtubXa2wTXAUsZMMWERrsIRAdrK0Sc+FUytWvYAhBJLyuI4llrMIC1DtlNSdI99EI86KZum2MMq3EAZlF9Q==}
@@ -7515,6 +7542,10 @@ snapshots:
   '@exodus/bytes@1.16.0(@noble/hashes@2.4.0)':
     optionalDependencies:
       '@noble/hashes': 2.4.0
+
+  '@fontsource-variable/fira-code@5.3.1': {}
+
+  '@fontsource/fira-code@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 
@@ -9843,6 +9874,8 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
+  gsap@3.15.1: {}
+
   h3@2.0.1-rc.20:
     dependencies:
       rou3: 0.8.1
@@ -11371,10 +11404,6 @@ snapshots:
       solid-js: 1.9.19
     transitivePeerDependencies:
       - supports-color
-
-  solid-resizable-panels@0.5.4(solid-js@1.9.19):
-    dependencies:
-      solid-js: 1.9.19
 
   sonic-boom@4.2.1:
     dependencies:

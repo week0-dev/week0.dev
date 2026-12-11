@@ -56,6 +56,11 @@ just # builds all our dependencies
 just dev # runs a dev server on localhost:5173
 ```
 
+# Readings
+
+https://stanford.edu/~cpiech/bio/papers/modelingHowStudentsLearn.pdf
+https://compedu.stanford.edu/karel-reader/docs/python/en/chapter1.html
+
 # Contributing
 
 Contributions welcome! Approved changes will need to sign a CLA. Make an issue

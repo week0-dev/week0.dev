@@ -3,10 +3,16 @@ import { splitProps, type JSX } from "solid-js";
 import Prism from "prismjs";
 import { Spoiler } from "@week0/ui";
 import "prismjs/components/prism-java";
-// prism-markup is a prerequisite for prism-markdown.
+// prism-markup is a prerequisite for prism-markdown (and jsx/tsx).
 import "prismjs/components/prism-markup";
 import "prismjs/components/prism-markdown";
 import "prismjs/components/prism-python";
+// Load order matters: typescript depends on javascript; jsx depends on
+// markup+javascript; tsx depends on jsx+typescript.
+import "prismjs/components/prism-javascript";
+import "prismjs/components/prism-typescript";
+import "prismjs/components/prism-jsx";
+import "prismjs/components/prism-tsx";
 import "./prism-theme.css";
 
 Prism.languages.apl = {

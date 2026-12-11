@@ -11,9 +11,9 @@ import {
   createDroppable,
   useDragDropContext,
 } from "@thisbeyond/solid-dnd";
-import { useWorkbench } from "./context";
-import type { PanelLayout, StackNode } from "./types";
-import { findStackContainingTab } from "./tree";
+import { useWorkbench } from "../context";
+import type { PanelLayout, StackNode } from "../types";
+import { findStackContainingTab } from "../tree";
 
 /**
  * Data carried on a drag from the Layout tree. Checked in

@@ -3,12 +3,10 @@ import { Base } from "../shared/Base";
 import { APPENDAGE_FILL, deriveGeometry } from "../shared/config";
 import { Effects } from "../shared/Effects";
 import { FaceLayer } from "../shared/Face";
-import { MouthLayer } from "../shared/Mouth";
 import type {
   RobotDrive,
   RobotEffect,
   RobotFace,
-  RobotMouth,
 } from "../shared/types";
 import {
   GUS_DEFAULT_CONFIG,
@@ -21,7 +19,6 @@ export type GusPusher = { kind: "none" } | { kind: "pusher" };
 export interface GusProps {
   drive: RobotDrive;
   face: RobotFace;
-  mouth: RobotMouth;
   pusher: GusPusher;
   effects?: readonly RobotEffect[];
   config?: Partial<GusConfig>;
@@ -50,7 +47,6 @@ export function Gus(props: GusProps): JSX.Element {
     >
       <Base drive={props.drive} config={config()} geom={geom()} />
       <FaceLayer face={props.face} config={config()} geom={geom()} />
-      <MouthLayer mouth={props.mouth} config={config()} geom={geom()} />
 
       <Show when={props.pusher.kind === "pusher"}>
         <PusherLayer config={config()} />

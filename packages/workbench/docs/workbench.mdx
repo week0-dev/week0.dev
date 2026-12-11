@@ -1,0 +1,214 @@
+import {
+  BasicSplitExample,
+  IdeLayoutExample,
+  LayoutTabExample,
+} from "./examples";
+
+## Overview
+
+A headless layout primitive: resizable splits, tab stacks, drag-and-drop
+between them, built-in Layout tab for reparenting. You provide the panel
+registry and persistence; `@week0/workbench` owns the tree, the drag zones,
+and the resize math.
+
+<BasicSplitExample />
+
+## Quickstart
+
+```tsx
+import {
+  Workbench,
+  createPersistedLayout,
+  split,
+  stack,
+  type PanelRegistry,
+} from "@week0/workbench";
+
+const defaultLayout = () =>
+  split("horizontal", [stack(["readme"]), stack(["editor", "output"])]);
+
+const registry: PanelRegistry = {
+  readme: { title: "README", content: () => <Readme /> },
+  editor: { title: "Editor", content: () => <Editor /> },
+  output: { title: "Output", content: () => <Output /> },
+};
+
+export function Shell() {
+  const [layout, setLayout] = createPersistedLayout("shell", defaultLayout());
+  return (
+    <Workbench
+      layout={layout()}
+      onLayoutChange={setLayout}
+      registry={registry}
+      rebuildLayout={defaultLayout}
+    />
+  );
+}
+```
+
+## Layout tree
+
+A `PanelLayout` is either a split or a stack.
+
+```ts
+type SplitNode = {
+  kind: "split";
+  id: string;
+  direction: "horizontal" | "vertical";
+  children: readonly PanelLayout[];
+  sizes: readonly number[]; // percentages, sum ≈ 100
+};
+
+type StackNode = {
+  kind: "stack";
+  id: string;
+  tabs: readonly string[]; // panel ids
+  active: string;
+};
+```
+
+Build trees with `stack(tabs, active?, id?)` and
+`split(direction, children, sizes?, id?)`. Both auto-generate ids and
+normalize sizes to 100.
+
+```tsx
+split("horizontal",
+  [stack(["readme"]), split("vertical", [stack(["editor"]), stack(["output"])])],
+  [40, 60],
+);
+```
+
+A three-column IDE-style layout with a vertical split in the middle:
+
+<IdeLayoutExample />
+
+## Panel registry
+
+Map a panel id to how it renders. `title` and `icon` are read at render
+time, so pass a thunk for anything reactive (an editor's "·" dirty mark
+following a signal).
+
+```ts
+type PanelEntry = {
+  title: string | (() => string);
+  content: () => JSX.Element;
+  icon?: () => JSX.Element;
+  headerActions?: () => JSX.Element; // right-aligned in the tab bar
+};
+```
+
+`headerActions` renders only while its tab is the active one in its
+stack, and follows the tab across drags.
+
+## Persistence
+
+`createPersistedLayout(key, initial)` returns a `[get, set]` pair backed
+by `localStorage`. Malformed stored values fall back to `initial`;
+splits whose sizes don't sum to 100 are renormalized on load.
+
+```tsx
+const [layout, setLayout] = createPersistedLayout("shell", defaultLayout());
+```
+
+## Imperative API
+
+From inside a `<Workbench>`:
+
+```tsx
+const wb = useWorkbench();
+
+wb.openPanel("search");                       // insert + focus
+wb.openPanel("logs", { stackId: "bottom" });  // pick target stack
+wb.openPanel("ephemeral", { entry: { title: "Ephemeral", content: () => <X /> } });
+wb.focusPanel("editor");
+wb.closePanel("logs");                         // removes from every stack
+
+const dispose = wb.registerPanel("hello", {
+  title: "Hello",
+  content: () => <div>hi</div>,
+});
+// later: dispose();
+```
+
+Methods are idempotent and take ids only — safe to call from replay or
+URL handlers. `openPanel` focuses rather than duplicates if the id is
+already in the layout.
+
+Use `useOptionalWorkbench()` from components that may render either
+inside or outside a workbench.
+
+## Built-in Layout tab
+
+A Layout panel is auto-registered under `WORKBENCH_LAYOUT_PANEL_ID`. It
+renders the full tree with drag-and-drop reparenting. From outside the
+workbench (where `useWorkbench()` is unavailable), fold it into a layout
+with the pure `openLayoutPanel` helper:
+
+```tsx
+import { openLayoutPanel } from "@week0/workbench";
+
+const [layout, setLayout] = createPersistedLayout("shell", defaultLayout());
+const openLayout = () => setLayout(openLayoutPanel(layout()));
+```
+
+From inside, the imperative API is simpler:
+
+```tsx
+const wb = useWorkbench();
+wb.openPanel(WORKBENCH_LAYOUT_PANEL_ID);
+```
+
+The Reset button inside the Layout tab calls `rebuildLayout` from
+props. Omit the prop and the button renders disabled.
+
+<LayoutTabExample />
+
+## Tree helpers
+
+Pure, immutable functions over `PanelLayout`. Callers typically combine
+them with `onLayoutChange`.
+
+| Helper                                      | Returns                                       |
+| ------------------------------------------- | --------------------------------------------- |
+| `findStackById(layout, id)`                 | `StackNode \| null`                           |
+| `findStackContainingTab(layout, tabId)`     | `StackNode \| null`                           |
+| `findNodeById(layout, id)`                  | `PanelLayout \| null`                         |
+| `findParentOf(layout, childId)`             | `{ parent: SplitNode; index: number } \| null`|
+| `isDescendant(layout, ancestorId, nodeId)`  | `boolean`                                     |
+| `focusTab(layout, tabId)`                   | layout with the stack's `active` updated      |
+| `insertTab(layout, stackId, tabId, index)`  | layout with the tab inserted                  |
+| `removeTab(layout, stackId, tabId)`         | layout with the tab removed                   |
+| `moveTabToStack(layout, tabId, dstId, i)`   | layout with the tab moved                     |
+| `moveNode(layout, srcId, dstId, index)`     | layout with a whole split/stack reparented    |
+| `splitStackWithTab(layout, …)`              | splits a stack to make room for a dropped tab |
+| `normalizeLayout(layout)`                   | collapses empty stacks / single-child splits  |
+
+Returned layouts share structure with the input when nothing changed —
+compare by identity (`next !== prev`) to decide whether to emit.
+
+## Drag and drop
+
+Tab drags use `@thisbeyond/solid-dnd`; the workbench owns the sensors
+and the overlay. Each stack resolves one of three drop zones under the
+pointer:
+
+- `reorder` — drop between tabs in the same or another stack's tab bar.
+- `center` — drop into the content area; appends to the target stack.
+- `edge` (`top`/`bottom`/`left`/`right`) — splits the target along the
+  corresponding axis and places the dropped tab in a new neighbor stack.
+
+The Layout tab emits a different drag payload (`kind: "tree-node"`) and
+resolves to `before` / `after` / `into` against whichever row is under
+the pointer.
+
+## Styling
+
+Chrome uses palette roles from `web/src/styles.css`
+(`bg-background`, `border-background-offset`, `text-accent-primary`, …) so
+light/dark and alternate palettes track automatically. Panel content is
+your JSX; use the same roles to stay consistent.
+
+## Peer dependencies
+
+`solid-js ^1.9` and `@thisbeyond/solid-dnd ^0.7`. Install both in the
+consuming app.

@@ -1,7 +1,7 @@
 import { Dynamic } from "solid-js/web";
-import type { PanelLayout, SplitNode, StackNode } from "./types";
+import type { PanelLayout, SplitNode, StackNode } from "../types";
 import { Split } from "./Split";
-import { TabStack } from "./TabStack";
+import { TabStack } from "../TabStack";
 
 /**
  * Component-shaped recursion over the layout tree so Solid can keep

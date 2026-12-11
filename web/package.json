@@ -28,6 +28,8 @@
   },
   "dependencies": {
     "@bytecodealliance/preview2-shim": "^0.31.1",
+    "@fontsource-variable/fira-code": "^5.3.1",
+    "@fontsource/fira-code": "^5.3.1",
     "@inlang/paraglide-js": "^3.2.2",
     "@mdx-js/rollup": "^3.1.1",
     "@monaco-editor/loader": "^1.7.0",
@@ -35,6 +37,8 @@
     "@tanstack/solid-start": "~1.168.0",
     "@tanstack/solid-virtual": "^3.13.53",
     "@thisbeyond/solid-dnd": "^0.7.5",
+    "@week0/2d-visualizations": "workspace:*",
+    "@week0/animations": "workspace:*",
     "@week0/bundling": "workspace:*",
     "@week0/content": "workspace:*",
     "@week0/db": "workspace:*",
@@ -50,7 +54,6 @@
     "@week0/utils": "workspace:*",
     "@week0/vfs": "workspace:*",
     "@week0/workbench": "workspace:*",
-    "@week0/2d-visualizations": "workspace:*",
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.23",
     "chart.js": "^4.6.1",
@@ -71,7 +74,6 @@
     "prismjs": "^1.30.0",
     "solid-icons": "catalog:",
     "solid-js": "^1.9.19",
-    "solid-resizable-panels": "^0.5.4",
     "valibot": "^1.5.0"
   },
   "devDependencies": {

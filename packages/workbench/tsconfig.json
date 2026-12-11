@@ -12,5 +12,5 @@
     "resolveJsonModule": true,
     "types": ["vitest/globals"]
   },
-  "include": ["src", "test", "e2e", ".storybook"]
+  "include": ["src", "test", "e2e", ".storybook", "docs"]
 }

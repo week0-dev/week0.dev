@@ -1,12 +1,7 @@
 // Variants reusable across robots. Each robot-specific appendage (Kip's
 // arm, Gus's pusher) lives in that robot's own *-variants.ts file.
 
-import type {
-  RobotDrive,
-  RobotEffect,
-  RobotFace,
-  RobotMouth,
-} from "./shared/types";
+import type { RobotDrive, RobotEffect, RobotFace } from "./shared/types";
 
 export const driveVariants = {
   fixed: { kind: "fixed" },
@@ -64,13 +59,6 @@ export const gazeDirections = {
 } as const satisfies Record<string, number>;
 
 export type GazeDirectionName = keyof typeof gazeDirections;
-
-export const mouthVariants = {
-  none: { kind: "none" },
-  smile: { kind: "smile" },
-} as const satisfies Record<string, RobotMouth>;
-
-export type MouthVariantName = keyof typeof mouthVariants;
 
 export const effectsVariants = {
   none: [] as readonly RobotEffect[],

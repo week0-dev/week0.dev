@@ -18,6 +18,4 @@ export type RobotFace =
   | { kind: "looking-close"; gaze: number }
   | { kind: "looking-far"; gaze: number };
 
-export type RobotMouth = { kind: "none" } | { kind: "smile" };
-
 export type RobotEffect = "sleeping";
