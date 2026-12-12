@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Figure } from "@week0/markdown/mdx";
+import { Figure } from "./Figure";
 
 const meta = {
   component: Figure,

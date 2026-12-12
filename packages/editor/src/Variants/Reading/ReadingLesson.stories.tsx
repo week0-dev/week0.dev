@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { ReadingLesson } from "@week0/editor";
 import { Opinion } from "@week0/markdown/mdx";
 import { LoremIpsum } from "@week0/ui";
+import { ReadingLesson } from "./ReadingLesson";
 
 function Body() {
   return (

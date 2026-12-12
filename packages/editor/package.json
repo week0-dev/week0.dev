@@ -12,7 +12,6 @@
     "./panels": "./src/Panels/index.ts",
     "./variants/reading": "./src/Variants/Reading/index.ts",
     "./variants/code-runner": "./src/Variants/CodeRunner/index.ts",
-    "./variants/quiz": "./src/Variants/Quiz/index.ts",
     "./variants/wire": "./src/Variants/Wire/index.ts",
     "./variants/simulate": "./src/Variants/Simulate/index.ts"
   },
@@ -23,7 +22,6 @@
   },
   "dependencies": {
     "@monaco-editor/loader": "^1.7.0",
-    "@thisbeyond/solid-dnd": "^0.7.5",
     "@week0/content": "workspace:*",
     "@week0/events": "workspace:*",
     "@week0/execution": "workspace:*",
@@ -50,6 +48,8 @@
     "@vitest/browser": "^4.1.12",
     "@vitest/browser-playwright": "^4.1.12",
     "solid-js": "^1.9.19",
+    "storybook": "^11.0.2",
+    "storybook-solidjs-vite": "^11.0.1",
     "tree-sitter-wasms": "^0.1.13",
     "typescript": "^7.0.2",
     "vite-plugin-solid": "^2.11.16",

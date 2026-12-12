@@ -7,4 +7,4 @@ export {
   type AnswerDraft,
   type QuizProviderProps,
 } from "./quiz-store";
-export type { QuizResult, QuizAnswer } from "./types";
+export type { QuizResult, QuizAnswer } from "@week0/db";

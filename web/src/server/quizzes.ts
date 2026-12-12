@@ -6,7 +6,7 @@ import {
   requireUser,
   saveQuizResult,
   type QuizResultRecord,
-  type StoredQuizResult,
+  type QuizResult,
 } from "@week0/db/data";
 import { logger } from "~/lib/logger";
 
@@ -48,7 +48,7 @@ export const saveQuizAttempt = createServerFn({ method: "POST" })
   .validator((data: unknown) => v.parse(SaveQuizResultSchema, data))
   .handler(async ({ data }) => {
     const user = await requireUser();
-    const result: StoredQuizResult = {
+    const result: QuizResult = {
       quizId: data.quizId,
       submittedAt: data.submittedAt,
       answers: data.answers,

@@ -8,15 +8,15 @@ import {
   type JSX,
 } from "solid-js";
 import type { QuizQuestion } from "@week0/content/types";
-import type { MonacoEditorProps } from "../../CodeEditor";
+import type { MonacoEditorProps } from "@week0/editor/code-editor";
 import { MarkdownCopy } from "@week0/markdown/copy";
-import { LessonNav, type LessonNavLink } from "../../Shared";
+import { LessonNav, type LessonNavLink } from "@week0/editor";
+import type { QuizResult } from "@week0/db";
 import { MultipleChoicePane } from "./MultipleChoicePane";
 import { DragReorderPane } from "./DragReorderPane";
 import { CodeQuestionStub } from "./CodeQuestionStub";
 import { CodeMarkdownPane } from "./CodeMarkdownPane";
 import { QuizProvider, useQuiz } from "./quiz-store";
-import type { QuizResult } from "./types";
 
 export type QuizLessonProps = {
   quizId: string;

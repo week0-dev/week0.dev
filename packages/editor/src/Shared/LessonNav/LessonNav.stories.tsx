@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { LessonNav } from "@week0/editor";
+import { LessonNav } from "./LessonNav";
 
 const meta = {
   component: LessonNav,

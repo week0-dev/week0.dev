@@ -5,21 +5,24 @@ import { quizResult } from "../schema";
 
 const log = logger.child({ scope: "quizzes" });
 
-/** Shape-only — matches `QuizResult` in @week0/editor. */
-export type StoredQuizResult = {
+export type QuizAnswer = {
+  questionId: string;
+  correct: boolean;
+  /** Kind-specific answer payload (selected index, final ordering, …). */
+  payload: unknown;
+};
+
+export type QuizResult = {
   quizId: string;
+  /** ISO-8601 timestamp of when the user submitted. */
   submittedAt: string;
-  answers: Array<{
-    questionId: string;
-    correct: boolean;
-    payload: unknown;
-  }>;
+  answers: QuizAnswer[];
 };
 
 export type QuizResultRecord = {
   id: string;
   quizId: string;
-  result: StoredQuizResult;
+  result: QuizResult;
   createdAt: number;
 };
 
@@ -31,7 +34,7 @@ function toMs(d: Date | number): number {
 
 export async function saveQuizResult(
   userId: string,
-  result: StoredQuizResult,
+  result: QuizResult,
 ): Promise<QuizResultRecord> {
   const id = crypto.randomUUID();
   const now = new Date();
@@ -76,7 +79,7 @@ export async function listQuizResults(
   return rows.map((row) => ({
     id: row.id,
     quizId: row.quizId,
-    result: JSON.parse(row.result) as StoredQuizResult,
+    result: JSON.parse(row.result) as QuizResult,
     createdAt: toMs(row.createdAt),
   }));
 }
@@ -91,7 +94,7 @@ export async function listAllQuizResults(
   return rows.map((row) => ({
     id: row.id,
     quizId: row.quizId,
-    result: JSON.parse(row.result) as StoredQuizResult,
+    result: JSON.parse(row.result) as QuizResult,
     createdAt: toMs(row.createdAt),
   }));
 }

@@ -176,6 +176,10 @@ Prereqs: Rust with `wasm32-wasip2` target, Node LTS, pnpm, just, ImageMagick,
 JDK 25 (for Gradle builds of `vendor/allwpilib` and `vendor/teavm-javac`; probed
 at `/usr/lib/jvm/java-25-openjdk` or set `WPILIB_JDK_HOME` / `TEAVM_JDK_HOME`).
 
+The root `pnpm install` also wires a Husky `pre-commit` hook that runs
+`just check-format` (Rust + Prettier). Bypass with `git commit --no-verify` only
+when you have a real reason.
+
 ## pnpm specifics
 
 - Workspace root `pnpm install`; most commands scope with

@@ -51,7 +51,7 @@ export {
   masteredQuestionIds,
   deleteAllQuizResults,
 } from "./data/quizzes";
-export type { StoredQuizResult, QuizResultRecord } from "./data/quizzes";
+export type { QuizAnswer, QuizResult, QuizResultRecord } from "./data/quizzes";
 export { readOwnExport } from "./data/export";
 export type {
   OwnExportBundle,

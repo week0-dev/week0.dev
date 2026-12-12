@@ -7,7 +7,7 @@ import {
 } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import type { CodeMarkdownQuestion } from "@week0/content/types";
-import type { MonacoEditorProps } from "../../CodeEditor";
+import type { MonacoEditorProps } from "@week0/editor/code-editor";
 import { useQuiz } from "./quiz-store";
 
 export type CodeMarkdownPaneProps = {
@@ -24,7 +24,7 @@ export function CodeMarkdownPane(props: CodeMarkdownPaneProps) {
   const [liveFeedback, setLiveFeedback] = createSignal<string | null>(null);
 
   onMount(async () => {
-    const mod = await import("../../CodeEditor");
+    const mod = await import("@week0/editor/code-editor");
     setEditor(() => mod.MonacoEditor);
   });
 

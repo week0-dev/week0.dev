@@ -170,6 +170,22 @@ format:
     @pnpm exec prettier --write .
     @cd content/completed-projects && ./gradlew --quiet spotlessApply
 
+# Non-mutating counterpart of `just format`. Fails with a non-zero exit when
+# Rust or JS/TS/MD files aren't formatted. Called by .husky/pre-commit.
+#
+# Deliberately does NOT run Gradle Spotless on content/completed-projects:
+# Gradle JVM startup is ~5-15s per commit, which isn't worth imposing on
+# every commit for the small amount of Java in the repo. `just format` still
+# runs spotless; run it manually before touching Java code.
+check-format:
+    @just _section "Format check (Rust / JS)"
+    @cargo fmt --all --check || { \
+      printf '\n\033[31m✗ Rust formatting issues.\033[0m Run \033[36mjust format\033[0m to fix.\n'; exit 1; \
+    }
+    @pnpm exec prettier --check . || { \
+      printf '\n\033[31m✗ Prettier formatting issues.\033[0m Run \033[36mjust format\033[0m to fix.\n'; exit 1; \
+    }
+
 clean:
     @just _section "Cleaning build artifacts"
     @cargo clean

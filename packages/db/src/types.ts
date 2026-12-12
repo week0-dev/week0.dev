@@ -39,4 +39,5 @@ export type {
   CreateProjectInput,
   UpdateProjectPatch,
 } from "./data/projects";
+export type { QuizAnswer, QuizResult, QuizResultRecord } from "./data/quizzes";
 export type { Db } from "./client";

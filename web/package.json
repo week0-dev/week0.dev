@@ -47,6 +47,7 @@
     "@week0/execution": "workspace:*",
     "@week0/markdown": "workspace:*",
     "@week0/metadata": "workspace:*",
+    "@week0/quiz": "workspace:*",
     "@week0/runtime": "workspace:*",
     "@week0/teavm-compiler": "workspace:*",
     "@week0/themes": "workspace:*",

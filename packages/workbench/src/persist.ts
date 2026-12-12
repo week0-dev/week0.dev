@@ -86,9 +86,7 @@ function loadLayout(key: string): PanelLayout | null {
 /** Walk the tree and extract every split's `(id, sizes, sum)` for
  *  logging. Keeps the diagnostic payload bounded regardless of tree
  *  depth. */
-function summarizeSizes(
-  layout: PanelLayout,
-): Array<{
+function summarizeSizes(layout: PanelLayout): Array<{
   id: string;
   direction: string;
   sizes: readonly number[];

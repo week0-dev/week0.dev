@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Video } from "@week0/markdown/mdx";
+import { Video } from "./Video";
 
 const meta = {
   component: Video,

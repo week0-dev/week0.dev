@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Callout } from "@week0/markdown/mdx";
+import { Callout } from "./Callout";
 
 const meta = {
   component: Callout,

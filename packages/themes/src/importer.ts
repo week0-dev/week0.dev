@@ -25,6 +25,7 @@ import type {
 } from "./types";
 import { PALETTE_ROLES } from "./types";
 import { VSCODE_KEY_TO_ROLE } from "./emitters/vscode-key-map";
+import { clamp } from "@week0/utils";
 
 export type RawThemeFile = {
   name: string;
@@ -120,8 +121,11 @@ function rgbToHex(r: number, g: number, b: number): string {
 function shiftLightness(hex: string, amount: number): string {
   const [r, g, b] = hexToRgb(hex);
   const delta = Math.round(amount * 255);
-  const clamp = (n: number) => Math.max(0, Math.min(255, n + delta));
-  return rgbToHex(clamp(r), clamp(g), clamp(b));
+  return rgbToHex(
+    clamp(r + delta, 0, 255),
+    clamp(g + delta, 0, 255),
+    clamp(b + delta, 0, 255),
+  );
 }
 
 /** Fallback chain for chrome roles when the source JSON didn't declare

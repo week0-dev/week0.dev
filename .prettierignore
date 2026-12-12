@@ -6,6 +6,10 @@ web/src/paraglide
 storybook-static
 test-results
 web/project.inlang/cache
+# Generated lockfile; pnpm owns its formatting.
+pnpm-lock.yaml
+# TanStack Router codegen output.
+web/src/routeTree.gen.ts
 # Lesson bodies — MDX + inline JSX authored by hand. Prettier rewrites
 # `*foo*` to `_foo_` and splits multi-line JSX tags across blank lines,
 # which MDX3's parser treats as syntax errors inside blockquotes.

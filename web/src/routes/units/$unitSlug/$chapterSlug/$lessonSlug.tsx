@@ -39,7 +39,7 @@ import {
   type CodeRunnerStore,
 } from "@week0/editor/variants/code-runner";
 import type { MarkdownCopyPayload } from "@week0/markdown/copy";
-import { QuizLesson } from "@week0/editor/variants/quiz";
+import { QuizLesson } from "@week0/quiz";
 import { Wire } from "@week0/editor/variants/wire";
 import { Simulate } from "@week0/editor/variants/simulate";
 import { EventDispatcher, decodeEvents, type ReplayEvent } from "@week0/events";

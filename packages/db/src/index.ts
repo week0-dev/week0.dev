@@ -18,6 +18,9 @@ export type {
   AdminStats,
   ProjectSummary,
   ProjectRecord,
+  QuizAnswer,
+  QuizResult,
+  QuizResultRecord,
 } from "./types";
 
 export {

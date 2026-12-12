@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./environment": "./src/environment.ts",
-    "./browser-support": "./src/browser-support.ts"
+    "./browser-support": "./src/browser-support.ts",
+    "./clamp": "./src/clamp.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

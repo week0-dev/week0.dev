@@ -1,12 +1,8 @@
 import { For } from "solid-js";
+import { clamp } from "@week0/utils";
 import type { Bit } from "./signals";
 import { functionLabel } from "./pin-map";
 import { useAluState } from "./state";
-
-function clamp(n: number, lo: number, hi: number): number {
-  if (Number.isNaN(n)) return lo;
-  return Math.max(lo, Math.min(hi, n));
-}
 
 const nib = (v: number) => (v & 0xf).toString(2).padStart(4, "0");
 

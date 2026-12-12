@@ -33,10 +33,9 @@ export type WireIndex = {
   views: readonly WireEntry<"wire:set-view">[];
 };
 
-type WireEntry<K extends "wire:set-circuit" | "wire:set-view"> = Extract<
-  ReplayEvent,
-  { type: K }
->;
+type WireEvent = Extract<ReplayEvent, { type: `wire:${string}` }>;
+type WireEventType = WireEvent["type"];
+type WireEntry<K extends WireEventType> = Extract<WireEvent, { type: K }>;
 
 export function buildWireIndex(events: readonly ReplayEvent[]): WireIndex {
   const circuits: WireEntry<"wire:set-circuit">[] = [];
@@ -51,9 +50,10 @@ export function buildWireIndex(events: readonly ReplayEvent[]): WireIndex {
 /** Binary search for the greatest wire entry whose `t <= targetMs`.
  *  Returns null when no entry qualifies (seek is before the first
  *  wire event of this kind). */
-export function latestWireBefore<
-  K extends "wire:set-circuit" | "wire:set-view",
->(entries: readonly WireEntry<K>[], targetMs: number): WireEntry<K> | null {
+export function latestWireBefore<K extends WireEventType>(
+  entries: readonly WireEntry<K>[],
+  targetMs: number,
+): WireEntry<K> | null {
   let lo = 0;
   let hi = entries.length - 1;
   let ans: WireEntry<K> | null = null;

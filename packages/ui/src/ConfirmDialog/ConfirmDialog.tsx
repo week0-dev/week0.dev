@@ -1,5 +1,5 @@
 import type { JSX } from "solid-js";
-import { useModal } from "@week0/ui";
+import { useModal } from "../ModalManager/ModalManager";
 
 export type ConfirmOptions = {
   title: string;

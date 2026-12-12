@@ -1,4 +1,5 @@
 import { For, createMemo, createSignal, onCleanup, onMount } from "solid-js";
+import { clamp } from "@week0/utils";
 import type {
   Cable,
   Circuit,
@@ -612,10 +613,6 @@ export function computeContentBounds(
     w: maxX - minX + padding * 2,
     h: maxY - minY + padding * 2,
   };
-}
-
-function clamp(n: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, n));
 }
 
 /**

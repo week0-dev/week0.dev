@@ -1,16 +1,15 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Hl } from "@week0/markdown/mdx";
+import { MarkdownCopy } from "./MarkdownCopy";
 
 const meta = {
-  component: Hl,
-} satisfies Meta<typeof Hl>;
+  component: MarkdownCopy,
+} satisfies Meta<typeof MarkdownCopy>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    hid: "tip-calculator-total",
-    children: "the final total",
+    markdownUrl: "data:text/plain,Sample%20markdown%20body",
   },
 };

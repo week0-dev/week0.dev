@@ -1,4 +1,5 @@
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import type { SourceMap } from "@week0/vfs";
 import { getDb } from "../client";
 import { logger } from "../log";
 import { project } from "../schema";
@@ -16,7 +17,7 @@ export type ProjectSummary = {
 };
 
 export type ProjectRecord = ProjectSummary & {
-  files: Record<string, string>;
+  files: SourceMap;
 };
 
 export type CreateProjectInput = {
@@ -24,13 +25,13 @@ export type CreateProjectInput = {
   starterId?: string | null;
   bindingKey?: string | null;
   activeFile: string;
-  files: Record<string, string>;
+  files: SourceMap;
 };
 
 export type UpdateProjectPatch = {
   title?: string;
   activeFile?: string;
-  files?: Record<string, string>;
+  files?: SourceMap;
 };
 
 function toMs(d: Date | number): number {
@@ -65,7 +66,7 @@ function toRecord(row: {
   starterId: string | null;
   bindingKey: string | null;
   activeFile: string;
-  files: Record<string, string>;
+  files: SourceMap;
   createdAt: Date | number;
   updatedAt: Date | number;
 }): ProjectRecord {

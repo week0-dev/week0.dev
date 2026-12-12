@@ -8,6 +8,9 @@ const config: StorybookConfig = {
     "../../packages/workbench/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     "../../packages/alu-74181/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
     "../../packages/2d-visualizations/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    "../../packages/editor/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    "../../packages/markdown/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    "../../packages/quiz/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
   ],
   addons: [
     "@chromatic-com/storybook",

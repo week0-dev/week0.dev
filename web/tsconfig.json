@@ -18,7 +18,6 @@
       "vite/client",
       "@cloudflare/vitest-plugin/types"
     ],
-    "baseUrl": ".",
     "paths": {
       "~/*": ["./src/*"]
     }
