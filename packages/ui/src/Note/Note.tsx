@@ -1,7 +1,7 @@
 import { Show, type JSX } from "solid-js";
-import { AiOutlineInfoCircle } from "solid-icons/ai/AiOutlineInfoCircle";
-import { AiFillStar } from "solid-icons/ai/AiFillStar";
-import { AiFillWarning } from "solid-icons/ai/AiFillWarning";
+import { InfoCircleIcon } from "@week0/icons/InfoCircleIcon";
+import { StarIcon } from "@week0/icons/StarIcon";
+import { WarningIcon } from "@week0/icons/WarningIcon";
 
 export type NoteVariant = "normal" | "info" | "important" | "warning";
 
@@ -29,19 +29,19 @@ const VARIANTS: Record<NoteVariant, VariantStyle> = {
   },
   info: {
     container: "border-l-diagnostic-info bg-background-offset text-foreground",
-    icon: () => <AiOutlineInfoCircle class="h-4 w-4 text-diagnostic-info" />,
+    icon: () => <InfoCircleIcon class="h-4 w-4 text-diagnostic-info" />,
     defaultTitle: "Info",
     titleClass: "text-diagnostic-info",
   },
   important: {
     container: "border-l-primary bg-interactive-active text-foreground",
-    icon: () => <AiFillStar class="h-4 w-4 text-primary" />,
+    icon: () => <StarIcon class="h-4 w-4 text-primary" />,
     defaultTitle: "Important",
     titleClass: "text-primary",
   },
   warning: {
     container: "border-l-diagnostic-error bg-background-offset text-foreground",
-    icon: () => <AiFillWarning class="h-4 w-4 text-diagnostic-error" />,
+    icon: () => <WarningIcon class="h-4 w-4 text-diagnostic-error" />,
     defaultTitle: "Warning",
     titleClass: "text-diagnostic-error",
   },

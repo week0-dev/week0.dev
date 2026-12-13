@@ -11,7 +11,7 @@ import { createStore, produce, reconcile } from "solid-js/store";
 import { showModal, useModal } from "@week0/ui/modal";
 import { HoverCard } from "@week0/ui/hover-card";
 import { useOptionalWorkbench } from "@week0/workbench/context";
-import { AiOutlineUndo } from "solid-icons/ai/AiOutlineUndo";
+import { UndoIcon } from "@week0/icons/UndoIcon";
 
 // The rendered modal body is mounted inside <ModalManagerProvider>, so
 // `useModal` is safe there. `showModal` itself is a module-level
@@ -1596,7 +1596,7 @@ function ResetButton(props: { disabled: boolean; onReset: () => void }) {
         "flex-shrink": "0",
       }}
     >
-      <AiOutlineUndo size={12} />
+      <UndoIcon size={12} />
     </button>
   );
 }

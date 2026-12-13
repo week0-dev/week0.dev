@@ -1,5 +1,5 @@
 import { createEffect, createSignal, Show } from "solid-js";
-import { MdOutlineChevron_right } from "solid-icons/md/MdOutlineChevron_right";
+import { ChevronRightIcon } from "@week0/icons/ChevronRightIcon";
 import { createDraggable, createDroppable } from "@thisbeyond/solid-dnd";
 import type { TreeNode } from "./types";
 import { getFileIconClass } from "./fileIcons";
@@ -78,7 +78,7 @@ export function FileTreeRow(props: FileTreeRowProps) {
           }}
           aria-hidden
         >
-          <MdOutlineChevron_right size={14} />
+          <ChevronRightIcon size={14} />
         </span>
       </Show>
       <span class={`file-tree-icon ${iconClass()}`} aria-hidden />

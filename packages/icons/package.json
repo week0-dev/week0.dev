@@ -1,0 +1,23 @@
+{
+  "name": "@week0/icons",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*.tsx"
+  },
+  "scripts": {
+    "generate": "tsx generate.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "solid-js": "^1.9.0"
+  },
+  "devDependencies": {
+    "solid-icons": "catalog:",
+    "solid-js": "^1.9.19",
+    "tsx": "^4.20.0",
+    "typescript": "^7.0.2"
+  }
+}

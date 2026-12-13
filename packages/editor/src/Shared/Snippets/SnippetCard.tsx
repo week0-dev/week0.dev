@@ -3,8 +3,8 @@ import Prism from "prismjs";
 import "prismjs/components/prism-java";
 import "prismjs/components/prism-markup";
 import "prismjs/components/prism-markdown";
-import { AiOutlineCopy } from "solid-icons/ai/AiOutlineCopy";
-import { AiOutlineCheck } from "solid-icons/ai/AiOutlineCheck";
+import { CopyIcon } from "@week0/icons/CopyIcon";
+import { CheckIcon } from "@week0/icons/CheckIcon";
 
 export type SnippetCardProps = {
   title: string;
@@ -77,9 +77,9 @@ export function SnippetCard(props: SnippetCardProps) {
           aria-live="polite"
         >
           {copied() ? (
-            <AiOutlineCheck class="text-sm" />
+            <CheckIcon class="text-sm" />
           ) : (
-            <AiOutlineCopy class="text-sm" />
+            <CopyIcon class="text-sm" />
           )}
           <span>{copied() ? "Copied" : "Copy"}</span>
         </button>

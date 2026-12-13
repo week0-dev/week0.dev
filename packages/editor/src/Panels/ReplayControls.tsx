@@ -1,8 +1,8 @@
 import { Show } from "solid-js";
-import { AiOutlineCaretRight } from "solid-icons/ai/AiOutlineCaretRight";
-import { AiOutlinePause } from "solid-icons/ai/AiOutlinePause";
-import { AiOutlineSound } from "solid-icons/ai/AiOutlineSound";
-import { AiOutlineMuted } from "solid-icons/ai/AiOutlineMuted";
+import { CaretRightIcon } from "@week0/icons/CaretRightIcon";
+import { PauseIcon } from "@week0/icons/PauseIcon";
+import { SoundIcon } from "@week0/icons/SoundIcon";
+import { MutedIcon } from "@week0/icons/MutedIcon";
 import { HoverCard } from "@week0/ui";
 import type { ReplayController } from "../replay/useReplayHost";
 
@@ -86,9 +86,9 @@ export function ReplayControls(props: ReplayControlsProps) {
       >
         <Show
           when={playing()}
-          fallback={<AiOutlineCaretRight class="h-3.5 w-3.5" />}
+          fallback={<CaretRightIcon class="h-3.5 w-3.5" />}
         >
-          <AiOutlinePause class="h-3.5 w-3.5" />
+          <PauseIcon class="h-3.5 w-3.5" />
         </Show>
       </button>
       <input
@@ -150,9 +150,9 @@ export function ReplayControls(props: ReplayControlsProps) {
           >
             <Show
               when={volumePct() > 0}
-              fallback={<AiOutlineMuted class="h-3.5 w-3.5" />}
+              fallback={<MutedIcon class="h-3.5 w-3.5" />}
             >
-              <AiOutlineSound class="h-3.5 w-3.5" />
+              <SoundIcon class="h-3.5 w-3.5" />
             </Show>
           </button>
         )}

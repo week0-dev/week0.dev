@@ -8,10 +8,10 @@ import {
 } from "solid-js";
 import { Portal } from "solid-js/web";
 import { useNavigate } from "@tanstack/solid-router";
-import { AiOutlineDown } from "solid-icons/ai/AiOutlineDown";
-import { AiOutlineUpload } from "solid-icons/ai/AiOutlineUpload";
-import { AiOutlineExport } from "solid-icons/ai/AiOutlineExport";
-import { AiOutlineDownload } from "solid-icons/ai/AiOutlineDownload";
+import { DownIcon } from "@week0/icons/DownIcon";
+import { UploadIcon } from "@week0/icons/UploadIcon";
+import { ExportIcon } from "@week0/icons/ExportIcon";
+import { DownloadIcon } from "@week0/icons/DownloadIcon";
 import { zipSync, unzipSync } from "fflate";
 import { useCodeRunner } from "@week0/editor/variants/code-runner";
 import { useConfirm } from "@week0/ui";
@@ -272,7 +272,7 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
       {
         id: "upload",
         label: "Upload archive…",
-        icon: <AiOutlineUpload />,
+        icon: <UploadIcon />,
         run: onUpload,
       },
       {
@@ -281,7 +281,7 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
           props.mode === "lesson"
             ? "Open in playground"
             : "Fork as new playground project",
-        icon: <AiOutlineExport />,
+        icon: <ExportIcon />,
         run: onOpenInPlayground,
       },
     ];
@@ -289,7 +289,7 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
       list.push({
         id: "archive-and-restart",
         label: "Archive & start from scratch",
-        icon: <AiOutlineDownload />,
+        icon: <DownloadIcon />,
         run: onArchiveAndRestart,
       });
     }
@@ -307,7 +307,7 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
         class="inline-flex min-w-0 items-center gap-1.5 rounded px-1.5 py-0.5 text-sm font-semibold tracking-tight hover:bg-background-offset"
       >
         <span class="truncate">{props.title}</span>
-        <AiOutlineDown class="h-2.5 w-2.5 flex-shrink-0 text-foreground-muted" />
+        <DownIcon class="h-2.5 w-2.5 flex-shrink-0 text-foreground-muted" />
       </button>
       <input
         ref={fileInputRef}

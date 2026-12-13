@@ -37,6 +37,8 @@ export function Gus(props: GusProps): JSX.Element {
           ? { width: "100%", height: "100%", display: "block" }
           : undefined
       }
+      // TODO:
+      shape-rendering="auto"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="Gus the robot"

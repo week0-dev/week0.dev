@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { createSignal, Show } from "solid-js";
-import { AiFillDiscord } from "solid-icons/ai/AiFillDiscord";
+import { DiscordIcon } from "@week0/icons/DiscordIcon";
 import { FIRST } from "@week0/ui";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
@@ -42,7 +42,7 @@ function DiscordPage() {
 
           <section class="rounded-lg border border-background-offset p-8">
             <div class="flex items-start gap-5">
-              <AiFillDiscord
+              <DiscordIcon
                 aria-hidden="true"
                 class="shrink-0 text-5xl text-[#5865F2]"
               />

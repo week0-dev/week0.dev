@@ -7,8 +7,8 @@
 // shows the *target* mode (sun when currently dark).
 
 import { createMemo, Show } from "solid-js";
-import { MdFillLight_mode } from "solid-icons/md/MdFillLight_mode";
-import { MdFillDark_mode } from "solid-icons/md/MdFillDark_mode";
+import { LightModeIcon } from "@week0/icons/LightModeIcon";
+import { DarkModeIcon } from "@week0/icons/DarkModeIcon";
 import { useTheme } from "@week0/db";
 import { setThemeKind } from "~/server/session";
 import { logger } from "~/lib/logger";
@@ -42,8 +42,8 @@ export function ThemeToggle() {
       class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
       onClick={toggle}
     >
-      <Show when={effectiveTheme() === "dark"} fallback={<MdFillDark_mode />}>
-        <MdFillLight_mode />
+      <Show when={effectiveTheme() === "dark"} fallback={<DarkModeIcon />}>
+        <LightModeIcon />
       </Show>
     </button>
   );

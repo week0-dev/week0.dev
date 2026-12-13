@@ -1,5 +1,5 @@
-import { AiOutlineReload } from "solid-icons/ai/AiOutlineReload";
-import { AiOutlineExport } from "solid-icons/ai/AiOutlineExport";
+import { ReloadIcon } from "@week0/icons/ReloadIcon";
+import { ExportIcon } from "@week0/icons/ExportIcon";
 import { useCodeRunner } from "@week0/editor/variants/code-runner";
 import { ActionsMenu, useConfirm } from "@week0/ui";
 
@@ -95,13 +95,13 @@ export function EditorActionsMenu(props: EditorActionsMenuProps) {
         {
           id: "reset",
           label: "Reset to starter",
-          icon: <AiOutlineReload />,
+          icon: <ReloadIcon />,
           run: onReset,
         },
         {
           id: "export",
           label: "Export",
-          icon: <AiOutlineExport />,
+          icon: <ExportIcon />,
           run: onExport,
         },
       ]}

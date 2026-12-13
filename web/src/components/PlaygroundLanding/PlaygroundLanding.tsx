@@ -1,6 +1,6 @@
 import type { Component, JSX } from "solid-js";
-import { AiOutlineFolderOpen } from "solid-icons/ai/AiOutlineFolderOpen";
-import { AiOutlineTrophy } from "solid-icons/ai/AiOutlineTrophy";
+import { FolderOpenIcon } from "@week0/icons/FolderOpenIcon";
+import { TrophyIcon } from "@week0/icons/TrophyIcon";
 import { JavaLogo, WpiLibLogo } from "@week0/ui";
 
 type IconComponent = Component<{ size: number; class?: string }>;
@@ -87,13 +87,13 @@ export function PlaygroundLanding(props: {
       key: "open",
       title: "Open existing project",
       subtext: "Includes everything you write for lessons and in playground",
-      icon: AiOutlineFolderOpen,
+      icon: FolderOpenIcon,
       onClick: props.onOpenExisting,
     },
     {
       key: "completed",
       title: "Reference completed projects",
-      icon: AiOutlineTrophy,
+      icon: TrophyIcon,
       onClick: props.onReferenceCompleted,
     },
   ];

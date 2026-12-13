@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { AiOutlineReload } from "solid-icons/ai/AiOutlineReload";
-import { AiOutlineExport } from "solid-icons/ai/AiOutlineExport";
-import { AiOutlineDelete } from "solid-icons/ai/AiOutlineDelete";
+import { ReloadIcon } from "@week0/icons/ReloadIcon";
+import { ExportIcon } from "@week0/icons/ExportIcon";
+import { DeleteIcon } from "@week0/icons/DeleteIcon";
 import { ActionsMenu } from "./ActionsMenu";
 
 const meta = {
@@ -29,19 +29,19 @@ export const WithIcons: Story = {
       {
         id: "reset",
         label: "Reset to starter",
-        icon: <AiOutlineReload />,
+        icon: <ReloadIcon />,
         run: () => {},
       },
       {
         id: "export",
         label: "Export",
-        icon: <AiOutlineExport />,
+        icon: <ExportIcon />,
         run: () => {},
       },
       {
         id: "delete",
         label: "Delete project",
-        icon: <AiOutlineDelete />,
+        icon: <DeleteIcon />,
         run: () => {},
       },
     ],

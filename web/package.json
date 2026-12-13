@@ -51,6 +51,7 @@
     "@week0/runtime": "workspace:*",
     "@week0/teavm-compiler": "workspace:*",
     "@week0/themes": "workspace:*",
+    "@week0/icons": "workspace:*",
     "@week0/ui": "workspace:*",
     "@week0/utils": "workspace:*",
     "@week0/vfs": "workspace:*",
@@ -73,7 +74,6 @@
     "monaco-editor": "^0.57.0",
     "pino": "^10.4.0",
     "prismjs": "^1.30.0",
-    "solid-icons": "catalog:",
     "solid-js": "^1.9.19",
     "valibot": "^1.5.0"
   },

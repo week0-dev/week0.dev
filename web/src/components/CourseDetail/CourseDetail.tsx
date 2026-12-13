@@ -1,7 +1,7 @@
 import { For, Show, createMemo } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { AiOutlineInfoCircle } from "solid-icons/ai/AiOutlineInfoCircle";
-import { AiOutlineArrowLeft } from "solid-icons/ai/AiOutlineArrowLeft";
+import { InfoCircleIcon } from "@week0/icons/InfoCircleIcon";
+import { ArrowLeftIcon } from "@week0/icons/ArrowLeftIcon";
 import { HoverCard } from "@week0/ui";
 import { InlineMarkdown } from "@week0/content/components/InlineMarkdown";
 import type {
@@ -30,7 +30,7 @@ export function CourseDetail(props: { unit: IndexedUnit }) {
         href={localizeHref("/")}
         class="inline-flex items-center gap-1.5 text-xs text-foreground-muted hover:text-primary"
       >
-        <AiOutlineArrowLeft class="h-3 w-3" />
+        <ArrowLeftIcon class="h-3 w-3" />
         All courses
       </a>
       <header class="mt-3 flex flex-col gap-2">
@@ -153,7 +153,7 @@ function ChapterSection(props: { unit: IndexedUnit; chapter: IndexedChapter }) {
                     aria-label="More info"
                     class="text-foreground-muted hover:text-primary focus:text-primary focus:outline-none"
                   >
-                    <AiOutlineInfoCircle class="h-5 w-5" />
+                    <InfoCircleIcon class="h-5 w-5" />
                   </button>
                 )}
               </HoverCard>

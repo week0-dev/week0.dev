@@ -7,7 +7,7 @@ import {
   type JSX,
 } from "solid-js";
 import { Portal } from "solid-js/web";
-import { MdFillMore_vert } from "solid-icons/md/MdFillMore_vert";
+import { MoreVerticalIcon } from "@week0/icons/MoreVerticalIcon";
 
 export type ActionsMenuItem = {
   id: string;
@@ -89,7 +89,7 @@ export function ActionsMenu(props: ActionsMenuProps) {
         onClick={() => (open() ? close() : openMenu())}
         class="inline-flex h-5 w-5 items-center justify-center rounded text-foreground-muted hover:bg-background-offset hover:text-foreground"
       >
-        <MdFillMore_vert />
+        <MoreVerticalIcon />
       </button>
       <Show when={open()}>
         <Portal>

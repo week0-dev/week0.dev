@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
-import { AiOutlineCopy } from "solid-icons/ai/AiOutlineCopy";
-import { AiOutlineCheck } from "solid-icons/ai/AiOutlineCheck";
+import { CopyIcon } from "@week0/icons/CopyIcon";
+import { CheckIcon } from "@week0/icons/CheckIcon";
 
 export type MarkdownCopyPayload = {
   /** Current editor source(s). For single-file lessons, pass the file
@@ -69,11 +69,7 @@ export function MarkdownCopy(props: MarkdownCopyProps) {
       class="inline-flex shrink-0 items-center gap-1.5 rounded px-2 py-1 text-xs text-foreground-subtle hover:bg-background-offset hover:text-foreground"
       aria-live="polite"
     >
-      {copied() ? (
-        <AiOutlineCheck class="text-sm" />
-      ) : (
-        <AiOutlineCopy class="text-sm" />
-      )}
+      {copied() ? <CheckIcon class="text-sm" /> : <CopyIcon class="text-sm" />}
       <span>{copied() ? "Copied" : "Copy Markdown"}</span>
     </button>
   );

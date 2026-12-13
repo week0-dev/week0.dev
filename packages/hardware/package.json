@@ -21,10 +21,10 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@week0/icons": "workspace:*",
     "@week0/ui": "workspace:*",
     "@week0/utils": "workspace:*",
     "@week0/workbench": "workspace:*",
-    "libavoid-js": "^0.5.0",
-    "solid-icons": "catalog:"
+    "libavoid-js": "^0.5.0"
   }
 }

@@ -9,9 +9,9 @@ import {
 } from "solid-js";
 import { Portal } from "solid-js/web";
 import { useRouter } from "@tanstack/solid-router";
-import { AiOutlineClose } from "solid-icons/ai/AiOutlineClose";
-import { AiOutlineCloudDownload } from "solid-icons/ai/AiOutlineCloudDownload";
-import { AiOutlineMobile } from "solid-icons/ai/AiOutlineMobile";
+import { CloseIcon } from "@week0/icons/CloseIcon";
+import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
+import { MobileIcon } from "@week0/icons/MobileIcon";
 import { logger } from "~/lib/logger";
 import { prefetchAll, prefetchUnit, type PrefetchProgress } from "./prefetcher";
 import { createUnitDownloadedStatus } from "./status";
@@ -117,14 +117,14 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
                 onClick={props.onClose}
                 class="rounded p-1 text-foreground-muted hover:bg-background-offset hover:text-foreground"
               >
-                <AiOutlineClose />
+                <CloseIcon />
               </button>
             </div>
 
             <div class="grid grid-cols-1 gap-0 sm:grid-cols-2">
               <section class="border-background-offset p-5 sm:border-r">
                 <h3 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground-muted">
-                  <AiOutlineCloudDownload /> Download all lessons
+                  <CloudDownloadIcon /> Download all lessons
                 </h3>
                 <p class="mt-2 text-sm text-foreground-muted">
                   Cache every lesson so you can learn offline. Runs in the
@@ -149,7 +149,7 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
 
               <section class="p-5">
                 <h3 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground-muted">
-                  <AiOutlineMobile /> Add to homescreen
+                  <MobileIcon /> Add to homescreen
                 </h3>
                 <p class="mt-2 text-sm text-foreground-muted">
                   Install week0.dev as a Progressive Web App for a one-tap

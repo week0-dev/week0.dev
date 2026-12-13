@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
-import { AiOutlineArrowLeft } from "solid-icons/ai/AiOutlineArrowLeft";
-import { AiOutlineArrowRight } from "solid-icons/ai/AiOutlineArrowRight";
+import { ArrowLeftIcon } from "@week0/icons/ArrowLeftIcon";
+import { ArrowRightIcon } from "@week0/icons/ArrowRightIcon";
 import {
   ImportanceBadge,
   type LessonImportance,
@@ -36,7 +36,7 @@ export function NavCard(props: NavCardProps) {
       }}
     >
       <Show when={!isNext()}>
-        <AiOutlineArrowLeft class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
+        <ArrowLeftIcon class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
       </Show>
       <span class="min-w-0 flex-1">
         <span class="flex items-center justify-between gap-2">
@@ -53,7 +53,7 @@ export function NavCard(props: NavCardProps) {
         <span class="block break-words text-sm font-medium">{props.title}</span>
       </span>
       <Show when={isNext()}>
-        <AiOutlineArrowRight class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
+        <ArrowRightIcon class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
       </Show>
     </a>
   );

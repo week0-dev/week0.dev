@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import * as v from "valibot";
 import {
   AnimatedKip,
@@ -61,7 +61,6 @@ export const Route = createFileRoute("/")({
 function Landing() {
   const loaderData = Route.useLoaderData();
   const environment = useEnvironment();
-  const [revealed, setRevealed] = createSignal(false);
   const progress = createMemo(() =>
     buildProgress(
       loaderData().startedEntries ?? [],
@@ -114,20 +113,11 @@ function Landing() {
               <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
                 This site is being developed, come back later!
               </h1>
-              <Show when={environment() !== "production" && !revealed()}>
-                <button
-                  type="button"
-                  onClick={() => setRevealed(true)}
-                  class="text-xs text-foreground-muted underline underline-offset-4 hover:text-primary"
-                >
-                  take me to it anyway
-                </button>
-              </Show>
             </section>
           </div>
         </div>
 
-        <Show when={revealed()}>
+        <Show when={environment() !== "production"}>
           <div class="mx-auto max-w-2xl px-4 pb-16">
             <ul>
               <For each={index().units}>

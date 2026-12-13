@@ -4,7 +4,7 @@
 // button composes equally in TopBar and Settings.
 
 import { createSignal, type JSX } from "solid-js";
-import { MdFillPalette } from "solid-icons/md/MdFillPalette";
+import { PaletteIcon } from "@week0/icons/PaletteIcon";
 import type { Theme, ThemeKind } from "../types";
 import { ThemePickerModal } from "./ThemePickerModal";
 
@@ -33,7 +33,7 @@ export function ThemePickerButton(props: ThemePickerButtonProps): JSX.Element {
         class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
         onClick={() => setOpen(true)}
       >
-        <MdFillPalette />
+        <PaletteIcon />
       </button>
       <ThemePickerModal
         open={open()}

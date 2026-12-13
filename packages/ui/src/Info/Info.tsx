@@ -1,5 +1,5 @@
 import { Show, type JSX } from "solid-js";
-import { AiOutlineInfoCircle } from "solid-icons/ai/AiOutlineInfoCircle";
+import { InfoCircleIcon } from "@week0/icons/InfoCircleIcon";
 import { HoverCard } from "../HoverCard/HoverCard";
 
 export function Info(props: {
@@ -38,7 +38,7 @@ export function Info(props: {
             aria-label={props.title ?? "More info"}
             class="align-baseline text-foreground-muted hover:text-foreground focus:text-foreground focus:outline-none"
           >
-            <AiOutlineInfoCircle class={iconClass()} />
+            <InfoCircleIcon class={iconClass()} />
           </button>
         )}
       </HoverCard>

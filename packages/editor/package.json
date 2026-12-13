@@ -27,6 +27,7 @@
     "@week0/execution": "workspace:*",
     "@week0/hardware": "workspace:*",
     "@week0/markdown": "workspace:*",
+    "@week0/icons": "workspace:*",
     "@week0/ui": "workspace:*",
     "@week0/utils": "workspace:*",
     "@week0/vfs": "workspace:*",
@@ -37,8 +38,7 @@
     "monaco-editor": "^0.57.0",
     "prettier": "^3.10.1",
     "prettier-plugin-java": "2.9.7",
-    "prismjs": "^1.30.0",
-    "solid-icons": "catalog:"
+    "prismjs": "^1.30.0"
   },
   "peerDependencies": {
     "solid-js": "^1.9.0"

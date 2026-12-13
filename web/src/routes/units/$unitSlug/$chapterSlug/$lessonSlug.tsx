@@ -54,8 +54,8 @@ import { ProjectArchiveMenu } from "~/components/ProjectArchiveMenu";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel/ProjectFilesPanel";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { Footer } from "~/components/Footer/Footer";
-import { AiOutlineClose } from "solid-icons/ai/AiOutlineClose";
-import { AiOutlineMenuUnfold } from "solid-icons/ai/AiOutlineMenuUnfold";
+import { CloseIcon } from "@week0/icons/CloseIcon";
+import { MenuUnfoldIcon } from "@week0/icons/MenuUnfoldIcon";
 import { findAdjacentLessons, findNextMatchingLesson } from "@week0/content";
 import { findLesson, getContentIndex, type LessonStatus } from "~/lib/content";
 import { resolveStarter } from "~/lib/starters";
@@ -675,7 +675,7 @@ function CodeLessonView(props: {
                       onClick={() => setFileTreeOpen(false)}
                       class="text-foreground-muted hover:text-foreground"
                     >
-                      <AiOutlineClose class="h-3.5 w-3.5" />
+                      <CloseIcon class="h-3.5 w-3.5" />
                     </button>
                   )
                 : undefined
@@ -690,7 +690,7 @@ function CodeLessonView(props: {
                       onClick={() => setFileTreeOpen(true)}
                       class="text-foreground-muted hover:text-foreground"
                     >
-                      <AiOutlineMenuUnfold class="h-3.5 w-3.5" />
+                      <MenuUnfoldIcon class="h-3.5 w-3.5" />
                     </button>
                   )
                 : undefined

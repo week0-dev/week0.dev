@@ -1,11 +1,11 @@
 import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Portal } from "solid-js/web";
-import { AiFillGithub } from "solid-icons/ai/AiFillGithub";
-import { AiOutlineInfoCircle } from "solid-icons/ai/AiOutlineInfoCircle";
-import { AiOutlineCloudDownload } from "solid-icons/ai/AiOutlineCloudDownload";
-import { AiOutlineFullscreen } from "solid-icons/ai/AiOutlineFullscreen";
-import { AiOutlineFullscreenExit } from "solid-icons/ai/AiOutlineFullscreenExit";
-import { AiOutlineSetting } from "solid-icons/ai/AiOutlineSetting";
+import { GithubIcon } from "@week0/icons/GithubIcon";
+import { InfoCircleIcon } from "@week0/icons/InfoCircleIcon";
+import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
+import { FullscreenIcon } from "@week0/icons/FullscreenIcon";
+import { FullscreenExitIcon } from "@week0/icons/FullscreenExitIcon";
+import { SettingsIcon } from "@week0/icons/SettingsIcon";
 import { authClient } from "~/lib/auth-client";
 import {
   useHideTopbarInFullscreen,
@@ -254,7 +254,7 @@ export function TopBar(
                     aria-label="View source on GitHub"
                     class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
                   >
-                    <AiFillGithub />
+                    <GithubIcon />
                   </a>
                 )}
               </HoverCard>
@@ -269,7 +269,7 @@ export function TopBar(
                     onClick={() => setOfflineOpen(true)}
                     class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
                   >
-                    <AiOutlineCloudDownload />
+                    <CloudDownloadIcon />
                   </button>
                 )}
               </HoverCard>
@@ -292,11 +292,8 @@ export function TopBar(
                     onClick={toggleFullscreen}
                     class="hidden rounded border border-background-offset p-1 text-base hover:bg-background-offset sm:inline-flex"
                   >
-                    <Show
-                      when={isFullscreen()}
-                      fallback={<AiOutlineFullscreen />}
-                    >
-                      <AiOutlineFullscreenExit />
+                    <Show when={isFullscreen()} fallback={<FullscreenIcon />}>
+                      <FullscreenExitIcon />
                     </Show>
                   </button>
                 )}
@@ -325,7 +322,7 @@ export function TopBar(
                       class="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
                       onClick={onGithub}
                     >
-                      <AiFillGithub class="text-sm" />
+                      <GithubIcon class="text-sm" />
                       <span class="hidden sm:inline">
                         {m.nav_sign_in_github()}
                       </span>
@@ -338,7 +335,7 @@ export function TopBar(
                           aria-label="Settings"
                           class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
                         >
-                          <AiOutlineSetting />
+                          <SettingsIcon />
                         </a>
                       )}
                     </HoverCard>
@@ -348,7 +345,7 @@ export function TopBar(
                         class="flex items-center justify-center rounded-full p-0.5 text-foreground-muted transition-colors hover:bg-interactive-active hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
                         aria-label={m.nav_account_info_aria()}
                       >
-                        <AiOutlineInfoCircle class="text-base" />
+                        <InfoCircleIcon class="text-base" />
                       </button>
                       <div
                         role="tooltip"

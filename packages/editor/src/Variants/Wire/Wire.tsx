@@ -33,7 +33,7 @@ import {
 } from "@week0/hardware";
 import { ActionsMenu, HoverCard } from "@week0/ui";
 import { downloadBlob } from "@week0/utils";
-import { AiOutlineClose } from "solid-icons/ai/AiOutlineClose";
+import { CloseIcon } from "@week0/icons/CloseIcon";
 import {
   EventDispatcher,
   NullFileSink,
@@ -446,7 +446,7 @@ export function Wire(props: WireProps) {
                   disabled={!recordingTabInLayout()}
                   class="flex h-7 w-7 items-center justify-center rounded border border-background-offset text-foreground-muted hover:bg-background-offset hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <AiOutlineClose class="h-3.5 w-3.5" />
+                  <CloseIcon class="h-3.5 w-3.5" />
                 </button>
               )}
             </HoverCard>

@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
-import { AiOutlineCloudDownload } from "solid-icons/ai/AiOutlineCloudDownload";
-import { AiOutlineArrowRight } from "solid-icons/ai/AiOutlineArrowRight";
+import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
+import { ArrowRightIcon } from "@week0/icons/ArrowRightIcon";
 import type { IndexedUnit } from "~/lib/content";
 import { localizeHref } from "~/paraglide/runtime";
 import { createUnitDownloadedStatus } from "~/offline/status";
@@ -46,7 +46,7 @@ export function CourseCard(props: { course: IndexedUnit }) {
             class="inline-flex items-center gap-1.5 rounded border border-app-border px-3 py-1 text-sm text-primary hover:bg-background-offset"
           >
             Open course
-            <AiOutlineArrowRight class="h-3 w-3" />
+            <ArrowRightIcon class="h-3 w-3" />
           </a>
           <div class="flex items-center gap-3 text-sm text-foreground-subtle">
             <span>{props.course.totals.lessonCount} lessons</span>
@@ -83,7 +83,7 @@ function OfflineBadge(props: {
             : `${props.cached} / ${props.total} lessons available offline`
         }
       >
-        <AiOutlineCloudDownload />
+        <CloudDownloadIcon />
         {props.state === "all" ? "offline" : `${props.cached}/${props.total}`}
       </span>
     </Show>

@@ -1,5 +1,5 @@
 import { createEffect, createSignal, For, Show, type JSX } from "solid-js";
-import { AiOutlineDown } from "solid-icons/ai/AiOutlineDown";
+import { DownIcon } from "@week0/icons/DownIcon";
 import type {
   ContentIndex,
   IndexedChapter,
@@ -53,7 +53,7 @@ export function BreadcrumbNav(props: { crumbs: BreadcrumbCrumbs }) {
       <span class="text-foreground-muted">{props.crumbs.chapter.title}</span>
       <span class="text-foreground-subtle">›</span>
       <span class="font-medium">{props.crumbs.lesson.title}</span>
-      <AiOutlineDown class="text-xs text-foreground-subtle" />
+      <DownIcon class="text-xs text-foreground-subtle" />
     </button>
   );
 }

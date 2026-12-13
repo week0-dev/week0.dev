@@ -1,6 +1,5 @@
 import { Switch, Match } from "solid-js";
-import { AiFillCheckCircle } from "solid-icons/ai/AiFillCheckCircle";
-import { AiOutlineCheckCircle } from "solid-icons/ai/AiOutlineCheckCircle";
+import { CheckCircleIcon } from "@week0/icons/CheckCircleIcon";
 
 export type LessonStatus = "todo" | "in-progress" | "done" | "placement-passed";
 
@@ -9,18 +8,44 @@ export function StatusIcon(props: { status: LessonStatus; class?: string }) {
   return (
     <Switch>
       <Match when={props.status === "done"}>
-        <AiFillCheckCircle class={`${base()} text-diagnostic-success`} />
+        <CheckCircleIcon class={`${base()} text-diagnostic-success`} />
       </Match>
       <Match when={props.status === "placement-passed"}>
-        <AiFillCheckCircle class={`${base()} text-accent-primary`} />
+        <CheckCircleIcon class={`${base()} text-accent-primary`} />
       </Match>
       <Match when={props.status === "in-progress"}>
-        <AiFillCheckCircle class={`${base()} text-diagnostic-warning`} />
+        <FilledCircle class={`${base()} text-diagnostic-warning`} />
       </Match>
       <Match when={props.status === "todo"}>
-        <AiOutlineCheckCircle class={`${base()} text-foreground-subtle`} />
+        <OutlinedCircle class={`${base()} text-foreground-subtle`} />
       </Match>
     </Switch>
+  );
+}
+
+function FilledCircle(props: { class?: string }) {
+  return (
+    <svg
+      viewBox="0 0 1024 1024"
+      fill="currentColor"
+      class={props.class}
+      aria-hidden="true"
+    >
+      <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64z" />
+    </svg>
+  );
+}
+
+function OutlinedCircle(props: { class?: string }) {
+  return (
+    <svg
+      viewBox="0 0 1024 1024"
+      fill="currentColor"
+      class={props.class}
+      aria-hidden="true"
+    >
+      <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" />
+    </svg>
   );
 }
 

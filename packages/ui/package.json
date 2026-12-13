@@ -13,16 +13,15 @@
   },
   "dependencies": {
     "@thisbeyond/solid-dnd": "^0.7.5",
+    "@week0/icons": "workspace:*",
     "prismjs": "^1.30.0",
     "tippy.js": "^6.3.7"
   },
   "peerDependencies": {
-    "solid-icons": "*",
     "solid-js": "^1.9.0"
   },
   "devDependencies": {
     "@types/prismjs": "^1.26.6",
-    "solid-icons": "catalog:",
     "solid-js": "^1.9.19",
     "storybook": "^11.0.2",
     "storybook-solidjs-vite": "^11.0.1",
