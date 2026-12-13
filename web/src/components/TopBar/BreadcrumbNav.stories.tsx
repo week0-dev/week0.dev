@@ -4,7 +4,7 @@ import {
   BreadcrumbPanel,
   type BreadcrumbCrumbs,
 } from "./BreadcrumbNav";
-import { ModalProvider } from "@week0/ui";
+import { ModalManagerProvider } from "@week0/ui";
 import type {
   ContentIndex,
   IndexedChapter,
@@ -67,7 +67,8 @@ function unit(
     order,
     slug,
     title,
-    blurb: `${title} unit`,
+    Blurb: () => <p>{`${title} unit`}</p>,
+    blurbMarkdown: `${title} unit`,
     chapters,
     totals: { lessonCount, estMinutes: undefined },
   };
@@ -141,7 +142,7 @@ type Story = StoryObj<typeof meta>;
 
 function Shell(props: { children: any }) {
   return (
-    <ModalProvider>
+    <ModalManagerProvider>
       <div
         class="flex items-center justify-end border-b border-background-offset bg-background px-4 py-3"
         style={{ height: "3.5rem" }}
@@ -152,7 +153,7 @@ function Shell(props: { children: any }) {
         Lesson content here. Click the breadcrumb to open the mega-menu — it
         lands over this region, not the top bar.
       </div>
-    </ModalProvider>
+    </ModalManagerProvider>
   );
 }
 
@@ -246,7 +247,7 @@ export const MobileHost: Story = {
       style={{ width: "390px", "max-width": "100%" }}
       class="border border-background-offset"
     >
-      <ModalProvider>
+      <ModalManagerProvider>
         <div
           class="flex items-center justify-end border-b border-background-offset bg-background px-4 py-3"
           style={{ height: "3.5rem" }}
@@ -257,7 +258,7 @@ export const MobileHost: Story = {
           Tap the breadcrumb to open the mega-menu. On narrow widths the panel
           stacks Unit → Chapter → Lesson in a single column.
         </div>
-      </ModalProvider>
+      </ModalManagerProvider>
     </div>
   ),
 };

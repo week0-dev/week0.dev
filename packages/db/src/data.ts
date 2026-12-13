@@ -10,6 +10,8 @@ export {
   writeTabSize,
   writeShowMarkdownCopy,
   writeHideTopbarInFullscreen,
+  writeShowHiddenCodeSections,
+  writeShowAdvanced,
   writeFavoriteTheme,
   markTermsAccepted,
   readTermsAcceptedAt,

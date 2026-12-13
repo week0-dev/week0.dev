@@ -1,0 +1,143 @@
+import { Note } from "@week0/ui";
+import { Citation } from "@week0/ui";
+import { FIRST } from "@week0/ui";
+import { LessonLink } from "@week0/content/components/LessonLink";
+
+This course will teach you how to program robots in FTC and FRC.
+All the practice you'll get through these programs is great experience
+but I think it's important to say that there's so much more to the world
+of programming than just <FIRST /> robotics.
+
+When we talk about programming, we often use the word "domain". Different
+domains use the same principles, but exactly how the code is written is often
+completely different.
+
+Here we'll cover a few different domains
+
+# Web Development
+
+Web development is any time you're building something that goes on or is interacted
+with by a website. This site here is an example of that.
+
+Web development is generally split into two categories, front-end and back-end development.
+Front-end development uses it's own set of programming languages, but back-end development
+is very often done in Java.
+
+In 2013 a system called [Electron](https://www.electronjs.org/) came out, which made
+it possible for websites to get downloaded just like they were normal apps. Any app that
+uses electron has additional abilities like manipulating files stored on your computer.
+
+There are tons of apps you'd be surprised to find out are actually websites in disguise,
+including Discord, Slack, Microsoft Teams and even VSCode. That's how we're able to reuse
+some of VSCode's code (wow that sounds weird) to provide this site an editor that feels
+just like the real deal.
+
+Since it's my domain of choice, I have a entire article written for
+it in <LessonLink to="advice-from-the-creator/programming-outside-first/how-to-learn-web-dev" />.
+
+# Embedded Development
+
+Embedded development is any development that works on a piece of hardware without a
+friendly human interface <Citation
+    href="https://en.wikipedia.org/wiki/Embedded_software"
+    title="Wikipedia - Embedded Software"
+    description="Everything you ever wanted to know about Embedded software, and a lot more"
+/>. This kind of development usually involves interacting directly with pins and electrical
+circuits. If you want a form of development that often involves working with your hands,
+embedded is a great way to go.
+
+Some teams have even started making their own chips and building their own "firmware", the
+code that controls how those chips work.
+
+TODO add examples
+
+# Game Development
+
+I honestly consider game development to be one of if not the hardest forms of development
+there is. If you're interested though, don't be scared, there are tons of "engines" which
+provide enough of the code (sometimes all of the code) for you, to make it as easy as
+possible. While some games are programmed in Java, such as MineCraft Java Edition, most
+games you'll find are written in C++. Many game engines have the hard parts that have to be
+fast written in C++, but allow you to write higher level code, stuff like player movement,
+in languages that are a lot easier, such as Lua, Python, or Java.
+
+The most popular of these engines is called Unity, tons of games have been written in it
+like Among Us, Cuphead, Hollow Knight, Genshin Impact, Subnautica, Cities: Skylines, Beat
+Saber and many many more <Citation
+    href="https://en.wikipedia.org/wiki/Category:Unity_(game_engine)_games"
+    title="Wikipedia - Games made in Unity"
+    description="A list of games made in unity"
+/>. If you want to learn Unity check out their tutorials
+[Unity Pathways](https://learn.unity.com/pathways).
+
+Another popular free engine is Godot. Some games built in it include Slay the Spire 2,
+Webfishing, and Road to Vostok. It's not as popular, but whereas Unity requires you to
+pay a lot of money if your game actually gets popular, Godot is and always will be
+completely free. <Citation
+    href="https://en.wikipedia.org/wiki/Godot_(game_engine)#Usage"
+    title="Wikipedia - Games made in Godot"
+    description="A list of games made in Godot"
+/>
+
+If you're up for a challenge, you could go without a engine. Know that you won't be making
+a game at that point since going from a engine to game might take years, but you will certainly
+learn a lot in the process. Game engine development is super interesting, but not very
+beginner friendly. The best resource by far is the site [learnopengl](https://learnopengl.com/),
+but it requires you to already be familiar with C++. Our Java course is a good step to take
+before then learning C++ if this idea really interests you.
+
+# Machine Learning
+
+AI is all the rage right now, and learning how to build them yourself is a great idea.
+Almost all work in ML is done in Python. If you want to skip straight to
+actually building AI models, [PyTorch's tutorials](https://docs.pytorch.org/tutorials/beginner/basics/intro.html)
+are a great starting point. They do expect you to know python, so a quick tour through
+[learnpython.org](https://www.learnpython.org/) is a good idea. If you learn Java, python
+should be a breeze.
+
+If you want to learn the concepts behind ML I'll link you to two
+resources. The first is [3blue1brown's youtube series](https://www.3blue1brown.com/?topic=neural-networks)
+on neural network concepts. Even if you're not super interested in actually working with
+machine learning, his videos are so much fun on their own I highly recommend them. If
+you ever need a video to fall asleep watching to, he's got you covered. The second is
+Andrej Kaparthy's [Neural Network Zero to Hero Course](https://www.youtube.com/watch?v=VMj-3S1tku0&list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ),
+where he actually sits down and builds a ton of concepts in ML from scratch. By the end of
+it you'll even have your own large language model written in your own code.
+I went through this course while converting all his code into a different language, and it
+taught me a ton about machine learning.
+
+# Application Development
+
+Application development is when you write code for local applications. Like described earlier
+a lot of application development uses frameworks like Electron or [Tauri](https://tauri.app/),
+but some apps still benefit a lot from
+
+# Android development
+
+Android development allows you to build applications for android phones.
+Android development is a great choice for <FIRST /> programmers since basically all code
+written for android devices is already in Java or Kotlin. Modern android development
+has pushed really hard in the past 5 years or so to migrate entirely over to Kotlin.
+Even though Kotlin is a different language, it's designed to be compatible with Java,
+and if you learn Java, Kotlin is super easy to learn. While resources exist online for
+android development with Java, the go to courses are all in Kotlin now.
+[Here's the official course](https://developer.android.com/courses/android-basics-compose/unit-1).
+
+# Apple IOS Development
+
+IOS is the operating system used for all Apple phones. It allows you to build applications
+for Apple phones. IOS development unfortunately requires a mac computer, and so I've never
+worked with it outside of getting existing apps to work on macs. It is generally considered
+one of the nicest environments to program in, and so if it interests you, check out
+[IOS Getting started](https://developer.apple.com/ios/get-started/)
+
+# Programming Language Development
+
+Programming language development is a lot of fun for the right kind of nerd. Luckily for me,
+I'm that type of nerd. I first learned language development by reading the book
+[Crafting Interpreters](https://craftinginterpreters.com/contents.html) which is free entirely
+online. The first section is written in Java, however the following sections are written
+in C. Building your own language is a great way to start to really understand languages at
+a deeper level. Even if you don't have any long term goals in it, getting through the first
+section alone (the one in java) will give you the ability to understand languages you use
+far better than the average developer.

@@ -14,9 +14,17 @@ function formatMs(ms: number): string {
   return `${(ms / 1000).toFixed(2)} s`;
 }
 
-// Timing phases surfaced in the Compile pane — per-run work, not deps init.
-// Deps-stage timings (jdk-fetch, teavm-* load/instantiate, ristretto-*) live
-// in the Deps pane instead.
+// Deps-stage timings, in the order they complete during a cold start.
+const DEPS_PHASES: readonly { key: TimingPhase; label: string }[] = [
+  { key: "jdk-fetch", label: "jdk fetch" },
+  { key: "teavm-wasm-load", label: "teavm wasm load" },
+  { key: "teavm-sdk-load", label: "teavm sdk load" },
+  { key: "teavm-instantiate", label: "teavm instantiate" },
+  { key: "ristretto-cores-fetch", label: "ristretto cores fetch" },
+  { key: "ristretto-instantiate", label: "ristretto instantiate" },
+];
+
+// Compile/run timings — per-run work after deps are ready.
 const COMPILE_PHASES: readonly { key: TimingPhase; label: string }[] = [
   { key: "teavm-compile", label: "teavm compile" },
   { key: "vm-run", label: "vm run" },
@@ -30,18 +38,37 @@ const PHASE_LABEL: Record<string, string> = {
   running: "Running…",
 };
 
-export function CompilePane() {
+export function CompilePane(props: { advanced?: () => boolean }) {
   const store = useCodeRunner();
+  const advanced = () => props.advanced?.() ?? false;
   const timings = () => store.timings();
-  const hasAnyTiming = () =>
+  const depsProgress = () => store.depsProgress();
+  const depsPercent = () => {
+    const p = depsProgress();
+    if (!p || p.total == null || p.total === 0) return null;
+    return Math.min(100, Math.round((p.received / p.total) * 100));
+  };
+  const hasDepsTiming = () =>
+    DEPS_PHASES.some(({ key }) => timings()[key] != null);
+  const hasCompileTiming = () =>
     COMPILE_PHASES.some(({ key }) => timings()[key] != null);
-  const hasContent = () =>
+
+  const hasBasicContent = () =>
     store.compileError() !== null ||
     store.diagnostics().length > 0 ||
     store.runFailure() !== null ||
-    hasAnyTiming() ||
+    store.bundleState() === "failed";
+
+  const hasAdvancedContent = () =>
+    hasDepsTiming() ||
+    hasCompileTiming() ||
     store.runState() !== "idle" ||
+    store.bundleState() === "fetching" ||
+    depsProgress() !== null ||
     store.memoryPeakBytes() != null;
+
+  const hasContent = () =>
+    hasBasicContent() || (advanced() && hasAdvancedContent());
 
   const phaseLabel = () => {
     const rs = store.runState();
@@ -52,9 +79,6 @@ export function CompilePane() {
     return null;
   };
 
-  // Outer: sized exactly by slot. Inner: `absolute inset-0 overflow-
-  // auto` so wide diagnostic lines scroll inside the pane instead of
-  // pushing the pane's intrinsic width out through the workbench.
   return (
     <div class="relative h-full w-full">
       <div class="absolute inset-0 overflow-auto p-3 font-mono text-xs">
@@ -64,7 +88,61 @@ export function CompilePane() {
             <div class="text-foreground-muted">No compile output yet.</div>
           }
         >
-          <Show when={phaseLabel()}>
+          <Show
+            when={
+              advanced() &&
+              (store.bundleState() === "fetching" || depsProgress())
+            }
+          >
+            <div class="mb-2 flex flex-col gap-2">
+              <div class="flex items-center justify-between text-foreground-subtle">
+                <span>
+                  {store.bundleState() === "ready"
+                    ? "Ready"
+                    : "Downloading dependencies…"}
+                </span>
+                <Show when={depsProgress()}>
+                  <span>
+                    {formatBytes(depsProgress()!.received)}
+                    <Show when={depsProgress()!.total != null}>
+                      {" "}
+                      / {formatBytes(depsProgress()!.total!)}
+                    </Show>
+                  </span>
+                </Show>
+              </div>
+              <div class="h-2 overflow-hidden rounded bg-background-offset">
+                <Show
+                  when={depsPercent() !== null}
+                  fallback={
+                    <div class="h-full w-1/3 animate-pulse rounded bg-primary" />
+                  }
+                >
+                  <div
+                    class="h-full rounded bg-primary transition-all"
+                    style={{ width: `${depsPercent()}%` }}
+                  />
+                </Show>
+              </div>
+            </div>
+          </Show>
+
+          <Show when={store.bundleState() === "failed"}>
+            <div class="mb-2 flex flex-col gap-2">
+              <div class="text-diagnostic-error">
+                Dependency download failed.
+              </div>
+              <button
+                type="button"
+                onClick={store.retryDeps}
+                class="self-start rounded bg-primary px-3 py-1 text-background hover:opacity-80"
+              >
+                Retry
+              </button>
+            </div>
+          </Show>
+
+          <Show when={advanced() && phaseLabel()}>
             {(label) => (
               <div class="mb-2 flex items-center gap-2 text-foreground-subtle">
                 <span>{label()}</span>
@@ -143,7 +221,23 @@ export function CompilePane() {
             )}
           </Show>
 
-          <Show when={hasAnyTiming()}>
+          <Show when={advanced() && hasDepsTiming()}>
+            <div class="mb-2 flex flex-col gap-0.5 text-foreground-subtle">
+              <div class="text-foreground-muted">init timings</div>
+              <For each={DEPS_PHASES}>
+                {({ key, label }) => (
+                  <Show when={timings()[key] != null}>
+                    <div class="flex justify-between">
+                      <span>{label}</span>
+                      <span>{formatMs(timings()[key]!)}</span>
+                    </div>
+                  </Show>
+                )}
+              </For>
+            </div>
+          </Show>
+
+          <Show when={advanced() && hasCompileTiming()}>
             <div class="mb-2 flex flex-col gap-0.5 text-foreground-subtle">
               <div class="text-foreground-muted">timings</div>
               <For each={COMPILE_PHASES}>
@@ -159,7 +253,7 @@ export function CompilePane() {
             </div>
           </Show>
 
-          <Show when={store.memoryPeakBytes() != null}>
+          <Show when={advanced() && store.memoryPeakBytes() != null}>
             <div class="flex flex-col gap-0.5 text-foreground-subtle">
               <div class="text-foreground-muted">wasm memory</div>
               <Show when={store.memoryBytes() != null}>

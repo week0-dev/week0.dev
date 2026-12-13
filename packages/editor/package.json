@@ -13,7 +13,9 @@
     "./variants/reading": "./src/Variants/Reading/index.ts",
     "./variants/code-runner": "./src/Variants/CodeRunner/index.ts",
     "./variants/wire": "./src/Variants/Wire/index.ts",
-    "./variants/simulate": "./src/Variants/Simulate/index.ts"
+    "./variants/simulate": "./src/Variants/Simulate/index.ts",
+    "./variants/practice": "./src/Variants/Practice/index.ts",
+    "./variants/markdown-viewer": "./src/Variants/MarkdownViewer/index.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -28,6 +30,8 @@
     "@week0/hardware": "workspace:*",
     "@week0/markdown": "workspace:*",
     "@week0/icons": "workspace:*",
+    "@week0/practice-field": "workspace:*",
+    "@week0/replay": "workspace:*",
     "@week0/ui": "workspace:*",
     "@week0/utils": "workspace:*",
     "@week0/vfs": "workspace:*",

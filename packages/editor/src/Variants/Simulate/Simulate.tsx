@@ -5,14 +5,13 @@ import type { MonacoEditorProps } from "../../CodeEditor";
 import {
   CodeWorkbenchShell,
   activeFileMode,
-  defaultCodeShellLayout,
   MarkdownPreview,
   type RecordingPlayback,
 } from "../_shared";
 import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { StdoutPane } from "../CodeRunner/panes/StdoutPane";
 import { CompilePane } from "../CodeRunner/panes/CompilePane";
-import { DepsPane } from "../CodeRunner/panes/DepsPane";
+import { simulateLayout } from "./layout";
 
 /**
  * Simulate variant — a code-editing surface built on the same shared
@@ -27,19 +26,12 @@ import { DepsPane } from "../CodeRunner/panes/DepsPane";
  * needs its own home, add a sibling store composed next to this one.
  */
 
-export type SimulateCapability = "output" | "compile" | "deps";
-
-const DEFAULT_CAPABILITIES: readonly SimulateCapability[] = [
-  "output",
-  "compile",
-  "deps",
-];
-
 export type SimulateProps = {
   monacoTheme: () => string;
   tabSize: () => number;
   registerThemes?: MonacoEditorProps["registerThemes"];
   dispatcher?: EventDispatcher;
+  hideWeek0Regions?: MonacoEditorProps["hideWeek0Regions"];
   articleSlot?: () => JSX.Element;
   snippetsSlot?: () => JSX.Element;
   toolbarLeft?: () => JSX.Element;
@@ -50,7 +42,8 @@ export type SimulateProps = {
   filesActions?: () => JSX.Element;
   filesSlot?: () => JSX.Element;
   layoutStorageKey?: string;
-  capabilities?: ReadonlyArray<SimulateCapability>;
+  /** See `CodeRunnerProps.showAdvanced`. */
+  showAdvanced?: () => boolean;
   labels?: {
     article?: string;
     files?: string;
@@ -58,7 +51,6 @@ export type SimulateProps = {
     preview?: string;
     stdoutTab?: string;
     compileTab?: string;
-    depsTab?: string;
     run?: string;
     stop?: string;
     compiling?: string;
@@ -70,43 +62,33 @@ export type SimulateProps = {
 const CONSOLE_TAB_FOR_STORE: Record<string, string> = {
   stdout: "output",
   compile: "compile",
-  deps: "deps",
+  deps: "compile",
 };
 
 export function Simulate(props: SimulateProps) {
   const store = useCodeRunner();
   const L = () => props.labels ?? {};
-
-  const capabilities = () => props.capabilities ?? DEFAULT_CAPABILITIES;
-  const has = (cap: SimulateCapability) => capabilities().includes(cap);
+  const showAdvanced = () => props.showAdvanced?.() ?? false;
   const mode = () => activeFileMode(store.activeFile());
 
   const extraPanels = createMemo<Record<string, PanelEntry>>(() => {
     const entries: Record<string, PanelEntry> = {};
-    if (has("output")) {
-      entries.output = {
-        title: () =>
-          mode() === "markdown"
-            ? (L().preview ?? "Preview")
-            : (L().stdoutTab ?? "Output"),
-        content: () =>
-          mode() === "markdown" ? (
-            <MarkdownPreview source={() => store.source()} />
-          ) : (
-            <StdoutPane />
-          ),
-      };
-    }
-    if (has("compile")) {
+    entries.output = {
+      title: () =>
+        mode() === "markdown"
+          ? (L().preview ?? "Preview")
+          : (L().stdoutTab ?? "Output"),
+      content: () =>
+        mode() === "markdown" ? (
+          <MarkdownPreview source={() => store.source()} />
+        ) : (
+          <StdoutPane />
+        ),
+    };
+    if (showAdvanced()) {
       entries.compile = {
         title: L().compileTab ?? "Compile",
         content: () => <CompilePane />,
-      };
-    }
-    if (has("deps")) {
-      entries.deps = {
-        title: L().depsTab ?? "Deps",
-        content: () => <DepsPane />,
       };
     }
     // Simulator-specific panels will register here in follow-ups:
@@ -115,13 +97,11 @@ export function Simulate(props: SimulateProps) {
   });
 
   const rebuildLayout = () =>
-    defaultCodeShellLayout({
+    simulateLayout({
       withArticle: Boolean(props.articleSlot),
       withFiles: Boolean(props.filesSlot),
       withSnippets: Boolean(props.snippetsSlot),
-      consoleTabs: (props.capabilities ?? DEFAULT_CAPABILITIES).filter(
-        (c) => c === "output" || c === "compile" || c === "deps",
-      ),
+      consoleTabs: showAdvanced() ? ["output", "compile"] : ["output"],
     });
 
   const isRunning = () =>
@@ -139,8 +119,11 @@ export function Simulate(props: SimulateProps) {
     return l.run ?? "Run";
   };
 
-  const activeTabHint = () =>
-    CONSOLE_TAB_FOR_STORE[store.activeConsoleTab()] ?? null;
+  const activeTabHint = () => {
+    const target = CONSOLE_TAB_FOR_STORE[store.activeConsoleTab()] ?? null;
+    if (target === "compile" && !showAdvanced()) return null;
+    return target;
+  };
 
   const toolbarCenterExtras = () => (
     <Show when={mode() === "java"}>
@@ -167,6 +150,7 @@ export function Simulate(props: SimulateProps) {
       tabSize={props.tabSize}
       registerThemes={props.registerThemes}
       dispatcher={props.dispatcher}
+      hideWeek0Regions={props.hideWeek0Regions}
       articleSlot={props.articleSlot}
       snippetsSlot={props.snippetsSlot}
       filesSlot={props.filesSlot}

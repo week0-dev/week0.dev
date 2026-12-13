@@ -22,7 +22,7 @@ const COMBINED_PATH = join(
   "webassembly",
   "teavm-compiler",
   "dist",
-  "compile-classlib-teavm.bin",
+  "compile-classlib-teavm.bin.gz",
 );
 
 // Must-have classes that prove Corretto's java.base stubs landed.

@@ -48,6 +48,7 @@ import { useTabSize, useTheme } from "@week0/db";
 import { getLocale } from "~/paraglide/runtime";
 import { uploadRecordingAsset } from "~/server/recordings";
 import fixWebmDuration from "fix-webm-duration";
+import { chooseRecorderCodec, type RecorderCodec } from "@week0/replay";
 
 export const Route = createFileRoute("/dev/record")({
   component: RecordPage,
@@ -60,7 +61,7 @@ type Stage =
       kind: "edit";
       session: RecorderSession;
       events: ReplayEvent[];
-      audioBlob: Blob | null;
+      audio: AudioRecording | null;
     }
   | { kind: "published"; id: string; session: RecorderSession };
 
@@ -118,13 +119,13 @@ function RecordPage() {
                 const s = stage() as Extract<Stage, { kind: "capture" }>;
                 const onFinished = (
                   events: ReplayEvent[],
-                  audioBlob: Blob | null,
+                  audio: AudioRecording | null,
                 ) =>
                   setStage({
                     kind: "edit",
                     session: s.session,
                     events,
-                    audioBlob,
+                    audio,
                   });
                 const onBack = () => setStage({ kind: "setup" });
                 if (s.session.kind === "reading") {
@@ -160,7 +161,7 @@ function RecordPage() {
                 return (
                   <EditStage
                     initialEvents={s.events}
-                    audioBlob={s.audioBlob}
+                    audio={s.audio}
                     session={s.session}
                     onPublished={(id) =>
                       setStage({ kind: "published", id, session: s.session })
@@ -194,9 +195,7 @@ type LessonEntry = {
   /** Group key for `<optgroup>` so the picker clusters by chapter without
    * nesting (HTML doesn't allow nested optgroups). */
   groupLabel: string;
-  /** Code / wire modes only: the starter id declared in lesson meta.
-   * Falls back to a default seed when absent (code → `main-hello-world`,
-   * wire → synthetic blank-hardware starter). */
+  /** Code / wire modes only: the starter id declared in lesson meta. */
   starterId?: string;
   Body: Component;
 };
@@ -245,34 +244,10 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
   const chosenLesson = (): LessonEntry | undefined =>
     lessons().find((l) => l.lessonId === lessonChoice());
 
-  // Resolve the starter from the chosen lesson's metadata the same way
-  // the real lesson route does: `lesson.starter` if declared, otherwise
-  // fall back to a kind-appropriate default so lessons that share a
-  // project via `project:` still get a sensible seed in the recorder.
-  const DEFAULT_CODE_STARTER_ID = "main-hello-world";
-  const SYNTHETIC_WIRE_STARTER: ResolvedStarter = {
-    id: "wire-blank",
-    title: "Blank wire canvas",
-    language: "wire",
-    activeFile: "hardware.json",
-    files: {
-      "hardware.json": JSON.stringify({
-        version: 1,
-        elements: {},
-        cables: {},
-      }),
-    },
-  };
   const chosenStarter = () => {
     const l = chosenLesson();
-    if (!l) return null;
-    if (l.kind === "code") {
-      return resolveStarter(l.starterId ?? DEFAULT_CODE_STARTER_ID);
-    }
-    if (l.kind === "wire") {
-      return l.starterId ? resolveStarter(l.starterId) : SYNTHETIC_WIRE_STARTER;
-    }
-    return null;
+    if (!l || !l.starterId) return null;
+    return resolveStarter(l.starterId);
   };
 
   const codeLessonList = () => lessons().filter((l) => l.kind === "code");
@@ -430,12 +405,6 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
               {renderGroupedOptions(codeLessonList())}
             </select>
           </label>
-          <Show when={chosenLesson() && !chosenLesson()!.starterId}>
-            <p class="text-xs text-foreground-muted">
-              This lesson doesn't declare a starter in its metadata; recording
-              against <code>{DEFAULT_CODE_STARTER_ID}</code>.
-            </p>
-          </Show>
         </Show>
 
         <Show when={mode() === "reading"}>
@@ -464,12 +433,6 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
               {renderGroupedOptions(wireLessonList())}
             </select>
           </label>
-          <Show when={chosenLesson() && !chosenLesson()!.starterId}>
-            <p class="text-xs text-foreground-muted">
-              This lesson doesn't declare a starter; recording against a blank{" "}
-              <code>hardware.json</code> seed.
-            </p>
-          </Show>
         </Show>
 
         <div class="flex gap-2 pt-2">
@@ -491,7 +454,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
 
 function CaptureStage(props: {
   session: Extract<RecorderSession, { kind: "code" }>;
-  onFinished: (events: ReplayEvent[], audioBlob: Blob | null) => void;
+  onFinished: (events: ReplayEvent[], audio: AudioRecording | null) => void;
   onBack: () => void;
 }) {
   const { effectiveTheme, favoriteLight, favoriteDark } = useTheme();
@@ -541,10 +504,10 @@ function CaptureStage(props: {
     if (elapsedTimer) clearInterval(elapsedTimer);
     elapsedTimer = null;
     dispatcher.pause();
-    const audioBlob = (await rig?.stop()) ?? null;
+    const audio = (await rig?.stop()) ?? null;
     rig = null;
     const events = dispatcher.snapshot().slice();
-    props.onFinished(events, audioBlob);
+    props.onFinished(events, audio);
   };
 
   onCleanup(() => {
@@ -624,7 +587,7 @@ function CaptureStage(props: {
 
 function CaptureReadingStage(props: {
   session: Extract<RecorderSession, { kind: "reading" }>;
-  onFinished: (events: ReplayEvent[], audioBlob: Blob | null) => void;
+  onFinished: (events: ReplayEvent[], audio: AudioRecording | null) => void;
   onBack: () => void;
 }) {
   const dispatcher = new EventDispatcher();
@@ -660,10 +623,10 @@ function CaptureReadingStage(props: {
     if (elapsedTimer) clearInterval(elapsedTimer);
     elapsedTimer = null;
     dispatcher.pause();
-    const audioBlob = (await rig?.stop()) ?? null;
+    const audio = (await rig?.stop()) ?? null;
     rig = null;
     const events = dispatcher.snapshot().slice();
-    props.onFinished(events, audioBlob);
+    props.onFinished(events, audio);
   };
 
   // Click-to-emit: walk up from the clicked element looking for the nearest
@@ -787,7 +750,7 @@ function CaptureReadingStage(props: {
  */
 function CaptureWireStage(props: {
   session: Extract<RecorderSession, { kind: "wire" }>;
-  onFinished: (events: ReplayEvent[], audioBlob: Blob | null) => void;
+  onFinished: (events: ReplayEvent[], audio: AudioRecording | null) => void;
   onBack: () => void;
 }) {
   const dispatcher = new EventDispatcher();
@@ -863,10 +826,10 @@ function CaptureWireStage(props: {
     if (elapsedTimer) clearInterval(elapsedTimer);
     elapsedTimer = null;
     dispatcher.pause();
-    const audioBlob = (await rig?.stop()) ?? null;
+    const audio = (await rig?.stop()) ?? null;
     rig = null;
     const events = dispatcher.snapshot().slice();
-    props.onFinished(events, audioBlob);
+    props.onFinished(events, audio);
   };
 
   const onArticleClick = (e: MouseEvent) => {
@@ -1004,7 +967,7 @@ function CaptureWireStage(props: {
 
 function EditStage(props: {
   initialEvents: ReplayEvent[];
-  audioBlob: Blob | null;
+  audio: AudioRecording | null;
   session: RecorderSession;
   onPublished: (id: string) => void;
   onBack: () => void;
@@ -1039,9 +1002,7 @@ function EditStage(props: {
   // Blob URL is stable across event edits (same audio). The preview
   // re-mounts when the events-array identity changes — that resets audio
   // playback, which is fine for a dev tool.
-  const audioUrl = props.audioBlob
-    ? URL.createObjectURL(props.audioBlob)
-    : null;
+  const audioUrl = props.audio ? URL.createObjectURL(props.audio.blob) : null;
   onCleanup(() => {
     if (audioUrl) URL.revokeObjectURL(audioUrl);
   });
@@ -1104,6 +1065,12 @@ function EditStage(props: {
     setPublishError(null);
     try {
       const createdAt = new Date().toISOString();
+      const audioMeta = props.audio
+        ? {
+            audioExtension: props.audio.codec.extension,
+            audioMime: props.audio.codec.storageMime,
+          }
+        : {};
       const metadata =
         props.session.kind === "code"
           ? {
@@ -1113,6 +1080,7 @@ function EditStage(props: {
               starterTitle: props.session.starter.title,
               activeFile: props.session.starter.activeFile,
               durationMs: duration(),
+              ...audioMeta,
             }
           : props.session.kind === "wire"
             ? {
@@ -1122,6 +1090,7 @@ function EditStage(props: {
                 lessonTitle: props.session.lessonTitle,
                 starterId: props.session.starter.id,
                 durationMs: duration(),
+                ...audioMeta,
               }
             : {
                 createdAt,
@@ -1129,23 +1098,24 @@ function EditStage(props: {
                 lessonId: props.session.lessonId,
                 lessonTitle: props.session.lessonTitle,
                 durationMs: duration(),
+                ...audioMeta,
               };
       // MediaRecorder's WebM/Opus output doesn't stamp a `Duration`
-      // element into the SegmentInfo — the file is streamed and the
-      // encoder never knows its own length. Browsers then see
-      // `audio.duration === Infinity` and refuse to seek. `fix-webm-
-      // duration` rewrites the header with the real duration (we know
-      // it from the event clock) so playback-side seeks work and the
-      // scrubber math isn't bogus. Must happen before `hashBundle` so
-      // the derived recording id stays reproducible across re-uploads.
-      const fixedAudioBlob = props.audioBlob
-        ? await fixWebmDuration(props.audioBlob, duration(), {
-            logger: false,
-          })
-        : null;
+      // element into the SegmentInfo — browsers see
+      // `audio.duration === Infinity` and refuse to seek before full
+      // buffer. `fix-webm-duration` rewrites the header with the real
+      // duration (we know it from the event clock). Only applies to
+      // webm codecs — ogg/mp4 carry duration natively.
+      const rawBlob = props.audio?.blob ?? null;
+      const needsFix = props.audio?.codec.needsWebmDurationFix ?? false;
+      const fixedAudioBlob =
+        rawBlob && needsFix
+          ? await fixWebmDuration(rawBlob, duration(), { logger: false })
+          : rawBlob;
       const audioBytes = fixedAudioBlob
         ? new Uint8Array(await fixedAudioBlob.arrayBuffer())
         : null;
+      const audioExtension = props.audio?.codec.extension;
       const bundle = encodeBundle({
         events: events(),
         metadata,
@@ -1176,6 +1146,7 @@ function EditStage(props: {
               id,
               asset: "audio",
               base64: bytesToBase64(audioBytes),
+              audioExtension,
             },
           }),
         );
@@ -1300,8 +1271,8 @@ function EditStage(props: {
             <h2 class="text-sm font-semibold">Edit recording</h2>
             <span class="font-mono text-foreground-muted">
               {events().length} events · {(duration() / 1000).toFixed(2)}s
-              {props.audioBlob
-                ? ` · audio ${(props.audioBlob.size / 1024).toFixed(1)} KB`
+              {props.audio
+                ? ` · audio ${(props.audio.blob.size / 1024).toFixed(1)} KB (${props.audio.codec.extension})`
                 : " · no audio"}
             </span>
           </div>
@@ -1497,10 +1468,15 @@ function CopyRow(props: {
 }
 
 type RecorderRig = {
-  /** Stop recording, resolve with the webm blob. */
-  stop(): Promise<Blob | null>;
+  /** Stop recording, resolve with the blob + codec negotiated at start. */
+  stop(): Promise<AudioRecording | null>;
   /** Abort without producing a blob (used in onCleanup). */
   abort(): void;
+};
+
+export type AudioRecording = {
+  blob: Blob;
+  codec: RecorderCodec;
 };
 
 /**
@@ -1513,6 +1489,10 @@ type RecorderRig = {
 async function startAudioRig(
   dispatcher: EventDispatcher,
 ): Promise<RecorderRig> {
+  const codec = chooseRecorderCodec();
+  if (!codec) {
+    throw new Error("No supported MediaRecorder audio codec in this browser.");
+  }
   const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
   const AudioCtor =
     window.AudioContext ??
@@ -1530,7 +1510,7 @@ async function startAudioRig(
 
   const chunks: Blob[] = [];
   const mediaRecorder = new MediaRecorder(dest.stream, {
-    mimeType: "audio/webm;codecs=opus",
+    mimeType: codec.recorderMime,
   });
   mediaRecorder.addEventListener("dataavailable", (e) => {
     if (e.data.size > 0) chunks.push(e.data);
@@ -1554,7 +1534,7 @@ async function startAudioRig(
   };
 
   return {
-    async stop(): Promise<Blob | null> {
+    async stop(): Promise<AudioRecording | null> {
       if (mediaRecorder.state === "inactive") {
         teardown();
         return null;
@@ -1562,14 +1542,14 @@ async function startAudioRig(
       const stopped = new Promise<Blob>((resolve) => {
         mediaRecorder.addEventListener(
           "stop",
-          () => resolve(new Blob(chunks, { type: "audio/webm" })),
+          () => resolve(new Blob(chunks, { type: codec.storageMime })),
           { once: true },
         );
       });
       mediaRecorder.stop();
       const blob = await stopped;
       teardown();
-      return blob;
+      return { blob, codec };
     },
     abort() {
       if (mediaRecorder.state !== "inactive") mediaRecorder.stop();

@@ -14,7 +14,9 @@ import {
   findStackById,
   findStackContainingTab,
   focusTab,
+  normalizeLayout,
   openLayoutPanel,
+  removeTab,
   splitStackWithTab,
   type PanelEntry,
   type PanelLayout,
@@ -24,11 +26,7 @@ import { ReplayControls } from "../../Panels/ReplayControls";
 import type { MonacoEditorProps } from "../../CodeEditor";
 import { FormatButton, type FormatLanguage } from "../../Shared/Format";
 import { MarkdownPreview } from "../../Shared/MarkdownPreview";
-import {
-  createReplayHost,
-  type CodeReplayController,
-  type ReplayController,
-} from "../../replay";
+import { createReplayController, type ReplayController } from "@week0/replay";
 import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { CodeEditorPane } from "../CodeRunner/CodeEditorPane";
 import { ReplayEditorPane } from "../CodeRunner/ReplayEditorPane";
@@ -64,6 +62,10 @@ export type CodeWorkbenchShellProps = {
   tabSize: () => number;
   registerThemes?: MonacoEditorProps["registerThemes"];
   dispatcher?: EventDispatcher;
+  /** Reactive accessor: when true, the editor hides fenced
+   *  `// week0:startHide` / `// week0:endHide` regions from view
+   *  (content stays in the model for the compiler). */
+  hideWeek0Regions?: MonacoEditorProps["hideWeek0Regions"];
 
   /** Optional article panel (lesson body). */
   articleSlot?: () => JSX.Element;
@@ -89,6 +91,8 @@ export type CodeWorkbenchShellProps = {
   /** Variant-specific toolbar buttons between Format and the right
    * region. Where CodeRunner puts its Run button. */
   toolbarCenterExtras?: () => JSX.Element;
+  /** Hide the Format button in the toolbar. Practice uses this. */
+  hideFormat?: boolean;
 
   /** Right-aligned content in the editor tab bar while the editor tab
    * is active. Typically: AutosaveIndicator + EditorActionsMenu. */
@@ -135,13 +139,14 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
   const store = useCodeRunner();
   const L = () => props.labels ?? {};
   const [replayController, setReplayController] = createSignal<
-    CodeReplayController | undefined
+    ReplayController | undefined
   >(undefined);
   // Shell-owned audio element for replay. Mounted once (via the JSX
   // tree) when `props.recording` is set so the controller is live and
   // ReplayControls isn't disabled even before the student opens the
   // replay tab. The ReplayEditorPane later calls
-  // `controller.attachEditor(...)` when its Monaco mounts.
+  // `controller.swapSink(new MonacoFileSink(...))` when its Monaco
+  // mounts.
   let replayAudioEl: HTMLAudioElement | undefined;
 
   // Client-only mount gate — SSR'd Run buttons with dead onClick cause
@@ -149,13 +154,12 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
   const [mounted, setMounted] = createSignal(false);
   onMount(() => setMounted(true));
 
-  // Build the host as soon as `props.recording` and the audio element
-  // are both available. Keep `onReplayReady` fired at the same moment
-  // the shell-local controller is set so downstream callers
-  // (dev/record.tsx -> ReplayControls above the shell) see it.
+  // Build the controller as soon as `props.recording` and the audio
+  // element are both available. Fires `onReplayReady` so callers
+  // (dev/record.tsx) see the same controller instance.
   const initReplayHost = () => {
     if (!props.recording || !replayAudioEl) return;
-    const controller = createReplayHost({
+    const controller = createReplayController({
       events: props.recording.events,
       audio: replayAudioEl,
     });
@@ -175,6 +179,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
             tabSize={props.tabSize}
             registerThemes={props.registerThemes}
             dispatcher={props.dispatcher}
+            hideWeek0Regions={props.hideWeek0Regions}
             loadingLabel={L().loadingEditor}
           />
         ),
@@ -248,54 +253,72 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
   );
 
   // Split a Replay stack off the bottom of the editor stack when a
-  // recording is present but the persisted (or default) layout doesn't
-  // already carry it. Top/bottom (vertical split) means the student
-  // watches the replay while their own editor is still visible above —
-  // avoids the tab-swapping dance the sibling-tab layout required.
-  createEffect(() => {
-    if (!props.recording) return;
-    const current = layout();
-    const owning = findStackContainingTab(current, "replay-editor");
-    if (owning) {
-      // Tab is already in the (persisted) layout. If the caller asked us to
-      // auto-focus, make sure it's the active tab — a stale localStorage
-      // layout can land us on another tab in its stack, which is why
-      // record-edit's replay sometimes appeared blank (tab existed but a
-      // different one was focused).
-      if (props.autoFocusRecording && owning.active !== "replay-editor") {
-        setLayout(focusTab(current, "replay-editor"));
-      }
-      return;
-    }
-    const editorStack = findStackById(current, "editor");
-    if (!editorStack) return;
-    const next = splitStackWithTab(
-      current,
-      editorStack.id,
-      "replay-editor",
-      "bottom",
-    );
-    if (next !== current) setLayout(next);
-  });
+  // recording is present. Gate on `Boolean(props.recording)` so the
+  // effect fires only on the presence/absence transition — never on
+  // every `setLayout(...)` call during a splitter drag (previously
+  // this starved the resize loop by walking the tree 60×/sec).
+  //
+  // When the recording unsets, strip the stale `replay-editor` tab so
+  // navigating from a recorded lesson to a plain one doesn't leave a
+  // ghost tab in the persisted layout.
+  createEffect(
+    on(
+      () => Boolean(props.recording),
+      (hasRec) => {
+        if (hasRec) {
+          const current = layout();
+          const owning = findStackContainingTab(current, "replay-editor");
+          if (owning) {
+            if (props.autoFocusRecording && owning.active !== "replay-editor") {
+              setLayout(focusTab(current, "replay-editor"));
+            }
+            return;
+          }
+          const editorStack = findStackById(current, "editor");
+          if (!editorStack) return;
+          const next = splitStackWithTab(
+            current,
+            editorStack.id,
+            "replay-editor",
+            "bottom",
+          );
+          if (next !== current) setLayout(next);
+          return;
+        }
+        // No recording — remove any lingering `replay-editor` tab.
+        const current = layout();
+        const owning = findStackContainingTab(current, "replay-editor");
+        if (!owning) return;
+        setLayout(
+          normalizeLayout(removeTab(current, owning.id, "replay-editor")),
+        );
+      },
+    ),
+  );
 
   // When the running program asks for stdin for the first time, split
-  // a new "Input" stack off the Output stack. The panel content itself
-  // is contributed through `extraPanels` by the variant (CodeRunner
-  // registers it conditionally on `store.stdinOpen()`), so we only
-  // need to arrange the layout here.
-  createEffect(() => {
-    if (!store.stdinOpen()) return;
-    const current = layout();
-    if (findStackContainingTab(current, "stdin")) {
-      // Already present — the user may have moved it; leave their
-      // arrangement alone.
-      return;
-    }
-    const outputStack = findStackContainingTab(current, "output");
-    if (!outputStack) return;
-    const next = splitStackWithTab(current, outputStack.id, "stdin", "bottom");
-    if (next !== current) setLayout(next);
-  });
+  // a new "Input" stack off the Output stack. Same `on` gate as above:
+  // we only want to split on the stdin-opens transition, not every
+  // layout tick during a drag.
+  createEffect(
+    on(
+      () => store.stdinOpen(),
+      (open) => {
+        if (!open) return;
+        const current = layout();
+        if (findStackContainingTab(current, "stdin")) return;
+        const outputStack = findStackContainingTab(current, "output");
+        if (!outputStack) return;
+        const next = splitStackWithTab(
+          current,
+          outputStack.id,
+          "stdin",
+          "bottom",
+        );
+        if (next !== current) setLayout(next);
+      },
+    ),
+  );
 
   // Variant-driven focus hint (CodeRunner: store.activeConsoleTab).
   // Deferred so the mount-time read doesn't override the persisted or
@@ -339,7 +362,15 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
           <div class="flex min-w-0 flex-1 items-center gap-3 border-r border-background-offset px-4 py-2">
             {props.toolbarLeft?.()}
           </div>
-          <div class="flex shrink-0 items-center gap-3 px-4 py-2">
+          <Show when={props.recording}>
+            <div class="flex shrink-0 items-center gap-3 border-r border-background-offset px-3 py-2">
+              <ReplayControls
+                controller={replayController()}
+                events={props.recording?.events}
+              />
+            </div>
+          </Show>
+          <div class="flex shrink-0 items-center gap-3 px-3 py-2">
             <button
               type="button"
               data-testid="workbench-open-layout"
@@ -349,7 +380,11 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
             >
               Layout
             </button>
-            <Show when={formatLanguageOf(store.activeFile())}>
+            <Show
+              when={
+                props.hideFormat ? null : formatLanguageOf(store.activeFile())
+              }
+            >
               {(lang) => (
                 <FormatButton
                   language={lang()}
@@ -360,9 +395,6 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
               )}
             </Show>
             {props.toolbarCenterExtras?.()}
-            <Show when={props.recording}>
-              <ReplayControls controller={replayController()} />
-            </Show>
           </div>
           <Show when={props.toolbarRight}>
             <div class="flex shrink-0 items-center gap-2 border-l border-background-offset px-4 py-2">

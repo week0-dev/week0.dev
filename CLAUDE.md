@@ -26,6 +26,30 @@ should carry no `Co-Authored-By: Claude …` trailer, no
 `🤖 Generated with Claude Code` footer, nothing of the sort. Git history stays
 attributable to the human author only.
 
+## Moving files
+
+Any `git mv`, folder rename, or Write-under-new-path that changes the location
+of something another file might import is an **import target move**. Before you
+run it:
+
+- **Warn the user in chat** — one line naming the file(s) you're about to move
+  and that you're about to scan for inbound references. Don't skip this, even if
+  the move looks trivial.
+- **Grep for relative imports pointing at the old location.** For a folder under
+  `content/units/NN-x/MM-y/`, siblings import across chapters via
+  `../../MM-y/...` and across units via `../../../MM-y/...`. `tsc` does **not**
+  catch dangling `.png` / asset imports — only Vite's import-analysis at
+  build/dev time does.
+  ```sh
+  grep -rn 'from "\.\./\.\./' content/units/<old-path>/
+  grep -rn 'from "\.\./\.\./\.\./' content/units/<old-path>/
+  grep -rn 'src="\|href="' content/units/<old-path>/   # asset refs
+  ```
+- Also grep for string references (lesson IDs, unit IDs) across `content/`,
+  `web/src/`, `packages/`.
+- After the move, don't declare it done on `tsc` alone. Run the dev server
+  (`just dev`) or `pnpm --filter week0-web build` so Vite re-resolves imports.
+
 ## Component ownership
 
 New UI components go in `packages/ui` (workspace package `@week0/ui`).

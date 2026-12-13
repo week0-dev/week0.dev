@@ -13,6 +13,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.1",
     "tsx": "^4.20.0",
     "typescript": "^5.6.0"
@@ -22,5 +23,8 @@
     "@week0/events": "workspace:*",
     "@week0/teavm-compiler": "workspace:*",
     "fix-webm-duration": "^1.0.6"
+  },
+  "lint-staged": {
+    "*": "prettier --check --ignore-unknown"
   }
 }

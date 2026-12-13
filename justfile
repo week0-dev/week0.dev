@@ -148,8 +148,9 @@ build:
      cargo build --release -p runtime --target wasm32-wasip2
     @pnpm --filter @week0/runtime build
 
-# Run the web dev server (SSR on workerd via vite).
-dev: codegen
+# Run the web dev server (SSR on workerd via vite). The `predev` script in
+# web/package.json runs metadata codegen; no need to duplicate it here.
+dev:
     @just _section "Starting web dev server (:5173)"
     @pnpm --filter week0-web dev
 

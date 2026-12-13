@@ -4,8 +4,8 @@
 // for teavm + ristretto, and a fetch against the dev server's
 // __fixtures__ middleware for the JDK.
 
-import teavmWasmUrl from "@week0/teavm-compiler/compiler.wasm?url";
-import teavmSdkUrl from "@week0/teavm-compiler/compile-classlib-teavm.bin?url";
+import teavmWasmUrl from "@week0/teavm-compiler/compiler.wasm.gz?url";
+import teavmSdkUrl from "@week0/teavm-compiler/compile-classlib-teavm.bin.gz?url";
 import coreUrl from "@week0/runtime/runtime.core.wasm?url";
 import core2Url from "@week0/runtime/runtime.core2.wasm?url";
 import core3Url from "@week0/runtime/runtime.core3.wasm?url";
@@ -39,9 +39,19 @@ async function fetchBytes(url: string, label: string): Promise<Uint8Array> {
   return new Uint8Array(await r.arrayBuffer());
 }
 
+async function fetchAndGunzip(url: string, label: string): Promise<Uint8Array> {
+  const r = await fetch(url);
+  if (!r.ok || !r.body) throw new Error(`${label} fetch failed: ${r.status}`);
+  const stream = r.body.pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
 startExecutionWorker({
   makeProviders: (post) => ({
-    teavmWasm: () => fetchBytes(teavmWasmUrl, "teavm wasm"),
+    // compiler.wasm is gzipped on disk — decompress before handing to
+    // loadTeavm(). The SDK classlib stays gzipped; TeaVM's setSdk()
+    // decompresses it internally. Same split as web/src/lib/providers.ts.
+    teavmWasm: () => fetchAndGunzip(teavmWasmUrl, "teavm wasm"),
     teavmSdk: () => fetchBytes(teavmSdkUrl, "teavm sdk"),
     ristrettoCoreNames: coresManifest as readonly string[],
     ristrettoCore: async (name) => {

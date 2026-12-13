@@ -1,11 +1,12 @@
-// Browser-side Providers for the compile/run pipeline. Hands Vite-resolved
-// URLs for the teavm + ristretto artifacts and routes the JDK through
-// ensureBundle — which caches bytes in IndexedDB, dedups inflight work, and
-// now also caches the parsed preopen tree in-memory so re-runs skip
+// Browser-side Providers for the compile/run pipeline. Teavm artifacts
+// are served through `/api/bundles/teavm/<pin>/<file>` (R2-backed, same
+// pattern as JDK/WPILib runtime bundles) and the ristretto cores are
+// Vite-resolved static assets. JDK + libraries route through
+// ensureBundle — which caches bytes in IndexedDB, dedups inflight work,
+// and also caches the parsed preopen tree in-memory so re-runs skip
 // gunzip + parseTar.
 
-import teavmWasmUrl from "@week0/teavm-compiler/compiler.wasm?url";
-import teavmSdkUrl from "@week0/teavm-compiler/compile-classlib-teavm.bin?url";
+import { TEAVM_PIN } from "@week0/teavm-compiler/pin.js";
 import coreUrl from "@week0/runtime/runtime.core.wasm?url";
 import core2Url from "@week0/runtime/runtime.core2.wasm?url";
 import core3Url from "@week0/runtime/runtime.core3.wasm?url";
@@ -44,12 +45,30 @@ export type BrowserProviderOptions = {
   libraries?: readonly import("~/lib/bundles").BundleName[];
 };
 
+const teavmBase = `/api/bundles/teavm/${TEAVM_PIN}`;
+
 export function createBrowserProviders(
   options: BrowserProviderOptions = {},
 ): Providers {
   return {
-    teavmWasm: () => fetch(teavmWasmUrl).then((r) => r.arrayBuffer()),
-    teavmSdk: () => fetch(teavmSdkUrl).then((r) => r.arrayBuffer()),
+    teavmWasm: async () => {
+      // compiler.wasm is stored gzipped (level 9) so the browser pulls
+      // ~1.6 MB instead of 4.9 MB; `loadTeavm()` wants raw wasm bytes, so
+      // we decompress here. The classlib below stays gzipped — TeaVM's
+      // `setSdk()` decompresses it internally.
+      const res = await fetch(`${teavmBase}/compiler.wasm.gz`);
+      if (!res.ok || !res.body) {
+        throw new Error(
+          `teavm wasm fetch failed: ${res.status} ${res.statusText}`,
+        );
+      }
+      const stream = res.body.pipeThrough(new DecompressionStream("gzip"));
+      return new Response(stream).arrayBuffer();
+    },
+    teavmSdk: () =>
+      fetch(`${teavmBase}/compile-classlib-teavm.bin.gz`).then((r) =>
+        r.arrayBuffer(),
+      ),
     ristrettoCoreNames: coresManifest as readonly string[],
     ristrettoCore: async (name) => {
       const url = coreUrls[name];

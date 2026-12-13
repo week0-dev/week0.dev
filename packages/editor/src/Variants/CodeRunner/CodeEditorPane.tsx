@@ -19,6 +19,7 @@ export type CodeEditorPaneProps = {
   registerThemes?: MonacoEditorProps["registerThemes"];
   dispatcher?: EventDispatcher;
   loadingLabel?: string;
+  hideWeek0Regions?: MonacoEditorProps["hideWeek0Regions"];
 };
 
 export function CodeEditorPane(props: CodeEditorPaneProps) {
@@ -75,6 +76,7 @@ export function CodeEditorPane(props: CodeEditorPaneProps) {
         registerThemes={props.registerThemes}
         symbolStore={store.symbolStore}
         anticipatedImports={store.anticipatedImports}
+        hideWeek0Regions={props.hideWeek0Regions}
         onChange={(val: string) => store.setSource(val)}
         onMount={(m, ed) => {
           // Pre-populate a model per file so later path switches reuse

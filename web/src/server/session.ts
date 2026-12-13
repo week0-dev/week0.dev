@@ -9,6 +9,8 @@ import {
   writeCodeSystemPrompt,
   writeFavoriteTheme,
   writeHideTopbarInFullscreen,
+  writeShowAdvanced,
+  writeShowHiddenCodeSections,
   writeShowMarkdownCopy,
   writeSystemPrompt,
   writeTabSize,
@@ -125,6 +127,41 @@ export const setHideTopbarInFullscreen = createServerFn({ method: "POST" })
     );
     await writeHideTopbarInFullscreen(user.id, data.hideTopbarInFullscreen);
     return { hideTopbarInFullscreen: data.hideTopbarInFullscreen };
+  });
+
+const SetShowHiddenCodeSectionsSchema = v.object({
+  showHiddenCodeSections: v.nullable(v.boolean()),
+});
+
+export const setShowHiddenCodeSections = createServerFn({ method: "POST" })
+  .validator((data: unknown) => v.parse(SetShowHiddenCodeSectionsSchema, data))
+  .handler(async ({ data }) => {
+    const user = await requireUser();
+    log.info(
+      {
+        userId: user.id,
+        showHiddenCodeSections: data.showHiddenCodeSections,
+      },
+      "setShowHiddenCodeSections: persisting hidden-code-sections reveal",
+    );
+    await writeShowHiddenCodeSections(user.id, data.showHiddenCodeSections);
+    return { showHiddenCodeSections: data.showHiddenCodeSections };
+  });
+
+const SetShowAdvancedSchema = v.object({
+  showAdvanced: v.nullable(v.boolean()),
+});
+
+export const setShowAdvanced = createServerFn({ method: "POST" })
+  .validator((data: unknown) => v.parse(SetShowAdvancedSchema, data))
+  .handler(async ({ data }) => {
+    const user = await requireUser();
+    log.info(
+      { userId: user.id, showAdvanced: data.showAdvanced },
+      "setShowAdvanced: persisting advanced-content reveal",
+    );
+    await writeShowAdvanced(user.id, data.showAdvanced);
+    return { showAdvanced: data.showAdvanced };
   });
 
 // Caps the stored override so a pasted megabyte of text can't balloon the

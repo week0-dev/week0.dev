@@ -1,1 +1,5 @@
-just check-format
+cargo fmt --all --check || {
+  printf '\n\033[31m✗ Rust formatting issues.\033[0m Run \033[36mjust format\033[0m to fix.\n'
+  exit 1
+}
+pnpm exec lint-staged

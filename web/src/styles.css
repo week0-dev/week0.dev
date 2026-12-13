@@ -100,15 +100,15 @@
     --palette-app-background: light-dark(#f6f3f4, #1e1e1e);
     --palette-app-backgroundOffset: light-dark(#e2dedf, #252526);
     --palette-app-foreground: light-dark(#121212, #cccccc);
-    --palette-app-foregroundMuted: light-dark(#5a5859, #9d9d9d);
-    --palette-app-foregroundSubtle: light-dark(#6b6869, #6b6b6b);
+    --palette-app-foregroundMuted: light-dark(#2f2d2e, #9d9d9d);
+    --palette-app-foregroundSubtle: light-dark(#3d3b3c, #6b6b6b);
     --palette-app-border: light-dark(#d4d0d1, #3c3c3c);
     --palette-accent-primary: light-dark(#0066b3, #007acc);
     --palette-accent-danger: light-dark(#ed1c24, #f14c4c);
     --palette-interactive-hoverBackground: light-dark(#e2dedf, #2a2d2e);
     --palette-interactive-activeBackground: light-dark(#c9d9eb, #37373d);
     --palette-interactive-focusBorder: light-dark(#0066b3, #007fd4);
-    --palette-interactive-disabledForeground: light-dark(#938f90, #6b6b6b);
+    --palette-interactive-disabledForeground: light-dark(#656263, #6b6b6b);
     --palette-editor-background: light-dark(#ffffff, #1e1e1e);
     --palette-editor-foreground: light-dark(#000000, #d4d4d4);
     --palette-editor-selectionBackground: light-dark(#add6ff, #264f78);

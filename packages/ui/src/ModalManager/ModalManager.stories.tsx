@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { For } from "solid-js";
 import {
-  ModalProvider,
+  ModalManagerProvider,
   useModal,
   type OverlayAnchor,
   type OverlayOptions,
@@ -10,14 +10,14 @@ import {
 } from "./ModalManager";
 
 /**
- * Overlay demo harness. Mounts a `ModalProvider` with a fake top-bar so
+ * Overlay demo harness. Mounts a `ModalManagerProvider` with a fake top-bar so
  * stories can see the grid landing below it.
  */
 const meta = {
   title: "Components/ModalManager",
-  component: ModalProvider,
+  component: ModalManagerProvider,
   parameters: { layout: "fullscreen" },
-} satisfies Meta<typeof ModalProvider>;
+} satisfies Meta<typeof ModalManagerProvider>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -79,7 +79,7 @@ function OpenButton(props: { label: string; options: OverlayOptions }) {
 
 function Shell(props: { children: any }) {
   return (
-    <ModalProvider>
+    <ModalManagerProvider>
       <FakeTopBar />
       <div class="relative">
         <FakeContent />
@@ -89,7 +89,7 @@ function Shell(props: { children: any }) {
           </div>
         </div>
       </div>
-    </ModalProvider>
+    </ModalManagerProvider>
   );
 }
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { ModalProvider } from "../ModalManager/ModalManager";
+import { ModalManagerProvider } from "../ModalManager/ModalManager";
 import { useConfirm } from "./ConfirmDialog";
 
 const meta = {
@@ -43,17 +43,17 @@ function OpenButton(props: {
 
 export const Default: Story = {
   render: () => (
-    <ModalProvider>
+    <ModalManagerProvider>
       <div class="p-8">
         <OpenButton label="Open confirm" confirmLabel="Reset" />
       </div>
-    </ModalProvider>
+    </ModalManagerProvider>
   ),
 };
 
 export const Destructive: Story = {
   render: () => (
-    <ModalProvider>
+    <ModalManagerProvider>
       <div class="p-8">
         <OpenButton
           label="Open destructive confirm"
@@ -61,6 +61,6 @@ export const Destructive: Story = {
           confirmLabel="Delete"
         />
       </div>
-    </ModalProvider>
+    </ModalManagerProvider>
   ),
 };

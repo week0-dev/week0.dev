@@ -32,7 +32,6 @@ export { Logo } from "./Logo/Logo";
 export { LogoSquare } from "./LogoSquare/LogoSquare";
 export {
   ModalManagerProvider,
-  ModalProvider,
   useModal,
   showModal,
   showPanel,
@@ -90,6 +89,13 @@ export {
   type RapidReactFieldProps,
   type RapidReactFieldVariant,
 } from "./fields/RapidReactField/RapidReactField";
+export {
+  SeekBar,
+  formatMmSs,
+  type SeekBarProps,
+  type SeekBarEvent,
+  type SeekBarEventKind,
+} from "./SeekBar";
 export { Spoiler, type SpoilerProps } from "./Spoiler/Spoiler";
 export {
   TopBarShell,

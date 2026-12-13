@@ -314,12 +314,6 @@ export function ModalManagerProvider(props: {
 }
 
 /**
- * @deprecated Use `ModalManagerProvider` instead. Kept as an alias for
- * existing call sites during migration.
- */
-export const ModalProvider = ModalManagerProvider;
-
-/**
  * Full-viewport click-catcher. The dim scrim also covers the full
  * viewport (including the top bar) so clicks anywhere outside the panel
  * dismiss. The grid itself stays offset below the top bar via

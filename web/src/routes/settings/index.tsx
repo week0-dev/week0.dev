@@ -242,7 +242,7 @@ function Settings() {
           </div>
           <p class="text-sm text-foreground-muted">
             The light/dark toggle in the top bar flips between these two
-            favorites. Browse all themes or create your own below.
+            favorites. Browse all themes below.
           </p>
           <FavoriteSlot
             kind="light"
@@ -262,12 +262,6 @@ function Settings() {
             >
               Browse all themes
             </button>
-            <a
-              href={localizeHref("/settings/themes/new")}
-              class="rounded border border-background-offset px-3 py-1 text-sm text-foreground-muted hover:bg-background-offset hover:text-foreground"
-            >
-              + Create new theme
-            </a>
           </div>
           <ThemePickerModal
             open={pickerOpen()}

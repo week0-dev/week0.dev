@@ -34,6 +34,7 @@ export interface AnimatedKipProps extends KipProps {
   animations?: readonly KipAnimation[];
 }
 
+// TODO: this needs a refactor, see `poc`
 export function AnimatedKip(props: AnimatedKipProps): JSX.Element {
   const [state, set] = createStore<KipState>({
     drive: props.drive,

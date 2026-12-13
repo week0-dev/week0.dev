@@ -1,11 +1,11 @@
 import {
   createEffect,
   createMemo,
+  createRoot,
   createSignal,
-  getOwner,
+  on,
   onCleanup,
   onMount,
-  runWithOwner,
   Show,
   type JSX,
 } from "solid-js";
@@ -34,16 +34,9 @@ import {
 import { ActionsMenu, HoverCard } from "@week0/ui";
 import { downloadBlob } from "@week0/utils";
 import { CloseIcon } from "@week0/icons/CloseIcon";
-import {
-  EventDispatcher,
-  NullFileSink,
-  ReplayEngine,
-  type WireSink,
-} from "@week0/events";
+import type { WireSink } from "@week0/events";
+import { createReplayController, type ReplayController } from "@week0/replay";
 import { ReplayControls } from "../../Panels/ReplayControls";
-import { createReplayClock } from "../../replay/ReplayClock";
-import { bindAudioToEngine } from "../../replay/audio-plumbing";
-import type { ReplayController } from "../../replay/useReplayHost";
 import type { RecordingPlayback } from "../_shared/types";
 import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { defaultWireLayout } from "./layout";
@@ -142,10 +135,9 @@ export function Wire(props: WireProps) {
     props.onCameraChange?.(next);
   };
 
-  // Replay plumbing. All signals + engine construction are gated on
-  // `isReplay()`; non-recording mounts skip the whole block so the
-  // audio element + rAF loop in `createAudioClock` only exist for
-  // actual playback.
+  // Replay plumbing. Signals exist unconditionally so the layout +
+  // reactivity code can read them cheaply; the controller is built once
+  // when both `props.recording` and the JSX `<audio>` ref are available.
   const [replayCircuit, setReplayCircuit] = createSignal<Circuit | undefined>(
     undefined,
   );
@@ -155,90 +147,66 @@ export function Wire(props: WireProps) {
   const [replayController, setReplayController] = createSignal<
     ReplayController | undefined
   >(undefined);
-  // The engine is spun up the first time `props.recording` becomes
-  // defined — NOT on mount. Student-facing routes populate `recording`
-  // asynchronously (R2 fetch after mount), so an `onMount` gate would
-  // permanently skip setup. `createEffect` catches the transition; the
-  // `initialized` flag makes it a one-shot so EditStage re-renders
-  // (which change the `recording` object literal's identity on every
-  // `events()` update) can't double-build.
+  const [audioEl, setAudioEl] = createSignal<HTMLAudioElement | undefined>(
+    undefined,
+  );
+
+  // The controller is spun up the first time `props.recording` AND the
+  // JSX `<audio>` ref are both defined — NOT on mount. Student-facing
+  // routes populate `recording` asynchronously (R2 fetch after mount).
   //
-  // `bindAudioToEngine` and `createAudioClock` both register
-  // `onCleanup` internally. If we called them from inside this effect
-  // without re-owning, those cleanups would fire on every effect re-run
-  // — tearing down the audio listeners the moment a user edits an
-  // event in EditStage, which is what made play/pause silently stop
-  // working. `runWithOwner` reparents those cleanups to the component
-  // owner so they only fire on unmount.
-  const componentOwner = getOwner();
-  let initialized = false;
+  // `createRoot` isolates the controller's cleanup owner so on EditStage
+  // re-renders (which change recording's identity on every event edit)
+  // the `createEffect`'s own re-run can't tear down the controller. We
+  // dispose it explicitly from the component's `onCleanup`.
+  let disposeControllerRoot: (() => void) | null = null;
+  const wireSink: WireSink = {
+    setCircuit: (json) => {
+      const parsed = fromJSON(json, DEVICES);
+      if (!parsed.ok) {
+        console.warn(
+          "[Wire] replay: wire:set-circuit payload rejected",
+          parsed.error,
+        );
+        return;
+      }
+      setReplayCircuit(parsed.circuit);
+    },
+    setView: (v) => {
+      setReplayCamera({ x: v.x, y: v.y, w: v.w, h: v.h });
+    },
+  };
   createEffect(() => {
-    if (initialized) return;
     const rec = props.recording;
-    if (!rec) return;
-    initialized = true;
-    console.info("[Wire-replay] engine init", {
+    const el = audioEl();
+    if (!rec || !el || replayController()) return;
+    console.info("[Wire-replay] controller init", {
       events: rec.events.length,
       lastEventMs: rec.events[rec.events.length - 1]?.t ?? 0,
       audioUrl: rec.audioUrl,
     });
-    runWithOwner(componentOwner, () => {
-      const audioEl = document.createElement("audio");
-      audioEl.src = rec.audioUrl;
-      audioEl.preload = "auto";
-      // Hidden; the host route renders its own <ReplayTimeline> UI.
-      // The element exists purely to drive the audio clock.
-      audioEl.style.display = "none";
-      document.body.appendChild(audioEl);
-
-      const totalDurationMs =
-        rec.events.length > 0 ? rec.events[rec.events.length - 1].t : 0;
-      const clock = createReplayClock({ totalDurationMs });
-      const overlayDispatcher = new EventDispatcher();
-      overlayDispatcher.setTrace(false);
-      const wireSink: WireSink = {
-        setCircuit: (json) => {
-          const parsed = fromJSON(json, DEVICES);
-          if (!parsed.ok) {
-            console.warn(
-              "[Wire] replay: wire:set-circuit payload rejected",
-              parsed.error,
-            );
-            return;
-          }
-          setReplayCircuit(parsed.circuit);
-        },
-        setView: (v) => {
-          setReplayCamera({ x: v.x, y: v.y, w: v.w, h: v.h });
-        },
-      };
-      const engine = new ReplayEngine({
-        events: rec.events,
-        sink: new NullFileSink(),
-        clock,
-        wireSink,
-        onHighlight: (e) => overlayDispatcher.emit(e),
-        onHighlightClear: (e) => overlayDispatcher.emit(e),
-      });
-      // If the event stream has no `wire:set-view` before t=0, seed the
-      // camera with `computeContentBounds` of the first circuit snapshot
-      // so the student doesn't open to an empty default viewport.
-      const firstCircuit = rec.events.find(
-        (e) => e.type === "wire:set-circuit",
-      );
-      if (firstCircuit && firstCircuit.type === "wire:set-circuit") {
-        const parsed = fromJSON(firstCircuit.circuit, DEVICES);
-        if (parsed.ok) {
-          setReplayCamera(computeContentBounds(parsed.circuit, DEVICES));
-        }
+    // Seed the camera from the first circuit snapshot so the student
+    // doesn't open to an empty default viewport.
+    const firstCircuit = rec.events.find((e) => e.type === "wire:set-circuit");
+    if (firstCircuit && firstCircuit.type === "wire:set-circuit") {
+      const parsed = fromJSON(firstCircuit.circuit, DEVICES);
+      if (parsed.ok) {
+        setReplayCamera(computeContentBounds(parsed.circuit, DEVICES));
       }
-      const controller = bindAudioToEngine(audioEl, engine, clock);
+    }
+    createRoot((dispose) => {
+      disposeControllerRoot = dispose;
+      const controller = createReplayController({
+        events: rec.events,
+        audio: el,
+        wireSink,
+      });
       setReplayController(controller);
       props.onReplayReady?.(controller);
-      onCleanup(() => {
-        audioEl.remove();
-      });
     });
+  });
+  onCleanup(() => {
+    disposeControllerRoot?.();
   });
 
   const [wireMenuActions, setWireMenuActions] = createSignal<WireMenuAction[]>(
@@ -306,43 +274,45 @@ export function Wire(props: WireProps) {
 
   // Reactive bridge between play state and layout. Each time the
   // controller flips to `playing`, open the recording panel (no-op if
-  // already present). This is the user's "playing again starts it"
-  // contract — after a close, the next play reopens the panel.
-  createEffect(() => {
-    const c = replayController();
-    if (!c) return;
-    const playing = c.playing();
-    console.info("[Wire-replay] playing →", playing, {
-      currentMs: c.currentMs(),
-      durationMs: c.durationMs(),
-    });
-    if (playing) openRecordingPanel();
-  });
+  // already present). Gate on `state().kind` only — tracking
+  // `currentMs()` would re-run this 60×/sec during playback and walk
+  // the layout tree each time.
+  createEffect(
+    on(
+      () => replayController()?.state().kind,
+      (kind) => {
+        const c = replayController();
+        if (!kind || !c) return;
+        console.info("[Wire-replay] state →", kind, {
+          currentMs: c.currentMs(),
+          durationMs: c.durationMs(),
+        });
+        if (kind === "playing") openRecordingPanel();
+        if (kind === "auto-paused") {
+          console.info("[Wire-replay] auto-pause reached", {
+            currentMs: c.currentMs(),
+          });
+        }
+        if (kind === "ended") {
+          console.info("[Wire-replay] reached end of recording");
+        }
+      },
+    ),
+  );
 
-  // Auto-pause state is distinct from manual pause (the engine stops
-  // at an `auto-pause` event and the student has to click Continue).
-  // Log it separately so it's obvious whether a pause came from the
-  // recording's authored flow or the student hitting the button.
-  createEffect(() => {
-    const c = replayController();
-    if (!c) return;
-    const ap = c.autoPaused();
-    if (ap) {
-      console.info("[Wire-replay] auto-pause reached", {
-        currentMs: c.currentMs(),
-      });
-    }
-  });
-
-  // Log end-of-stream once so devs can see the student hit the end.
-  createEffect(() => {
-    const c = replayController();
-    if (!c) return;
-    const dur = c.durationMs();
-    if (dur > 0 && c.currentMs() >= dur && !c.playing()) {
-      console.info("[Wire-replay] reached end of recording");
-    }
-  });
+  // Strip the `recording` tab from the persisted layout when the lesson
+  // has no recording — mirrors CodeWorkbenchShell's cleanup. Without
+  // this, a student navigating from a recorded wire lesson to a
+  // non-recorded one sees a ghost "Recording" tab with no content.
+  createEffect(
+    on(isReplay, (hasRec) => {
+      if (hasRec) return;
+      const current = layout();
+      const owning = findStackContainingTab(current, RECORDING_TAB);
+      if (!owning) return;
+      setLayout(normalizeLayout(removeTab(current, owning.id, RECORDING_TAB)));
+    }),
+  );
 
   /** Export the current project's `hardware.json` + sibling files as
    *  individual downloads. Zipping would require fflate; a single-file
@@ -410,7 +380,7 @@ export function Wire(props: WireProps) {
     // gets a fresh re-open rather than continuing to play against a
     // hidden canvas.
     const c = replayController();
-    if (c && c.playing()) {
+    if (c && c.state().kind === "playing") {
       console.info("[Wire-replay] pausing on close");
       c.pause();
     }
@@ -426,8 +396,8 @@ export function Wire(props: WireProps) {
         <div class="flex min-w-0 flex-1 items-center gap-3 border-r border-background-offset px-4 py-2">
           {props.toolbarLeft?.()}
         </div>
-        <div class="flex shrink-0 items-center gap-3 px-4 py-2">
-          <Show when={isReplay()}>
+        <Show when={isReplay()}>
+          <div class="flex shrink-0 items-center gap-3 border-r border-background-offset px-3 py-2">
             <HoverCard
               placement="bottom"
               content={() => (
@@ -450,8 +420,13 @@ export function Wire(props: WireProps) {
                 </button>
               )}
             </HoverCard>
-            <ReplayControls controller={replayController()} />
-          </Show>
+            <ReplayControls
+              controller={replayController()}
+              events={props.recording?.events}
+            />
+          </div>
+        </Show>
+        <div class="flex shrink-0 items-center gap-3 px-3 py-2">
           <button
             type="button"
             data-testid="workbench-reset-layout"
@@ -483,6 +458,14 @@ export function Wire(props: WireProps) {
           onLayoutChange={setLayout}
         />
       </div>
+      <Show when={isReplay()}>
+        <audio
+          ref={(el) => setAudioEl(el)}
+          src={props.recording?.audioUrl}
+          preload="auto"
+          class="hidden"
+        />
+      </Show>
     </div>
   );
 }

@@ -45,6 +45,7 @@ export async function compileAndRun(
     return await session.run(input, sessionHooks);
   } finally {
     session.dispose();
+
     if (
       typeof performance !== "undefined" &&
       typeof performance.now === "function"

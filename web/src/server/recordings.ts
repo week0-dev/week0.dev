@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/solid-start";
 import * as v from "valibot";
 import { requireAdmin } from "@week0/db/data";
+import { storageContentTypeFor, type StorageExtension } from "@week0/replay";
 import { getEnv } from "./env";
 import { presignPublicDownload } from "./r2";
 import { logger } from "~/lib/logger";
@@ -13,27 +14,34 @@ const RecordingIdSchema = v.pipe(
 );
 
 const RecordingAssetSchema = v.picklist(["events", "audio", "metadata"]);
+const AudioExtensionSchema = v.picklist(["webm", "ogg", "mp4"]);
 
 type RecordingAsset = v.InferOutput<typeof RecordingAssetSchema>;
 
 // Keys are stored relative to the bucket root (not the ARTIFACT_KINDS
 // prefix — that only applies to the presigning helpers). We write
 // directly through the R2 binding, so we build the full key here.
-function keyFor(id: string, asset: RecordingAsset): string {
-  const filename = {
-    events: "events.jsonl",
-    audio: "audio.webm",
-    metadata: "metadata.json",
-  }[asset];
+function keyFor(
+  id: string,
+  asset: RecordingAsset,
+  audioExtension: StorageExtension = "webm",
+): string {
+  if (asset === "audio") return `recordings/${id}/audio.${audioExtension}`;
+  const filename = { events: "events.jsonl", metadata: "metadata.json" }[
+    asset as "events" | "metadata"
+  ];
   return `recordings/${id}/${filename}`;
 }
 
-function contentTypeFor(asset: RecordingAsset): string {
+function contentTypeFor(
+  asset: RecordingAsset,
+  audioExtension: StorageExtension = "webm",
+): string {
   switch (asset) {
     case "events":
       return "application/jsonl";
     case "audio":
-      return "audio/webm";
+      return storageContentTypeFor(audioExtension);
     case "metadata":
       return "application/json";
   }
@@ -46,6 +54,9 @@ const UploadSchema = v.object({
   id: RecordingIdSchema,
   asset: RecordingAssetSchema,
   base64: v.pipe(v.string(), v.maxLength(200 * 1024 * 1024)),
+  /** Required when `asset === "audio"` for new recordings. Defaults to
+   *  "webm" for backwards compat with pre-migration admin tools. */
+  audioExtension: v.optional(AudioExtensionSchema),
 });
 
 export const uploadRecordingAsset = createServerFn({ method: "POST" })
@@ -54,11 +65,17 @@ export const uploadRecordingAsset = createServerFn({ method: "POST" })
     await requireAdmin();
     const env = getEnv();
     const bytes = base64ToBytes(data.base64);
-    await env.R2.put(keyFor(data.id, data.asset), bytes, {
-      httpMetadata: { contentType: contentTypeFor(data.asset) },
+    const ext = data.audioExtension ?? "webm";
+    await env.R2.put(keyFor(data.id, data.asset, ext), bytes, {
+      httpMetadata: { contentType: contentTypeFor(data.asset, ext) },
     });
     log.info(
-      { id: data.id, asset: data.asset, bytes: bytes.byteLength },
+      {
+        id: data.id,
+        asset: data.asset,
+        bytes: bytes.byteLength,
+        audioExtension: data.asset === "audio" ? ext : undefined,
+      },
       "uploadRecordingAsset",
     );
     return { ok: true as const };
@@ -79,20 +96,41 @@ export const getRecording = createServerFn({ method: "GET" })
   .validator((data: unknown) => v.parse(GetRecordingSchema, data))
   .handler(async ({ data }): Promise<GetRecordingResult> => {
     const env = getEnv();
-    const [eventsObj, metadataObj, audioUrl] = await Promise.all([
+    // Metadata carries the audio codec extension for post-migration
+    // recordings; pre-migration metadata (or none) falls back to webm.
+    const metadataObj = await env.R2.get(keyFor(data.id, "metadata"));
+    const metadataText = (await metadataObj?.text()) ?? null;
+    const ext = parseAudioExtension(metadataText);
+    const [eventsObj, audioUrl] = await Promise.all([
       env.R2.get(keyFor(data.id, "events")),
-      env.R2.get(keyFor(data.id, "metadata")),
-      presignPublicDownload("lesson-recording", `${data.id}/audio.webm`),
+      presignPublicDownload("lesson-recording", `${data.id}/audio.${ext}`),
     ]);
     if (!eventsObj) {
       throw new Error(`recording ${data.id} missing events.jsonl`);
     }
     return {
       eventsText: await eventsObj.text(),
-      metadataText: (await metadataObj?.text()) ?? null,
+      metadataText,
       audioUrl,
     };
   });
+
+function parseAudioExtension(metadataText: string | null): StorageExtension {
+  if (!metadataText) return "webm";
+  try {
+    const parsed = JSON.parse(metadataText) as { audioExtension?: unknown };
+    if (
+      parsed.audioExtension === "webm" ||
+      parsed.audioExtension === "ogg" ||
+      parsed.audioExtension === "mp4"
+    ) {
+      return parsed.audioExtension;
+    }
+  } catch {
+    // ignore — fall through to default
+  }
+  return "webm";
+}
 
 function base64ToBytes(b64: string): Uint8Array {
   // atob is available in the Workers runtime.

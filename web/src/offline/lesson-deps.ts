@@ -21,6 +21,8 @@ const CODE_LESSON_BUNDLES = [`/api/bundles/jdk/${JDK_PIN}`] as const;
 export function runtimeDependenciesFor(kind: LessonKind): readonly string[] {
   switch (kind) {
     case "code":
+    case "console":
+    case "practice":
     case "sim":
     case "simulate":
       return CODE_LESSON_BUNDLES;

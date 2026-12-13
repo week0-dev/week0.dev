@@ -107,6 +107,13 @@ export const userConfig = sqliteTable("user_config", {
   hideTopbarInFullscreen: integer("hide_topbar_in_fullscreen", {
     mode: "boolean",
   }),
+  // Reveal lesson code regions fenced by // week0:startHide /
+  // // week0:endHide. NULL = default (false — regions are hidden).
+  showHiddenCodeSections: integer("show_hidden_code_sections", {
+    mode: "boolean",
+  }),
+  // Reveal lesson content marked as advanced. NULL = default (false).
+  showAdvanced: integer("show_advanced", { mode: "boolean" }),
   // When the user accepted the Terms of Service + Privacy Policy. NULL
   // means they have not accepted yet; the sign-in flow renders a
   // blocking modal until it's set. Anonymous accounts are exempt — the

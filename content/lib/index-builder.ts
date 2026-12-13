@@ -51,6 +51,13 @@ export type IndexedUnit = Omit<UnitDef, "sections"> & {
   order: number;
   slug: string;
   chapters: IndexedChapter[];
+  /** Short course description, authored in a sibling `blurb.<locale>.mdx`
+   * next to `unit.<locale>.ts`. Rendered on the home page and course detail
+   * page. */
+  Blurb: Component;
+  /** Raw markdown source of `Blurb`, used by `/llms.txt` which serves
+   * plain text. */
+  blurbMarkdown: string;
   /** Optional unit preview — rendered on the course detail page. Resolved
    * from a sibling `preview.<locale>.mdx` next to `unit.<locale>.ts`.
    * Author populates however they like (prose, snippets, screenshots). */
@@ -93,6 +100,20 @@ const unitModules = import.meta.glob<UnitDef>("../units/*/unit.*.ts", {
   import: "default",
 });
 
+// Required per-unit blurb (short description) shown on the home page and
+// course detail page. Sibling of `unit.<locale>.ts`. MDX so authors can
+// inline links / emphasis; the raw markdown source is also picked up as
+// `?raw` for `/llms.txt`.
+const unitBlurbs = import.meta.glob<Component>("../units/*/blurb.*.mdx", {
+  eager: true,
+  import: "default",
+});
+const unitBlurbSources = import.meta.glob<string>("../units/*/blurb.*.mdx", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
 // Optional per-unit preview body for the course detail page. Sibling of
 // `unit.<locale>.ts`. Prose-heavy courses use MDX; layout-heavy courses
 // (side-by-side code panels, custom grids) use TSX. If both exist for a
@@ -131,11 +152,11 @@ const quizQuestions = import.meta.glob<readonly QuizQuestion[]>(
 );
 
 const starterModules = import.meta.glob<StarterDef>(
-  "../starters/*/starter.ts",
+  "../starters/*/*/starter.ts",
   { eager: true, import: "default" },
 );
 const starterFiles = import.meta.glob<string>(
-  "../starters/*/*.{java,md,json,txt}",
+  "../starters/*/*/*.{java,md,json,txt}",
   { eager: true, query: "?raw", import: "default" },
 );
 
@@ -150,7 +171,7 @@ const completedProjectFiles = import.meta.glob<string>(
 
 function parseLocaleFile(
   name: string,
-  prefix: "unit" | "chapter" | "meta" | "body" | "preview",
+  prefix: "unit" | "chapter" | "meta" | "body" | "preview" | "blurb",
 ): { locale: string; ext: "ts" | "mdx" | "tsx" } {
   const m = name.match(new RegExp(`^${prefix}\\.([a-z-]+)\\.(ts|mdx|tsx)$`));
   if (!m)
@@ -170,6 +191,8 @@ function segments(path: string): string[] {
 type UnitBucket = {
   dir: string;
   byLocale: Map<string, UnitDef>;
+  blurbsByLocale: Map<string, Component>;
+  blurbSourcesByLocale: Map<string, string>;
   previewsByLocale: Map<string, Component>;
 };
 type ChapterBucket = {
@@ -198,16 +221,36 @@ function collectBuckets(): {
   const chapters = new Map<string, ChapterBucket>();
   const lessons = new Map<string, LessonBucket>();
 
+  const unitBucket = (dir: string): UnitBucket => {
+    let b = units.get(dir);
+    if (!b) {
+      b = {
+        dir,
+        byLocale: new Map(),
+        blurbsByLocale: new Map<string, Component>(),
+        blurbSourcesByLocale: new Map<string, string>(),
+        previewsByLocale: new Map<string, Component>(),
+      };
+      units.set(dir, b);
+    }
+    return b;
+  };
+
   for (const [path, def] of Object.entries(unitModules)) {
     const parts = segments(path);
     const { locale } = parseLocaleFile(parts[1]!, "unit");
-    const b = units.get(parts[0]!) ?? {
-      dir: parts[0]!,
-      byLocale: new Map(),
-      previewsByLocale: new Map<string, Component>(),
-    };
-    b.byLocale.set(locale, def);
-    units.set(parts[0]!, b);
+    unitBucket(parts[0]!).byLocale.set(locale, def);
+  }
+
+  for (const [path, Blurb] of Object.entries(unitBlurbs)) {
+    const parts = segments(path);
+    const { locale } = parseLocaleFile(parts[1]!, "blurb");
+    unitBucket(parts[0]!).blurbsByLocale.set(locale, Blurb);
+  }
+  for (const [path, source] of Object.entries(unitBlurbSources)) {
+    const parts = segments(path);
+    const { locale } = parseLocaleFile(parts[1]!, "blurb");
+    unitBucket(parts[0]!).blurbSourcesByLocale.set(locale, source);
   }
 
   // MDX first, then TSX — if both exist for a locale, the TSX overwrite
@@ -216,24 +259,12 @@ function collectBuckets(): {
   for (const [path, Preview] of Object.entries(unitPreviews)) {
     const parts = segments(path);
     const { locale } = parseLocaleFile(parts[1]!, "preview");
-    const b = units.get(parts[0]!) ?? {
-      dir: parts[0]!,
-      byLocale: new Map(),
-      previewsByLocale: new Map<string, Component>(),
-    };
-    b.previewsByLocale.set(locale, Preview);
-    units.set(parts[0]!, b);
+    unitBucket(parts[0]!).previewsByLocale.set(locale, Preview);
   }
   for (const [path, Preview] of Object.entries(unitPreviewsTsx)) {
     const parts = segments(path);
     const { locale } = parseLocaleFile(parts[1]!, "preview");
-    const b = units.get(parts[0]!) ?? {
-      dir: parts[0]!,
-      byLocale: new Map(),
-      previewsByLocale: new Map<string, Component>(),
-    };
-    b.previewsByLocale.set(locale, Preview);
-    units.set(parts[0]!, b);
+    unitBucket(parts[0]!).previewsByLocale.set(locale, Preview);
   }
 
   for (const [path, def] of Object.entries(chapterModules)) {
@@ -320,6 +351,17 @@ function buildIndex(
   for (const b of buckets.units.values()) {
     const def = pick(b.byLocale, locale, baseLocale);
     const { order, slug } = parseSegment(b.dir);
+    const Blurb =
+      b.blurbsByLocale.get(locale) ?? b.blurbsByLocale.get(baseLocale);
+    if (!Blurb) {
+      throw new Error(
+        `content: unit "${b.dir}" has no blurb.${locale}.mdx (or blurb.${baseLocale}.mdx fallback)`,
+      );
+    }
+    const blurbMarkdown =
+      b.blurbSourcesByLocale.get(locale) ??
+      b.blurbSourcesByLocale.get(baseLocale) ??
+      "";
     // Preview is optional — fall back through locale → baseLocale → undefined.
     const Preview =
       b.previewsByLocale.get(locale) ?? b.previewsByLocale.get(baseLocale);
@@ -329,6 +371,8 @@ function buildIndex(
       order,
       slug,
       chapters: [],
+      Blurb,
+      blurbMarkdown,
       Preview,
       // Validated against the chapter list after chapters attach.
       sections: declaredSections ?? [],
@@ -369,7 +413,7 @@ function buildIndex(
   const starters: Record<string, IndexedStarter> = {};
   const contentsByDir = new Map<string, Record<string, string>>();
   for (const [path, content] of Object.entries(starterFiles)) {
-    const m = path.match(/\/starters\/([^/]+)\/([^/]+)$/);
+    const m = path.match(/\/starters\/[^/]+\/([^/]+)\/([^/]+)$/);
     if (!m) continue;
     const [, dirName, fileName] = m;
     const map = contentsByDir.get(dirName!) ?? {};
@@ -377,7 +421,7 @@ function buildIndex(
     contentsByDir.set(dirName!, map);
   }
   for (const [path, def] of Object.entries(starterModules)) {
-    const m = path.match(/\/starters\/([^/]+)\/starter\.ts$/);
+    const m = path.match(/\/starters\/[^/]+\/([^/]+)\/starter\.ts$/);
     const dirName = m?.[1] ?? def.id;
     starters[def.id] = {
       ...def,

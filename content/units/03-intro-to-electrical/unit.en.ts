@@ -3,5 +3,4 @@ import { defineUnit } from "../../lib/define";
 export default defineUnit({
   id: "intro-to-electrical",
   title: "Introduction to electrical",
-  blurb: "Wire up a robot: components, signals, and motors.",
 });

@@ -15,8 +15,14 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { pkgRoot } from "../paths.ts";
-import { R2_BUCKET, RUNTIME_BUNDLES, runtimeBundleKey } from "../catalog.ts";
+import { pkgRoot, teavmStageDir } from "../paths.ts";
+import {
+  R2_BUCKET,
+  RUNTIME_BUNDLES,
+  runtimeBundleKey,
+  TEAVM_FILES,
+  teavmKey,
+} from "../catalog.ts";
 
 const PREVIEW_HOST = "https://preview.week0.dev";
 
@@ -75,6 +81,7 @@ async function putLocal(
   bucket: string,
   key: string,
   file: string,
+  contentType: string,
 ): Promise<void> {
   // Wrangler accepts the key as `<bucket>/<key>` for `r2 object put`.
   // --local on its own writes to miniflare state only; --remote would be
@@ -87,27 +94,44 @@ async function putLocal(
     "--file",
     file,
     "--content-type",
-    "application/gzip",
+    contentType,
     "--local",
   ]);
 }
 
 export async function seedLocal(): Promise<void> {
-  if (RUNTIME_BUNDLES.length === 0) {
-    console.log("No runtime bundles in catalog; nothing to seed.");
-    return;
-  }
-
   console.log(
-    `Seeding local R2 bucket ${R2_BUCKET} with ${RUNTIME_BUNDLES.length} bundle(s).`,
+    `Seeding local R2 bucket ${R2_BUCKET} with ${RUNTIME_BUNDLES.length} runtime bundle(s) + teavm artifacts.`,
   );
 
   for (const bundle of RUNTIME_BUNDLES) {
     const file = await ensureCached(bundle.kind, bundle.pin);
     const key = runtimeBundleKey(bundle.kind, bundle.pin);
     console.log(`  put ${key}`);
-    await putLocal(R2_BUCKET, key, file);
+    await putLocal(R2_BUCKET, key, file, "application/gzip");
     const info = await stat(file);
     console.log(`  ok (${Math.round(info.size / 1024 / 1024)} MiB staged)`);
+  }
+
+  // TeaVM artifacts live at `teavm/<pin>/<file>` in R2 (flat layout, not
+  // under `bundles/`). Source of truth on disk is
+  // `packages/webassembly/teavm-compiler/dist/`, populated by either
+  // `build-teavm` or `stage-teavm`. If the dist hasn't been populated yet,
+  // skip with a hint rather than failing the whole seed — the dev who
+  // just cloned can `just stage-teavm` and re-run this.
+  const teavmDist = teavmStageDir();
+  for (const { name, contentType } of TEAVM_FILES) {
+    const file = join(teavmDist, name);
+    if (!existsSync(file)) {
+      console.warn(
+        `• teavm/${name}: not found at ${file} — run \`just stage-teavm\` (or \`just build-teavm-wasm\`) first`,
+      );
+      continue;
+    }
+    const key = teavmKey(name);
+    console.log(`  put ${key}`);
+    await putLocal(R2_BUCKET, key, file, contentType);
+    const info = await stat(file);
+    console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
   }
 }

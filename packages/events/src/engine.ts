@@ -131,6 +131,21 @@ export class ReplayEngine {
     };
   }
 
+  /** Same as `seek`, but suppresses auto-pause triggers in the apply range.
+   *  Use for user-initiated seeks: scrubbing past a pause marker is an
+   *  explicit intent to skip it, not a signal to re-pause. Natural
+   *  clock-tick advancement still uses plain `seek()` so organic playback
+   *  honors auto-pause events. */
+  seekSilent(targetMs: number): void {
+    const prev = this.silentCatchUp;
+    this.silentCatchUp = true;
+    try {
+      this.seek(targetMs);
+    } finally {
+      this.silentCatchUp = prev;
+    }
+  }
+
   /** Seek to the given target time. Applies forward or snapshot-restores
    * backward as needed. Stops at any `auto-pause` event in the apply range. */
   seek(targetMs: number): void {

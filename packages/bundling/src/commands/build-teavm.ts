@@ -14,30 +14,52 @@
 // just producing the artifacts.
 
 import { spawn, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { TEAVM_PIN } from "../catalog.ts";
 import { pkgRoot, teavmStageDir } from "../paths.ts";
 
+// `gzip`      — wasm comes out of Gradle raw; we compress it at stage time
+//               so the browser downloads ~1.6 MB instead of 4.9 MB.
+// `rename-gz` — the two classlib `.bin` blobs are already single-member gzip
+//               (Gradle emits them that way for TeaVM's `setSdk()`); we just
+//               give the filename an honest `.gz` suffix. No byte changes.
+// `copy`      — straight file copy (the JS runtime harness).
+type Transform = "gzip" | "rename-gz" | "copy";
+
 const ARTIFACTS: readonly {
-  name: string;
   srcRelative: string;
+  dstName: string;
+  transform: Transform;
 }[] = [
   {
-    name: "compiler.wasm",
     srcRelative: "generated/teavm/wasm-gc/compiler.wasm",
+    dstName: "compiler.wasm.gz",
+    transform: "gzip",
   },
   {
-    name: "compiler.wasm-runtime.js",
     srcRelative: "generated/teavm/wasm-gc/compiler.wasm-runtime.js",
+    dstName: "compiler.wasm-runtime.js",
+    transform: "copy",
   },
   {
-    name: "compile-classlib-teavm.bin",
     srcRelative: "classlib/compile-classlib-teavm.bin",
+    dstName: "compile-classlib-teavm.bin.gz",
+    transform: "rename-gz",
   },
   {
-    name: "runtime-classlib-teavm.bin",
     srcRelative: "classlib/runtime-classlib-teavm.bin",
+    dstName: "runtime-classlib-teavm.bin.gz",
+    transform: "rename-gz",
   },
 ];
 
@@ -178,7 +200,7 @@ export async function buildTeavm(): Promise<void> {
   const stageDir = teavmStageDir();
   mkdirSync(stageDir, { recursive: true });
 
-  for (const { name, srcRelative } of ARTIFACTS) {
+  for (const { srcRelative, dstName, transform } of ARTIFACTS) {
     const src = join(compilerBuildDir, srcRelative);
     if (!existsSync(src)) {
       // Early-signal a missing artifact rather than failing at the copy
@@ -188,13 +210,40 @@ export async function buildTeavm(): Promise<void> {
         `expected teavm-javac artifact missing: ${src} — upstream build layout may have changed`,
       );
     }
-    const distPath = join(distDir, name);
-    const stagePath = join(stageDir, name);
-    copyFileSync(src, distPath);
-    copyFileSync(src, stagePath);
-    const size = statSync(src).size;
-    console.log(`  ${name}  (${(size / 1024 / 1024).toFixed(1)} MB)`);
+    const distPath = join(distDir, dstName);
+    const stagePath = join(stageDir, dstName);
+    let bytes: Buffer;
+    if (transform === "gzip") {
+      bytes = gzipSync(readFileSync(src), { level: 9 });
+      writeFileSync(distPath, bytes);
+      writeFileSync(stagePath, bytes);
+    } else {
+      // `rename-gz` is byte-identical to `copy`; the suffix change is the
+      // only difference and that's encoded in `dstName`.
+      copyFileSync(src, distPath);
+      copyFileSync(src, stagePath);
+      bytes = readFileSync(distPath);
+    }
+    const srcMb = (statSync(src).size / 1024 / 1024).toFixed(1);
+    const dstMb = (bytes.length / 1024 / 1024).toFixed(1);
+    const note =
+      transform === "gzip"
+        ? `  ${dstName}  (${srcMb} MB → ${dstMb} MB gzip)`
+        : `  ${dstName}  (${dstMb} MB)`;
+    console.log(note);
   }
+
+  // Emit the pin into both dirs so the web app can import it via
+  // `@week0/teavm-compiler/pin.js` and know which R2 keys to fetch
+  // without pulling @week0/bundling (a Node CLI) into the Worker bundle.
+  // Pair with a .d.ts so tsc resolves the JS import under strict mode.
+  const pinJs = `export const TEAVM_PIN = ${JSON.stringify(TEAVM_PIN)};\n`;
+  const pinDts = `export declare const TEAVM_PIN: string;\n`;
+  writeFileSync(join(distDir, "pin.js"), pinJs);
+  writeFileSync(join(distDir, "pin.d.ts"), pinDts);
+  writeFileSync(join(stageDir, "pin.js"), pinJs);
+  writeFileSync(join(stageDir, "pin.d.ts"), pinDts);
+
   console.log(
     `[build-teavm] done in ${((Date.now() - t0) / 1000).toFixed(1)}s — staged to ${stageDir} and ${distDir}`,
   );

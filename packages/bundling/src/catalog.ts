@@ -20,15 +20,15 @@ export { R2_BUCKET };
 export type TeavmFile = { name: string; contentType: string };
 
 export const TEAVM_FILES: readonly TeavmFile[] = [
-  { name: "compiler.wasm", contentType: "application/wasm" },
+  { name: "compiler.wasm.gz", contentType: "application/gzip" },
   { name: "compiler.wasm-runtime.js", contentType: "application/javascript" },
   {
-    name: "compile-classlib-teavm.bin",
-    contentType: "application/octet-stream",
+    name: "compile-classlib-teavm.bin.gz",
+    contentType: "application/gzip",
   },
   {
-    name: "runtime-classlib-teavm.bin",
-    contentType: "application/octet-stream",
+    name: "runtime-classlib-teavm.bin.gz",
+    contentType: "application/gzip",
   },
 ];
 

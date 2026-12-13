@@ -8,7 +8,7 @@
 // stop at the first member), so we gunzip both, concat the raw TLV
 // bytes, and re-gzip as a single-member stream.
 //
-// Input A: `packages/webassembly/teavm-compiler/dist/compile-classlib-teavm.bin`
+// Input A: `packages/webassembly/teavm-compiler/dist/compile-classlib-teavm.bin.gz`
 //          (staged by `stage-teavm`)
 // Input B: `packages/bundling/dist/jdk/<pin>/classlib.bin.gz`
 //          (produced by `build-classlib-jdk`)
@@ -24,7 +24,7 @@ import { JDK_PIN } from "../catalog.ts";
 import { pkgRoot, teavmStageDir } from "../paths.ts";
 
 export async function stageClasslib(): Promise<void> {
-  const teavmBlobPath = join(teavmStageDir(), "compile-classlib-teavm.bin");
+  const teavmBlobPath = join(teavmStageDir(), "compile-classlib-teavm.bin.gz");
   const correttoBlobPath = join(
     pkgRoot(),
     "dist",

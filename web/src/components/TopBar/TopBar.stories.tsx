@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { createJSXDecorator } from "storybook-solidjs-vite";
 import { TopBar } from "./TopBar";
-import { ModalProvider } from "@week0/ui";
+import { ModalManagerProvider } from "@week0/ui";
 import type {
   ContentIndex,
   IndexedChapter,
@@ -30,17 +30,17 @@ function phoneFrame(widthPx: number) {
       style={{ width: `${widthPx}px`, "max-width": "100%" }}
       class="border border-background-offset"
     >
-      <ModalProvider>
+      <ModalManagerProvider>
         <Story />
-      </ModalProvider>
+      </ModalManagerProvider>
     </div>
   ));
 }
 
 const withModal = createJSXDecorator((Story) => (
-  <ModalProvider>
+  <ModalManagerProvider>
     <Story />
-  </ModalProvider>
+  </ModalManagerProvider>
 ));
 
 export const SignedIn: Story = {
@@ -167,7 +167,15 @@ function unit(
   title: string,
   chapters: IndexedChapter[],
 ): IndexedUnit {
-  return { id: slug, order, slug, title, blurb: title, chapters };
+  return {
+    id: slug,
+    order,
+    slug,
+    title,
+    Blurb: () => <p>{title}</p>,
+    blurbMarkdown: title,
+    chapters,
+  };
 }
 const unit1 = unit(1, "intro", "Intro", [
   chapter(1, "orientation", "Orientation", [

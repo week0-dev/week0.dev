@@ -82,8 +82,11 @@ export function BreadcrumbPanel(props: {
     props.crumbs.chapter;
 
   return (
-    <div class="grid h-[80vh] grid-cols-3 grid-rows-1">
-      <Column title="Unit" class="border-r border-app-border">
+    <div class="grid grid-cols-1 overflow-y-auto h-full md:grid-cols-3 md:grid-rows-1 md:overflow-y-visible">
+      <Column
+        title="Unit"
+        class="border-b border-app-border md:border-b-0 md:border-r"
+      >
         <For each={props.crumbs.index.units}>
           {(unit) => (
             <ColumnRow
@@ -91,13 +94,18 @@ export function BreadcrumbPanel(props: {
               selected={activeUnit().slug === unit.slug}
               current={props.crumbs.unit.slug === unit.slug}
               progress={unitProgress(unit)}
-              href={localizeHref(`/units/${unit.slug}`)}
-              onSelect={props.onNavigate}
+              onSelect={() => {
+                setActiveUnitSlug(unit.slug);
+                setActiveChapterSlug(unit.chapters[0]?.slug ?? "");
+              }}
             />
           )}
         </For>
       </Column>
-      <Column title="Chapter" class="border-r border-app-border">
+      <Column
+        title="Chapter"
+        class="border-b border-app-border md:border-b-0 md:border-r"
+      >
         <For each={activeUnit().chapters}>
           {(chapter) => (
             <ColumnRow
@@ -145,16 +153,14 @@ export function BreadcrumbPanel(props: {
 function Column(props: {
   title: string;
   class?: string;
-  scroll?: boolean;
   children: JSX.Element;
 }) {
-  const scroll = () => props.scroll ?? true;
   return (
-    <div class={`flex min-h-0 flex-col ${props.class ?? ""}`}>
+    <div class={`flex flex-col md:min-h-0 ${props.class ?? ""}`}>
       <div class="border-b border-app-border bg-background px-4 py-2 font-mono text-xs uppercase tracking-widest text-foreground-subtle">
         {props.title}
       </div>
-      <div class={scroll() ? "min-h-0 flex-1 overflow-y-auto py-1" : "py-1"}>
+      <div class="py-1 md:min-h-0 md:flex-1 md:overflow-y-auto">
         {props.children}
       </div>
     </div>

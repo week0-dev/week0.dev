@@ -35,6 +35,11 @@ type UserDataCtx = {
   /** Raw stored value. NULL = never set (no explicit choice yet — the
    *  TopBar prompts on first fullscreen). true = hide, false = show. */
   hideTopbarInFullscreen: () => boolean | null;
+  /** Reveal lesson code regions fenced by // week0:startHide /
+   *  // week0:endHide. Default false (regions hidden). */
+  showHiddenCodeSections: () => boolean;
+  /** Reveal lesson content marked as advanced. Default false. */
+  showAdvanced: () => boolean;
 };
 
 export const DEFAULT_TAB_SIZE = 4;
@@ -132,6 +137,16 @@ export function UserDataProvider(props: {
     return typeof v === "boolean" ? v : null;
   };
 
+  const showHiddenCodeSections = (): boolean => {
+    const v = session()?.showHiddenCodeSections;
+    return typeof v === "boolean" ? v : false;
+  };
+
+  const showAdvanced = (): boolean => {
+    const v = session()?.showAdvanced;
+    return typeof v === "boolean" ? v : false;
+  };
+
   return (
     <UserDataContext.Provider
       value={{
@@ -144,6 +159,8 @@ export function UserDataProvider(props: {
         tabSize,
         showMarkdownCopy,
         hideTopbarInFullscreen,
+        showHiddenCodeSections,
+        showAdvanced,
       }}
     >
       {props.children}
@@ -199,4 +216,12 @@ export function useShowMarkdownCopy(): () => boolean {
 
 export function useHideTopbarInFullscreen(): () => boolean | null {
   return useUserData().hideTopbarInFullscreen;
+}
+
+export function useShowHiddenCodeSections(): () => boolean {
+  return useUserData().showHiddenCodeSections;
+}
+
+export function useShowAdvanced(): () => boolean {
+  return useUserData().showAdvanced;
 }

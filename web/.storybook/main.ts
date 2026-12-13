@@ -1,16 +1,20 @@
 import type { StorybookConfig } from "storybook-solidjs-vite";
 
+const storiesGlob = (path: string) =>
+  `../../${path}/**/*.stories.@(js|jsx|mjs|ts|tsx)`;
+
 const config: StorybookConfig = {
   stories: [
     "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../../packages/ui/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../../packages/hardware/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../../packages/workbench/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../../packages/alu-74181/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../../packages/2d-visualizations/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../../packages/editor/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../../packages/markdown/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../../packages/quiz/src/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    storiesGlob("packages/2d-visualizations/src"),
+    storiesGlob("packages/alu-74181/src"),
+    storiesGlob("packages/editor/src"),
+    storiesGlob("packages/hardware/src"),
+    storiesGlob("packages/markdown/src"),
+    storiesGlob("packages/practice-field/src"),
+    storiesGlob("packages/quiz/src"),
+    storiesGlob("packages/ui/src"),
+    storiesGlob("packages/workbench/src"),
   ],
   addons: [
     "@chromatic-com/storybook",

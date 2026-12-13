@@ -7,4 +7,5 @@ export const meta = defineLesson({
   estMinutes: 15,
   difficulty: 2,
   importance: "essential",
+  starter: "wire-blank",
 });

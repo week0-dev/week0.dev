@@ -7,6 +7,9 @@ export type SnippetItem = {
   description?: string;
   language: "java" | "markdown";
   body: readonly string[];
+  /** Folder the snippet is bucketed under. Items without a group fall
+   *  into "Other". */
+  group?: string;
 };
 
 export type SnippetsPaneProps = {
@@ -14,12 +17,22 @@ export type SnippetsPaneProps = {
   tabSize: () => number;
 };
 
+const UNGROUPED = "Other";
+
+type SnippetGroup = {
+  name: string;
+  items: SnippetItem[];
+};
+
 export function SnippetsPane(props: SnippetsPaneProps) {
   const [query, setQuery] = createSignal("");
+  const [collapsed, setCollapsed] = createSignal<ReadonlySet<string>>(
+    new Set(),
+  );
 
-  const filtered = createMemo(() => {
+  const filtered = createMemo<SnippetItem[]>(() => {
     const q = query().trim().toLowerCase();
-    if (!q) return props.snippets;
+    if (!q) return [...props.snippets];
     const scored: Array<{ item: SnippetItem; score: number }> = [];
     for (const item of props.snippets) {
       const score = scoreSnippet(item, q);
@@ -28,6 +41,32 @@ export function SnippetsPane(props: SnippetsPaneProps) {
     scored.sort((a, b) => b.score - a.score);
     return scored.map((s) => s.item);
   });
+
+  // Group by `group` preserving first-seen order so authored bundle
+  // ordering (meta.en.ts) becomes the display order of the folders.
+  const groups = createMemo<SnippetGroup[]>(() => {
+    const byName = new Map<string, SnippetItem[]>();
+    for (const item of filtered()) {
+      const name = item.group ?? UNGROUPED;
+      let bucket = byName.get(name);
+      if (!bucket) {
+        bucket = [];
+        byName.set(name, bucket);
+      }
+      bucket.push(item);
+    }
+    return Array.from(byName, ([name, items]) => ({ name, items }));
+  });
+
+  const isCollapsed = (name: string) => collapsed().has(name);
+  const toggle = (name: string) => {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  };
 
   return (
     <div class="flex h-full flex-col overflow-hidden">
@@ -60,16 +99,43 @@ export function SnippetsPane(props: SnippetsPaneProps) {
               </p>
             }
           >
-            <div class="flex flex-col gap-3">
-              <For each={filtered()}>
-                {(s) => (
-                  <SnippetCard
-                    title={s.title}
-                    description={s.description}
-                    language={s.language}
-                    body={s.body}
-                    tabSize={props.tabSize()}
-                  />
+            <div class="flex flex-col gap-4">
+              <For each={groups()}>
+                {(g) => (
+                  <section class="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggle(g.name)}
+                      aria-expanded={!isCollapsed(g.name)}
+                      class="flex items-center gap-1.5 text-left font-mono text-[0.65rem] uppercase tracking-widest text-foreground-subtle hover:text-foreground-muted"
+                    >
+                      <span
+                        class="inline-block w-2.5 text-center"
+                        aria-hidden="true"
+                      >
+                        {isCollapsed(g.name) ? "›" : "⌄"}
+                      </span>
+                      <span>{g.name}</span>
+                      <span class="text-foreground-subtle/60">
+                        · {g.items.length}
+                      </span>
+                    </button>
+                    <Show when={!isCollapsed(g.name)}>
+                      <div class="flex flex-col gap-3">
+                        <For each={g.items}>
+                          {(s) => (
+                            <SnippetCard
+                              title={s.title}
+                              description={s.description}
+                              language={s.language}
+                              body={s.body}
+                              tabSize={props.tabSize()}
+                            />
+                          )}
+                        </For>
+                      </div>
+                    </Show>
+                  </section>
                 )}
               </For>
             </div>

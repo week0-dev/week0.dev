@@ -96,6 +96,16 @@ Once phase 1 lands, phases 2 and 3 are parallelizable. Once phase 2 lands, 5/7
 and 4 unblock. Phase 6 can actually ship any time after 1 (it just gains richer
 content when 3 arrives).
 
+## Collaboration track (share links + teams)
+
+Separately from the IDE rewrite, the `collaboration/` subfolder tracks five
+phases that add shared content and team management on top of the existing
+single-account surface: [`collaboration/README.md`](./collaboration/README.md).
+Independent of the IDE phases above — can proceed in parallel.
+
+Short form: `01 Share links` (independent) · `02 Teams foundation` → split into
+`03 Admin visibility` and `04 Team landing` → `05 Admin progress view`.
+
 ## Settings exposed to users
 
 Narrow by design. See [`06-preferences.md`](./06-preferences.md) for the full

@@ -7,15 +7,17 @@ import {
 } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import type { ReplayEvent } from "@week0/events";
+import type { ReplayController } from "@week0/replay";
 import type { MonacoEditorProps } from "../../CodeEditor";
-import type { CodeReplayController } from "../../replay";
+import { MonacoFileSink } from "../../replay/MonacoFileSink";
 
 export type ReplayEditorPaneProps = {
   events: readonly ReplayEvent[];
-  /** Pre-built host, owned by the surrounding shell. The pane attaches
-   *  its Monaco to the host on mount and detaches on unmount, so the
-   *  controller remains live even when the replay tab isn't active. */
-  controller: CodeReplayController;
+  /** Pre-built controller, owned by the surrounding shell. The pane
+   *  contributes its Monaco as a FileSink on mount and clears it on
+   *  unmount — the controller stays live even when the replay tab
+   *  isn't active. */
+  controller: ReplayController;
   monacoTheme: () => string;
   tabSize: () => number;
   registerThemes?: MonacoEditorProps["registerThemes"];
@@ -66,7 +68,12 @@ export function ReplayEditorPane(props: ReplayEditorPaneProps) {
 
   return (
     <div
-      class="replay-editor-pane relative flex h-full w-full flex-col"
+      // `min-h-0 min-w-0` is load-bearing: without them, flex-item default
+      // `min-size: auto` prevents the Monaco child from shrinking below its
+      // intrinsic size. In vertical splits (editor stacked on replay-editor)
+      // that leaks measurement pressure upward and makes the console-col
+      // splitter jitter when the layout is tight.
+      class="replay-editor-pane relative flex h-full min-h-0 w-full min-w-0 flex-col"
       data-testid="replay-editor-pane"
     >
       <Show
@@ -93,8 +100,8 @@ export function ReplayEditorPane(props: ReplayEditorPaneProps) {
             domReadOnly: true,
           }}
           onMount={(monaco, editor) => {
-            props.controller.attachEditor(monaco, editor);
-            onCleanup(() => props.controller.detachEditor());
+            props.controller.swapSink(new MonacoFileSink(monaco, editor));
+            onCleanup(() => props.controller.clearSink());
           }}
         />
       </Show>

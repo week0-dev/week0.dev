@@ -24,6 +24,17 @@ const ARTIFACT_KINDS = {
     maxBytes: 256 * 1024 * 1024,
     visibility: "public",
   },
+  // TeaVM compiler artifacts (compiler.wasm.gz + classlib *.bin.gz +
+  // compiler.wasm-runtime.js). Flat layout at `teavm/<pin>/<file>` —
+  // predates the `bundles/` convention; see catalog.ts in @week0/bundling.
+  // Built + uploaded by `build-teavm` + `upload-teavm`.
+  "teavm-artifact": {
+    bucket: "learn-robotics-dev-storage",
+    prefix: "teavm/",
+    contentTypes: ["application/gzip", "application/javascript"],
+    maxBytes: 32 * 1024 * 1024,
+    visibility: "public",
+  },
   // Admin-authored lesson recordings. Each recording is three objects
   // under `recordings/<id>/{events.jsonl, audio.webm, metadata.json}`.
   "lesson-recording": {

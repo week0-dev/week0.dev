@@ -10,6 +10,10 @@ export interface WakeOnHoverOptions {
   sleepDuration?: number;
   /** Face center in Kip's SVG coordinates (viewBox -75 -75 250 250). */
   faceCenter?: { x: number; y: number };
+  /** How the SVG hit-tests pointer events.
+   *  - "all" (default): whole SVG rect, including transparent padding — easier to hover.
+   *  - "visiblePainted": only painted pixels — lets clicks pass through transparent overflow. */
+  hitArea?: "all" | "visiblePainted";
 }
 
 // Pick the equivalent target angle that's reached via the shortest rotation.
@@ -28,8 +32,7 @@ export function wakeOnHover(options: WakeOnHoverOptions = {}): KipAnimation {
     const maybeSvg = root.querySelector<SVGSVGElement>("svg");
     if (!maybeSvg) return;
     const svg: SVGSVGElement = maybeSvg;
-    // Hit-test the whole SVG rect, not just painted pixels.
-    svg.style.pointerEvents = "all";
+    svg.style.pointerEvents = options.hitArea ?? "all";
 
     const zGroup = root.querySelector<SVGGElement>('[data-effect="sleeping"]');
 

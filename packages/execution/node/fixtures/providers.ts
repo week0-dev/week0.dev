@@ -15,6 +15,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 import type { Preopen, Providers } from "@week0/execution";
 import { buildPreopenTree, gunzip, parseTar } from "@week0/execution/bundle";
@@ -110,13 +111,21 @@ export function createNodeProviders(
   return {
     teavmWasm: () => {
       if (!teavmWasmPromise)
-        teavmWasmPromise = readPkgFile("@week0/teavm-compiler/compiler.wasm");
+        teavmWasmPromise = readPkgFile(
+          "@week0/teavm-compiler/compiler.wasm.gz",
+        ).then((compressed) => {
+          // compiler.wasm is stored gzipped on disk; loadTeavm() wants raw
+          // bytes. Match the browser Providers' behavior (see
+          // web/src/lib/providers.ts).
+          const raw = gunzipSync(compressed);
+          return new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
+        });
       return teavmWasmPromise;
     },
     teavmSdk: () => {
       if (!teavmSdkPromise)
         teavmSdkPromise = readPkgFile(
-          "@week0/teavm-compiler/compile-classlib-teavm.bin",
+          "@week0/teavm-compiler/compile-classlib-teavm.bin.gz",
         );
       return teavmSdkPromise;
     },

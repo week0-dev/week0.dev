@@ -7,9 +7,9 @@ import {
 } from "solid-js";
 import { Dynamic, isServer } from "solid-js/web";
 import type { EventDispatcher, ReplayEvent } from "@week0/events";
+import { createReplayController, type ReplayController } from "@week0/replay";
 import { CitationsProvider, CitationList } from "@week0/ui";
 import { HighlightOverlay, ReplayControls } from "../../Panels";
-import { createReadingReplayHost, type ReadingReplayHost } from "../../replay";
 import { MarkdownCopy } from "@week0/markdown/copy";
 import { LessonNav, type LessonNavLink } from "../../Shared";
 import { ImplicitCompletionSentinel } from "../../Shared/CompletionSentinel/CompletionSentinel";
@@ -97,23 +97,28 @@ export function ReadingLesson(props: ReadingLessonProps) {
     });
   }
 
-  // When a recording is present, build the replay host once the hidden
-  // <audio> element mounts. The host owns an `overlayDispatcher` that the
-  // HighlightOverlay subscribes to; it overrides `props.dispatcher`.
-  const [host, setHost] = createSignal<ReadingReplayHost | null>(null);
+  // When a recording is present, build the replay controller once the
+  // hidden <audio> element mounts. The controller owns an
+  // `overlayDispatcher` that HighlightOverlay subscribes to; it
+  // overrides `props.dispatcher`.
+  const [controller, setController] = createSignal<ReplayController | null>(
+    null,
+  );
   let audioEl: HTMLAudioElement | undefined;
 
   onMount(() => {
     if (!props.recording || !audioEl) return;
-    setHost(
-      createReadingReplayHost({
+    setController(
+      createReplayController({
         events: props.recording.events,
         audio: audioEl,
+        withOverlayDispatcher: true,
       }),
     );
   });
 
-  const overlayDispatcher = () => host()?.overlayDispatcher ?? props.dispatcher;
+  const overlayDispatcher = () =>
+    controller()?.overlayDispatcher ?? props.dispatcher;
 
   return (
     <article class="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-5">
@@ -127,7 +132,10 @@ export function ReadingLesson(props: ReadingLessonProps) {
         {(rec) => (
           <>
             <div class="sticky top-0 z-30 -mx-6 flex items-center gap-3 border-b border-background-offset bg-background px-6 py-2">
-              <ReplayControls controller={host() ?? undefined} />
+              <ReplayControls
+                controller={controller() ?? undefined}
+                events={rec().events}
+              />
             </div>
             <audio
               ref={(el) => (audioEl = el)}

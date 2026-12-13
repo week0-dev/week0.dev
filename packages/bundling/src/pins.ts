@@ -5,7 +5,7 @@
 // `just build-teavm-wasm`; the pin tracks our submodule revision so a
 // submodule bump drives a cache invalidation on consumers. Keep the
 // short SHA + a strip-suffix so the shape mirrors JDK_PIN.
-export const TEAVM_PIN = "teavm-b89345a-min1";
+export const TEAVM_PIN = "teavm-b89345a-gz1";
 
 export const JDK_VERSION = "25.0.5.1.2";
 // -min1 = jlink'd runtime image with only java.base + jdk.zipfs. Bump the

@@ -46,6 +46,7 @@ import type { LoaderParams } from "./types";
 import type { SymbolStore } from "../symbols/store";
 import { registerJavaCompletion } from "./javaCompletion";
 import { registerJavaHover } from "./javaHover";
+import { applyHiddenRegions } from "./hiddenRegions";
 import "./monaco.css";
 
 const viewStates = new Map<
@@ -90,6 +91,12 @@ export interface MonacoEditorProps {
    *  list = nothing anticipated; dropdown shows only
    *  `java.lang.*` + user classes + already-imported in the file. */
   anticipatedImports?: () => readonly string[];
+  /** When this accessor returns true, lines fenced by
+   *  `// week0:startHide` / `// week0:endHide` are hidden from the view
+   *  via `editor.setHiddenAreas` (model content unchanged, so the
+   *  compiler still sees them). Re-evaluated on toggle and on every
+   *  content/path change. Omit to disable hiding entirely. */
+  hideWeek0Regions?: () => boolean;
 }
 
 export function MonacoEditor(inputProps: MonacoEditorProps) {
@@ -112,6 +119,7 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
 
   let abortInitialization: (() => void) | undefined;
   let monacoOnChangeSubscription: monacoEditor.IDisposable | undefined;
+  let hiddenRegionsSubscription: monacoEditor.IDisposable | undefined;
   let javaCompletionDisposable: monacoEditor.IDisposable | undefined;
   let javaHoverDisposable: monacoEditor.IDisposable | undefined;
   let isOnChangeSuppressed = false;
@@ -159,6 +167,15 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
           }
         },
       );
+
+      // Hidden regions: re-scan on every content change so inserting a
+      // new fence (or deleting one) updates the view immediately. The
+      // handler is cheap — one line-content walk per edit.
+      hiddenRegionsSubscription = ed.onDidChangeModelContent(() => {
+        applyHiddenRegions(ed, inputProps.hideWeek0Regions?.() ?? false);
+      });
+      applyHiddenRegions(ed, inputProps.hideWeek0Regions?.() ?? false);
+
       console.log("[MonacoEditor] onMount complete");
     } catch (error: unknown) {
       if ((error as { type?: string } | null)?.type === "cancelation") {
@@ -178,6 +195,7 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
 
     props.onBeforeUnmount?.(monaco()!, _editor);
     monacoOnChangeSubscription?.dispose();
+    hiddenRegionsSubscription?.dispose();
     javaCompletionDisposable?.dispose();
     javaHoverDisposable?.dispose();
     _editor.getModel()?.dispose();
@@ -267,15 +285,35 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
           path,
         );
 
-        if (model !== editor()?.getModel()) {
+        const _editor = editor();
+        if (_editor && model !== _editor.getModel()) {
           if (props.saveViewState) {
-            viewStates.set(prevPath, editor()?.saveViewState() ?? null);
+            viewStates.set(prevPath, _editor.saveViewState() ?? null);
           }
-          editor()?.setModel(model);
+          _editor.setModel(model);
           if (props.saveViewState) {
-            editor()?.restoreViewState(viewStates.get(path) ?? null);
+            _editor.restoreViewState(viewStates.get(path) ?? null);
           }
+          // Model swap resets Monaco's hidden-areas state on the editor,
+          // so re-apply against the new model.
+          applyHiddenRegions(_editor, inputProps.hideWeek0Regions?.() ?? false);
         }
+      },
+      { defer: true },
+    ),
+  );
+
+  // React to the toggle: when `hideWeek0Regions` flips, re-apply.
+  // Tracking a function-type prop via `on(() => props.hideWeek0Regions?.())`
+  // ensures the effect re-runs on toggle as long as the caller passes a
+  // reactive accessor (the normal pattern).
+  createEffect(
+    on(
+      () => props.hideWeek0Regions?.() ?? false,
+      (hide) => {
+        const _editor = editor();
+        if (!_editor) return;
+        applyHiddenRegions(_editor, hide);
       },
       { defer: true },
     ),

@@ -5,89 +5,26 @@ export type LessonId =
   | "intro-to-week0/orientation/editor-tour"
   | "intro-to-week0/orientation/creating-github"
   | "intro-to-week0/orientation/why-java"
-  | "intro-to-week0/orientation/why-no-robot"
   | "intro-to-week0/orientation/using-ai"
+  | "intro-to-week0/orientation/pair-programming"
   | "intro-to-week0/orientation/quiz-intro"
   | "intro-to-week0/resources/FIRST-resources"
   | "intro-to-week0/resources/intro-cs-resources"
-  | "intro-to-week0/advice/why-by-hand"
-  | "intro-to-week0/advice/time-management"
-  | "intro-to-week0/advice/pair-programming"
-  | "intro-to-week0/advice/environment-limitations"
-  | "intro-to-week0/programming-outside-robotics/what-can-you-do-with-code"
-  | "intro-to-week0/programming-outside-robotics/how-to-learn-web-dev"
-  | "intro-to-week0/programming-outside-robotics/how-to-learn-game-dev"
-  | "intro-to-java/hello-java/java-history"
-  | "intro-to-java/hello-java/syntax"
-  | "intro-to-java/hello-java/printing"
-  | "intro-to-java/hello-java/comments"
-  | "intro-to-java/hello-java/naming"
-  | "intro-to-java/hello-java/hello-java-quiz"
-  | "intro-to-java/variables/variables"
-  | "intro-to-java/variables/constants"
-  | "intro-to-java/variables/casting"
-  | "intro-to-java/variables/variables-quiz"
-  | "intro-to-java/math/math"
-  | "intro-to-java/math/operators"
-  | "intro-to-java/math/increment-decrement"
-  | "intro-to-java/math/math-quiz"
-  | "intro-to-java/first-mini-project/basics-quiz"
-  | "intro-to-java/first-mini-project/basics-mini-project"
-  | "intro-to-java/datatypes/primitives"
-  | "intro-to-java/datatypes/strings"
-  | "intro-to-java/datatypes/booleans-flow"
-  | "intro-to-java/control-flow/what-is-control-flow"
-  | "intro-to-java/control-flow/if-statements"
-  | "intro-to-java/control-flow/for-loops"
-  | "intro-to-java/control-flow/while-loops"
-  | "intro-to-java/drivetrain-speed-pt2/using-printf"
-  | "intro-to-java/drivetrain-speed-pt2/for-loops-expansion"
-  | "intro-to-java/drive-to-point/while-true-loops"
-  | "intro-to-java/drive-to-point/simulating-movement"
-  | "intro-to-java/drive-to-point/stopping-at-point"
-  | "intro-to-java/drive-to-point/slowing-before-point"
-  | "intro-to-java/user-input/using-the-scanner"
-  | "intro-to-java/user-input/advanced-string-methods"
-  | "intro-to-java/user-input/parsing-data-from-strings"
-  | "intro-to-java/advanced-control-flow/switch-statements"
-  | "intro-to-java/advanced-control-flow/do-while-loops"
-  | "intro-to-java/advanced-control-flow/nested-for-loops"
-  | "intro-to-java/draw-a-field/2d-and-3d-space"
-  | "intro-to-java/draw-a-field/drawing-the-field"
-  | "intro-to-java/draw-a-field/move-with-user-input"
-  | "intro-to-java/draw-a-field/using-variables-for-understanding"
-  | "intro-to-java/draw-a-field/using-grid-characters"
-  | "intro-to-java/draw-a-field/make-it-a-game"
-  | "intro-to-java/oop/why-use-oop"
-  | "intro-to-java/oop/classes-and-objects"
-  | "intro-to-java/oop/fields-and-methods"
-  | "intro-to-java/oop/constructors"
-  | "intro-to-java/oop/inheritance"
-  | "intro-to-java/oop/enums"
-  | "intro-to-java/advanced-datatypes/arrays"
-  | "intro-to-java/advanced-datatypes/lists-maps"
-  | "intro-to-java/advanced-datatypes/circle-buffer"
-  | "intro-to-java/oop-refactor/what-is-refactoring"
-  | "intro-to-java/oop-refactor/refactor-data-classes"
-  | "intro-to-java/oop-refactor/methods-for-driving"
-  | "intro-to-java/oop-refactor/multiplayer-with-inheritance"
-  | "intro-to-java/exceptions/what-is-an-exception"
-  | "intro-to-java/exceptions/throwing-exceptions"
-  | "intro-to-java/exceptions/using-try-catch"
-  | "intro-to-java/exceptions/methods-that-throw"
-  | "intro-to-java/exceptions/creating-your-own"
-  | "intro-to-java/exceptions/reading-stack-traces"
-  | "intro-to-java/exceptions/when-to-use-exceptions"
-  | "intro-to-java/interacting-with-files/recording-issues"
-  | "intro-to-java/interacting-with-files/saving-issues-to-file"
-  | "intro-to-java/interacting-with-files/listing-issues"
-  | "intro-to-java/final-project/what-is-a-scouting-app"
-  | "intro-to-java/final-project/what-data-to-collect"
-  | "intro-to-java/final-project/scaffolding-your-code"
-  | "intro-to-java/final-project/defining-teams"
-  | "intro-to-java/final-project/recording-a-match"
-  | "intro-to-java/final-project/analysis"
-  | "intro-to-java/final-project/bundling-for-teammates"
+  | "java-foundations/the-basics/drive-gus-to-goal"
+  | "java-foundations/the-basics/make-gus-turn"
+  | "java-foundations/the-basics/print-to-console"
+  | "java-foundations/the-basics/comment-your-code"
+  | "java-foundations/the-basics/what-are-if-statements"
+  | "java-foundations/variables/what-is-a-variable"
+  | "java-foundations/variables/numbers"
+  | "java-foundations/variables/strings"
+  | "java-foundations/variables/booleans"
+  | "java-foundations/loops/while-loops"
+  | "java-foundations/loops/for-loops"
+  | "java-foundations/methods/define-and-use-a-method"
+  | "java-foundations/objects/what-is-a-class"
+  | "java-foundations/objects/sharing-variables-between-methods"
+  | "java-foundations/final-project/escape-the-maze"
   | "intro-to-electrical/basics/robot-electrical-components"
   | "intro-to-electrical/basics/wire-first-robot"
   | "intro-to-electrical/basics/wire-motor-frc"
@@ -102,95 +39,103 @@ export type LessonId =
   | "tank-drive/programming/binding-motors-in-code"
   | "tank-drive/programming/using-power"
   | "tank-drive/programming/time-based-code"
-  | "tank-drive/programming/using-gamepads";
+  | "tank-drive/programming/using-gamepads"
+  | "advanced-java/what-really-is-java/java-history"
+  | "advanced-java/what-really-is-java/naming"
+  | "advanced-java/designing-clean-public-interfaces/constants"
+  | "advanced-java/math/math"
+  | "advanced-java/math/operators"
+  | "advanced-java/math/increment-decrement"
+  | "advanced-java/math/math-quiz"
+  | "advanced-java/first-mini-project/basics-quiz"
+  | "advanced-java/first-mini-project/basics-mini-project"
+  | "advanced-java/datatypes/primitives"
+  | "advanced-java/datatypes/strings"
+  | "advanced-java/datatypes/booleans-flow"
+  | "advanced-java/control-flow/what-is-control-flow"
+  | "advanced-java/control-flow/if-statements"
+  | "advanced-java/control-flow/for-loops"
+  | "advanced-java/control-flow/while-loops"
+  | "advanced-java/drivetrain-speed-pt2/using-printf"
+  | "advanced-java/drivetrain-speed-pt2/for-loops-expansion"
+  | "advanced-java/drive-to-point/while-true-loops"
+  | "advanced-java/drive-to-point/simulating-movement"
+  | "advanced-java/drive-to-point/stopping-at-point"
+  | "advanced-java/drive-to-point/slowing-before-point"
+  | "advanced-java/user-input/using-the-scanner"
+  | "advanced-java/user-input/advanced-string-methods"
+  | "advanced-java/user-input/parsing-data-from-strings"
+  | "advanced-java/advanced-control-flow/switch-statements"
+  | "advanced-java/advanced-control-flow/do-while-loops"
+  | "advanced-java/advanced-control-flow/nested-for-loops"
+  | "advanced-java/draw-a-field/2d-and-3d-space"
+  | "advanced-java/draw-a-field/drawing-the-field"
+  | "advanced-java/draw-a-field/move-with-user-input"
+  | "advanced-java/draw-a-field/using-variables-for-understanding"
+  | "advanced-java/draw-a-field/using-grid-characters"
+  | "advanced-java/draw-a-field/make-it-a-game"
+  | "advanced-java/oop/why-use-oop"
+  | "advanced-java/oop/classes-and-objects"
+  | "advanced-java/oop/fields-and-methods"
+  | "advanced-java/oop/constructors"
+  | "advanced-java/oop/inheritance"
+  | "advanced-java/oop/enums"
+  | "advanced-java/advanced-datatypes/arrays"
+  | "advanced-java/advanced-datatypes/lists-maps"
+  | "advanced-java/advanced-datatypes/circle-buffer"
+  | "advanced-java/oop-refactor/what-is-refactoring"
+  | "advanced-java/oop-refactor/refactor-data-classes"
+  | "advanced-java/oop-refactor/methods-for-driving"
+  | "advanced-java/oop-refactor/multiplayer-with-inheritance"
+  | "advanced-java/exceptions/what-is-an-exception"
+  | "advanced-java/exceptions/throwing-exceptions"
+  | "advanced-java/exceptions/using-try-catch"
+  | "advanced-java/exceptions/methods-that-throw"
+  | "advanced-java/exceptions/creating-your-own"
+  | "advanced-java/exceptions/reading-stack-traces"
+  | "advanced-java/exceptions/when-to-use-exceptions"
+  | "advanced-java/interacting-with-files/recording-issues"
+  | "advanced-java/interacting-with-files/saving-issues-to-file"
+  | "advanced-java/interacting-with-files/listing-issues"
+  | "advanced-java/final-project/what-is-a-scouting-app"
+  | "advanced-java/final-project/what-data-to-collect"
+  | "advanced-java/final-project/scaffolding-your-code"
+  | "advanced-java/final-project/defining-teams"
+  | "advanced-java/final-project/recording-a-match"
+  | "advanced-java/final-project/analysis"
+  | "advanced-java/final-project/bundling-for-teammates"
+  | "advice-from-the-creator/advice/why-no-robot"
+  | "advice-from-the-creator/advice/why-by-hand"
+  | "advice-from-the-creator/advice/environment-limitations"
+  | "advice-from-the-creator/advice/time-management"
+  | "advice-from-the-creator/programming-outside-first/what-can-you-do-with-code"
+  | "advice-from-the-creator/programming-outside-first/how-to-learn-web-dev"
+  | "advice-from-the-creator/programming-outside-first/how-to-learn-game-dev";
 
 export const LESSON_IDS: readonly LessonId[] = [
   "intro-to-week0/orientation/editor-tour",
   "intro-to-week0/orientation/creating-github",
   "intro-to-week0/orientation/why-java",
-  "intro-to-week0/orientation/why-no-robot",
   "intro-to-week0/orientation/using-ai",
+  "intro-to-week0/orientation/pair-programming",
   "intro-to-week0/orientation/quiz-intro",
   "intro-to-week0/resources/FIRST-resources",
   "intro-to-week0/resources/intro-cs-resources",
-  "intro-to-week0/advice/why-by-hand",
-  "intro-to-week0/advice/time-management",
-  "intro-to-week0/advice/pair-programming",
-  "intro-to-week0/advice/environment-limitations",
-  "intro-to-week0/programming-outside-robotics/what-can-you-do-with-code",
-  "intro-to-week0/programming-outside-robotics/how-to-learn-web-dev",
-  "intro-to-week0/programming-outside-robotics/how-to-learn-game-dev",
-  "intro-to-java/hello-java/java-history",
-  "intro-to-java/hello-java/syntax",
-  "intro-to-java/hello-java/printing",
-  "intro-to-java/hello-java/comments",
-  "intro-to-java/hello-java/naming",
-  "intro-to-java/hello-java/hello-java-quiz",
-  "intro-to-java/variables/variables",
-  "intro-to-java/variables/constants",
-  "intro-to-java/variables/casting",
-  "intro-to-java/variables/variables-quiz",
-  "intro-to-java/math/math",
-  "intro-to-java/math/operators",
-  "intro-to-java/math/increment-decrement",
-  "intro-to-java/math/math-quiz",
-  "intro-to-java/first-mini-project/basics-quiz",
-  "intro-to-java/first-mini-project/basics-mini-project",
-  "intro-to-java/datatypes/primitives",
-  "intro-to-java/datatypes/strings",
-  "intro-to-java/datatypes/booleans-flow",
-  "intro-to-java/control-flow/what-is-control-flow",
-  "intro-to-java/control-flow/if-statements",
-  "intro-to-java/control-flow/for-loops",
-  "intro-to-java/control-flow/while-loops",
-  "intro-to-java/drivetrain-speed-pt2/using-printf",
-  "intro-to-java/drivetrain-speed-pt2/for-loops-expansion",
-  "intro-to-java/drive-to-point/while-true-loops",
-  "intro-to-java/drive-to-point/simulating-movement",
-  "intro-to-java/drive-to-point/stopping-at-point",
-  "intro-to-java/drive-to-point/slowing-before-point",
-  "intro-to-java/user-input/using-the-scanner",
-  "intro-to-java/user-input/advanced-string-methods",
-  "intro-to-java/user-input/parsing-data-from-strings",
-  "intro-to-java/advanced-control-flow/switch-statements",
-  "intro-to-java/advanced-control-flow/do-while-loops",
-  "intro-to-java/advanced-control-flow/nested-for-loops",
-  "intro-to-java/draw-a-field/2d-and-3d-space",
-  "intro-to-java/draw-a-field/drawing-the-field",
-  "intro-to-java/draw-a-field/move-with-user-input",
-  "intro-to-java/draw-a-field/using-variables-for-understanding",
-  "intro-to-java/draw-a-field/using-grid-characters",
-  "intro-to-java/draw-a-field/make-it-a-game",
-  "intro-to-java/oop/why-use-oop",
-  "intro-to-java/oop/classes-and-objects",
-  "intro-to-java/oop/fields-and-methods",
-  "intro-to-java/oop/constructors",
-  "intro-to-java/oop/inheritance",
-  "intro-to-java/oop/enums",
-  "intro-to-java/advanced-datatypes/arrays",
-  "intro-to-java/advanced-datatypes/lists-maps",
-  "intro-to-java/advanced-datatypes/circle-buffer",
-  "intro-to-java/oop-refactor/what-is-refactoring",
-  "intro-to-java/oop-refactor/refactor-data-classes",
-  "intro-to-java/oop-refactor/methods-for-driving",
-  "intro-to-java/oop-refactor/multiplayer-with-inheritance",
-  "intro-to-java/exceptions/what-is-an-exception",
-  "intro-to-java/exceptions/throwing-exceptions",
-  "intro-to-java/exceptions/using-try-catch",
-  "intro-to-java/exceptions/methods-that-throw",
-  "intro-to-java/exceptions/creating-your-own",
-  "intro-to-java/exceptions/reading-stack-traces",
-  "intro-to-java/exceptions/when-to-use-exceptions",
-  "intro-to-java/interacting-with-files/recording-issues",
-  "intro-to-java/interacting-with-files/saving-issues-to-file",
-  "intro-to-java/interacting-with-files/listing-issues",
-  "intro-to-java/final-project/what-is-a-scouting-app",
-  "intro-to-java/final-project/what-data-to-collect",
-  "intro-to-java/final-project/scaffolding-your-code",
-  "intro-to-java/final-project/defining-teams",
-  "intro-to-java/final-project/recording-a-match",
-  "intro-to-java/final-project/analysis",
-  "intro-to-java/final-project/bundling-for-teammates",
+  "java-foundations/the-basics/drive-gus-to-goal",
+  "java-foundations/the-basics/make-gus-turn",
+  "java-foundations/the-basics/print-to-console",
+  "java-foundations/the-basics/comment-your-code",
+  "java-foundations/the-basics/what-are-if-statements",
+  "java-foundations/variables/what-is-a-variable",
+  "java-foundations/variables/numbers",
+  "java-foundations/variables/strings",
+  "java-foundations/variables/booleans",
+  "java-foundations/loops/while-loops",
+  "java-foundations/loops/for-loops",
+  "java-foundations/methods/define-and-use-a-method",
+  "java-foundations/objects/what-is-a-class",
+  "java-foundations/objects/sharing-variables-between-methods",
+  "java-foundations/final-project/escape-the-maze",
   "intro-to-electrical/basics/robot-electrical-components",
   "intro-to-electrical/basics/wire-first-robot",
   "intro-to-electrical/basics/wire-motor-frc",
@@ -206,4 +151,75 @@ export const LESSON_IDS: readonly LessonId[] = [
   "tank-drive/programming/using-power",
   "tank-drive/programming/time-based-code",
   "tank-drive/programming/using-gamepads",
+  "advanced-java/what-really-is-java/java-history",
+  "advanced-java/what-really-is-java/naming",
+  "advanced-java/designing-clean-public-interfaces/constants",
+  "advanced-java/math/math",
+  "advanced-java/math/operators",
+  "advanced-java/math/increment-decrement",
+  "advanced-java/math/math-quiz",
+  "advanced-java/first-mini-project/basics-quiz",
+  "advanced-java/first-mini-project/basics-mini-project",
+  "advanced-java/datatypes/primitives",
+  "advanced-java/datatypes/strings",
+  "advanced-java/datatypes/booleans-flow",
+  "advanced-java/control-flow/what-is-control-flow",
+  "advanced-java/control-flow/if-statements",
+  "advanced-java/control-flow/for-loops",
+  "advanced-java/control-flow/while-loops",
+  "advanced-java/drivetrain-speed-pt2/using-printf",
+  "advanced-java/drivetrain-speed-pt2/for-loops-expansion",
+  "advanced-java/drive-to-point/while-true-loops",
+  "advanced-java/drive-to-point/simulating-movement",
+  "advanced-java/drive-to-point/stopping-at-point",
+  "advanced-java/drive-to-point/slowing-before-point",
+  "advanced-java/user-input/using-the-scanner",
+  "advanced-java/user-input/advanced-string-methods",
+  "advanced-java/user-input/parsing-data-from-strings",
+  "advanced-java/advanced-control-flow/switch-statements",
+  "advanced-java/advanced-control-flow/do-while-loops",
+  "advanced-java/advanced-control-flow/nested-for-loops",
+  "advanced-java/draw-a-field/2d-and-3d-space",
+  "advanced-java/draw-a-field/drawing-the-field",
+  "advanced-java/draw-a-field/move-with-user-input",
+  "advanced-java/draw-a-field/using-variables-for-understanding",
+  "advanced-java/draw-a-field/using-grid-characters",
+  "advanced-java/draw-a-field/make-it-a-game",
+  "advanced-java/oop/why-use-oop",
+  "advanced-java/oop/classes-and-objects",
+  "advanced-java/oop/fields-and-methods",
+  "advanced-java/oop/constructors",
+  "advanced-java/oop/inheritance",
+  "advanced-java/oop/enums",
+  "advanced-java/advanced-datatypes/arrays",
+  "advanced-java/advanced-datatypes/lists-maps",
+  "advanced-java/advanced-datatypes/circle-buffer",
+  "advanced-java/oop-refactor/what-is-refactoring",
+  "advanced-java/oop-refactor/refactor-data-classes",
+  "advanced-java/oop-refactor/methods-for-driving",
+  "advanced-java/oop-refactor/multiplayer-with-inheritance",
+  "advanced-java/exceptions/what-is-an-exception",
+  "advanced-java/exceptions/throwing-exceptions",
+  "advanced-java/exceptions/using-try-catch",
+  "advanced-java/exceptions/methods-that-throw",
+  "advanced-java/exceptions/creating-your-own",
+  "advanced-java/exceptions/reading-stack-traces",
+  "advanced-java/exceptions/when-to-use-exceptions",
+  "advanced-java/interacting-with-files/recording-issues",
+  "advanced-java/interacting-with-files/saving-issues-to-file",
+  "advanced-java/interacting-with-files/listing-issues",
+  "advanced-java/final-project/what-is-a-scouting-app",
+  "advanced-java/final-project/what-data-to-collect",
+  "advanced-java/final-project/scaffolding-your-code",
+  "advanced-java/final-project/defining-teams",
+  "advanced-java/final-project/recording-a-match",
+  "advanced-java/final-project/analysis",
+  "advanced-java/final-project/bundling-for-teammates",
+  "advice-from-the-creator/advice/why-no-robot",
+  "advice-from-the-creator/advice/why-by-hand",
+  "advice-from-the-creator/advice/environment-limitations",
+  "advice-from-the-creator/advice/time-management",
+  "advice-from-the-creator/programming-outside-first/what-can-you-do-with-code",
+  "advice-from-the-creator/programming-outside-first/how-to-learn-web-dev",
+  "advice-from-the-creator/programming-outside-first/how-to-learn-game-dev",
 ] as const;

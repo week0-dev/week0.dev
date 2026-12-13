@@ -10,7 +10,7 @@ export type NavCardDirection = "prev" | "next";
 
 export type NavCardProps = {
   href: string;
-  /** Small uppercase label on top (e.g. "Previous", "Next", "Skip to unread"). */
+  /** Small label on top (e.g. "Previous", "Next", "Skip to unread"). */
   label: string;
   title: string;
   importance: LessonImportance;
@@ -43,7 +43,7 @@ export function NavCard(props: NavCardProps) {
           <Show when={isNext()}>
             <ImportanceBadge importance={props.importance} />
           </Show>
-          <span class="font-mono text-[10px] uppercase tracking-widest text-foreground-muted">
+          <span class="font-mono text-[10px] font-bold text-foreground-muted">
             {props.label}
           </span>
           <Show when={!isNext()}>

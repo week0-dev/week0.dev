@@ -5,32 +5,39 @@ interface host {
     /// messages). The host typically pipes these into its logger, not
     /// into the program's console.
     log: func(message: string);
-    /// User program stdout — the bytes from `java.io.FileOutputStream`
+
+    /// User program stdout - the bytes from `java.io.FileOutputStream`
     /// writing to fd 1, routed via a Rust `impl Write` installed on
     /// `ConfigurationBuilder::stdout`. Short-circuits the full WASI
     /// stdout path (wasi:cli/stdout → preview2-shim → JS line-buffer)
     /// in favour of a direct host boundary call per write chunk.
     stdout: func(message: string);
-    /// User program stderr — fd 2, same shape as stdout.
+
+    /// User program stderr - fd 2, same shape as stdout.
     stderr: func(message: string);
-    /// Fired exactly once per `run` the first time the guest reads
-    /// stdin. The host uses it to open an Input panel split off the
-    /// Output pane. The guest resumes immediately — this is a
-    /// notification, not a round-trip.
+
+    /// Notify the host editor that we're going to use the stdin panel
     stdin-requested: func();
+
     /// Pull up to `max` bytes of stdin from the host. JS returns a
     /// Promise; under JSPI the guest suspends until it resolves. An
-    /// empty list means EOF — Scanner stops cleanly.
+    /// empty list means EOF - Scanner stops cleanly.
     read-stdin: func(max: u32) -> list<u8>;
 }
 
 world runtime {
     import host;
+
     export ping: func();
+
     export run: func(
         java-home: string,
+
         classpath: list<string>,
+
         user-classes: list<tuple<string, list<u8>>>,
+
+        // describes the name of the user-class
         main-class: string,
     ) -> result<_, string>;
 }

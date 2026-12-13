@@ -31,6 +31,8 @@ export {
   useTabSize,
   useShowMarkdownCopy,
   useHideTopbarInFullscreen,
+  useShowHiddenCodeSections,
+  useShowAdvanced,
   DEFAULT_TAB_SIZE,
 } from "./contexts/user";
 export { EditorDataProvider, useEditor } from "./contexts/editor";

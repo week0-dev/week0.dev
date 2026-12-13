@@ -67,7 +67,7 @@ Teach comments
 
 ## Final project
 
--
+- Placeholder: Escape the maze
 
 # Introduction to electrical
 
@@ -234,6 +234,9 @@ Teach comments
 
 # Advice from the creator
 
+- Why no real robot?
+- Why learn programming by hand?
+- Environment limitations
 - Time management and the pursuit of excellence
 
 ## Programming outside FIRST

@@ -9,13 +9,15 @@ import type {
 import { localizeHref } from "~/paraglide/runtime";
 import { createLessonRowContextMenu } from "~/components/LessonRowContextMenu/LessonRowContextMenu";
 
-const kindLabel: Record<LessonKind, string> = {
-  reading: "Read",
-  code: "Code",
-  sim: "Sim",
-  quiz: "Quiz",
-  wire: "Wire",
-  simulate: "Sim",
+const kindVerb: Record<LessonKind, string> = {
+  reading: "read",
+  code: "code",
+  console: "console",
+  practice: "practice",
+  sim: "simulate",
+  quiz: "quiz",
+  wire: "wire",
+  simulate: "simulate",
 };
 
 export function LessonRow(props: {
@@ -39,16 +41,18 @@ export function LessonRow(props: {
         class="-mx-2 flex items-center gap-3 rounded px-2 py-1.5 text-base transition-colors hover:bg-background-offset"
       >
         <StatusIcon status={props.lesson.status ?? "todo"} />
-        <span class="w-10 shrink-0 font-mono text-[10px] uppercase tracking-wider text-foreground-subtle">
-          {kindLabel[props.lesson.kind]}
-        </span>
         <span class="min-w-0 flex-1 truncate">{props.lesson.title}</span>
         <Show when={props.lesson.importance !== "essential"}>
           <ImportanceBadge importance={props.lesson.importance} />
         </Show>
-        <span class="min-w-6 shrink-0 text-right font-mono text-xs text-foreground-subtle">
+        <span class="shrink-0 text-right font-mono text-xs text-foreground-subtle">
+          {kindVerb[props.lesson.kind]}
           <Show when={props.lesson.estMinutes != null}>
-            {props.lesson.estMinutes}m
+            {" "}
+            for{" "}
+            <span class="inline-block w-[4ch] text-right">
+              ~{props.lesson.estMinutes}m
+            </span>
           </Show>
         </span>
       </a>

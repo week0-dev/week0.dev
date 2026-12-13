@@ -42,6 +42,8 @@ import type { MarkdownCopyPayload } from "@week0/markdown/copy";
 import { QuizLesson } from "@week0/quiz";
 import { Wire } from "@week0/editor/variants/wire";
 import { Simulate } from "@week0/editor/variants/simulate";
+import { Practice } from "@week0/editor/variants/practice";
+import { MarkdownViewer } from "@week0/editor/variants/markdown-viewer";
 import { EventDispatcher, decodeEvents, type ReplayEvent } from "@week0/events";
 import { getRecording } from "~/server/recordings";
 import { loadQuizState, saveQuizAttempt } from "~/server/quizzes";
@@ -65,7 +67,13 @@ import {
   registerAllThemes as registerThemes,
   resolvePaletteId,
 } from "@week0/themes";
-import { useShowMarkdownCopy, useTabSize, useTheme } from "@week0/db";
+import {
+  useShowAdvanced,
+  useShowHiddenCodeSections,
+  useShowMarkdownCopy,
+  useTabSize,
+  useTheme,
+} from "@week0/db";
 import { m } from "~/paraglide/messages";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 
@@ -320,7 +328,14 @@ function LessonPage() {
               <Footer />
             </main>
           </Match>
-          <Match when={hit() && hit()!.lesson.kind === "code"}>
+          <Match
+            when={
+              hit() &&
+              (hit()!.lesson.kind === "code" ||
+                hit()!.lesson.kind === "console" ||
+                hit()!.lesson.kind === "practice")
+            }
+          >
             <main class="min-h-0">
               <ErrorBoundary
                 fallback={(err, reset) => {
@@ -346,7 +361,9 @@ function LessonPage() {
                 }}
               >
                 <CodeLessonView
-                  variant="code"
+                  variant={
+                    hit()!.lesson.kind as "code" | "console" | "practice"
+                  }
                   lesson={hit()!.lesson}
                   lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
                   markdownUrl={markdownUrl()}
@@ -447,8 +464,10 @@ type NeighborLink =
 function CodeLessonView(props: {
   /** Which workbench variant to mount. `code` is the Java toolchain
    * surface (CodeRunner); `simulate` is the simulator variant that
-   * reuses CodeRunner's child components through the shared shell. */
-  variant: "code" | "simulate";
+   * reuses CodeRunner's child components through the shared shell.
+   * `console` and `practice` mount the same CodeRunner as `code`;
+   * the variant flag only partitions their persisted layout storage. */
+  variant: "code" | "simulate" | "console" | "practice";
   lesson: NonNullable<ReturnType<typeof findLesson>>["lesson"];
   lessonSlug: string;
   markdownUrl: string | undefined;
@@ -466,6 +485,9 @@ function CodeLessonView(props: {
       effectiveKind: effectiveTheme(),
     });
   const tabSize = useTabSize();
+  const showHiddenCode = useShowHiddenCodeSections();
+  const hideWeek0Regions = () => !showHiddenCode();
+  const showAdvanced = useShowAdvanced();
   const dispatcher = new EventDispatcher();
 
   const lesson = props.lesson;
@@ -512,6 +534,7 @@ function CodeLessonView(props: {
           description?: string;
           language?: "java" | "markdown";
           body: readonly string[];
+          group?: string;
         }[];
       }
     ).snippets ?? [];
@@ -538,6 +561,7 @@ function CodeLessonView(props: {
       description: s.description,
       language: s.language ?? "java",
       body: s.body,
+      group: s.group,
     }));
 
   const snippetsSlot =
@@ -651,9 +675,18 @@ function CodeLessonView(props: {
             )}
           </Show>
           <Dynamic
-            component={props.variant === "simulate" ? Simulate : CodeRunner}
+            component={
+              resolved?.language === "markdown"
+                ? MarkdownViewer
+                : props.variant === "simulate"
+                  ? Simulate
+                  : props.variant === "practice"
+                    ? Practice
+                    : CodeRunner
+            }
             monacoTheme={monacoThemeName}
             tabSize={tabSize}
+            hideWeek0Regions={hideWeek0Regions}
             registerThemes={registerThemes}
             dispatcher={dispatcher}
             recording={recordingPayload() ?? undefined}
@@ -710,18 +743,18 @@ function CodeLessonView(props: {
                 />
               </>
             )}
-            capabilities={
-              resolved?.language === "markdown" ? ["output"] : undefined
-            }
-            layoutStorageKey={
-              props.variant === "simulate"
-                ? resolved?.language === "markdown"
-                  ? "workbench:simulate:markdown"
-                  : "workbench:simulate:java"
-                : resolved?.language === "markdown"
-                  ? "workbench:code-runner:markdown"
-                  : "workbench:code-runner:java"
-            }
+            showAdvanced={showAdvanced}
+            layoutStorageKey={(() => {
+              if (resolved?.language === "markdown")
+                return "workbench:markdown-viewer";
+              const base = {
+                code: "code-runner",
+                simulate: "simulate",
+                console: "console",
+                practice: "practice",
+              }[props.variant];
+              return `workbench:${base}`;
+            })()}
             labels={{
               article: "Lesson",
               run: m.playground_run(),

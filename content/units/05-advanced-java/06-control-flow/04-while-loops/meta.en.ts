@@ -1,0 +1,13 @@
+import { defineLesson } from "../../../../lib/define";
+import { mainClassBundle, variablesAndMath } from "../../../../snippets/java";
+
+export const meta = defineLesson({
+  id: "while-loops",
+  title: "While loops",
+  kind: "console",
+  estMinutes: 12,
+  difficulty: 2,
+  importance: "essential",
+  starter: "main-hello-world",
+  snippets: [...mainClassBundle, ...variablesAndMath],
+});

@@ -46,8 +46,13 @@ const unit = (overrides: Partial<IndexedUnit> = {}): IndexedUnit => ({
   order: 2,
   slug: "sample",
   title: "Introduction to Java programming",
-  blurb: "Learn the fundamentals of Java by writing code and running it.",
+  Blurb: () => (
+    <p>Learn the fundamentals of Java by writing code and running it.</p>
+  ),
+  blurbMarkdown:
+    "Learn the fundamentals of Java by writing code and running it.",
   chapters: [chapter({ title: "Hello Java" }), chapter({ title: "Variables" })],
+  sections: [],
   totals: { lessonCount: 6, estMinutes: 48 },
   ...overrides,
 });
@@ -95,6 +100,6 @@ export const WithPreview: Story = {
   },
 };
 
-export const RealCourseIntroJava: Story = {
-  args: { unit: contentIndex.units.find((c) => c.id === "intro-to-java")! },
+export const RealCourseAdvancedJava: Story = {
+  args: { unit: contentIndex.units.find((c) => c.id === "advanced-java")! },
 };

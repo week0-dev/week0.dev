@@ -1,7 +1,7 @@
 // Fetch the pinned teavm-javac artifacts from R2 and stage them into the
-// teavm-compiler package's dist, where the web app imports them from
-// (`@week0/teavm-compiler/compiler.wasm?url`). Needed by both
-// local dev and any CI job that runs the vite build / dev server.
+// teavm-compiler package's dist, where the web app's /api/bundles/teavm
+// route sources them from (for local dev's miniflare seed). Needed by
+// both local dev and any CI job that runs the vite build / dev server.
 //
 // Also pulls the Corretto-derived compile-classlib fragment (when it's
 // been uploaded) and merges it into compile-classlib-teavm.bin so the
@@ -75,6 +75,18 @@ export async function stageTeavm(): Promise<void> {
   }
   console.log(`Staged ${results.length} teavm artifacts into ${dist}`);
 
+  // Emit pin.js + pin.d.ts alongside the artifacts so the web app can
+  // import the pin via `@week0/teavm-compiler/pin.js` without pulling
+  // @week0/bundling (Node-only) into the Worker bundle.
+  writeFileSync(
+    join(dist, "pin.js"),
+    `export const TEAVM_PIN = ${JSON.stringify(TEAVM_PIN)};\n`,
+  );
+  writeFileSync(
+    join(dist, "pin.d.ts"),
+    `export declare const TEAVM_PIN: string;\n`,
+  );
+
   // Merge the Corretto compile-classlib fragment into
   // compile-classlib-teavm.bin if it's been uploaded. Missing in R2 is
   // a warning, not a failure — the pipeline still works without
@@ -96,7 +108,7 @@ export async function stageTeavm(): Promise<void> {
     return;
   }
   const correttoKey = compileClasslibKey();
-  const teavmBlobPath = join(dist, "compile-classlib-teavm.bin");
+  const teavmBlobPath = join(dist, "compile-classlib-teavm.bin.gz");
   try {
     const correttoBytes = await fetchObject({
       aws,

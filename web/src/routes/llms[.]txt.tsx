@@ -49,8 +49,8 @@ function buildLlmsTxt(origin: string, locale: string): string {
   for (const unit of index.units) {
     lines.push(`## ${unit.title}`);
     lines.push("");
-    if (unit.blurb?.trim()) {
-      lines.push(unit.blurb.trim());
+    if (unit.blurbMarkdown?.trim()) {
+      lines.push(unit.blurbMarkdown.trim());
       lines.push("");
     }
     for (const chapter of unit.chapters) {

@@ -29,6 +29,8 @@ export type OwnConfigExport = {
   tabSize: number | null;
   showMarkdownCopy: boolean | null;
   hideTopbarInFullscreen: boolean | null;
+  showHiddenCodeSections: boolean | null;
+  showAdvanced: boolean | null;
   termsAcceptedAt: number | null;
   createdAt: number | null;
   updatedAt: number | null;
@@ -95,6 +97,12 @@ export async function readOwnExport(userId: string): Promise<OwnExportBundle> {
             typeof cfg.hideTopbarInFullscreen === "boolean"
               ? cfg.hideTopbarInFullscreen
               : null,
+          showHiddenCodeSections:
+            typeof cfg.showHiddenCodeSections === "boolean"
+              ? cfg.showHiddenCodeSections
+              : null,
+          showAdvanced:
+            typeof cfg.showAdvanced === "boolean" ? cfg.showAdvanced : null,
           termsAcceptedAt:
             cfg.termsAcceptedAt != null ? toMs(cfg.termsAcceptedAt) : null,
           createdAt: cfg.createdAt != null ? toMs(cfg.createdAt) : null,

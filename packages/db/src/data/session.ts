@@ -45,6 +45,8 @@ export type SessionSummary = {
   tabSize: number | null;
   showMarkdownCopy: boolean | null;
   hideTopbarInFullscreen: boolean | null;
+  showHiddenCodeSections: boolean | null;
+  showAdvanced: boolean | null;
   favoriteLightTheme: string | null;
   favoriteDarkTheme: string | null;
   /** NULL means the user has not accepted the Terms of Service +
@@ -195,6 +197,8 @@ export async function summarizeSession(
       tabSize: userConfig.tabSize,
       showMarkdownCopy: userConfig.showMarkdownCopy,
       hideTopbarInFullscreen: userConfig.hideTopbarInFullscreen,
+      showHiddenCodeSections: userConfig.showHiddenCodeSections,
+      showAdvanced: userConfig.showAdvanced,
       favoriteLightTheme: userConfig.favoriteLightTheme,
       favoriteDarkTheme: userConfig.favoriteDarkTheme,
       termsAcceptedAt: userConfig.termsAcceptedAt,
@@ -229,6 +233,12 @@ export async function summarizeSession(
     typeof row?.hideTopbarInFullscreen === "boolean"
       ? row.hideTopbarInFullscreen
       : null;
+  const showHiddenCodeSections =
+    typeof row?.showHiddenCodeSections === "boolean"
+      ? row.showHiddenCodeSections
+      : null;
+  const showAdvanced =
+    typeof row?.showAdvanced === "boolean" ? row.showAdvanced : null;
   const favoriteLightTheme =
     typeof row?.favoriteLightTheme === "string" ? row.favoriteLightTheme : null;
   const favoriteDarkTheme =
@@ -259,6 +269,8 @@ export async function summarizeSession(
     tabSize,
     showMarkdownCopy,
     hideTopbarInFullscreen,
+    showHiddenCodeSections,
+    showAdvanced,
     favoriteLightTheme,
     favoriteDarkTheme,
     termsAcceptedAt,
@@ -381,6 +393,46 @@ export async function writeHideTopbarInFullscreen(
     .onConflictDoUpdate({
       target: userConfig.userId,
       set: { hideTopbarInFullscreen, updatedAt: now },
+    });
+}
+
+export async function writeShowHiddenCodeSections(
+  userId: string,
+  showHiddenCodeSections: boolean | null,
+) {
+  const db = getDb();
+  const now = new Date();
+  await db
+    .insert(userConfig)
+    .values({
+      userId,
+      showHiddenCodeSections,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: userConfig.userId,
+      set: { showHiddenCodeSections, updatedAt: now },
+    });
+}
+
+export async function writeShowAdvanced(
+  userId: string,
+  showAdvanced: boolean | null,
+) {
+  const db = getDb();
+  const now = new Date();
+  await db
+    .insert(userConfig)
+    .values({
+      userId,
+      showAdvanced,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: userConfig.userId,
+      set: { showAdvanced, updatedAt: now },
     });
 }
 

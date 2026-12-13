@@ -8,15 +8,22 @@ import {
 } from "solid-js";
 import { Portal } from "solid-js/web";
 import { useNavigate } from "@tanstack/solid-router";
+import { CheckIcon } from "@week0/icons/CheckIcon";
 import { DownIcon } from "@week0/icons/DownIcon";
 import { UploadIcon } from "@week0/icons/UploadIcon";
 import { ExportIcon } from "@week0/icons/ExportIcon";
 import { DownloadIcon } from "@week0/icons/DownloadIcon";
 import { zipSync, unzipSync } from "fflate";
 import { useCodeRunner } from "@week0/editor/variants/code-runner";
+import {
+  useSessionMutable,
+  useShowAdvanced,
+  useShowHiddenCodeSections,
+} from "@week0/db";
 import { useConfirm } from "@week0/ui";
 import { downloadBlob } from "@week0/utils";
 import { createUserProject } from "~/server/projects";
+import { setShowAdvanced, setShowHiddenCodeSections } from "~/server/session";
 
 export type ProjectArchiveMenuProps = {
   /** Title rendered next to the dropdown chevron. */
@@ -33,12 +40,23 @@ export type ProjectArchiveMenuProps = {
   };
 };
 
-type MenuItem = {
+type ActionItem = {
+  kind: "action";
   id: string;
   label: string;
   icon?: JSX.Element;
   run: () => void | Promise<void>;
 };
+
+type ToggleItem = {
+  kind: "toggle";
+  id: string;
+  label: string;
+  checked: boolean;
+  onToggle: (next: boolean) => void;
+};
+
+type MenuItem = ActionItem | ToggleItem | { kind: "separator"; id: string };
 
 /**
  * Top-left project-archive dropdown. Replaces the bare title span (lessons)
@@ -53,6 +71,9 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
   const store = useCodeRunner();
   const confirm = useConfirm();
   const navigate = useNavigate();
+  const setOptimisticSession = useSessionMutable();
+  const showHiddenCode = useShowHiddenCodeSections();
+  const showAdvanced = useShowAdvanced();
   const [open, setOpen] = createSignal(false);
   const [anchor, setAnchor] = createSignal<{ top: number; left: number }>({
     top: 0,
@@ -267,15 +288,48 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
 
   // --- Item list -------------------------------------------------------
 
+  const onToggleHiddenCode = (next: boolean) => {
+    const prev = showHiddenCode();
+    setOptimisticSession({ showHiddenCodeSections: next });
+    setShowHiddenCodeSections({
+      data: { showHiddenCodeSections: next },
+    }).catch(() => setOptimisticSession({ showHiddenCodeSections: prev }));
+  };
+
+  const onToggleAdvanced = (next: boolean) => {
+    const prev = showAdvanced();
+    setOptimisticSession({ showAdvanced: next });
+    setShowAdvanced({ data: { showAdvanced: next } }).catch(() =>
+      setOptimisticSession({ showAdvanced: prev }),
+    );
+  };
+
   const items = (): MenuItem[] => {
     const list: MenuItem[] = [
       {
+        kind: "toggle",
+        id: "show-hidden-code",
+        label: "Show hidden code sections",
+        checked: showHiddenCode(),
+        onToggle: onToggleHiddenCode,
+      },
+      {
+        kind: "toggle",
+        id: "show-advanced",
+        label: "Show advanced",
+        checked: showAdvanced(),
+        onToggle: onToggleAdvanced,
+      },
+      { kind: "separator", id: "sep-toggles" },
+      {
+        kind: "action",
         id: "upload",
         label: "Upload archive…",
         icon: <UploadIcon />,
         run: onUpload,
       },
       {
+        kind: "action",
         id: "open-in-playground",
         label:
           props.mode === "lesson"
@@ -287,6 +341,7 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
     ];
     if (props.mode === "lesson" && props.starter) {
       list.push({
+        kind: "action",
         id: "archive-and-restart",
         label: "Archive & start from scratch",
         icon: <DownloadIcon />,
@@ -327,27 +382,56 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
               left: `${anchor().left}px`,
               "z-index": 50,
             }}
-            class="min-w-[220px] rounded-md border border-background-offset bg-background py-1 text-xs shadow-lg"
+            class="min-w-[260px] rounded-md border border-background-offset bg-background py-1.5 text-sm shadow-lg"
           >
             <For each={items()}>
-              {(item) => (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    close();
-                    void item.run();
-                  }}
-                  class="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-background-offset"
-                >
-                  <Show when={item.icon}>
-                    <span class="inline-flex h-3.5 w-3.5 items-center justify-center text-foreground-subtle">
-                      {item.icon}
-                    </span>
-                  </Show>
-                  <span>{item.label}</span>
-                </button>
-              )}
+              {(item) => {
+                if (item.kind === "separator") {
+                  return <div class="my-1 border-t border-background-offset" />;
+                }
+                if (item.kind === "toggle") {
+                  return (
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={item.checked}
+                      onClick={() => item.onToggle(!item.checked)}
+                      class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left hover:bg-background-offset"
+                    >
+                      <span
+                        class="inline-flex h-4 w-4 items-center justify-center"
+                        classList={{
+                          "text-accent-primary": item.checked,
+                          "text-foreground-subtle/40": !item.checked,
+                        }}
+                      >
+                        <Show when={item.checked}>
+                          <CheckIcon />
+                        </Show>
+                      </span>
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                }
+                return (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      close();
+                      void item.run();
+                    }}
+                    class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left hover:bg-background-offset"
+                  >
+                    <Show when={item.icon}>
+                      <span class="inline-flex h-4 w-4 items-center justify-center text-foreground-subtle">
+                        {item.icon}
+                      </span>
+                    </Show>
+                    <span>{item.label}</span>
+                  </button>
+                );
+              }}
             </For>
           </div>
         </Portal>

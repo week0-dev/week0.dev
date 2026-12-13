@@ -1,7 +1,6 @@
 import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Portal } from "solid-js/web";
 import { GithubIcon } from "@week0/icons/GithubIcon";
-import { InfoCircleIcon } from "@week0/icons/InfoCircleIcon";
 import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
 import { FullscreenIcon } from "@week0/icons/FullscreenIcon";
 import { FullscreenExitIcon } from "@week0/icons/FullscreenExitIcon";
@@ -32,6 +31,7 @@ import { OfflineModal } from "~/offline/OfflineModal";
 import { registerInstallPromptListeners } from "~/offline/install-prompt-store";
 
 const RETURN_HINT_KEY = "week0:hint:return-to-courses-seen";
+const RETURN_HINT_DURATION_MS = 3000;
 
 export function TopBar(
   props: {
@@ -186,6 +186,7 @@ export function TopBar(
                   typeof window !== "undefined" &&
                   window.localStorage.getItem(RETURN_HINT_KEY) !== "1"
                 }
+                durationMs={RETURN_HINT_DURATION_MS}
                 onSeen={() => {
                   try {
                     window.localStorage.setItem(RETURN_HINT_KEY, "1");
@@ -318,15 +319,6 @@ export function TopBar(
                 when={session() && !session()!.isAnonymous}
                 fallback={
                   <div class="flex items-center gap-1.5">
-                    <button
-                      class="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
-                      onClick={onGithub}
-                    >
-                      <GithubIcon class="text-sm" />
-                      <span class="hidden sm:inline">
-                        {m.nav_sign_in_github()}
-                      </span>
-                    </button>
                     <HoverCard content={() => <>Settings</>}>
                       {(ref) => (
                         <a
@@ -339,21 +331,22 @@ export function TopBar(
                         </a>
                       )}
                     </HoverCard>
-                    <div class="group relative flex items-center">
-                      <button
-                        type="button"
-                        class="flex items-center justify-center rounded-full p-0.5 text-foreground-muted transition-colors hover:bg-interactive-active hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
-                        aria-label={m.nav_account_info_aria()}
-                      >
-                        <InfoCircleIcon class="text-base" />
-                      </button>
-                      <div
-                        role="tooltip"
-                        class="pointer-events-none absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 origin-top-right scale-95 rounded-md border border-background-offset bg-background px-3 py-2 text-xs text-foreground opacity-0 shadow-lg transition-all duration-150 group-hover:pointer-events-auto group-hover:scale-100 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:scale-100 group-focus-within:opacity-100"
-                      >
-                        {m.nav_account_info_tooltip()}
-                      </div>
-                    </div>
+                    <HoverCard
+                      content={() => <>{m.nav_account_info_tooltip()}</>}
+                    >
+                      {(ref) => (
+                        <button
+                          ref={ref}
+                          class="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
+                          onClick={onGithub}
+                        >
+                          <GithubIcon class="text-sm" />
+                          <span class="hidden sm:inline">
+                            {m.nav_sign_in_github()}
+                          </span>
+                        </button>
+                      )}
+                    </HoverCard>
                   </div>
                 }
               >

@@ -1,4 +1,10 @@
-import { createSignal, onCleanup, onMount, type JSX } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  onCleanup,
+  onMount,
+  type JSX,
+} from "solid-js";
 import { isServer, render as solidRender } from "solid-js/web";
 import tippy, { type Instance, type Placement } from "tippy.js";
 import "tippy.js/dist/tippy.css";
@@ -6,7 +12,8 @@ import "tippy.js/dist/tippy.css";
 export type HintProps = {
   children: (ref: (el: HTMLElement) => void) => JSX.Element;
   content: () => JSX.Element;
-  /** Whether the hint should show. Evaluated once on mount. */
+  /** Reactive predicate. The hint fires the first time this flips true;
+   *  subsequent flips are ignored (one-shot). */
   when: () => boolean;
   /** Milliseconds to keep the hint visible before auto-hide. Default 10_000. */
   durationMs?: number;
@@ -15,31 +22,32 @@ export type HintProps = {
   onSeen?: () => void;
 };
 
-/** One-shot attention hint anchored to a trigger element. Shows programmatically
- * on mount when `when()` is true, auto-hides after `durationMs`. Backed by
- * tippy.js so it flips/shifts to stay in-viewport. */
+/** One-shot attention hint anchored to a trigger element. Reacts to
+ *  `when()` — fires the first time the predicate is true after mount.
+ *  Backed by tippy.js so it flips/shifts to stay in-viewport. */
 export function Hint(props: HintProps) {
   const [el, setEl] = createSignal<HTMLElement>();
+  let fired = false;
+  let instance: Instance | null = null;
+  let contentEl: HTMLDivElement | null = null;
+  let disposeContent: (() => void) | null = null;
+  let hideTimer: number | null = null;
+  let seenFired = false;
 
-  onMount(() => {
-    if (isServer) return;
-    const target = el();
-    if (!target) return;
-    if (!props.when()) return;
+  const fireSeen = () => {
+    if (seenFired) return;
+    seenFired = true;
+    props.onSeen?.();
+  };
 
-    const contentEl = document.createElement("div");
+  const ensureInstance = (target: HTMLElement): Instance => {
+    if (instance) return instance;
+    contentEl = document.createElement("div");
     contentEl.className =
       "rounded border border-app-border bg-background px-3 py-2 text-left text-xs leading-snug text-primary shadow-lg max-w-xs";
-    const dispose = solidRender(() => props.content(), contentEl);
+    disposeContent = solidRender(() => props.content(), contentEl);
 
-    let seenFired = false;
-    const fireSeen = () => {
-      if (seenFired) return;
-      seenFired = true;
-      props.onSeen?.();
-    };
-
-    const instance: Instance = tippy(target, {
+    instance = tippy(target, {
       content: contentEl,
       placement: props.placement ?? "bottom",
       offset: [0, 8],
@@ -65,19 +73,30 @@ export function Hint(props: HintProps) {
         ],
       },
     });
+    return instance;
+  };
 
-    instance.show();
-    const timer = window.setTimeout(() => {
-      instance.hide();
-      fireSeen();
-    }, props.durationMs ?? 10_000);
-
-    onCleanup(() => {
-      window.clearTimeout(timer);
-      fireSeen();
-      instance.destroy();
-      dispose();
+  onMount(() => {
+    if (isServer) return;
+    createEffect(() => {
+      const show = props.when();
+      const target = el();
+      if (!show || !target || fired) return;
+      fired = true;
+      const i = ensureInstance(target);
+      i.show();
+      hideTimer = window.setTimeout(() => {
+        i.hide();
+        fireSeen();
+      }, props.durationMs ?? 10_000);
     });
+  });
+
+  onCleanup(() => {
+    if (hideTimer !== null) window.clearTimeout(hideTimer);
+    fireSeen();
+    instance?.destroy();
+    disposeContent?.();
   });
 
   return <>{props.children(setEl)}</>;

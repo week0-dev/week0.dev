@@ -1,6 +1,6 @@
 import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import type { ReplayEvent } from "@week0/events";
-import type { ReplayController } from "../useReplayHost";
+import type { ReplayController } from "@week0/replay";
 import { BAR_HEIGHT, drawTimeline, type TimelineColors } from "./drawTimeline";
 import { useWaveform } from "./useWaveform";
 

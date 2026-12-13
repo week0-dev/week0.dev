@@ -1,7 +1,14 @@
 import type { Component, JSX } from "solid-js";
 
 export type LessonKind =
-  "reading" | "code" | "sim" | "quiz" | "wire" | "simulate";
+  | "reading"
+  | "code"
+  | "console"
+  | "practice"
+  | "sim"
+  | "quiz"
+  | "wire"
+  | "simulate";
 
 export type LessonImportance = "essential" | "useful" | "niche";
 
@@ -34,7 +41,7 @@ export type ReadingLessonDef = LessonBase & {
 
 export type CodeLessonDef = LessonBase & {
   kind: "code";
-  starter?: string;
+  starter: string;
   /** Shared project binding key. When set, every lesson with the same
    * `project` value resolves to the same persisted project row for a
    * given user. When unset, the lesson binds to its own slug. */
@@ -58,6 +65,14 @@ export type CodeLessonDef = LessonBase & {
   anticipatedImports?: readonly string[];
 };
 
+export type ConsoleLessonDef = Omit<CodeLessonDef, "kind"> & {
+  kind: "console";
+};
+
+export type PracticeLessonDef = Omit<CodeLessonDef, "kind"> & {
+  kind: "practice";
+};
+
 /** Discriminated union so we can add richer completion kinds later
  * without a breaking rename. */
 export type CodeCompletionCondition = { kind: "finish" } | { kind: "tests" };
@@ -69,11 +84,14 @@ export type SnippetDef = {
   description?: string;
   language?: SnippetLanguage;
   body: readonly string[];
+  /** Folder label the snippet is bucketed under in the SnippetsPane.
+   *  Snippets without a group fall into an "Other" bucket. */
+  group?: string;
 };
 
 export type SimLessonDef = LessonBase & {
   kind: "sim";
-  starter?: string;
+  starter: string;
   /** See `CodeLessonDef.project`. */
   project?: string;
   simulator?: string;
@@ -92,14 +110,14 @@ export type QuizLessonDef = LessonBase & {
 
 export type WireLessonDef = LessonBase & {
   kind: "wire";
-  starter?: string;
+  starter: string;
   /** See `CodeLessonDef.project`. */
   project?: string;
 };
 
 export type SimulateLessonDef = LessonBase & {
   kind: "simulate";
-  starter?: string;
+  starter: string;
   /** See `CodeLessonDef.project`. */
   project?: string;
   simulator?: string;
@@ -109,6 +127,8 @@ export type SimulateLessonDef = LessonBase & {
 export type LessonDef =
   | ReadingLessonDef
   | CodeLessonDef
+  | ConsoleLessonDef
+  | PracticeLessonDef
   | SimLessonDef
   | QuizLessonDef
   | WireLessonDef
@@ -149,7 +169,6 @@ export type UnitSectionDef = {
 export type UnitDef = {
   id: string;
   title: string;
-  blurb: string;
   /** Named phase headers interleaved into the course detail page,
    * anchored to a specific chapter by slug. */
   sections?: readonly UnitSectionDef[];

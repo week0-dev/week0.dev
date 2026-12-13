@@ -15,8 +15,8 @@ use wasmtime_wasi::{DirPerms, FilePerms, WasiCtx, WasiCtxView, WasiView};
 use wasmtime_wasi_http::{WasiHttpCtx, WasiHttpView};
 
 wasmtime::component::bindgen!({
-    path: "../compiler/wit",
-    world: "compiler",
+    path: "../runtime/wit",
+    world: "runtime",
     imports: { default: async },
     exports: { default: async },
 });

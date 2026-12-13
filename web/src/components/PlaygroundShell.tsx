@@ -14,8 +14,14 @@ import {
   CodeRunnerProvider,
   useCodeRunner,
 } from "@week0/editor/variants/code-runner";
+import { MarkdownViewer } from "@week0/editor/variants/markdown-viewer";
 import { registerAllThemes, resolvePaletteId } from "@week0/themes";
-import { useTabSize, useTheme } from "@week0/db";
+import {
+  useShowAdvanced,
+  useShowHiddenCodeSections,
+  useTabSize,
+  useTheme,
+} from "@week0/db";
 import { m } from "~/paraglide/messages";
 import { resolvePlaygroundSource } from "~/lib/starters";
 import { PlaygroundLessonPicker } from "~/components/PlaygroundLessonPicker";
@@ -185,6 +191,9 @@ function ShellInner(props: {
   tabSize: () => number;
   navigate: PlaygroundShellProps["navigate"];
 }) {
+  const showHiddenCode = useShowHiddenCodeSections();
+  const hideWeek0Regions = () => !showHiddenCode();
+  const showAdvanced = useShowAdvanced();
   const dispatcher = new EventDispatcher();
   const [savedAt, setSavedAt] = createSignal<number | null>(null);
   const [dirtyAt, setDirtyAt] = createSignal<number | null>(null);
@@ -235,46 +244,80 @@ function ShellInner(props: {
           onSaved={setSavedAt}
           onDirty={setDirtyAt}
         />
-        <CodeRunner
-          monacoTheme={props.monacoThemeName}
-          tabSize={props.tabSize}
-          registerThemes={registerAllThemes}
-          dispatcher={dispatcher}
-          toolbarLeft={() => (
-            <ProjectArchiveMenu
-              title={props.resolved.title}
-              mode="playground"
+        <Show
+          when={props.resolved.language === "markdown"}
+          fallback={
+            <CodeRunner
+              monacoTheme={props.monacoThemeName}
+              tabSize={props.tabSize}
+              hideWeek0Regions={hideWeek0Regions}
+              registerThemes={registerAllThemes}
+              dispatcher={dispatcher}
+              showAdvanced={showAdvanced}
+              toolbarLeft={() => (
+                <ProjectArchiveMenu
+                  title={props.resolved.title}
+                  mode="playground"
+                />
+              )}
+              toolbarRight={() => (
+                <ExportButton starterId={props.resolved.id} />
+              )}
+              editorActions={() => (
+                <>
+                  <AutosaveIndicator savedAt={savedAt()} dirtyAt={dirtyAt()} />
+                  <EditorActionsMenu starter={props.resolved} />
+                </>
+              )}
+              filesSlot={() => <ProjectFilesPanel />}
+              articleSlot={() => (
+                <PlaygroundLessonPicker
+                  storageKey={`workbench:playground:${props.variant}:selected-lesson`}
+                />
+              )}
+              layoutStorageKey={`workbench:playground:${props.variant}:java`}
+              labels={{
+                article: "Lesson",
+                run: m.playground_run(),
+                compiling: m.playground_compiling(),
+                running: m.playground_running(),
+                loadingEditor: m.playground_loading_editor(),
+              }}
             />
-          )}
-          toolbarRight={() => <ExportButton starterId={props.resolved.id} />}
-          editorActions={() => (
-            <>
-              <AutosaveIndicator savedAt={savedAt()} dirtyAt={dirtyAt()} />
-              <EditorActionsMenu starter={props.resolved} />
-            </>
-          )}
-          filesSlot={() => <ProjectFilesPanel />}
-          articleSlot={() => (
-            <PlaygroundLessonPicker
-              storageKey={`workbench:playground:${props.variant}:selected-lesson`}
-            />
-          )}
-          capabilities={
-            props.resolved.language === "markdown" ? ["output"] : undefined
           }
-          layoutStorageKey={
-            props.resolved.language === "markdown"
-              ? `workbench:playground:${props.variant}:markdown`
-              : `workbench:playground:${props.variant}:java`
-          }
-          labels={{
-            article: "Lesson",
-            run: m.playground_run(),
-            compiling: m.playground_compiling(),
-            running: m.playground_running(),
-            loadingEditor: m.playground_loading_editor(),
-          }}
-        />
+        >
+          <MarkdownViewer
+            monacoTheme={props.monacoThemeName}
+            tabSize={props.tabSize}
+            hideWeek0Regions={hideWeek0Regions}
+            registerThemes={registerAllThemes}
+            dispatcher={dispatcher}
+            toolbarLeft={() => (
+              <ProjectArchiveMenu
+                title={props.resolved.title}
+                mode="playground"
+              />
+            )}
+            toolbarRight={() => <ExportButton starterId={props.resolved.id} />}
+            editorActions={() => (
+              <>
+                <AutosaveIndicator savedAt={savedAt()} dirtyAt={dirtyAt()} />
+                <EditorActionsMenu starter={props.resolved} />
+              </>
+            )}
+            filesSlot={() => <ProjectFilesPanel />}
+            articleSlot={() => (
+              <PlaygroundLessonPicker
+                storageKey={`workbench:playground:${props.variant}:selected-lesson`}
+              />
+            )}
+            layoutStorageKey={`workbench:playground:${props.variant}:markdown-viewer`}
+            labels={{
+              article: "Lesson",
+              loadingEditor: m.playground_loading_editor(),
+            }}
+          />
+        </Show>
       </CodeRunnerProvider>
     </ErrorBoundary>
   );

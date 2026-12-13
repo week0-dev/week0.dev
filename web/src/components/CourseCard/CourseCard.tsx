@@ -1,4 +1,5 @@
 import { Show } from "solid-js";
+import { Dynamic } from "solid-js/web";
 import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
 import { ArrowRightIcon } from "@week0/icons/ArrowRightIcon";
 import type { IndexedUnit } from "~/lib/content";
@@ -13,22 +14,16 @@ import { formatDuration } from "~/lib/format-duration";
 export function CourseCard(props: { course: IndexedUnit }) {
   const offline = createUnitDownloadedStatus(() => props.course.slug);
   const progress = () => computeCourseProgress(props.course);
-  const courseNumber = () => String(props.course.order).padStart(2, "0");
   const href = () => localizeHref(`/units/${props.course.slug}`);
 
   return (
     <article class="grid grid-cols-1 gap-6 border-t border-app-border py-8 md:grid-cols-[16rem_1fr] md:gap-10">
       <div class="md:pr-10">
-        <div class="flex items-baseline gap-3">
-          <span class="font-mono text-xs uppercase tracking-wider text-foreground-subtle">
-            {courseNumber()} / Course
-          </span>
-          <OfflineBadge
-            state={offline().state}
-            cached={offline().cached}
-            total={offline().total}
-          />
-        </div>
+        <OfflineBadge
+          state={offline().state}
+          cached={offline().cached}
+          total={offline().total}
+        />
         <h2 class="mt-2 text-xl font-semibold tracking-tight">
           <a
             href={href()}
@@ -39,21 +34,22 @@ export function CourseCard(props: { course: IndexedUnit }) {
         </h2>
       </div>
       <div class="flex flex-col gap-4 md:border-l md:border-app-border md:pl-10">
-        <p class="text-foreground-muted">{props.course.blurb}</p>
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div class="text-foreground-muted">
+          <Dynamic component={props.course.Blurb} />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 md:justify-start">
           <a
             href={href()}
-            class="inline-flex items-center gap-1.5 rounded border border-app-border px-3 py-1 text-sm text-primary hover:bg-background-offset"
+            class="order-2 inline-flex items-center gap-1.5 rounded border border-app-border px-3 py-1 text-sm text-primary hover:bg-background-offset md:order-none"
           >
             Open course
             <ArrowRightIcon class="h-3 w-3" />
           </a>
-          <div class="flex items-center gap-3 text-sm text-foreground-subtle">
-            <span>{props.course.totals.lessonCount} lessons</span>
-            <span aria-hidden="true">·</span>
-            <span>{formatDuration(props.course.totals.estMinutes)}</span>
+          <div class="order-1 text-sm text-foreground-subtle md:order-none">
+            {props.course.totals.lessonCount} lessons that take{" "}
+            {formatDuration(props.course.totals.estMinutes)}
           </div>
-          <div class="ml-auto min-w-[14rem] flex-1">
+          <div class="order-3 w-full md:ml-auto md:w-auto md:min-w-[14rem] md:flex-1">
             <CourseProgress {...progress()} />
           </div>
         </div>
