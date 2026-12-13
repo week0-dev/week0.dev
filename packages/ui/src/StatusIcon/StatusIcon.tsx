@@ -26,6 +26,8 @@ export function StatusIcon(props: { status: LessonStatus; class?: string }) {
 function FilledCircle(props: { class?: string }) {
   return (
     <svg
+      width="1em"
+      height="1em"
       viewBox="0 0 1024 1024"
       fill="currentColor"
       class={props.class}
@@ -39,6 +41,8 @@ function FilledCircle(props: { class?: string }) {
 function OutlinedCircle(props: { class?: string }) {
   return (
     <svg
+      width="1em"
+      height="1em"
       viewBox="0 0 1024 1024"
       fill="currentColor"
       class={props.class}
