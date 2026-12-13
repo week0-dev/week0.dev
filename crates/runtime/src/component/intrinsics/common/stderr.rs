@@ -1,7 +1,3 @@
-//! Companion to `stdout`: ristretto's `FileOutputStream.writeBytes`
-//! intrinsic routes fd 2 writes here, which forward each chunk to
-//! `host::stderr`.
-
 use std::io::{self, Write};
 
 use crate::component::host;
