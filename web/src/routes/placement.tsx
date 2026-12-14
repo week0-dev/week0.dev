@@ -92,7 +92,7 @@ function PlacementPage() {
   }));
 
   return (
-    <div class="grid h-screen grid-rows-[auto_1fr]">
+    <div class="grid h-dvh grid-rows-[auto_1fr]">
       <TopBar />
       <LessonLinkContext.Provider value={resolver()}>
         <Show

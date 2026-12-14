@@ -20,7 +20,7 @@ function AdminLayout() {
   const session = useSession();
 
   return (
-    <div class="grid h-screen grid-rows-[auto_auto_1fr]">
+    <div class="grid h-dvh grid-rows-[auto_auto_1fr]">
       <TopBar />
       <header class="flex items-center justify-between border-b border-background-offset px-6 py-2">
         <h1 class="text-lg font-semibold tracking-tight">

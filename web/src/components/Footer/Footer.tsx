@@ -17,12 +17,19 @@ export function Footer() {
         <FooterLink href={localizeHref("/discord")}>
           join the Discord
         </FooterLink>
+        <span>·</span>
+        <FooterLink
+          href={localizeHref("/units/contributing/authoring/our-mdx-variant")}
+        >
+          contributing
+        </FooterLink>
       </div>
       <FirstCopyright class="text-xs text-foreground-subtle" />
       <p class="text-xs text-foreground-subtle">
-        AI agents: see <FooterLink href="/llms.txt">llms.txt</FooterLink>. Every
-        lesson is also available as markdown by adding <code>.md</code> to its
-        URL.
+        AI agents: see{" "}
+        <FooterLink href={localizeHref("/llms.txt")}>llms.txt</FooterLink>.
+        Every lesson is also available as markdown by adding <code>.md</code> to
+        its URL.
       </p>
       <p class="text-xs text-foreground-subtle">
         Lesson content is CC BY-NC-SA 4.0. Starter code is MIT-0. The platform

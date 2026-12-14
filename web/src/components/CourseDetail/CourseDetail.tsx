@@ -34,7 +34,7 @@ export function CourseDetail(props: { unit: IndexedUnit }) {
         )}
       </Show>
       <p class="mt-4 max-w-3xl text-sm text-foreground-subtle">
-        This course has {props.unit.totals.lessonCount} lessons
+        This unit has {props.unit.totals.lessonCount} lessons
         <Show when={props.unit.totals.estMinutes !== undefined}>
           {" "}
           that take {formatDuration(props.unit.totals.estMinutes)} total

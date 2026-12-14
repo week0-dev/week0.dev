@@ -21,7 +21,7 @@ export function StartLearningModal(props: StartLearningModalProps) {
   return (
     <div class="flex h-full flex-col gap-6 p-8">
       <h2 class="text-lg font-semibold tracking-tight">{props.title}</h2>
-      <div class="grid min-h-0 flex-1 grid-cols-1 gap-5 sm:grid-cols-3">
+      <div class="grid min-h-0 flex-1 grid-cols-1 gap-5 md:grid-cols-3">
         <For each={props.columns}>
           {(col) => (
             <div class="flex min-h-0 flex-col gap-3">

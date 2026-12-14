@@ -2,6 +2,7 @@ import { Dynamic } from "solid-js/web";
 import { splitProps, type JSX } from "solid-js";
 import Prism from "prismjs";
 import { Spoiler } from "@week0/ui";
+import { Callout } from "./Callout";
 import "prismjs/components/prism-java";
 // prism-markup is a prerequisite for prism-markdown (and jsx/tsx).
 import "prismjs/components/prism-markup";
@@ -141,6 +142,10 @@ const defaultComponents = {
   tr: tag("tr"),
   th: tag("th"),
   td: tag("td"),
+  // Authored via blockquote sentinel (`> week0:opinion ...`) and rewritten
+  // to `<Callout kind="...">` by `remarkCallouts`. Registering it here
+  // means authors never have to import the component.
+  Callout,
 };
 
 export function useMDXComponents(

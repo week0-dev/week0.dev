@@ -11,7 +11,7 @@ import {
 } from "~/components/CourseProgress/CourseProgress";
 import { formatDuration } from "~/lib/format-duration";
 
-export function CourseCard(props: { course: IndexedUnit }) {
+export function UnitCard(props: { course: IndexedUnit }) {
   const offline = createUnitDownloadedStatus(() => props.course.slug);
   const progress = () => computeCourseProgress(props.course);
   const href = () => localizeHref(`/units/${props.course.slug}`);
@@ -42,7 +42,7 @@ export function CourseCard(props: { course: IndexedUnit }) {
             href={href()}
             class="order-2 inline-flex items-center gap-1.5 rounded border border-app-border px-3 py-1 text-sm text-primary hover:bg-background-offset md:order-none"
           >
-            Open course
+            Open unit
             <ArrowRightIcon class="h-3 w-3" />
           </a>
           <div class="order-1 text-sm text-foreground-subtle md:order-none">

@@ -1,6 +1,8 @@
 import {
   createEffect,
   createSignal,
+  on,
+  untrack,
   type Accessor,
   type Setter,
 } from "solid-js";
@@ -46,18 +48,47 @@ function renormalizeLayoutSizes(layout: PanelLayout): PanelLayout {
 
 /**
  * Opt-in localStorage-backed layout signal. Call `layout()` to read and
- * `setLayout(next)` to write; the latest value is persisted to the given
- * key. If the stored value is malformed, falls back to `initial`.
+ * `setLayout(next)` to write; the latest value is persisted to the key
+ * returned by `key()`. The key is reactive so callers can swap storage
+ * slots at runtime (e.g. a mobile/desktop viewport switch) — when it
+ * changes, we load from the new slot, falling back to `rebuild()` when
+ * the slot is empty or malformed.
  */
 export function createPersistedLayout(
-  key: string,
-  initial: PanelLayout,
+  key: Accessor<string>,
+  rebuild: () => PanelLayout,
 ): [Accessor<PanelLayout>, Setter<PanelLayout>] {
-  const start = loadLayout(key) ?? initial;
-  const [layout, setLayout] = createSignal<PanelLayout>(start);
+  const initialKey = key();
+  const initialStored = loadLayout(initialKey);
+  console.log("[workbench.persist] init", {
+    key: initialKey,
+    source: initialStored ? "localStorage" : "rebuild",
+  });
+  const [layout, setLayout] = createSignal<PanelLayout>(
+    initialStored ?? rebuild(),
+  );
 
+  // Swap-in the stored value whenever the key changes. Skip the first
+  // run — the initial signal above already handled the initial key.
+  createEffect(
+    on(
+      key,
+      (nextKey) => {
+        const stored = loadLayout(nextKey);
+        console.log("[workbench.persist] key swap", {
+          to: nextKey,
+          source: stored ? "localStorage" : "rebuild",
+        });
+        setLayout(stored ?? rebuild());
+      },
+      { defer: true },
+    ),
+  );
+
+  // Writes target the *current* key; `untrack` keeps this effect driven
+  // only by `layout()` so a key change doesn't double-write.
   createEffect(() => {
-    saveLayout(key, layout());
+    saveLayout(untrack(key), layout());
   });
 
   return [layout, setLayout];

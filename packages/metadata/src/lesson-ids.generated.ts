@@ -110,7 +110,11 @@ export type LessonId =
   | "advice-from-the-creator/advice/time-management"
   | "advice-from-the-creator/programming-outside-first/what-can-you-do-with-code"
   | "advice-from-the-creator/programming-outside-first/how-to-learn-web-dev"
-  | "advice-from-the-creator/programming-outside-first/how-to-learn-game-dev";
+  | "advice-from-the-creator/programming-outside-first/how-to-learn-game-dev"
+  | "contributing/authoring/our-mdx-variant"
+  | "contributing/authoring/authoring-components"
+  | "contributing/authoring/course-plan"
+  | "contributing/authoring/translation";
 
 export const LESSON_IDS: readonly LessonId[] = [
   "intro-to-week0/orientation/editor-tour",
@@ -222,4 +226,8 @@ export const LESSON_IDS: readonly LessonId[] = [
   "advice-from-the-creator/programming-outside-first/what-can-you-do-with-code",
   "advice-from-the-creator/programming-outside-first/how-to-learn-web-dev",
   "advice-from-the-creator/programming-outside-first/how-to-learn-game-dev",
+  "contributing/authoring/our-mdx-variant",
+  "contributing/authoring/authoring-components",
+  "contributing/authoring/course-plan",
+  "contributing/authoring/translation",
 ] as const;

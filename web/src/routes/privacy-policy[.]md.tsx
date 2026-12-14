@@ -1,16 +1,9 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { renderToStringAsync } from "solid-js/web";
-import { htmlToMarkdown } from "@week0/markdown";
-import { MarkdownRenderContext } from "@week0/markdown/mdx";
+import { renderToMarkdown } from "@week0/markdown";
 import PrivacyPolicyBody from "@week0/content/privacy-policy";
 
 const handler = async () => {
-  const html = await renderToStringAsync(() => (
-    <MarkdownRenderContext.Provider value={true}>
-      <PrivacyPolicyBody />
-    </MarkdownRenderContext.Provider>
-  ));
-  const markdown = await htmlToMarkdown(html);
+  const markdown = await renderToMarkdown(() => <PrivacyPolicyBody />);
   return new Response(markdown, {
     status: 200,
     headers: {

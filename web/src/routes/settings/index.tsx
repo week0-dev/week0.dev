@@ -25,6 +25,7 @@ import {
   setCodeSystemPrompt,
   setFavoriteTheme,
   setHideTopbarInFullscreen,
+  setShowContributing,
   setShowMarkdownCopy,
   setSystemPrompt,
   setTabSize,
@@ -291,6 +292,8 @@ function Settings() {
         <MarkdownCopySection session={session} />
 
         <FullscreenTopbarSection session={session} />
+
+        <ContributingDocsSection session={session} />
 
         <AnonymousRetentionSection session={session} />
 
@@ -694,6 +697,60 @@ function FullscreenTopbarSection(props: {
           />
         </span>
         <span>{enabled() ? "Hidden in fullscreen" : "Always shown"}</span>
+      </button>
+    </section>
+  );
+}
+
+function ContributingDocsSection(props: {
+  session: () => { showContributing: boolean | null } | null | undefined;
+}) {
+  const setOptimisticSession = useSessionMutable();
+  const enabled = (): boolean => props.session()?.showContributing ?? false;
+
+  function toggle() {
+    const prev = props.session()?.showContributing ?? null;
+    const next = !enabled();
+    log.info({ from: enabled(), to: next }, "show contributing toggle");
+    setOptimisticSession({ showContributing: next });
+    setShowContributing({ data: { showContributing: next } }).catch((err) => {
+      log.error({ err }, "setShowContributing failed; reverting");
+      setOptimisticSession({ showContributing: prev });
+    });
+  }
+
+  return (
+    <section id="contributing-docs" class="scroll-mt-20">
+      <h2 class="text-xl font-medium mb-3">Show contributing documentation</h2>
+      <p class="mb-3 text-sm text-foreground-muted">
+        Reveal the Contributing unit — authoring conventions, our MDX variant,
+        component guidelines — in the lesson nav and landing page. Flipped on
+        automatically when you open a contributing lesson by direct link.
+      </p>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={enabled()}
+        onClick={toggle}
+        class="inline-flex items-center gap-3 rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset"
+      >
+        <span
+          aria-hidden="true"
+          class="relative inline-block h-5 w-9 rounded-full transition-colors"
+          classList={{
+            "bg-primary": enabled(),
+            "bg-background-offset": !enabled(),
+          }}
+        >
+          <span
+            class="absolute top-0.5 h-4 w-4 rounded-full bg-background transition-all"
+            classList={{
+              "left-4": enabled(),
+              "left-0.5": !enabled(),
+            }}
+          />
+        </span>
+        <span>{enabled() ? "Shown" : "Hidden"}</span>
       </button>
     </section>
   );

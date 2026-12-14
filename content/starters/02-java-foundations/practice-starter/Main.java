@@ -1,9 +1,10 @@
-// week0:startHide
 public class Main {
     public static void main(String[] args) {
-        // week0:endHide
-        // Your code here
-        // week0:startHide
+        // PushingRobot gus = new PushingRobot(0, 0);
+        // week0:hideAbove
+// Your code here
+
+gus.moveForward();
+        // week0:hideBelow
     }
 }
-// week0:endHide

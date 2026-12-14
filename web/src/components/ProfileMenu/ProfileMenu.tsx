@@ -61,10 +61,10 @@ export function ProfileMenu() {
               class="block w-full px-2.5 py-1.5 text-left hover:bg-background-offset"
               onClick={() => {
                 close();
-                navigate("/dev/record");
+                navigate("/dev");
               }}
             >
-              Record
+              Developing
             </button>
           </Show>
           <button

@@ -32,7 +32,7 @@ import {
   type WireMenuAction,
 } from "@week0/hardware";
 import { ActionsMenu, HoverCard } from "@week0/ui";
-import { downloadBlob } from "@week0/utils";
+import { downloadBlob, useIsMobile } from "@week0/utils";
 import { CloseIcon } from "@week0/icons/CloseIcon";
 import type { WireSink } from "@week0/events";
 import { createReplayController, type ReplayController } from "@week0/replay";
@@ -267,9 +267,13 @@ export function Wire(props: WireProps) {
     return entries;
   });
 
+  const isMobile = useIsMobile();
   const [layout, setLayout] = createPersistedLayout(
-    props.layoutStorageKey ?? "workbench:wire",
-    defaultWireLayout(),
+    () => {
+      const base = props.layoutStorageKey ?? "workbench:wire";
+      return isMobile() ? `${base}:mobile` : base;
+    },
+    () => defaultWireLayout({ mobile: isMobile() }),
   );
 
   // Reactive bridge between play state and layout. Each time the

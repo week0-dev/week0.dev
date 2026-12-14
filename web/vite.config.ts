@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import mdx from "@mdx-js/rollup";
+import { remarkCallouts } from "@week0/markdown/remark-callouts";
 import { gfmFootnote } from "micromark-extension-gfm-footnote";
 import { gfmStrikethrough } from "micromark-extension-gfm-strikethrough";
 import { gfmTable } from "micromark-extension-gfm-table";
@@ -136,7 +137,7 @@ export default defineConfig({
       ...mdx({
         jsx: true,
         providerImportSource: "@week0/markdown/mdx-provider",
-        remarkPlugins: [remarkGfmNoAutolinks],
+        remarkPlugins: [remarkGfmNoAutolinks, remarkCallouts],
         rehypePlugins: [rehypeHeadingIds],
       }),
     },

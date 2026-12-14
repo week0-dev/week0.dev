@@ -14,10 +14,25 @@ export type SimulateLayoutOpts = {
   readonly withFiles: boolean;
   readonly withSnippets: boolean;
   readonly consoleTabs: readonly string[];
+  /** Narrow-viewport mode: everything collapses into one tab stack with
+   * article active. Replay still splits off the bottom when present. */
+  readonly mobile?: boolean;
 };
 
 export function simulateLayout(opts: SimulateLayoutOpts): PanelLayout {
+  if (opts.mobile) return mobileLayout(opts);
   return opts.withArticle ? lessonLayout(opts) : playgroundLayout(opts);
+}
+
+function mobileLayout(opts: SimulateLayoutOpts): PanelLayout {
+  const tabs: string[] = [];
+  if (opts.withArticle) tabs.push("article");
+  if (opts.withSnippets) tabs.push("snippets");
+  tabs.push("editor");
+  if (opts.withFiles) tabs.push("files");
+  for (const t of opts.consoleTabs) tabs.push(t);
+  const active = opts.withArticle ? "article" : "editor";
+  return stack(tabs, active, "editor");
 }
 
 function consoleStack(

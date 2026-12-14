@@ -1,5 +1,6 @@
 import { createMemo, Show, type JSX } from "solid-js";
 import type { EventDispatcher } from "@week0/events";
+import { useIsMobile } from "@week0/utils";
 import type { PanelEntry } from "@week0/workbench";
 import { PracticeField } from "@week0/practice-field";
 import type { MonacoEditorProps } from "../../CodeEditor";
@@ -105,11 +106,13 @@ export function Practice(props: PracticeProps) {
     return entries;
   });
 
+  const isMobile = useIsMobile();
   const rebuildLayout = () =>
     practiceLayout({
       withFiles: Boolean(props.filesSlot),
       withSnippets: Boolean(props.snippetsSlot),
       consoleTabs: ["output", "compile"],
+      mobile: isMobile(),
     });
 
   const isRunning = () =>

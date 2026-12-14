@@ -68,12 +68,16 @@ import {
   resolvePaletteId,
 } from "@week0/themes";
 import {
+  useSession,
+  useSessionMutable,
   useShowAdvanced,
   useShowHiddenCodeSections,
   useShowMarkdownCopy,
   useTabSize,
   useTheme,
 } from "@week0/db";
+import { setShowContributing } from "~/server/session";
+import { logger } from "~/lib/logger";
 import { m } from "~/paraglide/messages";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 
@@ -125,10 +129,14 @@ export const Route = createFileRoute(
   component: LessonPage,
 });
 
+const lessonLog = logger.child({ scope: "lesson-route" });
+
 function LessonPage() {
   const params = Route.useParams();
   const router = useRouter();
   const loaderData = Route.useLoaderData();
+  const session = useSession();
+  const setOptimisticSession = useSessionMutable();
   const progress = createMemo(() =>
     buildProgress(
       loaderData()?.startedEntries ?? [],
@@ -148,6 +156,22 @@ function LessonPage() {
       params().chapterSlug,
       params().lessonSlug,
     );
+  // Landing on a hidden unit (Contributing) via direct link flips the
+  // "Show contributing documentation" setting on so the lesson nav /
+  // landing page include it from here on.
+  createEffect(() => {
+    const h = hit();
+    const s = session();
+    if (!h || !s) return;
+    if (!h.unit.hidden) return;
+    if (s.showContributing === true) return;
+    setOptimisticSession({ showContributing: true });
+    setShowContributing({ data: { showContributing: true } }).catch((err) => {
+      lessonLog.error({ err }, "setShowContributing auto-flip failed");
+      setOptimisticSession({ showContributing: s.showContributing });
+    });
+  });
+
   const crumbs = () => {
     const h = hit();
     if (!h) return undefined;
@@ -295,7 +319,7 @@ function LessonPage() {
       : undefined;
 
   return (
-    <div class="grid h-screen grid-rows-[auto_1fr]">
+    <div class="grid h-dvh grid-rows-[auto_1fr]">
       <TopBar crumbs={crumbs()} />
       <LessonLinkContext.Provider value={lessonLinkResolver()}>
         <Switch>

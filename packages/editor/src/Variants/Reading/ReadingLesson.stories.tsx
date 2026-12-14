@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import { Opinion } from "@week0/markdown/mdx";
+import { Callout } from "@week0/markdown/mdx";
 import { LoremIpsum } from "@week0/ui";
 import { ReadingLesson } from "./ReadingLesson";
 
@@ -7,9 +7,9 @@ function Body() {
   return (
     <>
       <LoremIpsum paragraphs={2} />
-      <Opinion>
+      <Callout kind="opinion">
         Testing by hand first teaches you what a good test even looks like.
-      </Opinion>
+      </Callout>
       <LoremIpsum paragraphs={1} />
     </>
   );

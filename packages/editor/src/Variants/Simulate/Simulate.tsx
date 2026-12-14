@@ -1,5 +1,6 @@
 import { createMemo, Show, type JSX } from "solid-js";
 import type { EventDispatcher } from "@week0/events";
+import { useIsMobile } from "@week0/utils";
 import type { PanelEntry } from "@week0/workbench";
 import type { MonacoEditorProps } from "../../CodeEditor";
 import {
@@ -96,12 +97,14 @@ export function Simulate(props: SimulateProps) {
     return entries;
   });
 
+  const isMobile = useIsMobile();
   const rebuildLayout = () =>
     simulateLayout({
       withArticle: Boolean(props.articleSlot),
       withFiles: Boolean(props.filesSlot),
       withSnippets: Boolean(props.snippetsSlot),
       consoleTabs: showAdvanced() ? ["output", "compile"] : ["output"],
+      mobile: isMobile(),
     });
 
   const isRunning = () =>

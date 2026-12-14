@@ -9,6 +9,7 @@ import {
   type Component,
 } from "solid-js";
 import { Dynamic } from "solid-js/web";
+import { useIsMobile } from "@week0/utils";
 
 /**
  * Visual style of the overlay panel.
@@ -263,6 +264,8 @@ export function ModalManagerProvider(props: {
     });
   });
 
+  const isMobile = useIsMobile();
+
   return (
     <ModalContext.Provider value={controller}>
       {props.children}
@@ -273,7 +276,13 @@ export function ModalManagerProvider(props: {
          * first open's options frozen. */}
         {(_) => {
           const variant = (): OverlayVariant => opts().variant ?? "modal";
-          const size = (): OverlaySize => opts().size ?? "md";
+          // Narrow viewports have no room for the 12-col grid math —
+          // every requested size collapses to `full` so the modal uses
+          // the visible viewport instead of a cramped middle strip.
+          // Explicit `placement` still wins (caller opted out).
+          const requestedSize = (): OverlaySize => opts().size ?? "md";
+          const size = (): OverlaySize =>
+            isMobile() && !opts().placement ? "full" : requestedSize();
           const anchor = (): OverlayAnchor => opts().anchor ?? "center";
           const placement = (): Required<OverlayPlacement> => ({
             ...resolvePlacement(size(), anchor()),

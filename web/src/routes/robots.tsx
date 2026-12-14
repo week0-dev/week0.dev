@@ -870,7 +870,7 @@ function RobotsPage() {
   );
 
   return (
-    <div class="flex h-screen flex-col">
+    <div class="flex h-dvh flex-col">
       <TopBar />
       <div class="flex-1 min-h-0">
         <Workbench

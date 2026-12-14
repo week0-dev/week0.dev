@@ -1,5 +1,6 @@
 import { createMemo, Show, type JSX } from "solid-js";
 import type { EventDispatcher } from "@week0/events";
+import { useIsMobile } from "@week0/utils";
 import type { PanelEntry } from "@week0/workbench";
 import type { MonacoEditorProps } from "../../CodeEditor";
 import type { ReplayController } from "@week0/replay";
@@ -111,12 +112,14 @@ export function CodeRunner(props: CodeRunnerProps) {
     return entries;
   });
 
+  const isMobile = useIsMobile();
   const rebuildLayout = () =>
     codeRunnerLayout({
       withArticle: Boolean(props.articleSlot),
       withFiles: Boolean(props.filesSlot),
       withSnippets: Boolean(props.snippetsSlot),
       consoleTabs: ["output", "compile"],
+      mobile: isMobile(),
     });
 
   const isRunning = () =>

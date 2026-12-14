@@ -172,6 +172,12 @@ export type UnitDef = {
   /** Named phase headers interleaved into the course detail page,
    * anchored to a specific chapter by slug. */
   sections?: readonly UnitSectionDef[];
+  /** When true, the unit is omitted from the landing page's unit grid.
+   * It still has a canonical URL and still appears in `/llms.txt` with a
+   * contributor-only steering note prepended. Use for meta/contributor
+   * material (authoring guides, internal tooling notes) that shouldn't
+   * be presented to a student browsing the course. */
+  hidden?: boolean;
 };
 
 export type StarterDef = {

@@ -49,8 +49,6 @@ const unit = (overrides: Partial<IndexedUnit> = {}): IndexedUnit => ({
   Blurb: () => (
     <p>Learn the fundamentals of Java by writing code and running it.</p>
   ),
-  blurbMarkdown:
-    "Learn the fundamentals of Java by writing code and running it.",
   chapters: [chapter({ title: "Hello Java" }), chapter({ title: "Variables" })],
   sections: [],
   totals: { lessonCount: 6, estMinutes: 48 },

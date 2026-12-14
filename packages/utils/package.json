@@ -7,12 +7,17 @@
     ".": "./src/index.ts",
     "./environment": "./src/environment.ts",
     "./browser-support": "./src/browser-support.ts",
-    "./clamp": "./src/clamp.ts"
+    "./clamp": "./src/clamp.ts",
+    "./useIsMobile": "./src/useIsMobile.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
+  "peerDependencies": {
+    "solid-js": "^1.9.0"
+  },
   "devDependencies": {
+    "solid-js": "^1.9.19",
     "typescript": "^7.0.2"
   }
 }

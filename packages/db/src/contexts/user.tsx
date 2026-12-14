@@ -40,6 +40,9 @@ type UserDataCtx = {
   showHiddenCodeSections: () => boolean;
   /** Reveal lesson content marked as advanced. Default false. */
   showAdvanced: () => boolean;
+  /** Reveal the hidden "Contributing" unit (authoring docs) in lesson
+   *  nav + landing page. Default false. */
+  showContributing: () => boolean;
 };
 
 export const DEFAULT_TAB_SIZE = 4;
@@ -147,6 +150,11 @@ export function UserDataProvider(props: {
     return typeof v === "boolean" ? v : false;
   };
 
+  const showContributing = (): boolean => {
+    const v = session()?.showContributing;
+    return typeof v === "boolean" ? v : false;
+  };
+
   return (
     <UserDataContext.Provider
       value={{
@@ -161,6 +169,7 @@ export function UserDataProvider(props: {
         hideTopbarInFullscreen,
         showHiddenCodeSections,
         showAdvanced,
+        showContributing,
       }}
     >
       {props.children}
@@ -224,4 +233,8 @@ export function useShowHiddenCodeSections(): () => boolean {
 
 export function useShowAdvanced(): () => boolean {
   return useUserData().showAdvanced;
+}
+
+export function useShowContributing(): () => boolean {
+  return useUserData().showContributing;
 }

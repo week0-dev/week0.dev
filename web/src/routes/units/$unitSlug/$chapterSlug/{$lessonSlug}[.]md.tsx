@@ -1,7 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { renderToStringAsync } from "solid-js/web";
-import { buildIndexableLesson, htmlToMarkdown } from "@week0/markdown";
-import { MarkdownRenderContext } from "@week0/markdown/mdx";
+import { buildIndexableLesson, renderToMarkdown } from "@week0/markdown";
 import { CitationList, CitationsProvider } from "@week0/ui";
 import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
@@ -30,15 +28,12 @@ const handler = async ({
   }
 
   const Body = hit.lesson.Body;
-  const html = await renderToStringAsync(() => (
-    <MarkdownRenderContext.Provider value={true}>
-      <CitationsProvider>
-        <Body />
-        <CitationList />
-      </CitationsProvider>
-    </MarkdownRenderContext.Provider>
+  const lessonMarkdown = await renderToMarkdown(() => (
+    <CitationsProvider>
+      <Body />
+      <CitationList />
+    </CitationsProvider>
   ));
-  const lessonMarkdown = await htmlToMarkdown(html);
 
   const url = new URL(request.url);
   const lessonPath = localizeHref(

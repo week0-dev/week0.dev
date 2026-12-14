@@ -114,6 +114,10 @@ export const userConfig = sqliteTable("user_config", {
   }),
   // Reveal lesson content marked as advanced. NULL = default (false).
   showAdvanced: integer("show_advanced", { mode: "boolean" }),
+  // Reveal hidden "Contributing" unit (authoring docs) in lesson nav.
+  // NULL = default (false). Auto-flipped to true when a user lands on a
+  // contributing lesson via direct link.
+  showContributing: integer("show_contributing", { mode: "boolean" }),
   // When the user accepted the Terms of Service + Privacy Policy. NULL
   // means they have not accepted yet; the sign-in flow renders a
   // blocking modal until it's set. Anonymous accounts are exempt — the

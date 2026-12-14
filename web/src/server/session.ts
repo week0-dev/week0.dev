@@ -10,6 +10,7 @@ import {
   writeFavoriteTheme,
   writeHideTopbarInFullscreen,
   writeShowAdvanced,
+  writeShowContributing,
   writeShowHiddenCodeSections,
   writeShowMarkdownCopy,
   writeSystemPrompt,
@@ -162,6 +163,22 @@ export const setShowAdvanced = createServerFn({ method: "POST" })
     );
     await writeShowAdvanced(user.id, data.showAdvanced);
     return { showAdvanced: data.showAdvanced };
+  });
+
+const SetShowContributingSchema = v.object({
+  showContributing: v.nullable(v.boolean()),
+});
+
+export const setShowContributing = createServerFn({ method: "POST" })
+  .validator((data: unknown) => v.parse(SetShowContributingSchema, data))
+  .handler(async ({ data }) => {
+    const user = await requireUser();
+    log.info(
+      { userId: user.id, showContributing: data.showContributing },
+      "setShowContributing: persisting contributing-unit reveal",
+    );
+    await writeShowContributing(user.id, data.showContributing);
+    return { showContributing: data.showContributing };
   });
 
 // Caps the stored override so a pasted megabyte of text can't balloon the

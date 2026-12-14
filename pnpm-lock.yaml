@@ -426,15 +426,24 @@ importers:
 
   packages/markdown:
     dependencies:
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
       '@week0/icons':
         specifier: workspace:*
         version: link:../icons
       '@week0/ui':
         specifier: workspace:*
         version: link:../ui
+      mdast-util-mdx-jsx:
+        specifier: ^3.2.1
+        version: 3.2.1(supports-color@10.2.2)
       prismjs:
         specifier: ^1.30.0
         version: 1.30.0
+      unist-util-visit:
+        specifier: ^5.2.0
+        version: 5.2.0
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20261114.1
@@ -592,6 +601,9 @@ importers:
       '@week0/icons':
         specifier: workspace:*
         version: link:../icons
+      '@week0/utils':
+        specifier: workspace:*
+        version: link:../utils
       prismjs:
         specifier: ^1.30.0
         version: 1.30.0
@@ -617,6 +629,9 @@ importers:
 
   packages/utils:
     devDependencies:
+      solid-js:
+        specifier: ^1.9.19
+        version: 1.9.19
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -691,6 +706,9 @@ importers:
       '@week0/themes':
         specifier: workspace:*
         version: link:../themes
+      '@week0/utils':
+        specifier: workspace:*
+        version: link:../utils
       jsdom:
         specifier: ^28.0.0
         version: 28.1.0(@noble/hashes@2.4.0)(supports-color@10.2.2)

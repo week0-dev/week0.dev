@@ -33,6 +33,7 @@ export {
   useHideTopbarInFullscreen,
   useShowHiddenCodeSections,
   useShowAdvanced,
+  useShowContributing,
   DEFAULT_TAB_SIZE,
 } from "./contexts/user";
 export { EditorDataProvider, useEditor } from "./contexts/editor";

@@ -3,6 +3,17 @@
 Terse pointers for agent work. The user-facing readme lives in `readme.md`; this
 file is agent-only.
 
+## Terminology
+
+The site is **one course** (week0). It is composed of **units** (top-level
+sections under `content/units/NN-*/` — e.g. "Java foundations"), which contain
+**chapters** (`NN-*/MM-*/` — e.g. "The basics"), which contain **lessons**
+(`NN-*/MM-*/PP-*/` — e.g. "Drive Gus to the goal"). Lesson IDs are written
+`<unit>/<chapter>/<lesson>` (see
+`packages/metadata/src/lesson-ids.generated.ts`). Use this vocabulary
+consistently — no "module", "section", "topic", "course" (except for the site as
+a whole), "track", etc.
+
 ## Multi-agent workflow
 
 You are one of several agents working in this repo concurrently. The working
@@ -50,6 +61,54 @@ run it:
 - After the move, don't declare it done on `tsc` alone. Run the dev server
   (`just dev`) or `pnpm --filter week0-web build` so Vite re-resolves imports.
 
+## Markdown projection
+
+Any time you need plain-markdown output from MDX or a Solid component tree (e.g.
+an `.md` route handler, the `/llms.txt` builder, anything a "Copy as LLM prompt"
+button fetches), go through **`renderToMarkdown` from `@week0/markdown`**. It
+wraps the component in `MarkdownRenderContext`, SSR-renders it, and converts the
+HTML via `htmlToMarkdown`. Pass a thunk so you can wrap in your own providers
+inline:
+
+```ts
+import { renderToMarkdown } from "@week0/markdown";
+
+const md = await renderToMarkdown(() => <Body />);
+const md = await renderToMarkdown(() => (
+  <CitationsProvider>
+    <Body />
+    <CitationList />
+  </CitationsProvider>
+));
+```
+
+Don't hand-roll `renderToStringAsync` + `htmlToMarkdown` at call sites, and
+don't try to stash raw MDX source on the content index (`.mdx?raw` doesn't
+survive the Cloudflare worker env runner — `md-raw` only handles `.md`).
+
+**Callouts** (Opinion / Note / Warn / Tip) are authored as sentinel blockquotes,
+not JSX — a `remarkCallouts` plugin (also exported from `@week0/markdown`, wired
+in `web/vite.config.ts`) rewrites qualifying blockquotes into
+`<Callout kind="…">` MDX JSX nodes:
+
+```md
+> week0:opinion
+>
+> Static types catch the bugs you'd never find in review.
+```
+
+Kinds: `note`, `warn`, `tip`, `opinion`. The sentinel must be the first line of
+the blockquote. Everything after is normal markdown (headings, lists, emphasis —
+remark parses it). Don't reach for `<Callout>` JSX in authored MDX.
+
+The full author-facing reference for our MDX variant — pipeline plugins, every
+registered component, how `.md` / `/llms.txt` projections render bodies, how to
+add a new callout kind — lives at
+`content/units/99-contributing/01-authoring/01-our-mdx-variant/body.en.mdx`
+(published at `/en/units/contributing/authoring/our-mdx-variant`). Treat that
+lesson as the source of truth for authoring conventions; keep it in sync if you
+change the pipeline.
+
 ## Component ownership
 
 New UI components go in `packages/ui` (workspace package `@week0/ui`).
@@ -74,6 +133,13 @@ allowed: rewording, restructuring arguments, "clarifying" explanations,
 adding/removing examples, changing exercise difficulty or solutions, trimming
 for concision. If something in `/content` looks wrong, flag it in chat — don't
 edit it. The author owns the voice and the curriculum.
+
+**Exception:** `content/units/99-contributing/` holds reference docs (authoring
+pipeline, component ownership, course plan, translation) that are **both agent-
+and human-facing** — they live in the content tree so they're published on the
+site alongside the lessons, and they're the source of truth for contributors and
+agents. Treat these like `docs/`: edit freely to keep them in sync with the
+code, but write for a human contributor audience (not internal shorthand).
 
 ## Web IDE direction
 
@@ -138,13 +204,6 @@ behind absent aliases (`red`/`blue`/`green` were removed as ambiguous).
   make the case in chat first (what needs to change in the VM specifically, why
   the fix can't live in `crates/runtime/` or on the JS side, whether it can be
   upstreamed instead), and wait for approval before editing.
-- `vendor/vscode/` is a shallow reference-only git submodule of
-  `microsoft/vscode`. **Do not import from it at build/runtime.** Pure utilities
-  (fuzzy match, keybinding parsing, URI, path) may be vendored file-by-file with
-  an attribution header into the package that needs them; nothing else. See
-  `docs/agent-output/plans/README.md` for the roadmap this reference supports.
-  Removable with `git submodule deinit vendor/vscode` once no phase still needs
-  it.
 - `crates/compiler`: ristretto-backed Rust compiler + runtime (target
   `wasm32-wasip2`).
 - `vendor/teavm-javac/` is a git submodule of `konsoletyper/teavm-javac`.
@@ -238,8 +297,8 @@ From `web/`:
 | `pnpm test:e2e:ui`                  | Playwright UI runner.                                                                                                                                                                                                                       |
 | `pnpm deploy` / `deploy:production` | `pnpm build && wrangler deploy [--env production]`.                                                                                                                                                                                         |
 | `pnpm db:generate`                  | Drizzle Kit generates migrations. Schema source: `packages/db/src/schema/index.ts`; migrations out: `web/drizzle/`.                                                                                                                         |
-| `pnpm db:migrate`                   | `wrangler d1 migrations apply learnrobotics --local`.                                                                                                                                                                                       |
-| `pnpm db:migrate:remote`            | `wrangler d1 migrations apply learnrobotics --remote --env preview`. Hits the real preview D1 — only run when you mean to.                                                                                                                  |
+| `pnpm db:migrate`                   | Apply D1 migrations locally (miniflare).                                                                                                                                                                                                    |
+| `pnpm db:migrate:remote`            | Apply D1 migrations to the preview D1 (`--env preview`). Hits the real preview DB — only run when you mean to.                                                                                                                              |
 | `pnpm storybook`                    | Storybook dev on port 6006.                                                                                                                                                                                                                 |
 
 ## Environments & local R2

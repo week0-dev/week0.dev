@@ -1,19 +1,12 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { renderToStringAsync } from "solid-js/web";
-import { htmlToMarkdown } from "@week0/markdown";
-import { MarkdownRenderContext } from "@week0/markdown/mdx";
+import { renderToMarkdown } from "@week0/markdown";
 import FaqBody from "@week0/content/faq";
 
 // Plain-markdown view of the FAQ. Linked from /llms.txt and from the HTML
 // page's `<link rel="alternate" type="text/markdown">`. Also what the FAQ
 // page's "Copy Markdown" button fetches.
 const handler = async () => {
-  const html = await renderToStringAsync(() => (
-    <MarkdownRenderContext.Provider value={true}>
-      <FaqBody />
-    </MarkdownRenderContext.Provider>
-  ));
-  const markdown = await htmlToMarkdown(html);
+  const markdown = await renderToMarkdown(() => <FaqBody />);
   return new Response(markdown, {
     status: 200,
     headers: {

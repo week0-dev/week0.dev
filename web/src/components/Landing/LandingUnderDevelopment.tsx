@@ -22,7 +22,7 @@ export function LandingUnderDevelopment() {
         }}
       />
       <main>
-        <div class="grid h-screen w-screen place-content-center grid-cols-[min(92vw,560px)] grid-rows-[auto_auto_auto]">
+        <div class="grid h-dvh w-screen place-content-center grid-cols-[min(92vw,560px)] grid-rows-[auto_auto_auto]">
           <div class="col-span-full row-span-3 grid grid-rows-subgrid">
             <div class="-mb-20 flex justify-center">
               <Logo class="h-14 w-auto" />

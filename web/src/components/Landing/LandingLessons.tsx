@@ -15,9 +15,9 @@ import {
 } from "@week0/animations/robot";
 import { armVariants } from "@week0/2d-visualizations";
 import { iterLessons, type LessonLocation } from "@week0/metadata/tree";
-import { CourseCard } from "~/components/CourseCard/CourseCard";
+import { useShowContributing } from "@week0/db";
+import { UnitCard } from "~/components/UnitCard/UnitCard";
 import { Footer } from "~/components/Footer/Footer";
-import { StatusLegend } from "~/components/StatusLegend/StatusLegend";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { useEnvironment } from "~/lib/environment-context";
 import {
@@ -39,6 +39,7 @@ export type LandingLessonsData = {
 type Location = LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson>;
 
 export function LandingLessons(props: { data: () => LandingLessonsData }) {
+  const showContributing = useShowContributing();
   const progress = createMemo(() =>
     buildProgress(
       props.data().startedEntries ?? [],
@@ -303,8 +304,10 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
             </div>
           </section>
 
-          <For each={index().units}>
-            {(course) => <CourseCard course={course} />}
+          <For
+            each={index().units.filter((u) => !u.hidden || showContributing())}
+          >
+            {(course) => <UnitCard course={course} />}
           </For>
 
           <section class="mt-8 space-y-3 pt-6 pb-10 text-center">

@@ -25,7 +25,7 @@ function PlaygroundSimulate() {
   const navigate = useNavigate();
 
   return (
-    <div class="grid h-screen grid-rows-[auto_1fr]">
+    <div class="grid h-dvh grid-rows-[auto_1fr]">
       <TopBar />
       <main class="min-h-0">
         <Show

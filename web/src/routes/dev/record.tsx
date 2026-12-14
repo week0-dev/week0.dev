@@ -97,7 +97,7 @@ function RecordPage() {
   const [stage, setStage] = createSignal<Stage>({ kind: "setup" });
 
   return (
-    <div class="grid h-screen grid-rows-[auto_1fr]">
+    <div class="grid h-dvh grid-rows-[auto_1fr]">
       <TopBar />
       <Show
         when={session()?.isAdmin}

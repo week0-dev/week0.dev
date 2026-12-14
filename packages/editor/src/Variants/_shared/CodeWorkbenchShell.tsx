@@ -8,6 +8,7 @@ import {
   type JSX,
 } from "solid-js";
 import type { EventDispatcher } from "@week0/events";
+import { useIsMobile } from "@week0/utils";
 import {
   Workbench,
   createPersistedLayout,
@@ -247,8 +248,11 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
     return entries;
   });
 
-  const [layout, setLayout] = createPersistedLayout(
-    props.layoutStorageKey,
+  const isMobile = useIsMobile();
+  const storageKey = () =>
+    isMobile() ? `${props.layoutStorageKey}:mobile` : props.layoutStorageKey;
+
+  const [layout, setLayout] = createPersistedLayout(storageKey, () =>
     props.rebuildLayout(),
   );
 

@@ -7,6 +7,7 @@ import type {
   IndexedUnit,
   LessonStatus,
 } from "~/lib/content";
+import { useShowContributing } from "@week0/db";
 import { useModal } from "@week0/ui";
 import { StatusIcon, statusLabel, type StatusLabels } from "@week0/ui";
 import { createLessonRowContextMenu } from "~/components/LessonRowContextMenu/LessonRowContextMenu";
@@ -73,8 +74,18 @@ export function BreadcrumbPanel(props: {
   const [activeChapterSlug, setActiveChapterSlug] = createSignal<string>(
     props.crumbs.chapter.slug,
   );
+  const showContributing = useShowContributing();
+  // Hide `hidden: true` units (currently just Contributing) from the panel
+  // unless the user has opted in. If they're currently viewing a hidden unit
+  // the lesson route auto-flips the setting on, so the current unit stays
+  // visible either way.
+  const visibleUnits = (): IndexedUnit[] =>
+    showContributing()
+      ? props.crumbs.index.units
+      : props.crumbs.index.units.filter((u) => !u.hidden);
   const activeUnit = (): IndexedUnit =>
-    props.crumbs.index.units.find((u) => u.slug === activeUnitSlug()) ??
+    visibleUnits().find((u) => u.slug === activeUnitSlug()) ??
+    visibleUnits().find((u) => u.slug === props.crumbs.unit.slug) ??
     props.crumbs.unit;
   const activeChapter = (): IndexedChapter =>
     activeUnit().chapters.find((c) => c.slug === activeChapterSlug()) ??
@@ -87,7 +98,7 @@ export function BreadcrumbPanel(props: {
         title="Unit"
         class="border-b border-app-border md:border-b-0 md:border-r"
       >
-        <For each={props.crumbs.index.units}>
+        <For each={visibleUnits()}>
           {(unit) => (
             <ColumnRow
               label={unit.title}

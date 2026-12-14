@@ -12,6 +12,7 @@ export {
   writeHideTopbarInFullscreen,
   writeShowHiddenCodeSections,
   writeShowAdvanced,
+  writeShowContributing,
   writeFavoriteTheme,
   markTermsAccepted,
   readTermsAcceptedAt,

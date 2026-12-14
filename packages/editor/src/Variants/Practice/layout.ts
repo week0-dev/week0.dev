@@ -13,9 +13,13 @@ export type PracticeLayoutOpts = {
   readonly withFiles: boolean;
   readonly withSnippets: boolean;
   readonly consoleTabs: readonly string[];
+  /** Narrow-viewport mode: everything collapses into one tab stack with
+   * article active. Replay still splits off the bottom when present. */
+  readonly mobile?: boolean;
 };
 
 export function practiceLayout(opts: PracticeLayoutOpts): PanelLayout {
+  if (opts.mobile) return mobileLayout(opts);
   const articleTabs = opts.withSnippets
     ? (["article", "snippets"] as const)
     : (["article"] as const);
@@ -45,4 +49,14 @@ function rightColumn(opts: PracticeLayoutOpts): PanelLayout {
   if (opts.consoleTabs.length === 0) return fieldStack;
   const consoleNode = stack(opts.consoleTabs, opts.consoleTabs[0], "console");
   return split("vertical", [fieldStack, consoleNode], [55, 45], "right-col");
+}
+
+function mobileLayout(opts: PracticeLayoutOpts): PanelLayout {
+  const tabs: string[] = ["article"];
+  if (opts.withSnippets) tabs.push("snippets");
+  tabs.push("editor");
+  if (opts.withFiles) tabs.push("files");
+  tabs.push("field");
+  for (const t of opts.consoleTabs) tabs.push(t);
+  return stack(tabs, "article", "editor");
 }

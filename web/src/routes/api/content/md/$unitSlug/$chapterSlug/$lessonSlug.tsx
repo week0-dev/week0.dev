@@ -1,12 +1,10 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { renderToStringAsync } from "solid-js/web";
 import {
   buildReadingCopyBundle,
   buildCodePromptBundle,
-  htmlToMarkdown,
+  renderToMarkdown,
   type CourseContext,
 } from "@week0/markdown";
-import { MarkdownRenderContext } from "@week0/markdown/mdx";
 import { CitationList, CitationsProvider } from "@week0/ui";
 import {
   listLessonsFinished,
@@ -77,15 +75,12 @@ const handler = async ({
   // Mirror ReadingLesson's wrapper tree so components that depend on a
   // provider (currently <Citation>, which registers against <CitationsProvider>)
   // don't throw during the markdown projection render.
-  const html = await renderToStringAsync(() => (
-    <MarkdownRenderContext.Provider value={true}>
-      <CitationsProvider>
-        <Body />
-        <CitationList />
-      </CitationsProvider>
-    </MarkdownRenderContext.Provider>
+  const lessonMarkdown = await renderToMarkdown(() => (
+    <CitationsProvider>
+      <Body />
+      <CitationList />
+    </CitationsProvider>
   ));
-  const lessonMarkdown = await htmlToMarkdown(html);
 
   const url = new URL(request.url);
   const lessonPath = localizeHref(

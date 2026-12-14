@@ -28,10 +28,26 @@ export type CodeRunnerLayoutOpts = {
   /** Which console tabs the registry carries — first in the list is the
    * default active tab. Empty = no console stack. */
   readonly consoleTabs: readonly string[];
+  /** Narrow-viewport mode: collapse to a single tab stack with article
+   * active. Replay still gets split off the bottom by the shell when a
+   * recording starts, matching the "lesson top, replay bottom" goal. */
+  readonly mobile?: boolean;
 };
 
 export function codeRunnerLayout(opts: CodeRunnerLayoutOpts): PanelLayout {
+  if (opts.mobile) return mobileLayout(opts);
   return opts.withArticle ? lessonLayout(opts) : playgroundLayout(opts);
+}
+
+function mobileLayout(opts: CodeRunnerLayoutOpts): PanelLayout {
+  const tabs: string[] = [];
+  if (opts.withArticle) tabs.push("article");
+  if (opts.withSnippets) tabs.push("snippets");
+  tabs.push("editor");
+  if (opts.withFiles) tabs.push("files");
+  for (const t of opts.consoleTabs) tabs.push(t);
+  const active = opts.withArticle ? "article" : "editor";
+  return stack(tabs, active, "editor");
 }
 
 function consoleStack(

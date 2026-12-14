@@ -173,7 +173,6 @@ function unit(
     slug,
     title,
     Blurb: () => <p>{title}</p>,
-    blurbMarkdown: title,
     chapters,
   };
 }

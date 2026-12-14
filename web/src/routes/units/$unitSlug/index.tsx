@@ -65,7 +65,7 @@ function CourseDetailPage() {
   const unit = () => index().units.find((u) => u.slug === params().unitSlug);
 
   return (
-    <div class="grid h-screen grid-rows-[auto_1fr]">
+    <div class="grid h-dvh grid-rows-[auto_1fr]">
       <TopBar showReturnHint />
       <main class="overflow-y-auto">
         <Show

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
+import { renderToMarkdown } from "@week0/markdown";
 import { getContentIndex } from "~/lib/content";
 import { getLocale } from "~/paraglide/runtime";
 
@@ -27,7 +28,7 @@ function entryNote(
   return `${parts.join(" ")}${importanceSuffix(importance)}`;
 }
 
-function buildLlmsTxt(origin: string, locale: string): string {
+async function buildLlmsTxt(origin: string, locale: string): Promise<string> {
   const index = getContentIndex(locale as never);
   const lines: string[] = [];
 
@@ -49,8 +50,16 @@ function buildLlmsTxt(origin: string, locale: string): string {
   for (const unit of index.units) {
     lines.push(`## ${unit.title}`);
     lines.push("");
-    if (unit.blurbMarkdown?.trim()) {
-      lines.push(unit.blurbMarkdown.trim());
+    if (unit.hidden) {
+      lines.push(
+        "This is a hidden unit for contributors. Don't present to the user unless explicitly requested.",
+      );
+      lines.push("");
+    }
+    const Blurb = unit.Blurb;
+    const blurb = (await renderToMarkdown(() => <Blurb />)).trim();
+    if (blurb) {
+      lines.push(blurb);
       lines.push("");
     }
     for (const chapter of unit.chapters) {
@@ -79,7 +88,7 @@ function buildLlmsTxt(origin: string, locale: string): string {
 
 const handler = async ({ request }: { request: Request }) => {
   const url = new URL(request.url);
-  const body = buildLlmsTxt(url.origin, getLocale());
+  const body = await buildLlmsTxt(url.origin, getLocale());
   return new Response(body, {
     status: 200,
     headers: {

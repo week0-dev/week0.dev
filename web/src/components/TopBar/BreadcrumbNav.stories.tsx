@@ -68,7 +68,6 @@ function unit(
     slug,
     title,
     Blurb: () => <p>{`${title} unit`}</p>,
-    blurbMarkdown: `${title} unit`,
     chapters,
     totals: { lessonCount, estMinutes: undefined },
   };

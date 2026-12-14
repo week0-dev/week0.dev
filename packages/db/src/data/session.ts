@@ -47,6 +47,7 @@ export type SessionSummary = {
   hideTopbarInFullscreen: boolean | null;
   showHiddenCodeSections: boolean | null;
   showAdvanced: boolean | null;
+  showContributing: boolean | null;
   favoriteLightTheme: string | null;
   favoriteDarkTheme: string | null;
   /** NULL means the user has not accepted the Terms of Service +
@@ -199,6 +200,7 @@ export async function summarizeSession(
       hideTopbarInFullscreen: userConfig.hideTopbarInFullscreen,
       showHiddenCodeSections: userConfig.showHiddenCodeSections,
       showAdvanced: userConfig.showAdvanced,
+      showContributing: userConfig.showContributing,
       favoriteLightTheme: userConfig.favoriteLightTheme,
       favoriteDarkTheme: userConfig.favoriteDarkTheme,
       termsAcceptedAt: userConfig.termsAcceptedAt,
@@ -239,6 +241,8 @@ export async function summarizeSession(
       : null;
   const showAdvanced =
     typeof row?.showAdvanced === "boolean" ? row.showAdvanced : null;
+  const showContributing =
+    typeof row?.showContributing === "boolean" ? row.showContributing : null;
   const favoriteLightTheme =
     typeof row?.favoriteLightTheme === "string" ? row.favoriteLightTheme : null;
   const favoriteDarkTheme =
@@ -271,6 +275,7 @@ export async function summarizeSession(
     hideTopbarInFullscreen,
     showHiddenCodeSections,
     showAdvanced,
+    showContributing,
     favoriteLightTheme,
     favoriteDarkTheme,
     termsAcceptedAt,
@@ -433,6 +438,26 @@ export async function writeShowAdvanced(
     .onConflictDoUpdate({
       target: userConfig.userId,
       set: { showAdvanced, updatedAt: now },
+    });
+}
+
+export async function writeShowContributing(
+  userId: string,
+  showContributing: boolean | null,
+) {
+  const db = getDb();
+  const now = new Date();
+  await db
+    .insert(userConfig)
+    .values({
+      userId,
+      showContributing,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: userConfig.userId,
+      set: { showContributing, updatedAt: now },
     });
 }
 

@@ -46,7 +46,12 @@ import type { LoaderParams } from "./types";
 import type { SymbolStore } from "../symbols/store";
 import { registerJavaCompletion } from "./javaCompletion";
 import { registerJavaHover } from "./javaHover";
-import { applyHiddenRegions } from "./hiddenRegions";
+import {
+  applyHiddenRegions,
+  clampSelectionToVisible,
+  computeHiddenRanges,
+  rangeOverlapsHidden,
+} from "./hiddenRegions";
 import "./monaco.css";
 
 const viewStates = new Map<
@@ -91,10 +96,13 @@ export interface MonacoEditorProps {
    *  list = nothing anticipated; dropdown shows only
    *  `java.lang.*` + user classes + already-imported in the file. */
   anticipatedImports?: () => readonly string[];
-  /** When this accessor returns true, lines fenced by
-   *  `// week0:startHide` / `// week0:endHide` are hidden from the view
-   *  via `editor.setHiddenAreas` (model content unchanged, so the
-   *  compiler still sees them). Re-evaluated on toggle and on every
+  /** When this accessor returns true, lines marked by any of
+   *  `// week0:startHide` / `// week0:endHide` pairs,
+   *  `// week0:hideAbove` (hides everything up to and including the
+   *  marker line), or `// week0:hideBelow` (hides the marker line and
+   *  everything after it) are hidden from the view via
+   *  `editor.setHiddenAreas` (model content unchanged, so the compiler
+   *  still sees them). Re-evaluated on toggle and on every
    *  content/path change. Omit to disable hiding entirely. */
   hideWeek0Regions?: () => boolean;
 }
@@ -120,9 +128,12 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
   let abortInitialization: (() => void) | undefined;
   let monacoOnChangeSubscription: monacoEditor.IDisposable | undefined;
   let hiddenRegionsSubscription: monacoEditor.IDisposable | undefined;
+  let hiddenSelectionSubscription: monacoEditor.IDisposable | undefined;
   let javaCompletionDisposable: monacoEditor.IDisposable | undefined;
   let javaHoverDisposable: monacoEditor.IDisposable | undefined;
   let isOnChangeSuppressed = false;
+  let lastHiddenRanges: monacoEditor.IRange[] = [];
+  let isHideGuardReverting = false;
 
   onMount(async () => {
     console.log("[MonacoEditor] onMount: configuring loader");
@@ -169,12 +180,71 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
       );
 
       // Hidden regions: re-scan on every content change so inserting a
-      // new fence (or deleting one) updates the view immediately. The
-      // handler is cheap — one line-content walk per edit.
-      hiddenRegionsSubscription = ed.onDidChangeModelContent(() => {
-        applyHiddenRegions(ed, inputProps.hideWeek0Regions?.() ?? false);
-      });
+      // new fence (or deleting one) updates the view immediately. Also
+      // guard against edits whose pre-edit range overlaps a currently-
+      // hidden region (Ctrl+A → Delete, Ctrl+Shift+K at a boundary,
+      // paste across a hidden span, etc.) by reverting them.
+      hiddenRegionsSubscription = ed.onDidChangeModelContent(
+        (event: monacoEditor.editor.IModelContentChangedEvent) => {
+          if (isHideGuardReverting) {
+            isHideGuardReverting = false;
+            return;
+          }
+          const hideActive = inputProps.hideWeek0Regions?.() ?? false;
+          if (
+            hideActive &&
+            lastHiddenRanges.length > 0 &&
+            event.changes.some((c) =>
+              rangeOverlapsHidden(c.range, lastHiddenRanges),
+            )
+          ) {
+            isHideGuardReverting = true;
+            ed.trigger("week0-hide-guard", "undo", null);
+            return;
+          }
+          applyHiddenRegions(ed, hideActive);
+          const model = ed.getModel();
+          lastHiddenRanges =
+            hideActive && model ? computeHiddenRanges(model) : [];
+        },
+      );
       applyHiddenRegions(ed, inputProps.hideWeek0Regions?.() ?? false);
+      {
+        const model = ed.getModel();
+        lastHiddenRanges =
+          (inputProps.hideWeek0Regions?.() ?? false) && model
+            ? computeHiddenRanges(model)
+            : [];
+      }
+
+      // Selection clamp: when a selection endpoint lands inside (or
+      // crosses) a hidden range, snap it back to the visible side of
+      // the hit range. Covers Shift+Down / Shift+End-of-file / Ctrl+A.
+      //
+      // Only clamp when the user was explicitly navigating (reason =
+      // Explicit, 3). Monaco emits cursor-state events with other
+      // reasons during its own post-edit bookkeeping — notably
+      // RecoverFromMarkers after a model change and NotSet from the
+      // line-mapping-changed callback our own setHiddenAreas triggers
+      // — and `lastHiddenRanges` is stale during that bookkeeping
+      // (not updated until my onDidChangeModelContent handler runs),
+      // so clamping on those events would rubber-band an Enter at the
+      // visible-to-hidden boundary back onto the old visible line.
+      hiddenSelectionSubscription = ed.onDidChangeCursorSelection(
+        (e: monacoEditor.editor.ICursorSelectionChangedEvent) => {
+          if (e.reason !== 3 /* CursorChangeReason.Explicit */) return;
+          if (!(inputProps.hideWeek0Regions?.() ?? false)) return;
+          if (lastHiddenRanges.length === 0) return;
+          const model = ed.getModel();
+          if (!model) return;
+          const clamped = clampSelectionToVisible(
+            e.selection,
+            lastHiddenRanges,
+            (line) => model.getLineMaxColumn(line),
+          );
+          if (clamped) ed.setSelection(clamped);
+        },
+      );
 
       console.log("[MonacoEditor] onMount complete");
     } catch (error: unknown) {
@@ -196,6 +266,7 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
     props.onBeforeUnmount?.(monaco()!, _editor);
     monacoOnChangeSubscription?.dispose();
     hiddenRegionsSubscription?.dispose();
+    hiddenSelectionSubscription?.dispose();
     javaCompletionDisposable?.dispose();
     javaHoverDisposable?.dispose();
     _editor.getModel()?.dispose();
@@ -296,7 +367,9 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
           }
           // Model swap resets Monaco's hidden-areas state on the editor,
           // so re-apply against the new model.
-          applyHiddenRegions(_editor, inputProps.hideWeek0Regions?.() ?? false);
+          const hide = inputProps.hideWeek0Regions?.() ?? false;
+          applyHiddenRegions(_editor, hide);
+          lastHiddenRanges = hide ? computeHiddenRanges(model) : [];
         }
       },
       { defer: true },
@@ -314,6 +387,8 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
         const _editor = editor();
         if (!_editor) return;
         applyHiddenRegions(_editor, hide);
+        const model = _editor.getModel();
+        lastHiddenRanges = hide && model ? computeHiddenRanges(model) : [];
       },
       { defer: true },
     ),

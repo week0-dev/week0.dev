@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./mdx": "./src/mdx/index.ts",
     "./mdx-provider": "./src/mdx/provider.tsx",
-    "./copy": "./src/copy/index.ts"
+    "./copy": "./src/copy/index.ts",
+    "./remark-callouts": "./src/remark-callouts.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -15,7 +16,10 @@
   "dependencies": {
     "@week0/icons": "workspace:*",
     "@week0/ui": "workspace:*",
-    "prismjs": "^1.30.0"
+    "@types/mdast": "^4.0.4",
+    "mdast-util-mdx-jsx": "^3.2.1",
+    "prismjs": "^1.30.0",
+    "unist-util-visit": "^5.2.0"
   },
   "peerDependencies": {
     "solid-js": "^1.9.0"

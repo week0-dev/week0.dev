@@ -53,11 +53,9 @@ export type IndexedUnit = Omit<UnitDef, "sections"> & {
   chapters: IndexedChapter[];
   /** Short course description, authored in a sibling `blurb.<locale>.mdx`
    * next to `unit.<locale>.ts`. Rendered on the home page and course detail
-   * page. */
+   * page. Consumers that need plain markdown (e.g. `/llms.txt`) run this
+   * through `renderToMarkdown` from `@week0/markdown`. */
   Blurb: Component;
-  /** Raw markdown source of `Blurb`, used by `/llms.txt` which serves
-   * plain text. */
-  blurbMarkdown: string;
   /** Optional unit preview — rendered on the course detail page. Resolved
    * from a sibling `preview.<locale>.mdx` next to `unit.<locale>.ts`.
    * Author populates however they like (prose, snippets, screenshots). */
@@ -101,16 +99,9 @@ const unitModules = import.meta.glob<UnitDef>("../units/*/unit.*.ts", {
 });
 
 // Required per-unit blurb (short description) shown on the home page and
-// course detail page. Sibling of `unit.<locale>.ts`. MDX so authors can
-// inline links / emphasis; the raw markdown source is also picked up as
-// `?raw` for `/llms.txt`.
+// course detail page. Sibling of `unit.<locale>.ts`.
 const unitBlurbs = import.meta.glob<Component>("../units/*/blurb.*.mdx", {
   eager: true,
-  import: "default",
-});
-const unitBlurbSources = import.meta.glob<string>("../units/*/blurb.*.mdx", {
-  eager: true,
-  query: "?raw",
   import: "default",
 });
 
@@ -192,7 +183,6 @@ type UnitBucket = {
   dir: string;
   byLocale: Map<string, UnitDef>;
   blurbsByLocale: Map<string, Component>;
-  blurbSourcesByLocale: Map<string, string>;
   previewsByLocale: Map<string, Component>;
 };
 type ChapterBucket = {
@@ -228,7 +218,6 @@ function collectBuckets(): {
         dir,
         byLocale: new Map(),
         blurbsByLocale: new Map<string, Component>(),
-        blurbSourcesByLocale: new Map<string, string>(),
         previewsByLocale: new Map<string, Component>(),
       };
       units.set(dir, b);
@@ -246,11 +235,6 @@ function collectBuckets(): {
     const parts = segments(path);
     const { locale } = parseLocaleFile(parts[1]!, "blurb");
     unitBucket(parts[0]!).blurbsByLocale.set(locale, Blurb);
-  }
-  for (const [path, source] of Object.entries(unitBlurbSources)) {
-    const parts = segments(path);
-    const { locale } = parseLocaleFile(parts[1]!, "blurb");
-    unitBucket(parts[0]!).blurbSourcesByLocale.set(locale, source);
   }
 
   // MDX first, then TSX — if both exist for a locale, the TSX overwrite
@@ -358,10 +342,6 @@ function buildIndex(
         `content: unit "${b.dir}" has no blurb.${locale}.mdx (or blurb.${baseLocale}.mdx fallback)`,
       );
     }
-    const blurbMarkdown =
-      b.blurbSourcesByLocale.get(locale) ??
-      b.blurbSourcesByLocale.get(baseLocale) ??
-      "";
     // Preview is optional — fall back through locale → baseLocale → undefined.
     const Preview =
       b.previewsByLocale.get(locale) ?? b.previewsByLocale.get(baseLocale);
@@ -372,7 +352,6 @@ function buildIndex(
       slug,
       chapters: [],
       Blurb,
-      blurbMarkdown,
       Preview,
       // Validated against the chapter list after chapters attach.
       sections: declaredSections ?? [],

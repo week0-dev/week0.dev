@@ -14,7 +14,7 @@ type ErrorPageProps = {
 
 export function ErrorPage(props: ErrorPageProps): JSX.Element {
   return (
-    <main class="min-h-screen flex flex-col items-center justify-center px-6 py-16 text-center">
+    <main class="min-h-dvh flex flex-col items-center justify-center px-6 py-16 text-center">
       <a
         href={localizeHref("/")}
         class="block w-72 max-w-full mb-10 text-inherit"
