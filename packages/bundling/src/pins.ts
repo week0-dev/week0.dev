@@ -17,3 +17,10 @@ export const JDK_PIN = `corretto-${JDK_VERSION}-min1`;
 // the submodule.
 export const WPILIB_VERSION = "v2027.0.0-alpha-8-197-ge74d9b954";
 export const WPILIB_PIN = `wpilib-${WPILIB_VERSION}-min1`;
+
+// First-party — sources live at `packages/practice-field/java/`. Bump the
+// numeric suffix when the public Java surface of the practice-field library
+// changes (new native method, class rename, package move) so browser caches
+// re-download the jar. Rust intrinsic implementation changes ship in the
+// runtime wasm and don't require a bump here.
+export const PRACTICE_FIELD_PIN = "practice-field-v0";

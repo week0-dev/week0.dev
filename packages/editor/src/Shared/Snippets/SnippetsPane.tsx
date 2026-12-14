@@ -69,7 +69,7 @@ export function SnippetsPane(props: SnippetsPaneProps) {
   };
 
   return (
-    <div class="flex h-full flex-col overflow-hidden">
+    <div class="flex h-full w-full min-w-0 flex-col overflow-hidden">
       <Show
         when={props.snippets.length > 0}
         fallback={

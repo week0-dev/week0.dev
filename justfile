@@ -106,6 +106,14 @@ build-wpilib-bundle:
     @just _section "Building WPILib runtime bundle (Gradle in vendor/allwpilib)"
     @pnpm tsx packages/bundling/bin/cli.ts build-wpilib
 
+# Build the first-party practice-field runtime bundle. Gradle project at
+# packages/practice-field/java/ whose native methods are implemented as
+# ristretto intrinsics in crates/runtime/src/component/intrinsics/.
+# Produces packages/bundling/dist/practice-field/<pin>/bundle.tar.gz.
+build-practice-field-bundle:
+    @just _section "Building practice-field runtime bundle (Gradle in packages/practice-field/java)"
+    @pnpm tsx packages/bundling/bin/cli.ts build-practice-field
+
 # Build the Corretto-derived compile classlib fragment
 # (packages/bundling/dist/jdk/<pin>/classlib.bin.gz) and upload to R2.
 # Downstream `stage-teavm` picks it up automatically.
@@ -132,12 +140,39 @@ upload-bundles:
     @just _section "Uploading runtime bundles → R2"
     @pnpm tsx packages/bundling/bin/cli.ts upload-runtime
 
-# Seed the local miniflare R2 bucket (web/.wrangler/state/v3/r2/) with
-# pinned runtime bundles so `pnpm dev` serves them through the binding
-# instead of hitting real R2. Downloads once from the preview deployment
-# if the local cache is cold. Re-run after bumping a pin.
+# Build every runtime bundle from source and stage the resulting
+# tarballs into the local miniflare R2 bucket. The "pure local" path —
+# produces fresh JDK + WPILib + practice-field bundles from the trees
+# in-repo, copies each into web/.cache/bundles/ (seed-local's expected
+# cache layout), then puts them into miniflare. Use when iterating on
+# a bundle's build, when offline, or when preview.week0.dev is behind
+# your local sources (practice-field has no preview yet).
+build-bundles-local: build-jdk-bundle build-wpilib-bundle build-practice-field-bundle
+    @just _section "Staging locally built bundles into miniflare R2"
+    @mkdir -p web/.cache/bundles
+    @bash -c ' \
+      for bundle in packages/bundling/dist/*/*/bundle.tar.gz; do \
+        rel="$${bundle#packages/bundling/dist/}"; \
+        kind="$${rel%%/*}"; \
+        rest="$${rel#*/}"; \
+        pin="$${rest%/bundle.tar.gz}"; \
+        dest="web/.cache/bundles/$${kind}-$${pin}.tar.gz"; \
+        echo "  $$bundle → $$dest"; \
+        cp "$$bundle" "$$dest"; \
+      done'
+    @pnpm tsx packages/bundling/bin/cli.ts seed-local
+
+# Seed the local miniflare R2 bucket (web/.wrangler/state/v3/r2/) from
+# the pre-built bundles on preview.week0.dev. Use when you want the
+# dev server to run the same bundles production ships — no local
+# Gradle / JDK download required. The "pull from R2" path, counterpart
+# to `build-bundles-local`.
+#
+# Downloads each pinned tarball once into web/.cache/bundles/ (skips
+# anything already cached), then puts it into miniflare. Re-run after
+# bumping a pin. Needs network to preview.week0.dev on first run.
 seed-local-r2:
-    @just _section "Seeding local miniflare R2 (JDK bundle)"
+    @just _section "Seeding local miniflare R2 (from preview.week0.dev)"
     @pnpm tsx packages/bundling/bin/cli.ts seed-local
 
 # Compile the runtime crate to wasm and transpile it into the JS package.

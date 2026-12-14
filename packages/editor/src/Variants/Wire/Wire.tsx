@@ -395,7 +395,7 @@ export function Wire(props: WireProps) {
   };
 
   return (
-    <div class="flex h-full min-h-0 w-full min-w-0 flex-col">
+    <div class="flex h-full w-full min-h-0 min-w-0 flex-col overflow-hidden">
       <div class="flex min-h-7 shrink-0 items-stretch border-b border-background-offset bg-background">
         <div class="flex min-w-0 flex-1 items-center gap-3 border-r border-background-offset px-4 py-2">
           {props.toolbarLeft?.()}
@@ -455,7 +455,7 @@ export function Wire(props: WireProps) {
           </div>
         </Show>
       </div>
-      <div class="relative min-h-0 flex-1">
+      <div class="relative min-h-0 min-w-0 flex-1 overflow-hidden">
         <Workbench
           layout={layout()}
           registry={registry()}

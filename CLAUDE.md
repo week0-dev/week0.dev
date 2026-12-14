@@ -141,6 +141,37 @@ site alongside the lessons, and they're the source of truth for contributors and
 agents. Treat these like `docs/`: edit freely to keep them in sync with the
 code, but write for a human contributor audience (not internal shorthand).
 
+## Starter & completed-project Gradle builds
+
+`content/starters/` and `content/completed-projects/` are each self-contained
+Gradle builds so authors can compile, run, and format starter/reference code
+locally outside the Vite/Worker stack. They share the same shape:
+
+- Daemon JVM pinned to 25 via `gradle/gradle-daemon-jvm.properties`
+  (`toolchainVersion=25`). Java toolchain (`JavaLanguageVersion.of(25)`) and
+  spotless `8.4.0`'s bundled `googleJavaFormat()` both expect JDK 25 internals —
+  mismatched daemon JVMs will fail with `NoSuchMethodError` out of
+  `com.sun.tools.javac.util.Log$DeferredDiagnosticHandler`.
+- Each root `build.gradle` only configures leaf subprojects (filter:
+  `childProjects.isEmpty()` in `starters/`, `name.startsWith('stage-')` in
+  `completed-projects/`). Implicit parent projects created from colon paths in
+  `settings.gradle` stay unconfigured.
+- Spotless pipeline is `googleJavaFormat()` → `leadingSpacesToTabs(2)` →
+  trim/newline. The `(2)` matters: `googleJavaFormat` emits 2-space indent, so
+  the default `leadingSpacesToTabs()` (4 spaces per tab) would collapse the
+  first level entirely and leave `class` and `public static void main`
+  flush-left.
+- Only Java-containing starters are listed in `starters/settings.gradle`
+  (`markdown-intro`, `wire-blank`, `wpi-base` have no `Main.java` and are
+  skipped). Spotless is deliberately **not applied** to any leaf whose parent is
+  `02-java-foundations`, because that unit's starters carry intentional
+  whitespace for `week0:hideAbove` / `week0:hideBelow` region markers the
+  formatter would mangle.
+
+Reformatting starter/reference `.java` is a tooling-driven mechanical change and
+is allowed under the "Lesson content" exception list; rewording any `readme.md`
+under these trees is not.
+
 ## Web IDE direction
 
 The project is progressively becoming a web IDE whose graduation target is
@@ -256,8 +287,17 @@ just dev        # pnpm --filter week0-web dev (port 5173)
 ```
 
 Prereqs: Rust with `wasm32-wasip2` target, Node LTS, pnpm, just, ImageMagick,
-JDK 25 (for Gradle builds of `vendor/allwpilib` and `vendor/teavm-javac`; probed
-at `/usr/lib/jvm/java-25-openjdk` or set `WPILIB_JDK_HOME` / `TEAVM_JDK_HOME`).
+**JDK 25**. Java 25 is used uniformly: `vendor/allwpilib` compiles with
+`--release 25` (see `vendor/allwpilib/build.gradle:184` and its `README.md:46`
+requirement), `vendor/teavm-javac` downloads its own JDK 25 langtools, and the
+standalone Gradle builds under `content/starters/` and
+`content/completed-projects/` pin both their Java toolchain
+(`JavaLanguageVersion.of(25)`) and the daemon JVM (`toolchainVersion=25` in
+`gradle/gradle-daemon-jvm.properties`). Probed at
+`/usr/lib/jvm/java-25-openjdk`; override with `WPILIB_JDK_HOME` or
+`TEAVM_JDK_HOME`. `build-teavm.ts` keeps JDK 21 as a last-resort launcher
+fallback — teavm-javac ships its own JDK 25 langtools, so the host just needs a
+Gradle-parseable JVM.
 
 The root `pnpm install` also wires a Husky `pre-commit` hook that runs
 `just check-format` (Rust + Prettier). Bypass with `git commit --no-verify` only

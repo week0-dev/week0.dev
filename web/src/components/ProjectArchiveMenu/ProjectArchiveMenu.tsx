@@ -10,11 +10,13 @@ import { Portal } from "solid-js/web";
 import { useNavigate } from "@tanstack/solid-router";
 import { CheckIcon } from "@week0/icons/CheckIcon";
 import { DownIcon } from "@week0/icons/DownIcon";
+import { UndoIcon } from "@week0/icons/UndoIcon";
 import { UploadIcon } from "@week0/icons/UploadIcon";
 import { ExportIcon } from "@week0/icons/ExportIcon";
 import { DownloadIcon } from "@week0/icons/DownloadIcon";
 import { zipSync, unzipSync } from "fflate";
 import { useCodeRunner } from "@week0/editor/variants/code-runner";
+import { useOptionalLayoutControl } from "@week0/editor/variants/shared";
 import {
   useSessionMutable,
   useShowAdvanced,
@@ -74,6 +76,7 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
   const setOptimisticSession = useSessionMutable();
   const showHiddenCode = useShowHiddenCodeSections();
   const showAdvanced = useShowAdvanced();
+  const layoutControl = useOptionalLayoutControl();
   const [open, setOpen] = createSignal(false);
   const [anchor, setAnchor] = createSignal<{ top: number; left: number }>({
     top: 0,
@@ -346,6 +349,16 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
         label: "Archive & start from scratch",
         icon: <DownloadIcon />,
         run: onArchiveAndRestart,
+      });
+    }
+    if (layoutControl) {
+      list.push({ kind: "separator", id: "sep-layout" });
+      list.push({
+        kind: "action",
+        id: "reset-layout",
+        label: "Reset layout",
+        icon: <UndoIcon />,
+        run: layoutControl.resetLayout,
       });
     }
     return list;

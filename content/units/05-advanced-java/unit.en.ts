@@ -6,8 +6,9 @@ export default defineUnit({
   sections: [
     {
       beforeChapter: "what-really-is-java",
-      title: "Foundations, formalized",
-      description: "What you glossed over earlier, now with the real names.",
+      title: "Foundations again",
+      description:
+        "Java foundations taught you what a variable was. Now you'll learn all the different types of variables. Foundations taught you what a method was, now we'll learn the different types of methods. You get the picture.",
       tint: "success",
     },
     {

@@ -14,7 +14,7 @@ import {
 } from "@week0/themes";
 import { useTheme } from "@week0/db";
 import { setFavoriteTheme, setThemeKind } from "~/server/session";
-import { localizeHref } from "~/paraglide/runtime";
+// import { localizeHref } from "~/paraglide/runtime";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "AppThemePickerButton" });
@@ -70,14 +70,14 @@ export function AppThemePickerButton(): JSX.Element {
       favoriteLight={favoriteLight() ?? undefined}
       favoriteDark={favoriteDark() ?? undefined}
       onSelect={onSelect}
-      headerActions={() => (
-        <a
-          href={localizeHref("/settings/themes/new")}
-          class="rounded border border-background-offset px-3 py-1 text-xs text-foreground-muted hover:bg-background-offset hover:text-foreground"
-        >
-          + Create new theme
-        </a>
-      )}
+      // headerActions={() => (
+      //   <a
+      //     href={localizeHref("/settings/themes/new")}
+      //     class="rounded border border-background-offset px-3 py-1 text-xs text-foreground-muted hover:bg-background-offset hover:text-foreground"
+      //   >
+      //     + Create new theme
+      //   </a>
+      // )}
     />
   );
 }

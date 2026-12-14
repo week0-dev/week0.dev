@@ -8,17 +8,21 @@ export type SplitProps = {
 };
 
 /**
- * Hand-rolled splitter. The tree's `sizes[]` is the only source of truth
- * for how to lay out children; one local signal mirrors them during an
- * active drag so pointermove re-renders don't thrash the persisted tree,
- * and pointerup commits the final values back through context.
+ * The tree's `sizes[]` holds each child's percent of the group along
+ * the split's axis, summing to 100. During a drag we mirror them in a
+ * local signal so we don't thrash the persisted tree per pointermove;
+ * pointerup commits the final values through context.
  *
- * Math is deliberately simple — one bounding-rect snapshot at pointerdown,
- * subtraction per frame. We got here because the previous library-backed
- * version computed `deltaFlexGrow = deltaPX * 100 / sum(panel widths)` on
- * every move, and that denominator went wrong in both directions (2x and
- * 0.5x) depending on DOM state. Avoiding the ratio removes the whole
- * failure mode.
+ * Children are laid out with `flex-shrink: 0 flex-basis: 0 flex-grow:
+ * pct` — with shrink disabled and basis zero, each child's final size
+ * is exactly `(grow / sum) × available_px`. Content inside a panel is
+ * free to render whatever intrinsic size it wants; the child wrapper's
+ * `overflow-hidden min-w-0 min-h-0` clips it there, so no
+ * min-content demand ever bubbles up to the group. The group's own
+ * size is set by its parent (via a `FullWidthWorkbench` or
+ * `EmbeddedWorkbench` wrapper that provides a definite ancestor
+ * ceiling). Together that means the group can never swell past its
+ * flex share.
  */
 
 const MIN_PCT = 5;
@@ -45,9 +49,8 @@ export function Split(props: SplitProps) {
   const ctx = useWorkbench();
   const isHorizontal = () => props.node.direction === "horizontal";
 
-  // Local sizes mirror the tree's except during an active drag, where we
-  // paint from `liveSizes` until pointerup commits. Null = not dragging,
-  // read sizes straight from the tree.
+  // Local sizes mirror the tree's except during an active drag, where
+  // we paint from `liveSizes` until pointerup commits.
   const [liveSizes, setLiveSizes] = createSignal<readonly number[] | null>(
     null,
   );
@@ -83,93 +86,13 @@ export function Split(props: SplitProps) {
     const leftIdx = handleIndex;
     const rightIdx = handleIndex + 1;
 
-    // Snapshot everything the drag math depends on so a mismatch is
-    // easy to spot in the console.
-    //  - `sizeSum` ≠ 100 → sizes aren't percentages (persist bug).
-    //  - `rect.width` ≠ visual width of the split → CSS transform, zoom,
-    //    or fractional-pixel oddity. `scrollbarsReserved` compares the
-    //    content-box inner width via `clientWidth` against the rect.
-    //  - `measuredChildren` sums each child's actual DOM width so we
-    //    can tell whether flex is honoring the sizes or scaling them.
-    const sizeSum = startSizes.reduce((a, b) => a + b, 0);
-    const childEls = groupEl.querySelectorAll<HTMLElement>(
-      ":scope > [data-panel-id]",
-    );
-    const childElByIndex = Array.from(childEls);
-    const measuredChildren = childElByIndex.map((el) => ({
-      panelId: el.dataset.panelId,
-      width: Math.round(el.getBoundingClientRect().width),
-      // offsetWidth is the *layout* (pre-transform) width. If this
-      // disagrees with rect.width, an ancestor has a CSS transform
-      // or zoom scaling the layout — a 1:1 drag math result would
-      // still visually feel multiplied by the inverse scale.
-      offsetWidth: el.offsetWidth,
-    }));
-    const groupLayoutWidth = groupEl.offsetWidth;
-    const scaleFactor = groupLayoutWidth === 0 ? 1 : totalPx / groupLayoutWidth;
-
-    // Walk parents and record any non-`none` transform. That's where
-    // the scale is coming from.
-    const transformedAncestors: Array<{ tag: string; transform: string }> = [];
-    let node: HTMLElement | null = groupEl.parentElement;
-    let depth = 0;
-    while (node && depth < 20) {
-      const t = getComputedStyle(node).transform;
-      if (t && t !== "none") {
-        transformedAncestors.push({
-          tag: `${node.tagName.toLowerCase()}${node.id ? "#" + node.id : ""}${node.className ? "." + String(node.className).split(" ").slice(0, 2).join(".") : ""}`,
-          transform: t,
-        });
-      }
-      node = node.parentElement;
-      depth++;
-    }
-
-    const leftChildEl = childElByIndex[leftIdx];
-    const rightChildEl = childElByIndex[rightIdx];
-    const leftStartWidth = leftChildEl?.getBoundingClientRect().width ?? 0;
-    const rightStartWidth = rightChildEl?.getBoundingClientRect().width ?? 0;
-
-    console.log("[Split] pointerdown", {
-      splitId: props.node.id,
-      direction: props.node.direction,
-      handleIndex,
-      startSizes: startSizes.map((s) => Math.round(s * 100) / 100),
-      sizeSum: Math.round(sizeSum * 100) / 100,
-      totalPx: Math.round(totalPx),
-      groupLayoutWidth: Math.round(groupLayoutWidth),
-      // If scaleFactor !== 1, an ancestor is transforming. `1 / scale`
-      // is the perceived movement multiplier if the user judges
-      // distance in layout pixels rather than viewport pixels.
-      scaleFactor: Math.round(scaleFactor * 1000) / 1000,
-      perceivedMultiplier:
-        scaleFactor === 0 ? "n/a" : Math.round((1 / scaleFactor) * 1000) / 1000,
-      scrollbarsReserved: Math.round(totalPx - groupEl.clientWidth),
-      measuredChildren,
-      cssTransform: getComputedStyle(groupEl).transform,
-      transformedAncestors,
-      leftStartWidth: Math.round(leftStartWidth),
-      rightStartWidth: Math.round(rightStartWidth),
-      viewportInnerWidth: window.innerWidth,
-    });
-
-    // Stash for onMove to compute live visual deltas.
-    const dragContext = {
-      leftChildEl,
-      rightChildEl,
-      leftStartWidth,
-      rightStartWidth,
-    };
-
-    const sizeSumAtStart = startSizes.reduce((a, b) => a + b, 0);
     const onMove = (e: PointerEvent) => {
       const currentAxis = isHorizontal() ? e.clientX : e.clientY;
-      const mouseDeltaPx = currentAxis - startAxis;
-      const deltaPct = (mouseDeltaPx / totalPx) * 100;
+      const deltaPct = ((currentAxis - startAxis) / totalPx) * 100;
 
-      // Clamp so neither neighbor shrinks below MIN_PCT. The pair (left,
-      // right) always sums to the same total it started with, so the rest
-      // of the sizes array can stay untouched.
+      // Clamp so neither neighbor shrinks below MIN_PCT. The pair
+      // (left, right) always sums to its starting total; other entries
+      // in the sizes array stay untouched.
       const maxShrinkLeft = startSizes[leftIdx] - MIN_PCT;
       const maxShrinkRight = startSizes[rightIdx] - MIN_PCT;
       const clamped = Math.max(
@@ -181,42 +104,9 @@ export function Split(props: SplitProps) {
       next[leftIdx] = startSizes[leftIdx] + clamped;
       next[rightIdx] = startSizes[rightIdx] - clamped;
       setLiveSizes(next);
-
-      // Two frames after setLiveSizes, measure what flex actually did.
-      // Compare `mouseDeltaPx` (viewport pixels) to the live child
-      // width changes (post-transform CSS pixels). If they match
-      // 1:1, drag feels correct. If they diverge, we've identified
-      // where the multiplier comes from.
-      requestAnimationFrame(() => {
-        const leftNow =
-          dragContext.leftChildEl?.getBoundingClientRect().width ?? 0;
-        const rightNow =
-          dragContext.rightChildEl?.getBoundingClientRect().width ?? 0;
-        const leftDelta = leftNow - dragContext.leftStartWidth;
-        const rightDelta = rightNow - dragContext.rightStartWidth;
-        console.log("[Split] move", {
-          splitId: props.node.id,
-          handleIndex,
-          mouseDeltaPx: Math.round(mouseDeltaPx),
-          totalPx: Math.round(totalPx),
-          deltaPct: Math.round(deltaPct * 100) / 100,
-          clampedPct: Math.round(clamped * 100) / 100,
-          sizeSumAtStart: Math.round(sizeSumAtStart * 10) / 10,
-          // Visual-vs-math:
-          //   leftDeltaPx should ≈ mouseDeltaPx (grew by mouse delta)
-          //   rightDeltaPx should ≈ -mouseDeltaPx (shrank by mouse delta)
-          //   leftOverMouse = ratio; if != 1.0, we found the multiplier
-          leftDeltaPx: Math.round(leftDelta),
-          rightDeltaPx: Math.round(rightDelta),
-          leftOverMouse:
-            mouseDeltaPx === 0
-              ? "n/a"
-              : Math.round((leftDelta / mouseDeltaPx) * 1000) / 1000,
-        });
-      });
     };
 
-    const onUp = (e: PointerEvent) => {
+    const onUp = () => {
       target.releasePointerCapture(event.pointerId);
       target.removeEventListener("pointermove", onMove);
       target.removeEventListener("pointerup", onUp);
@@ -224,14 +114,6 @@ export function Split(props: SplitProps) {
       const final = liveSizes();
       setLiveSizes(null);
       if (final) {
-        console.log("[Split] resize commit", {
-          splitId: props.node.id,
-          direction: props.node.direction,
-          handleIndex,
-          before: startSizes.map((n) => Math.round(n * 10) / 10),
-          after: final.map((n) => Math.round(n * 10) / 10),
-          type: e.type,
-        });
         ctx.applyLayout(setSizesInTree(ctx.layout(), props.node.id, final));
       }
     };
@@ -244,7 +126,7 @@ export function Split(props: SplitProps) {
   return (
     <div
       ref={groupEl}
-      class="relative flex h-full min-h-0 w-full min-w-0 flex-1"
+      class="relative flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden"
       style={{ "flex-direction": isHorizontal() ? "row" : "column" }}
     >
       <For each={childIds()}>
@@ -260,7 +142,11 @@ export function Split(props: SplitProps) {
                 class="relative flex min-h-0 min-w-0 overflow-hidden"
                 style={{
                   "flex-grow": sizeOf().toString(),
-                  "flex-shrink": "1",
+                  // Shrink disabled with basis 0 → child's final size
+                  // is exactly `(grow / sum) × available_px`. Content
+                  // overflow is clipped by `overflow-hidden`, never
+                  // bubbling up as a min-content demand on the group.
+                  "flex-shrink": "0",
                   "flex-basis": "0",
                 }}
               >

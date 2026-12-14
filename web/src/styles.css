@@ -3,8 +3,10 @@
 @import "@fontsource/fira-code/500.css";
 @import "@fontsource/fira-code/600.css";
 @import "@fontsource-variable/fira-code";
+@import "@ibm/plex-sans/css/ibm-plex-sans-default.min.css";
 @import "./prose.css";
 @source "../../packages/editor/src/**/*.{ts,tsx}";
+@source "../../packages/markdown/src/**/*.{ts,tsx}";
 @source "../../packages/ui/src/**/*.{ts,tsx}";
 @source "../../packages/themes/src/**/*.{ts,tsx}";
 @source "../../packages/workbench/src/**/*.{ts,tsx}";
@@ -37,6 +39,9 @@
   --font-mono:
     "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     monospace;
+  --font-sans:
+    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 
   /* Chrome aliases — used across already-written components. */
   --color-primary: var(--palette-app-foreground);
@@ -133,6 +138,10 @@
   }
   :root.dark {
     color-scheme: dark;
+  }
+
+  html {
+    font-size: 17px;
   }
 
   html,

@@ -44,7 +44,8 @@ export function ThemePickerModal(props: ThemePickerModalProps): JSX.Element {
           </div>
         ),
         {
-          size: "lg",
+          size: "xl",
+          placement: { rowStart: 1, rowEnd: 13 },
           onClose: () => {
             close = null;
             props.onClose();

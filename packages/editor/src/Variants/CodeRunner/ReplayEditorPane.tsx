@@ -94,7 +94,7 @@ export function ReplayEditorPane(props: ReplayEditorPaneProps) {
           options={{
             readOnly: true,
             minimap: { enabled: false },
-            fontSize: 13,
+            fontSize: 14,
             tabSize: props.tabSize(),
             insertSpaces: true,
             domReadOnly: true,

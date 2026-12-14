@@ -1,0 +1,62 @@
+plugins {
+    id 'com.diffplug.spotless' version '8.4.0' apply false
+}
+
+// Each top-level directory (01-intro-to-week0, 02-java-foundations, ...) is a
+// unit grouping whose starter projects live one level deeper. Gradle creates
+// an implicit parent project for each colon path in settings.gradle; we only
+// want to configure the leaf starter projects.
+//
+// 02-java-foundations starters carry intentional whitespace around
+// `week0:hideAbove` / `week0:hideBelow` region markers that spotless would
+// mangle, so they skip the formatter.
+def unformattedUnit = '02-java-foundations'
+
+configure(subprojects.findAll { it.childProjects.isEmpty() }) {
+    apply plugin: 'application'
+
+    repositories {
+        mavenCentral()
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+
+    sourceSets {
+        main {
+            java {
+                srcDirs = [projectDir]
+                excludes = ['build/**', '.gradle/**']
+            }
+            resources.srcDirs = []
+        }
+    }
+
+    application {
+        mainClass = 'Main'
+    }
+
+    if (project.parent?.name != unformattedUnit) {
+        apply plugin: 'com.diffplug.spotless'
+
+        spotless {
+            java {
+                target fileTree(projectDir) {
+                    include '**/*.java'
+                    exclude 'build/**', '.gradle/**', 'bin/**'
+                }
+                googleJavaFormat()
+                // google-java-format emits 2-space indent; map one indent
+                // level to one tab instead of the default 4-spaces-per-tab,
+                // which would collapse the first indent level entirely and
+                // leave `class` and `public static void main` flush-left.
+                leadingSpacesToTabs(2)
+                trimTrailingWhitespace()
+                endWithNewline()
+            }
+        }
+    }
+}

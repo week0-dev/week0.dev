@@ -1,5 +1,5 @@
 plugins {
-    id 'com.diffplug.spotless' version '7.0.2' apply false
+    id 'com.diffplug.spotless' version '8.4.0' apply false
 }
 
 // Each top-level directory (robot-speed-calculator, scouting-app, ...) is a
@@ -40,8 +40,12 @@ configure(subprojects.findAll { it.name.startsWith('stage-') }) {
                 include '**/*.java'
                 exclude 'build/**', '.gradle/**', 'bin/**'
             }
-            googleJavaFormat('1.22.0')
-            leadingSpacesToTabs()
+            googleJavaFormat()
+            // google-java-format emits 2-space indent; map one indent
+            // level to one tab instead of the default 4-spaces-per-tab,
+            // which would collapse the first indent level entirely and
+            // leave `class` and `public static void main` flush-left.
+            leadingSpacesToTabs(2)
             trimTrailingWhitespace()
             endWithNewline()
         }

@@ -14,7 +14,7 @@ pub(crate) use learnrobotics::runtime::host;
 mod intrinsics;
 mod logging;
 
-use intrinsics::{HostStderr, HostStdin, HostStdout};
+use intrinsics::{HostStderr, HostStdin, HostStdout, practice_field_entries};
 use logging::init_logging;
 
 struct Component;
@@ -84,7 +84,7 @@ async fn run_classes_async(
     let mut entries: Vec<ClassPathEntry> = classpath.iter().map(ClassPathEntry::new).collect();
     entries.push(ClassPathEntry::Memory(memory));
 
-    let configuration = ConfigurationBuilder::new()
+    let mut builder = ConfigurationBuilder::new()
         .java_home(std::path::PathBuf::from(java_home))
         .class_path(ClassPath::new(entries))
         .main_class(main_class)
@@ -92,9 +92,11 @@ async fn run_classes_async(
         .interpreted(true)
         .stdin(Arc::new(Mutex::new(HostStdin::new())))
         .stdout(Arc::new(Mutex::new(HostStdout)))
-        .stderr(Arc::new(Mutex::new(HostStderr)))
-        .build()
-        .map_err(|e| e.to_string())?;
+        .stderr(Arc::new(Mutex::new(HostStderr)));
+    for (signature, method) in practice_field_entries() {
+        builder = builder.intrinsic(signature, method);
+    }
+    let configuration = builder.build().map_err(|e| e.to_string())?;
 
     tracing::info!(
         target: env!("CARGO_PKG_NAME"),

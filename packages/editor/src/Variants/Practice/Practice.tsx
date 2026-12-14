@@ -76,8 +76,11 @@ export function Practice(props: PracticeProps) {
     entries.field = {
       title: L().fieldTab ?? "Field",
       content: () => (
-        <div class="flex h-full w-full items-center justify-center p-3">
-          <PracticeField class="max-h-full max-w-full" />
+        <div
+          class="flex h-full w-full items-center justify-center"
+          style={{ "container-type": "size" }}
+        >
+          <PracticeField />
         </div>
       ),
     };

@@ -28,3 +28,18 @@ export const Tip: Story = {
     children: "Use double literals (7.0 / 2) to force floating-point division.",
   },
 };
+
+export const Important: Story = {
+  args: {
+    kind: "important",
+    children:
+      "These editor lessons are built for horizontal screens with detached keyboards.",
+  },
+};
+
+export const Opinion: Story = {
+  args: {
+    kind: "opinion",
+    children: "Static types catch the bugs you'd never find in review.",
+  },
+};

@@ -58,6 +58,7 @@ export default defineConfig({
       "node/tests/session-reuse.test.ts",
       "node/tests/stdin.test.ts",
       "node/tests/stdio-fd-intrinsics.test.ts",
+      "node/tests/practice-field-intrinsic.test.ts",
       "node/tests/symbols-pipeline.test.ts",
       "node/tests/scanner.test.ts",
       "node/tests/scanner-stdin-repro.test.ts",

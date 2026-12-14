@@ -10,6 +10,7 @@
     "./code-editor/types": "./src/CodeEditor/types.ts",
     "./symbols": "./src/symbols/index.ts",
     "./panels": "./src/Panels/index.ts",
+    "./variants/shared": "./src/Variants/_shared/index.ts",
     "./variants/reading": "./src/Variants/Reading/index.ts",
     "./variants/code-runner": "./src/Variants/CodeRunner/index.ts",
     "./variants/wire": "./src/Variants/Wire/index.ts",

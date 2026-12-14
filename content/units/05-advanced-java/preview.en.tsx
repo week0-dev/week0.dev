@@ -4,17 +4,11 @@ import type { Component } from "solid-js";
 const Preview: Component = () => (
   <>
     <p>
-      I teach you Java. Not "the bare minimum java to program a robot". Not just
-      enough for you to fake your way through. I want you to come out of this
-      course with a real understanding of the material. You won't just learn
-      what a Class is, you'll learn why we use classes, when to use them, and
-      perhaps more importantly, when not to use them.
-    </p>
-    <p>
-      When you do start our next course on programming a tank drive, you'll feel
-      more than ready, and can focus on just the parts that specific to robots.
-      We'll also sneak in some general concepts that are super useful when
-      you're programming robots
+      At this point in the course you've already programmed your first robot in
+      our simulator. The goal of this unit is to introduce you to some of the
+      more complicated java features, as well as to explain where in robot code
+      you'll use them. Typically we'll work in a stripped down Java environment,
+      then implement it in a robot codebase.
     </p>
 
     <div class="not-prose mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">

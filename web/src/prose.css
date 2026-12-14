@@ -91,16 +91,14 @@
     margin: 2em 0;
   }
   .prose code {
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.85em;
     background: var(--color-background-offset);
     padding: 0.1em 0.35em;
     border-radius: 3px;
   }
   .prose pre {
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.85em;
     background: var(--color-background-offset);
     padding: 0.75em 1em;

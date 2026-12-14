@@ -1,5 +1,7 @@
 export { Workbench } from "./Workbench";
 export type { WorkbenchProps } from "./Workbench";
+export { FullWidthWorkbench } from "./FullWidthWorkbench";
+export { EmbeddedWorkbench } from "./EmbeddedWorkbench";
 export { createPersistedLayout } from "./persist";
 export {
   stack,

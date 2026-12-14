@@ -32,6 +32,7 @@ import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { CodeEditorPane } from "../CodeRunner/CodeEditorPane";
 import { ReplayEditorPane } from "../CodeRunner/ReplayEditorPane";
 import type { RecordingPlayback } from "./types";
+import { LayoutControlContext } from "./layout-control";
 
 /**
  * Common chrome for code-editing variants (CodeRunner, Simulate). Owns:
@@ -349,6 +350,10 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
   // it wants it; shell exposes `mode()` and `MarkdownPreview` for reuse.
   void mode;
 
+  const layoutControl = {
+    resetLayout: () => setLayout(props.rebuildLayout()),
+  };
+
   return (
     <Show
       when={mounted()}
@@ -361,73 +366,75 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
         </div>
       }
     >
-      <div class="flex h-full min-h-0 w-full min-w-0 flex-col">
-        <div class="flex min-h-7 shrink-0 items-stretch border-b border-background-offset bg-background">
-          <div class="flex min-w-0 flex-1 items-center gap-3 border-r border-background-offset px-4 py-2">
-            {props.toolbarLeft?.()}
+      <LayoutControlContext.Provider value={layoutControl}>
+        <div class="flex h-full w-full min-h-0 min-w-0 flex-col overflow-hidden">
+          <div class="flex min-h-7 shrink-0 items-stretch border-b border-background-offset bg-background">
+            <div class="flex min-w-0 flex-1 items-center gap-3 border-r border-background-offset px-4 py-2">
+              {props.toolbarLeft?.()}
+            </div>
+            <Show when={props.recording}>
+              <div class="flex shrink-0 items-center gap-3 border-r border-background-offset px-3 py-2">
+                <ReplayControls
+                  controller={replayController()}
+                  events={props.recording?.events}
+                />
+              </div>
+            </Show>
+            <div class="flex shrink-0 items-center gap-3 px-3 py-2">
+              <button
+                type="button"
+                data-testid="workbench-open-layout"
+                onClick={() => setLayout(openLayoutPanel(layout()))}
+                title="Open the Layout tab (tree view + reset)"
+                class="inline-flex items-center gap-1.5 rounded border border-background-offset px-2 py-1 text-xs text-foreground-muted hover:bg-background-offset hover:text-foreground"
+              >
+                Layout
+              </button>
+              <Show
+                when={
+                  props.hideFormat ? null : formatLanguageOf(store.activeFile())
+                }
+              >
+                {(lang) => (
+                  <FormatButton
+                    language={lang()}
+                    tabSize={props.tabSize}
+                    getValue={() => store.source()}
+                    setValue={(next) => store.setSource(next)}
+                  />
+                )}
+              </Show>
+              {props.toolbarCenterExtras?.()}
+            </div>
+            <Show when={props.toolbarRight}>
+              <div class="flex shrink-0 items-center gap-2 border-l border-background-offset px-4 py-2">
+                {props.toolbarRight!()}
+              </div>
+            </Show>
+          </div>
+          <div class="relative min-h-0 min-w-0 flex-1 overflow-hidden">
+            <Workbench
+              layout={layout()}
+              registry={registry()}
+              onLayoutChange={setLayout}
+              rebuildLayout={props.rebuildLayout}
+            />
           </div>
           <Show when={props.recording}>
-            <div class="flex shrink-0 items-center gap-3 border-r border-background-offset px-3 py-2">
-              <ReplayControls
-                controller={replayController()}
-                events={props.recording?.events}
+            {(rec) => (
+              <audio
+                ref={(el) => {
+                  replayAudioEl = el;
+                  initReplayHost();
+                }}
+                src={rec().audioUrl}
+                preload="auto"
+                class="hidden"
               />
-            </div>
-          </Show>
-          <div class="flex shrink-0 items-center gap-3 px-3 py-2">
-            <button
-              type="button"
-              data-testid="workbench-open-layout"
-              onClick={() => setLayout(openLayoutPanel(layout()))}
-              title="Open the Layout tab (tree view + reset)"
-              class="inline-flex items-center gap-1.5 rounded border border-background-offset px-2 py-1 text-xs text-foreground-muted hover:bg-background-offset hover:text-foreground"
-            >
-              Layout
-            </button>
-            <Show
-              when={
-                props.hideFormat ? null : formatLanguageOf(store.activeFile())
-              }
-            >
-              {(lang) => (
-                <FormatButton
-                  language={lang()}
-                  tabSize={props.tabSize}
-                  getValue={() => store.source()}
-                  setValue={(next) => store.setSource(next)}
-                />
-              )}
-            </Show>
-            {props.toolbarCenterExtras?.()}
-          </div>
-          <Show when={props.toolbarRight}>
-            <div class="flex shrink-0 items-center gap-2 border-l border-background-offset px-4 py-2">
-              {props.toolbarRight!()}
-            </div>
+            )}
           </Show>
         </div>
-        <div class="relative min-h-0 min-w-0 flex-1 overflow-hidden">
-          <Workbench
-            layout={layout()}
-            registry={registry()}
-            onLayoutChange={setLayout}
-            rebuildLayout={props.rebuildLayout}
-          />
-        </div>
-        <Show when={props.recording}>
-          {(rec) => (
-            <audio
-              ref={(el) => {
-                replayAudioEl = el;
-                initReplayHost();
-              }}
-              src={rec().audioUrl}
-              preload="auto"
-              class="hidden"
-            />
-          )}
-        </Show>
-      </div>
+      </LayoutControlContext.Provider>
     </Show>
   );
 }

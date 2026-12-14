@@ -407,6 +407,8 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
       {
         model,
         automaticLayout: true,
+        fontFamily:
+          '"Fira Code Variable", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
         ...props.options,
       },
       props.overrideServices,

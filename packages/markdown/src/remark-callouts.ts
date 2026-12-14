@@ -11,12 +11,12 @@ import { visit } from "unist-util-visit";
 // This plugin rewrites qualifying blockquotes into `<Callout kind="opinion">`
 // MDX JSX elements so the body stays pure markdown and remark handles the
 // inner content (headings, lists, emphasis) natively.
-const SENTINEL = /^week0:([a-z]+)\s*$/;
+const SENTINEL = /^week0:([a-z]+)[\t ]*(?:\r?\n|$)/;
 
 // Callout values the plugin accepts. Kept narrow on purpose — unknown
 // kinds pass through as plain blockquotes rather than silently rendering
 // the default Callout styling.
-const KINDS = new Set(["note", "warn", "tip", "opinion"]);
+const KINDS = new Set(["note", "warn", "tip", "opinion", "important"]);
 
 export function remarkCallouts() {
   return (tree: Root): void => {
@@ -32,16 +32,24 @@ export function remarkCallouts() {
       const kind = match[1]!;
       if (!KINDS.has(kind)) return;
 
-      // Strip the sentinel paragraph. If it had sibling inline content on
-      // the same first paragraph (e.g. author wrote `week0:opinion\nsome
-      // prose` without a blank line), hoist the remaining inlines into a
-      // fresh paragraph so content isn't lost.
-      const restInlines = (first as Paragraph).children.slice(1);
+      // Strip the sentinel from the first text node. If content followed
+      // on subsequent lines of the same paragraph (no blank `>` separator),
+      // keep it as a fresh paragraph so nothing is lost.
+      const tailValue = (firstText as Text).value.slice(match[0].length);
+      const otherInlines = (first as Paragraph).children.slice(1);
+      const newFirstParaChildren: Paragraph["children"] = [];
+      if (tailValue.length > 0) {
+        newFirstParaChildren.push({ type: "text", value: tailValue });
+      }
+      newFirstParaChildren.push(...otherInlines);
       const tail = node.children.slice(1);
       const children =
-        restInlines.length > 0
+        newFirstParaChildren.length > 0
           ? ([
-              { type: "paragraph", children: restInlines } as Paragraph,
+              {
+                type: "paragraph",
+                children: newFirstParaChildren,
+              } as Paragraph,
               ...tail,
             ] as Blockquote["children"])
           : tail;

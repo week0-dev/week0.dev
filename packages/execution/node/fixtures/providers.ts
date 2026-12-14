@@ -19,7 +19,7 @@ import { gunzipSync } from "node:zlib";
 
 import type { Preopen, Providers } from "@week0/execution";
 import { buildPreopenTree, gunzip, parseTar } from "@week0/execution/bundle";
-import { JDK_PIN, WPILIB_PIN } from "@week0/bundling/pins";
+import { JDK_PIN, PRACTICE_FIELD_PIN, WPILIB_PIN } from "@week0/bundling/pins";
 import { CORES } from "@week0/runtime/cores.js";
 
 const require = createRequire(import.meta.url);
@@ -50,6 +50,13 @@ export type NodeProvidersOptions = {
    * stay JDK-only.
    */
   withWpilib?: boolean;
+  /**
+   * Include the first-party `practice-field` bundle. Reads
+   * `packages/bundling/dist/practice-field/<PIN>/bundle.tar.gz`
+   * (produced by `pnpm tsx packages/bundling/bin/cli.ts
+   * build-practice-field`). Defaults to false.
+   */
+  withPracticeField?: boolean;
 };
 
 /** Build a lazy Providers set — fetchers are called by createSession /
@@ -61,6 +68,7 @@ export function createNodeProviders(
   const jdkCacheDir = options.jdkCacheDir ?? defaultBundleCacheDir();
   const jdkPin = options.jdkPin ?? JDK_PIN;
   const withWpilib = options.withWpilib ?? false;
+  const withPracticeField = options.withPracticeField ?? false;
 
   let teavmWasmPromise: Promise<Uint8Array> | undefined;
   let teavmSdkPromise: Promise<Uint8Array> | undefined;
@@ -68,7 +76,39 @@ export function createNodeProviders(
     | Promise<{ mountPath: string; classpath: string[]; tree: unknown }>
     | undefined;
   let wpilibPromise: Promise<Preopen> | undefined;
+  let practiceFieldPromise: Promise<Preopen> | undefined;
   const coreCache = new Map<string, Promise<WebAssembly.Module>>();
+
+  async function loadPracticeFieldPreopen(): Promise<Preopen> {
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const bundlePath = path.resolve(
+      here,
+      "../../../..",
+      "packages/bundling/dist/practice-field",
+      PRACTICE_FIELD_PIN,
+      "bundle.tar.gz",
+    );
+    if (!existsSync(bundlePath)) {
+      throw new Error(
+        `practice-field bundle not found at ${bundlePath}. Run ` +
+          `\`pnpm tsx packages/bundling/bin/cli.ts build-practice-field\` first.`,
+      );
+    }
+    const buf = await readFile(bundlePath);
+    const compressed = new Uint8Array(
+      buf.buffer,
+      buf.byteOffset,
+      buf.byteLength,
+    );
+    const unpacked = await gunzip(compressed);
+    const files = parseTar(unpacked);
+    const tree = buildPreopenTree(files);
+    return {
+      mountPath: "/bundles/practice-field",
+      classpath: ["/bundles/practice-field/practice-field.jar"],
+      tree,
+    };
+  }
 
   async function loadWpilibPreopen(): Promise<Preopen> {
     // packages/execution/node/fixtures/providers.ts → repo root → packages/bundling
@@ -175,13 +215,21 @@ export function createNodeProviders(
       }
       return jdkPromise as ReturnType<Providers["jdkPreopen"]>;
     },
-    libraryPreopens: withWpilib
-      ? () => {
-          if (!wpilibPromise) {
-            wpilibPromise = loadWpilibPreopen();
+    libraryPreopens:
+      withWpilib || withPracticeField
+        ? async () => {
+            const preopens: Preopen[] = [];
+            if (withWpilib) {
+              if (!wpilibPromise) wpilibPromise = loadWpilibPreopen();
+              preopens.push(await wpilibPromise);
+            }
+            if (withPracticeField) {
+              if (!practiceFieldPromise)
+                practiceFieldPromise = loadPracticeFieldPreopen();
+              preopens.push(await practiceFieldPromise);
+            }
+            return preopens;
           }
-          return wpilibPromise.then((preopen) => [preopen]);
-        }
-      : undefined,
+        : undefined,
   };
 }

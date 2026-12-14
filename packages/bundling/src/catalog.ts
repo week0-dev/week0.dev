@@ -5,6 +5,7 @@ import { bundleKey, R2_BUCKET } from "./key.ts";
 import {
   JDK_PIN,
   JDK_VERSION,
+  PRACTICE_FIELD_PIN,
   TEAVM_PIN,
   WPILIB_PIN,
   WPILIB_VERSION,
@@ -76,6 +77,16 @@ export const RUNTIME_BUNDLES: readonly RuntimeBundle[] = [
     source: "vendor/allwpilib",
     keep: ["wpilibj.jar", "wpimath.jar", "wpiutil.jar", "hal.jar"],
   },
+  // First-party Gradle project. The Java surface declares `native` methods
+  // (e.g. `dev.week0.practice.Robot.probe()`) that the runtime wasm
+  // resolves through ConfigurationBuilder::intrinsic registrations in
+  // `crates/runtime/src/component/intrinsics/practice_field.rs`.
+  {
+    kind: "practice-field",
+    pin: PRACTICE_FIELD_PIN,
+    source: "packages/practice-field/java",
+    keep: ["practice-field.jar"],
+  },
 ];
 
 export function runtimeBundleKey(
@@ -86,4 +97,11 @@ export function runtimeBundleKey(
   return bundleKey({ prefix: "bundles", kind, pin, filename });
 }
 
-export { JDK_PIN, JDK_VERSION, TEAVM_PIN, WPILIB_PIN, WPILIB_VERSION };
+export {
+  JDK_PIN,
+  JDK_VERSION,
+  PRACTICE_FIELD_PIN,
+  TEAVM_PIN,
+  WPILIB_PIN,
+  WPILIB_VERSION,
+};

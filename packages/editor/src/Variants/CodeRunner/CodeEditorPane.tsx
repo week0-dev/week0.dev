@@ -98,7 +98,7 @@ export function CodeEditorPane(props: CodeEditorPaneProps) {
         }}
         options={{
           minimap: { enabled: false },
-          fontSize: 13,
+          fontSize: 14,
           tabSize: props.tabSize(),
           insertSpaces: true,
         }}

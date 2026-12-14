@@ -187,7 +187,7 @@ export function TabStack(props: TabStackProps) {
           {(actions) => (
             <div
               data-testid={`wb-header-actions-${props.node.id}`}
-              class="ml-auto flex shrink-0 items-center gap-2 px-2"
+              class="ml-auto flex shrink-0 items-center gap-2"
             >
               {actions()}
             </div>

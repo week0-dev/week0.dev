@@ -3,6 +3,7 @@
 // devs call individual subcommands. The behavior is identical across both.
 import { buildClasslib } from "../src/commands/build-classlib.ts";
 import { buildJdk } from "../src/commands/build-jdk.ts";
+import { buildPracticeField } from "../src/commands/build-practice-field.ts";
 import { buildTeavm } from "../src/commands/build-teavm.ts";
 import { buildWpilib } from "../src/commands/build-wpilib.ts";
 import { seedLocal } from "../src/commands/seed-local.ts";
@@ -37,6 +38,7 @@ const COMMANDS: Record<string, () => Promise<void>> = {
   "stage-classlib": stageClasslib,
   "upload-compile-classlib": uploadCompileClasslib,
   "build-wpilib": buildWpilib,
+  "build-practice-field": buildPracticeField,
   "upload-runtime": uploadRuntime,
   "seed-local": seedLocal,
   // Composite: what bundles.yml runs end-to-end. Sequential —
@@ -65,7 +67,9 @@ const COMMANDS: Record<string, () => Promise<void>> = {
     await uploadCompileClasslib();
     phase("build-wpilib");
     await buildWpilib();
-    phase("upload-runtime (jdk + wpilib bundles)");
+    phase("build-practice-field");
+    await buildPracticeField();
+    phase("upload-runtime (jdk + wpilib + practice-field bundles)");
     await uploadRuntime();
     console.log(`\nci complete in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   },

@@ -8,13 +8,13 @@
 // decides where in the WASI virtual FS the extracted tree lives; the Rust
 // runtime treats `java_home` + `classpath` paths as preopen paths.
 
-import { JDK_PIN, WPILIB_PIN } from "@week0/bundling/pins";
+import { JDK_PIN, PRACTICE_FIELD_PIN, WPILIB_PIN } from "@week0/bundling/pins";
 
 // Each bundle's `kind` is the R2 path segment AND the API route path
 // segment (`/api/bundles/<kind>/<pin>`). Must match the `kind` in
 // `packages/bundling/src/catalog.ts::RUNTIME_BUNDLES` byte-for-byte —
 // otherwise the Worker queries a key the uploader never wrote.
-export type BundleKind = "jdk" | "wpilib";
+export type BundleKind = "jdk" | "wpilib" | "practice-field";
 
 export type BundleManifestEntry = {
   kind: BundleKind;
@@ -45,6 +45,15 @@ export const BUNDLES = {
     // resolution attempt hot.
     classpathJars: ["wpiutil.jar", "wpimath.jar", "hal.jar", "wpilibj.jar"],
     approxBytes: 30 * 1024 * 1024,
+  },
+  "practice-field": {
+    kind: "practice-field",
+    pin: PRACTICE_FIELD_PIN,
+    mountPath: "/bundles/practice-field",
+    classpathJars: ["practice-field.jar"],
+    // Tiny — classfiles only, no resources. Real size at build time
+    // was ~0.9 KB raw / ~0.6 KB packed.
+    approxBytes: 2 * 1024,
   },
 } as const satisfies Record<string, BundleManifestEntry>;
 

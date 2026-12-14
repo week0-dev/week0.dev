@@ -8,6 +8,18 @@ export type PracticeFieldProps = {
   class?: string;
 };
 
+/**
+ * Renders a square tile-grid onto a canvas. Sized via CSS container
+ * queries: the parent must declare `container-type: size` so the
+ * field can use `min(100cqw, 100cqh)` to compute "largest square
+ * that fits." No workbench coupling, no JS measurement of the
+ * parent — the browser handles sizing.
+ *
+ * The internal ResizeObserver watches this component's own box and
+ * exists only to re-rasterize the canvas at the current DPR when
+ * the CSS size changes. It's a leaf; it never writes back to the
+ * parent chain.
+ */
 export function PracticeField(props: PracticeFieldProps): JSX.Element {
   let containerRef!: HTMLDivElement;
   let canvasRef!: HTMLCanvasElement;
@@ -55,7 +67,11 @@ export function PracticeField(props: PracticeFieldProps): JSX.Element {
   return (
     <div
       ref={containerRef}
-      class={`relative aspect-square w-full ${props.class ?? ""}`}
+      class={`relative ${props.class ?? ""}`}
+      style={{
+        width: "min(100cqw, 100cqh)",
+        height: "min(100cqw, 100cqh)",
+      }}
     >
       <canvas
         ref={canvasRef}

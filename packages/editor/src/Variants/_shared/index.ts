@@ -5,3 +5,8 @@ export {
 } from "./CodeWorkbenchShell";
 export type { CodeWorkbenchShellProps } from "./CodeWorkbenchShell";
 export type { RecordingPlayback } from "./types";
+export {
+  LayoutControlContext,
+  useOptionalLayoutControl,
+  type LayoutControl,
+} from "./layout-control";

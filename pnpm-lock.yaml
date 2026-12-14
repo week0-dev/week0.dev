@@ -62,6 +62,9 @@ importers:
       '@week0/editor':
         specifier: workspace:*
         version: link:../packages/editor
+      '@week0/icons':
+        specifier: workspace:*
+        version: link:../packages/icons
       '@week0/markdown':
         specifier: workspace:*
         version: link:../packages/markdown
@@ -77,9 +80,6 @@ importers:
       chart.js:
         specifier: ^4.6.1
         version: 4.6.1
-      solid-icons:
-        specifier: 'catalog:'
-        version: https://codeload.github.com/KennanHunter/solid-icons/tar.gz/7f0bd98a3e33b74a61b53fcbba45a23456f2ff51(solid-js@1.9.19)
     devDependencies:
       '@mdx-js/typescript-plugin':
         specifier: ^0.1.4
@@ -748,6 +748,9 @@ importers:
       '@fontsource/fira-code':
         specifier: ^5.3.1
         version: 5.3.1
+      '@ibm/plex-sans':
+        specifier: ^2.0.0
+        version: 2.0.0
       '@inlang/paraglide-js':
         specifier: ^3.2.2
         version: 3.2.2(typescript@7.0.2)(vite@7.3.8(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
@@ -2328,6 +2331,13 @@ packages:
 
   '@fontsource/fira-code@5.3.1':
     resolution: {integrity: sha512-8wNl/W7XnXCLCK7NP53+Va3MMfiyrynTX9Zqx08U3GRYmVpZgXM5lCFdFM/9cfsHJ/b8tIpSVzKnch502O7cBQ==}
+
+  '@ibm/plex-sans@2.0.0':
+    resolution: {integrity: sha512-iGvuyYd1nBw5ojlspC+uMKvQNd1rlbPR4LX9bzn6KsnXULPemANYmHyZPlrDGDBWaJb84crU/A4rNoH5dl3/Wg==}
+
+  '@ibm/telemetry-js@1.12.0':
+    resolution: {integrity: sha512-tNgmk2k8loNDTnPInlu7yMP9YOCr9UMwSnXN7SCEsGIV8xHfTawhXlDnp1PV0Lbv+2GoLQKSgkShlJeGPi4jTg==}
+    hasBin: true
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -7713,6 +7723,12 @@ snapshots:
   '@fontsource-variable/fira-code@5.3.1': {}
 
   '@fontsource/fira-code@5.3.1': {}
+
+  '@ibm/plex-sans@2.0.0':
+    dependencies:
+      '@ibm/telemetry-js': 1.12.0
+
+  '@ibm/telemetry-js@1.12.0': {}
 
   '@img/colour@1.1.0': {}
 

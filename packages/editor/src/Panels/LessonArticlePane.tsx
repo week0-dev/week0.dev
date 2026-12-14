@@ -35,7 +35,7 @@ export function LessonArticlePane(props: LessonArticlePaneProps) {
           </Show>
         </header>
       </Show>
-      <article class="prose max-w-none px-5 py-4">
+      <article class="prose max-w-none px-2 pb-2">
         <Dynamic component={props.Body} />
         <ImplicitCompletionSentinel />
       </article>

@@ -34,8 +34,8 @@
     "@week0/metadata": "workspace:*",
     "@week0/themes": "workspace:*",
     "@week0/ui": "workspace:*",
-    "chart.js": "^4.6.1",
-    "solid-icons": "catalog:"
+    "@week0/icons": "workspace:*",
+    "chart.js": "^4.6.1"
   },
   "devDependencies": {
     "@mdx-js/typescript-plugin": "^0.1.4",

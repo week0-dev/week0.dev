@@ -63,6 +63,7 @@ import { findLesson, getContentIndex, type LessonStatus } from "~/lib/content";
 import { resolveStarter } from "~/lib/starters";
 import { startAggressivePrefetch } from "~/offline/prefetcher";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
+import { createCodePracticeWorker } from "~/workers/create-code-practice-worker";
 import {
   registerAllThemes as registerThemes,
   resolvePaletteId,
@@ -486,11 +487,13 @@ type NeighborLink =
   | undefined;
 
 function CodeLessonView(props: {
-  /** Which workbench variant to mount. `code` is the Java toolchain
-   * surface (CodeRunner); `simulate` is the simulator variant that
-   * reuses CodeRunner's child components through the shared shell.
-   * `console` and `practice` mount the same CodeRunner as `code`;
-   * the variant flag only partitions their persisted layout storage. */
+  /** Which workbench variant to mount. `code` is the plain Java
+   * toolchain surface (CodeRunner); `simulate` is the simulator variant
+   * that reuses CodeRunner's child components through the shared shell;
+   * `practice` mounts the Practice variant with the `practice-field`
+   * bundle on the classpath via its own worker (see
+   * `createCodePracticeWorker`). `console` mounts the same worker as
+   * `code`; the variant flag only partitions its persisted layout. */
   variant: "code" | "simulate" | "console" | "practice";
   lesson: NonNullable<ReturnType<typeof findLesson>>["lesson"];
   lessonSlug: string;
@@ -680,7 +683,11 @@ function CodeLessonView(props: {
               ? { files: project()!.files, activeFile: project()!.activeFile }
               : starterSeed
           }
-          createWorker={createCodeRunnerWorker}
+          createWorker={
+            props.variant === "practice"
+              ? createCodePracticeWorker
+              : createCodeRunnerWorker
+          }
           anticipatedImports={
             (lesson as { anticipatedImports?: readonly string[] })
               .anticipatedImports

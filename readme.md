@@ -36,6 +36,11 @@ This is a in development project for teaching FIRST programming
 - [just](https://github.com/casey/just#installation)
 - [Git](https://git-scm.com/downloads) (with submodule support)
 - [ImageMagick](https://imagemagick.org/download/) (for logo generation)
+- [JDK 25](https://adoptium.net/temurin/releases/?version=25): We use JDK 25
+  because it matches WPILib's pinned Java version and is also what the Gradle
+  uses for all of our java projects. JDK file is probed at
+  `/usr/lib/jvm/java-25-openjdk`; override with `WPILIB_JDK_HOME` or
+  `TEAVM_JDK_HOME`.
 
 ## Cloning
 
@@ -55,6 +60,26 @@ git submodule init
 just # builds all our dependencies
 just dev # runs a dev server on localhost:5173
 ```
+
+### Runtime bundles: pure local vs seed from R2
+
+The JDK, WPILib, and practice-field libraries are shipped to the browser as
+`bundle.tar.gz` artifacts, pulled at session start from the Cloudflare R2 bucket
+backing `preview.week0.dev`. Two ways to wire them up for `just dev`:
+
+```sh
+# The build-bundles-local command builds every bundle from the sources
+# inside the repo repo and stages them into the local miniflare R2 bucket.
+just build-bundles-local
+
+# Seed from R2: pulls the pre-built bundles from preview.week0.dev
+# into the local miniflare R2 bucket.
+just seed-local-r2
+```
+
+Both land the same tarballs into `web/.wrangler/state/v3/r2/` which get pulled
+by the local worker's r2 config. Re-run after bumping a pin in
+`packages/bundling/src/pins.ts`.
 
 # Readings
 

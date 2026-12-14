@@ -1,21 +1,204 @@
 import { Info } from "@week0/ui";
 
-TODO: Write this article when the editor is more stable
+> week0:important
+> To listen to the article press the play button in the top right.
+>
+> If you're on mobile, you can read the lesson, but these editor lessons are
+> really built for horizontal screens with detached keyboards.
 
-You can safely only read articles marked as "Essential" and have a perfectly
-good time programming robots. The "Useful", "Niche" and "Deep" tags are in
-descending order of immediate importance, but I honestly recommend skimming all of them.
-If you arn't particularly interested in learning about a concept, you should still
-know the one sentence summary, so that when you come across a problem that requires them
-you'll know where to look.
 
-In reality most concepts in software development work like this. You learn just enough
+> week0:important
+> I'm assuming if you've found this site you're either a friend of mine,
+> someone I've shared it with,
+> or stalking my github (don't worry I do it too). It is not ready for
+> public use at the moment.
+
+Welcome to week0.dev!
+
+We use our in browser editor environment to teach you how to program robots from
+scratch. This course assumes no prior knowledge. If you have already programmed in
+the past, you'll probably benefit from running through the placement test.
+
+# Theming
+
+By default the theme is set to "week0.dev Dark". If you press the sun icon in the
+top right it'll switch to "week0.dev Light". If you want it to automatically choose
+based on what your operating system theme is set to, you can do so in the settings.
+One pretty common usecase for this is to have the theme change based on time of day.
+
+If you press the icon that looks like a painters pallete, you will get access to a
+ton of themes. All of these are also available as vscode themes. Some of them will
+look good, some will look bad, it's all about personal preference.
+
+# Saving your code
+
+If you haven't typed anything, you'll likely see in the top right of your code editor
+something that says "Waiting for change". As soon as you make a change it should
+switch to green and say "Saved". If you reload the page all your code will still
+be there. In the next lesson we'll teach how to make an account, which will ensure
+you'll always have access to the code you write on this site.
+
+# Going full screen
+
+In the top right, there is a full screen icon. If you press that, or press F11, it'll
+full screen the editor. This can be nice since the more room to look at your code the
+better. It'll ask you if you want to show or hide the top bar. Hiding the top bar can
+give you even more space, and if you hover over the top it'll show it temporarily.
+
+TODO: show icon button
+
+# Get familiar with the editor
+
+You'll be spending a lot of time in the editor, so you might as well get familiar
+with it.
+The text editor, where you'll see both your code and mine if you're listening along to
+the recording, is the exact same text editor as you use in vscode. It doesn't have
+all the capabilities, but if you get used to it here, you'll be able to move over to vscode
+pretty easily.
+
+You have access to a lot of keybindings in the editor. I would honestly force yourself
+to stop and think every once in awhile, "What's the least amount of keys for me to
+accomplish the current goal." Generally, clicking around with your mouse in the editor
+is going to be slower than using key bindings, and perhaps more importantly to me,
+keys are more consistent and require you to think less in order to do the same
+operation. The more "thinking" you can dedicate to the code, the better off you'll be.
+
+I want you to practice in the code panel writing some text and using all these
+keybinds as they're described. If these are new to you, you'll likely take awhile
+to get used to them, but the more time you spend programming, eventually they'll
+become second nature.
+
+You can move up and down with `arrow up` and `arrow down`. You can move right and
+left with `arrow right` and `arrow left`. If you want to select text, instead of
+dragging over it, holding `shift` + pressing `arrow key` will select it in a certain direction.
+
+If you want to jump an entire word, press `ctrl` + `arrow`. You can even combine for
+`ctrl` + `shift` + `arrow` to both jump and select a entire word.
+
+Probably the most important keybindings for programmers are `ctrl` + `c` and `ctrl` + `v`.
+Select some text, press `ctrl` + `c` to copy, and paste with `ctrl` + `v`. Something
+lesser known is that if you want to copy and paste a entire line you can do so
+by just not select anything.
+
+There's also the cut command, which works in the same way `ctrl` + `x`. This is the
+same as copy, but it also deletes either the selection and the line.
+
+If you just want to delete a line, you can use `ctrl` + `shift` + `k`.
+
+If you want to move a line up and down, holding `alt` and pressing `arrow up` or
+`arrow down` will move the line.
+
+To undo a operation, press `ctrl` + `z`. To redo, which means to take whatever
+you just removed with `ctrl` + `z` and reapply it, use `ctrl` + `v`.
+
+If you want to find text inside the editor, use `ctrl` + `f`. If you combine that
+with `escape`,
+
+And finally, multi cursor support. Multi cursor support is very strange, but
+when you use it right it's an amazing feeling. Hold the `alt` key and left click
+to add a cursor somewhere. Now every operation you do is done by both cursors
+simultaneously.
+
+# Typing speed
+
+You'll notice I'm a moderately fast typer. Not enough that it's anything special,
+but enough I get questions about it occasionally. I think if you're going to be a
+programmer, being comfortable typing is more important than how fast you type. If
+you type with your two pointer fingers, but you never have to think about it, that's
+probably fine.
+
+If you're interested in increasing your typing speed, I think the most important
+things are using as many fingers as possible, and using them in ways that you can
+transition to the next finger as comfortably as possible. If you took a typing
+class in school, they probably taught you a "correct" way to type. That's wrong.
+Most of the fastest typers in the world
+[don't use the correct way](https://www.youtube.com/watch?v=JQiGMariNac).
+Getting faster is all about time, intention and comfort. Spend 20 minutes practicing
+on [monkeytype](https://monkeytype.com) a day and you'll notice the speed increase fast.
+If you type under 30 words per minute, I'd recommend putting a little bit of intentional
+practice in. If you're interested in breaking the 150wpm barrier, I'll point you
+to [this guide](https://docs.google.com/document/d/1L-P68VDSGlpLM5A9tfRvWFohaR2NzPbkUT0ok34rsFU/edit?usp=sharing).
+
+# Markdown
+
+Why learn markdown? Markdown is the usual programmers choice of text format.
+You'll use it to describe your code, you'll use it when you document code, and you'll
+use it when you talk on Discord, Slack, GitHub or plenty of other platforms. This
+lesson is a great opportunity
+for you to both practice writing markdown, and using all those keybindings we've
+already been talking about.
+
+If that sounds daunting, congrats! You've already been writing markdown. Markdown
+is just normal text with a few extra features. Lets look at a few of them.
+
+You can put a # before a title for it to show as a "Heading"
+
+```md
+# Header
+```
+
+To make a sub heading, put another #
+
+```md
+## Sub heading
+```
+
+To make a sub heading in that heading, put another #
+
+```md
+### Sub sub heading
+```
+
+The pattern goes on.
+
+If you want to make text *italics*, put two * around your text. If you put
+two * it'll show up as **bold**.
+
+```md
+*italics*
+**bold**
+```
+
+The best part of markdown, is that even if you don't have the fancy code to view
+markdown like you have on the rightmost editor panel, it still makes sense.
+
+You should also practice writing text, selecting it, then pressing * once or twice.
+It'll wrap the text in the * so that it renders as italics or bold. This pattern will
+be very useful.
+
+And finally, if you want to write a "code block" you can do so by putting three backticks,
+which on an american keyboard can be found in the top left of the keyboard above your tab
+key. Back ticks look like `.
+
+TODO: fix this backslash rendering
+
+```md
+\`\`\`
+This is a code block.
+\`\`\`
+```
+
+# Using snippets
+
+Snippets are a great tool used in many editors. They're little reusable chunks of code
+that you can copy and paste straight into the editor. If you press the snippets tab you
+can press the copy button and paste them straight into your code.
+
+# The goal
+
+You might find yourself writing a lot of markdown, you might never use it. In reality
+most concepts in software development work like this. You learn just enough
 about a lot of things, such that when you encounter a problem that can use them, you
-know where to learn more, whether that's this site or another resource you find.
-A problem you'll have as a self taught <Info title="Self Taught?">With how fast tech moves,
-I think all developers are self taught.</Info>, self directed developer
+know where to learn more, whether that's this site or another resource you find you
+prefer. A problem you'll have as a self taught <Info title="Self Taught?">With how fast
+tech moves, I think all developers are self taught. A book or course can teach you what
+code to write, but only experience can teach you how to write it.</Info>, self directed developer
 is "blind spots". You can go years and miss a concept that another developer considers
 fundamental. Filling in these blind spots is a process that never stops.
 
 My goal in these courses is to give you good fundamentals for the rest of your programming
 journey.
+
+The next few lessons are going to cover more high level stuff, teaching you how to create an
+account, why we use java, how to use this course with AI while still learning the content,
+pair programming and a quick introduction to how our quizzes work.

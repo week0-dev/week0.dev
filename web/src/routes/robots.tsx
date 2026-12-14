@@ -870,9 +870,9 @@ function RobotsPage() {
   );
 
   return (
-    <div class="flex h-dvh flex-col">
+    <div class="flex h-dvh w-screen min-h-0 min-w-0 flex-col overflow-hidden">
       <TopBar />
-      <div class="flex-1 min-h-0">
+      <div class="relative min-h-0 min-w-0 flex-1 overflow-hidden">
         <Workbench
           layout={layout()}
           registry={registry}

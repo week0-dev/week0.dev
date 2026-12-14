@@ -5,7 +5,9 @@ export function FIRST() {
   return (
     <>
       <i>FIRST</i>
-      <span aria-hidden="true">®</span>
+      <span aria-hidden="true" style={{ "margin-left": "0.1em" }}>
+        ®
+      </span>
     </>
   );
 }
