@@ -22,6 +22,8 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+  # there's no reason a font needs telemetry like cmon
+  "@ibm/plex-sans": false
 
 patchedDependencies:
   "@tanstack/start-client-core": patches/@tanstack__start-client-core.patch
