@@ -29,3 +29,15 @@ allowBuilds:
 
 patchedDependencies:
   "@tanstack/start-client-core": patches/@tanstack__start-client-core.patch
+
+# Is this really a pnpm feature????
+# 2026 is wild.
+permissions:
+  "@tanstack/solid-router":
+    skills: true
+  "@tanstack/solid-start":
+    skills: true
+
+skills:
+  dirs:
+    - .claude/skills
