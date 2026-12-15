@@ -24,6 +24,8 @@ allowBuilds:
   workerd: true
   # there's no reason a font needs telemetry like cmon
   "@ibm/plex-sans": false
+  core-js: true
+  es5-ext: true
 
 patchedDependencies:
   "@tanstack/start-client-core": patches/@tanstack__start-client-core.patch
