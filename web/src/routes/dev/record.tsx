@@ -37,7 +37,12 @@ import {
 } from "@week0/editor";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { iterLessons } from "@week0/metadata/tree";
-import { getContentIndex } from "~/lib/content";
+import {
+  getContentIndex,
+  type IndexedLesson,
+  type IndexedChapter,
+  type IndexedUnit,
+} from "~/lib/content";
 import { resolveStarter, type ResolvedStarter } from "~/lib/starters";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
 import {
@@ -47,7 +52,10 @@ import {
 import { useTabSize, useTheme } from "@week0/db";
 import { getLocale } from "~/paraglide/runtime";
 import { uploadRecordingAsset } from "~/server/recordings";
-import fixWebmDuration from "fix-webm-duration";
+// ts-ebml's build is CommonJS (uses `exports`); eager-importing it blows
+// up SSR in the Workers runtime ("exports is not defined"). It's only
+// called from the recorder's `stop()` client-side, so we `await import`
+// at the use site to keep it out of the server bundle entirely.
 import { chooseRecorderCodec, type RecorderCodec } from "@week0/replay";
 
 export const Route = createFileRoute("/dev/record")({
@@ -206,7 +214,15 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
   const index = getContentIndex(getLocale());
   const lessons = (): LessonEntry[] => {
     const out: LessonEntry[] = [];
-    for (const { unit, chapter, lesson } of iterLessons(index)) {
+    // Explicit type parameters because iterLessons' nested
+    // `L extends LessonLike, C extends ChapterLike<L>` constraints
+    // can't infer `L` back from `ContentIndex` through the readonly
+    // array chain — TS picks the bare-minimum LessonLike instead.
+    for (const { unit, chapter, lesson } of iterLessons<
+      IndexedLesson,
+      IndexedChapter,
+      IndexedUnit
+    >(index)) {
       // Quizzes aren't recordable — the student-facing UI is interactive,
       // not a timeline the author narrates.
       if (lesson.kind === "quiz") continue;
@@ -224,14 +240,20 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
         out.push({
           ...base,
           kind: "wire",
-          starterId: "starter" in lesson ? lesson.starter : undefined,
+          starterId:
+            "starter" in lesson && typeof lesson.starter === "string"
+              ? lesson.starter
+              : undefined,
         });
       } else {
         // code, sim, simulate — all share the code-recording surface.
         out.push({
           ...base,
           kind: "code",
-          starterId: "starter" in lesson ? lesson.starter : undefined,
+          starterId:
+            "starter" in lesson && typeof lesson.starter === "string"
+              ? lesson.starter
+              : undefined,
         });
       }
     }
@@ -1011,8 +1033,8 @@ function EditStage(props: {
   const pushUndo = () => setUndoStack((prev) => [...prev, events()]);
   const onUndo = () => {
     const stack = undoStack();
-    if (stack.length === 0) return;
     const prev = stack[stack.length - 1];
+    if (!prev) return;
     setEvents(prev);
     setUndoStack(stack.slice(0, -1));
   };
@@ -1546,12 +1568,17 @@ async function startAudioRig(
       mediaRecorder.stop();
       const rawBlob = await stopped;
       teardown();
-      // Stamp the Duration header into the WebM up front — the edit
-      // preview binds an <audio> to this blob and needs
-      // `audio.duration` to be finite immediately, not only after
-      // publish. Other codecs (ogg/mp4) carry duration natively.
+      // Re-mux the MediaRecorder WebM into a seekable one before anyone
+      // binds an `<audio>` to it. MediaRecorder output ships without
+      // `Cues` and without `Duration`, so Chrome's FFmpegDemuxer fires
+      // `PIPELINE_ERROR_READ: FFmpegDemuxer: demuxer seek failed` on
+      // any seek past the buffered edge, and `audio.duration` reports
+      // Infinity. ts-ebml rebuilds the metadata with a real `Duration`
+      // + `SeekHead` + `Cues` (byte offsets for every cluster) so both
+      // problems go away in one pass. Other codecs (ogg/mp4) carry
+      // duration + seek tables natively.
       const blob = codec.needsWebmDurationFix
-        ? await fixWebmDuration(rawBlob, durationMs, { logger: false })
+        ? await makeWebmSeekable(rawBlob, durationMs)
         : rawBlob;
       return { blob, codec, durationMs };
     },
@@ -1560,6 +1587,42 @@ async function startAudioRig(
       teardown();
     },
   };
+}
+
+/**
+ * Rebuild a MediaRecorder WebM so Chrome/Firefox can seek within it
+ * without downloading the full file first. ts-ebml scans the blob,
+ * collects cluster byte offsets into a Cues table, writes a SeekHead,
+ * stamps a real Duration, and splices the rebuilt metadata back over
+ * the original Segment prefix. The clusters themselves are untouched.
+ *
+ * Implementation notes:
+ *  - `reader.duration` is in TimestampScale units; MediaRecorder's
+ *    default TimestampScale is 1,000,000 ns (= 1 ms), so our
+ *    `durationMs` matches units directly. If MediaRecorder ever
+ *    changes its default we'd need to rescale.
+ *  - `reader.metadataSize` is the byte offset where the first cluster
+ *    begins — slicing from there yields the body unchanged.
+ *  - The whole blob has to fit in memory for the decode pass. Fine
+ *    for audio-only (typ. 10-30 MB per lesson); if we ever record
+ *    video, revisit with a streaming decoder.
+ */
+async function makeWebmSeekable(blob: Blob, durationMs: number): Promise<Blob> {
+  const { Decoder, Reader, tools } = await import("ts-ebml");
+  const buf = await blob.arrayBuffer();
+  const decoder = new Decoder();
+  const reader = new Reader();
+  reader.logging = false;
+  const elms = decoder.decode(buf);
+  for (const elm of elms) reader.read(elm);
+  reader.stop();
+  const refinedMetadata = tools.makeMetadataSeekable(
+    reader.metadatas,
+    durationMs,
+    reader.cues,
+  );
+  const body = buf.slice(reader.metadataSize);
+  return new Blob([refinedMetadata, body], { type: blob.type });
 }
 
 function textToBase64(text: string): string {

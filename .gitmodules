@@ -7,3 +7,6 @@
 [submodule "vendor/teavm-javac"]
 	path = vendor/teavm-javac
 	url = https://github.com/konsoletyper/teavm-javac
+[submodule "packages/ts-ebml"]
+	path = packages/ts-ebml
+	url = https://github.com/KennanHunter/ts-ebml.git
