@@ -6,10 +6,12 @@ import {
   type Component,
 } from "solid-js";
 import { Dynamic, isServer } from "solid-js/web";
+import { useNavigate } from "@tanstack/solid-router";
 import type { EventDispatcher, ReplayEvent } from "@week0/events";
 import { createReplayController, type ReplayController } from "@week0/replay";
 import { CitationsProvider, CitationList } from "@week0/ui";
 import { HighlightOverlay, ReplayControls } from "../../Panels";
+import { createReplayProgressPersist } from "../../replay/progress-persist";
 import { MarkdownCopy } from "@week0/markdown/copy";
 import { LessonNav, type LessonNavLink } from "../../Shared";
 import { ImplicitCompletionSentinel } from "../../Shared/CompletionSentinel/CompletionSentinel";
@@ -17,6 +19,12 @@ import { ImplicitCompletionSentinel } from "../../Shared/CompletionSentinel/Comp
 export type ReadingRecording = {
   events: readonly ReplayEvent[];
   audioUrl: string;
+  /** Lesson slug path. Together with `recordingId` keys the scrub
+   *  position in localStorage. Omit in previews without a lesson
+   *  context. */
+  lessonId?: string;
+  /** SHA256 id the recording is stored under in R2. */
+  recordingId?: string;
 };
 
 export type ReadingLessonProps = {
@@ -50,48 +58,24 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 export function ReadingLesson(props: ReadingLessonProps) {
+  const navigate = useNavigate();
   if (!isServer) {
     onMount(() => {
-      console.log("[ReadingLesson] arrow-nav: attaching listener", {
-        hasPrev: !!props.prev,
-        hasNext: !!props.next,
-        prevHref: props.prev?.href,
-        nextHref: props.next?.href,
-      });
       const onKey = (e: KeyboardEvent) => {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-        const reason = (() => {
-          if (e.defaultPrevented) return "defaultPrevented";
-          if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey)
-            return "modifier";
-          if (isEditableTarget(e.target)) return "editable-target";
-          if (e.key === "ArrowLeft" && !props.prev) return "no-prev";
-          if (e.key === "ArrowRight" && !props.next) return "no-next";
-          return null;
-        })();
-        console.log("[ReadingLesson] arrow-nav: keydown", {
-          key: e.key,
-          target: (e.target as HTMLElement | null)?.tagName,
-          skipped: reason,
-        });
-        if (reason) return;
+        if (e.defaultPrevented) return;
+        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        if (isEditableTarget(e.target)) return;
         if (e.key === "ArrowLeft" && props.prev) {
-          console.log("[ReadingLesson] arrow-nav: navigating prev", {
-            href: props.prev.href,
-          });
           e.preventDefault();
-          window.location.href = props.prev.href;
+          void navigate({ to: props.prev.href });
         } else if (e.key === "ArrowRight" && props.next) {
-          console.log("[ReadingLesson] arrow-nav: navigating next", {
-            href: props.next.href,
-          });
           e.preventDefault();
-          window.location.href = props.next.href;
+          void navigate({ to: props.next.href });
         }
       };
       window.addEventListener("keydown", onKey);
       onCleanup(() => {
-        console.log("[ReadingLesson] arrow-nav: removing listener");
         window.removeEventListener("keydown", onKey);
       });
     });
@@ -117,6 +101,19 @@ export function ReadingLesson(props: ReadingLessonProps) {
     );
   });
 
+  const replayProgress = createReplayProgressPersist({
+    controller: () => controller() ?? undefined,
+    lessonId: () => props.recording?.lessonId,
+    recordingId: () => props.recording?.recordingId,
+  });
+
+  const resetReplayToStart = () => {
+    const c = controller();
+    if (!c) return;
+    replayProgress.clear();
+    c.seek(0);
+  };
+
   const overlayDispatcher = () =>
     controller()?.overlayDispatcher ?? props.dispatcher;
 
@@ -135,6 +132,7 @@ export function ReadingLesson(props: ReadingLessonProps) {
               <ReplayControls
                 controller={controller() ?? undefined}
                 events={rec().events}
+                onResetToStart={resetReplayToStart}
               />
             </div>
             <audio

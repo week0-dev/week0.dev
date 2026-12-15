@@ -19,6 +19,7 @@ export type CodeEditorPaneProps = {
   registerThemes?: MonacoEditorProps["registerThemes"];
   dispatcher?: EventDispatcher;
   loadingLabel?: string;
+  enterEditorLabel?: string;
   hideWeek0Regions?: MonacoEditorProps["hideWeek0Regions"];
 };
 
@@ -73,6 +74,9 @@ export function CodeEditorPane(props: CodeEditorPaneProps) {
         value={store.source()}
         theme={props.monacoTheme()}
         path={store.activeFile()}
+        ariaLabel={`Editing ${store.activeFile()}`}
+        enterEditorLabel={props.enterEditorLabel}
+        onTabFocusModeChange={store.setTabFocusMode}
         registerThemes={props.registerThemes}
         symbolStore={store.symbolStore}
         anticipatedImports={store.anticipatedImports}

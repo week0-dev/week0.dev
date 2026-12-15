@@ -30,6 +30,9 @@ export type Disposer = () => void;
 export interface HTMLAudioAdapter {
   readonly status: Accessor<AdapterStatus>;
   readonly volume: Accessor<number>;
+  /** Live audio duration in ms. 0 until the element reports a finite
+   *  `audio.duration` via `loadedmetadata` / `durationchange`. */
+  readonly durationMs: Accessor<number>;
   bind(audio: HTMLAudioElement): void;
   unbind(): void;
   play(): Promise<void>;
@@ -45,4 +48,9 @@ export interface HTMLAudioAdapter {
    *  uses this instead of a reactive effect so FSM transitions are
    *  deterministic (no Solid scheduler coupling). */
   onStatusChange(cb: (status: AdapterStatus) => void): Disposer;
+  /** Fires when the audio element reports `ended` — i.e. playback
+   *  reached the end of the actual audio buffer. This is the
+   *  authoritative "recording over" signal; event timestamps only tell
+   *  us when events end, which may be earlier than the audio. */
+  onEnded(cb: () => void): Disposer;
 }

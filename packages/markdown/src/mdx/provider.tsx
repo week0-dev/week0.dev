@@ -3,6 +3,7 @@ import { splitProps, type JSX } from "solid-js";
 import Prism from "prismjs";
 import { Spoiler } from "@week0/ui";
 import { Callout } from "./Callout";
+import { useMdxAnchorOverride, type MdxAnchorProps } from "./link-override";
 import "prismjs/components/prism-java";
 // prism-markup is a prerequisite for prism-markdown (and jsx/tsx).
 import "prismjs/components/prism-markup";
@@ -116,6 +117,17 @@ function PreTag(props: AnyProps) {
   );
 }
 
+function AnchorTag(props: MdxAnchorProps) {
+  const Override = useMdxAnchorOverride();
+  if (Override) return <Override {...props} />;
+  const [local, rest] = splitProps(props, ["children"]);
+  return (
+    <Dynamic component="a" {...rest}>
+      {local.children}
+    </Dynamic>
+  );
+}
+
 const defaultComponents = {
   h1: tag("h1"),
   h2: tag("h2"),
@@ -124,7 +136,7 @@ const defaultComponents = {
   h5: tag("h5"),
   h6: tag("h6"),
   p: tag("p"),
-  a: tag("a"),
+  a: AnchorTag,
   ul: tag("ul"),
   ol: tag("ol"),
   li: tag("li"),

@@ -156,14 +156,24 @@ export function Split(props: SplitProps) {
                 <div
                   data-panel-resize-handle
                   data-direction={isHorizontal() ? "horizontal" : "vertical"}
-                  onPointerDown={(e) => onHandlePointerDown(i(), e)}
-                  class="shrink-0 select-none bg-background-offset transition-colors hover:bg-accent-primary"
+                  class="relative shrink-0 select-none bg-background-offset transition-colors hover:bg-accent-primary"
                   style={{
                     [isHorizontal() ? "width" : "height"]: "6px",
                     cursor: isHorizontal() ? "col-resize" : "row-resize",
-                    "touch-action": "none",
                   }}
-                />
+                >
+                  <div
+                    onPointerDown={(e) => onHandlePointerDown(i(), e)}
+                    class="absolute"
+                    style={{
+                      [isHorizontal() ? "top" : "left"]: "0",
+                      [isHorizontal() ? "bottom" : "right"]: "0",
+                      [isHorizontal() ? "left" : "top"]: "-8px",
+                      [isHorizontal() ? "right" : "bottom"]: "-8px",
+                      "touch-action": "none",
+                    }}
+                  />
+                </div>
               </Show>
             </>
           );

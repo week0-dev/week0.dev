@@ -1,9 +1,13 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
 import PrivacyPolicyBody from "@week0/content/privacy-policy";
+import { Link, absolutizeHref } from "~/components/Link";
 
 const handler = async () => {
-  const markdown = await renderToMarkdown(() => <PrivacyPolicyBody />);
+  const markdown = await renderToMarkdown(() => <PrivacyPolicyBody />, {
+    anchorComponent: Link,
+    absolutizeHref,
+  });
   return new Response(markdown, {
     status: 200,
     headers: {

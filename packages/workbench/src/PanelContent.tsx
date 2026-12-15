@@ -14,8 +14,18 @@ export function PanelContent(props: { readonly tabId: string }) {
   // instead grows the opposite column, pushing the workspace past
   // viewport. Declared `minWidth`/`minHeight` on the PanelEntry is
   // the primary stop; this is the backstop.
+  //
+  // `contain: inline-size` is the belt to that suspenders: `overflow-
+  // hidden` only clips paint, but the browser still evaluates the
+  // child's intrinsic inline size and lets a flex parent honor it.
+  // Inline-size containment severs that upward influence entirely —
+  // whatever the panel renders, its inline size is determined by this
+  // wrapper's own `w-full`, not by anything inside it.
   return (
-    <div class="relative flex h-full w-full min-h-0 min-w-0 overflow-hidden">
+    <div
+      class="relative flex h-full w-full min-h-0 min-w-0 overflow-hidden"
+      style={{ contain: "inline-size" }}
+    >
       <Show
         when={entry()}
         // `keyed` is load-bearing: without it, Show's non-keyed `condition`

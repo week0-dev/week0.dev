@@ -57,6 +57,7 @@ export type SimulateProps = {
     compiling?: string;
     running?: string;
     loadingEditor?: string;
+    enterEditor?: string;
   };
 };
 

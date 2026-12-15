@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@monaco-editor/loader": "^1.7.0",
+    "@tanstack/solid-router": "1.170.39",
     "@week0/content": "workspace:*",
     "@week0/events": "workspace:*",
     "@week0/execution": "workspace:*",

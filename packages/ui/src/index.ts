@@ -11,6 +11,7 @@ export {
   type ActionsMenuProps,
 } from "./ActionsMenu/ActionsMenu";
 export { AutosaveIndicator } from "./AutosaveIndicator/AutosaveIndicator";
+export { TabFocusIndicator } from "./TabFocusIndicator/TabFocusIndicator";
 export { Code, type CodeLanguage } from "./Code/Code";
 export {
   FileTree,

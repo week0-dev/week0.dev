@@ -12,11 +12,6 @@ import {
 import {
   Workbench,
   createPersistedLayout,
-  findStackContainingTab,
-  focusTab,
-  normalizeLayout,
-  removeTab,
-  splitStackWithTab,
   type PanelEntry,
   type PanelLayout,
   type PanelRegistry,
@@ -31,13 +26,14 @@ import {
   type Circuit,
   type WireMenuAction,
 } from "@week0/hardware";
-import { ActionsMenu, HoverCard } from "@week0/ui";
+import { ActionsMenu } from "@week0/ui";
 import { downloadBlob, useIsMobile } from "@week0/utils";
-import { CloseIcon } from "@week0/icons/CloseIcon";
 import type { WireSink } from "@week0/events";
 import { createReplayController, type ReplayController } from "@week0/replay";
 import { ReplayControls } from "../../Panels/ReplayControls";
 import type { RecordingPlayback } from "../_shared/types";
+import { createReplayPaneLifecycle } from "../_shared/replay-pane-lifecycle";
+import { createReplayProgressPersist } from "../../replay/progress-persist";
 import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { defaultWireLayout } from "./layout";
 
@@ -249,7 +245,7 @@ export function Wire(props: WireProps) {
     // Recording is its own workbench panel, separate from the live Wire
     // canvas. It's registered whenever a recording is bound, but the
     // layout starts without it — the first play click splits it in
-    // next to the wire stack (see openRecordingPanel below).
+    // next to the wire stack (see createReplayPaneLifecycle above).
     if (isReplay()) {
       entries.recording = {
         title: L().recording ?? "Recording",
@@ -276,47 +272,33 @@ export function Wire(props: WireProps) {
     () => defaultWireLayout({ mobile: isMobile() }),
   );
 
-  // Reactive bridge between play state and layout. Each time the
-  // controller flips to `playing`, open the recording panel (no-op if
-  // already present). Gate on `state().kind` only — tracking
-  // `currentMs()` would re-run this 60×/sec during playback and walk
-  // the layout tree each time.
-  createEffect(
-    on(
-      () => replayController()?.state().kind,
-      (kind) => {
-        const c = replayController();
-        if (!kind || !c) return;
-        console.info("[Wire-replay] state →", kind, {
-          currentMs: c.currentMs(),
-          durationMs: c.durationMs(),
-        });
-        if (kind === "playing") openRecordingPanel();
-        if (kind === "auto-paused") {
-          console.info("[Wire-replay] auto-pause reached", {
-            currentMs: c.currentMs(),
-          });
-        }
-        if (kind === "ended") {
-          console.info("[Wire-replay] reached end of recording");
-        }
-      },
-    ),
-  );
+  const RECORDING_TAB = "recording";
 
-  // Strip the `recording` tab from the persisted layout when the lesson
-  // has no recording — mirrors CodeWorkbenchShell's cleanup. Without
-  // this, a student navigating from a recorded wire lesson to a
-  // non-recorded one sees a ghost "Recording" tab with no content.
-  createEffect(
-    on(isReplay, (hasRec) => {
-      if (hasRec) return;
-      const current = layout();
-      const owning = findStackContainingTab(current, RECORDING_TAB);
-      if (!owning) return;
-      setLayout(normalizeLayout(removeTab(current, owning.id, RECORDING_TAB)));
-    }),
-  );
+  // Recording panel shows up only after the student presses play, and
+  // reappears cleanly after a "Reset layout" — see the shared hook
+  // for the full rationale.
+  const replayPane = createReplayPaneLifecycle({
+    controller: replayController,
+    hasRecording: isReplay,
+    layout,
+    setLayout,
+    tabId: RECORDING_TAB,
+    targetStackId: "wire",
+    splitDirection: "right",
+  });
+
+  const replayProgress = createReplayProgressPersist({
+    controller: replayController,
+    lessonId: () => props.recording?.lessonId,
+    recordingId: () => props.recording?.recordingId,
+  });
+
+  const resetReplayToStart = () => {
+    const c = replayController();
+    if (!c) return;
+    replayProgress.clear();
+    c.seek(0);
+  };
 
   /** Export the current project's `hardware.json` + sibling files as
    *  individual downloads. Zipping would require fflate; a single-file
@@ -334,99 +316,23 @@ export function Wire(props: WireProps) {
     console.info("[Wire] exported hardware.json", { bytes: json.length });
   };
 
-  // --- Recording panel layout helpers -------------------------------
-
-  const RECORDING_TAB = "recording";
-  const recordingTabInLayout = () =>
-    findStackContainingTab(layout(), RECORDING_TAB) !== undefined;
-
-  /** Insert the recording tab via a vertical split off whichever stack
-   *  currently hosts the wire canvas. If the tab is already present we
-   *  just focus it so a playing-after-hiding-behind-a-tab brings it to
-   *  the front. */
-  const openRecordingPanel = () => {
-    const l = layout();
-    const existing = findStackContainingTab(l, RECORDING_TAB);
-    if (existing) {
-      console.info(
-        "[Wire-replay] recording panel already in layout; focusing",
-        { stackId: existing.id },
-      );
-      setLayout(focusTab(l, RECORDING_TAB));
-      return;
-    }
-    const target = findStackContainingTab(l, "wire");
-    if (!target) {
-      console.warn(
-        "[Wire-replay] can't open recording panel — no wire stack found",
-      );
-      return;
-    }
-    console.info("[Wire-replay] opening recording panel via vertical split", {
-      targetStackId: target.id,
-    });
-    setLayout(
-      normalizeLayout(splitStackWithTab(l, target.id, RECORDING_TAB, "right")),
-    );
-  };
-
-  const closeRecordingPanel = () => {
-    const l = layout();
-    const owning = findStackContainingTab(l, RECORDING_TAB);
-    if (!owning) {
-      console.info(
-        "[Wire-replay] close requested but recording panel not in layout",
-      );
-      return;
-    }
-    // Pause the audio alongside the layout change. "Close" is a hard
-    // close — not a hide — so a student hitting X and then play again
-    // gets a fresh re-open rather than continuing to play against a
-    // hidden canvas.
-    const c = replayController();
-    if (c && c.state().kind === "playing") {
-      console.info("[Wire-replay] pausing on close");
-      c.pause();
-    }
-    console.info("[Wire-replay] closing recording panel", {
-      stackId: owning.id,
-    });
-    setLayout(normalizeLayout(removeTab(l, owning.id, RECORDING_TAB)));
-  };
-
   return (
     <div class="flex h-full w-full min-h-0 min-w-0 flex-col overflow-hidden">
-      <div class="flex min-h-7 shrink-0 items-stretch border-b border-background-offset bg-background">
-        <div class="flex min-w-0 flex-1 items-center gap-3 border-r border-background-offset px-4 py-2">
+      <div class="flex min-h-7 min-w-0 shrink-0 flex-wrap items-stretch border-b border-background-offset bg-background">
+        <div
+          class="flex min-w-0 items-center gap-3 border-r border-background-offset px-4 py-2"
+          classList={{ "flex-1": !isReplay() }}
+        >
           {props.toolbarLeft?.()}
         </div>
         <Show when={isReplay()}>
-          <div class="flex shrink-0 items-center gap-3 border-r border-background-offset px-3 py-2">
-            <HoverCard
-              placement="bottom"
-              content={() => (
-                <div class="max-w-xs">
-                  Close replay panel. Playing again will start it — to hide
-                  instead, just throw it behind another tab.
-                </div>
-              )}
-            >
-              {(ref) => (
-                <button
-                  ref={ref}
-                  type="button"
-                  onClick={closeRecordingPanel}
-                  aria-label="Close replay panel"
-                  disabled={!recordingTabInLayout()}
-                  class="flex h-7 w-7 items-center justify-center rounded border border-background-offset text-foreground-muted hover:bg-background-offset hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <CloseIcon class="h-3.5 w-3.5" />
-                </button>
-              )}
-            </HoverCard>
+          <div class="order-first flex w-full items-center gap-3 border-b border-background-offset px-3 py-2 md:order-none md:w-auto md:min-w-0 md:flex-1 md:border-b-0 md:border-r">
             <ReplayControls
               controller={replayController()}
               events={props.recording?.events}
+              onToggle={replayPane.toggle}
+              isOpen={replayPane.isOpen}
+              onResetToStart={resetReplayToStart}
             />
           </div>
         </Show>

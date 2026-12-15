@@ -25,7 +25,7 @@ type Disposer = () => void;
 export type ReplayClock = Clock & {
   readonly currentMs: Accessor<number>;
   readonly playing: Accessor<boolean>;
-  readonly totalDurationMs: number;
+  readonly totalDurationMs: Accessor<number>;
   play(): void;
   pause(): void;
   seek(ms: number): void;
@@ -33,7 +33,11 @@ export type ReplayClock = Clock & {
 };
 
 export type CreateReplayClockOptions = {
-  totalDurationMs: number;
+  /** Live total duration accessor. Duration can grow after construction
+   *  (e.g. the bound audio element reports its length via `loadedmetadata`
+   *  after `src` loads), so the clock reads through an accessor rather
+   *  than freezing a value at construction. */
+  totalDurationMs: Accessor<number>;
 };
 
 export function createReplayClock(opts: CreateReplayClockOptions): ReplayClock {
@@ -45,7 +49,11 @@ export function createReplayClock(opts: CreateReplayClockOptions): ReplayClock {
   let lastWallMs = 0;
 
   const setPosition = (ms: number) => {
-    const clamped = Math.max(0, Math.min(ms, opts.totalDurationMs));
+    const total = opts.totalDurationMs();
+    // If duration hasn't resolved yet (0), don't clamp to 0 — let the
+    // position advance; we clamp when a real duration is available.
+    const clamped =
+      total > 0 ? Math.max(0, Math.min(ms, total)) : Math.max(0, ms);
     setCurrentMs(clamped);
     for (const fn of subscribers) fn(clamped);
   };
@@ -65,8 +73,9 @@ export function createReplayClock(opts: CreateReplayClockOptions): ReplayClock {
     const delta = wallNow - lastWallMs;
     lastWallMs = wallNow;
     const next = currentMs() + delta;
-    if (next >= opts.totalDurationMs) {
-      setPosition(opts.totalDurationMs);
+    const total = opts.totalDurationMs();
+    if (total > 0 && next >= total) {
+      setPosition(total);
       setPlaying(false);
       rafId = null;
       return;

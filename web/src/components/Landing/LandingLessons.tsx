@@ -1,6 +1,8 @@
 import { createMemo, For, Show } from "solid-js";
 import { NoHydration } from "solid-js/web";
+import { Link } from "@tanstack/solid-router";
 import {
+  closeModal,
   FIRST,
   Note,
   showModal,
@@ -16,6 +18,7 @@ import {
 import { armVariants } from "@week0/2d-visualizations";
 import { iterLessons, type LessonLocation } from "@week0/metadata/tree";
 import { useShowContributing } from "@week0/db";
+import { useIsMobile } from "@week0/utils";
 import { UnitCard } from "~/components/UnitCard/UnitCard";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
@@ -40,6 +43,7 @@ type Location = LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson>;
 
 export function LandingLessons(props: { data: () => LandingLessonsData }) {
   const showContributing = useShowContributing();
+  const isMobile = useIsMobile();
   const progress = createMemo(() =>
     buildProgress(
       props.data().startedEntries ?? [],
@@ -56,11 +60,9 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
   );
 
   const locationHref = (location: Location) =>
-    localizeHref(
-      `/units/${location.unit.slug}/${
-        location.chapter.slug
-      }/${location.lesson.slug}`,
-    );
+    `/units/${location.unit.slug}/${
+      location.chapter.slug
+    }/${location.lesson.slug}`;
 
   const isComplete = (l: IndexedLesson) =>
     l.status === "done" || l.status === "placement-passed";
@@ -110,6 +112,12 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
     return !!first && isComplete(first.lesson);
   };
 
+  const breadcrumb = (loc: Location) => ({
+    unitTitle: loc.unit.title,
+    chapterTitle: loc.chapter.title,
+    lessonTitle: loc.lesson.title,
+  });
+
   const buildColumns = (): StartLearningColumn[] => {
     const first = firstLocation();
     const incomplete = firstIncomplete();
@@ -119,7 +127,6 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
     const recent = continueRecent();
     const next = nextAfterRecent();
 
-    // TODO: wtf claude
     return [
       {
         heading: m.home_start_col_review(),
@@ -128,6 +135,7 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
               {
                 label: m.home_start_from_beginning(),
                 href: locationHref(first),
+                ...breadcrumb(first),
               },
             ]
           : [],
@@ -142,6 +150,7 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
                     name: incomplete.lesson.title,
                   }),
                   href: locationHref(incomplete),
+                  ...breadcrumb(incomplete),
                 },
               ]
             : []),
@@ -152,6 +161,7 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
                     name: essential.lesson.title,
                   }),
                   href: locationHref(essential),
+                  ...breadcrumb(essential),
                 },
               ]
             : []),
@@ -167,6 +177,7 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
                     name: recent.lesson.title,
                   }),
                   href: locationHref(recent),
+                  ...breadcrumb(recent),
                 },
               ]
             : []),
@@ -177,6 +188,7 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
                     name: next.lesson.title,
                   }),
                   href: locationHref(next),
+                  ...breadcrumb(next),
                 },
               ]
             : []),
@@ -197,9 +209,16 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
         <StartLearningModal
           title={m.home_start_modal_title()}
           columns={columns}
+          onSelect={() => closeModal()}
         />
       ),
-      { size: "lg", anchor: "center" },
+      isMobile()
+        ? { size: "full", anchor: "center" }
+        : {
+            size: "lg",
+            anchor: "center",
+            placement: { rowStart: 2, rowEnd: 12 },
+          },
     );
   };
 
@@ -233,16 +252,6 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
                 </div>
               </noscript>
             </NoHydration>
-            <Note class="md:hidden">
-              {m.home_mobile_notice_prefix()}
-              <a
-                href="mailto:contact@kennan.dev"
-                class="underline underline-offset-4 hover:text-primary"
-              >
-                contact@kennan.dev
-              </a>
-              {m.home_mobile_notice_suffix()}
-            </Note>
           </div>
           <section class="flex flex-col-reverse gap-2 py-1 md:flex-row md:items-center md:justify-between md:gap-6">
             <div class="max-w-2xl flex-1 space-y-3">
@@ -261,28 +270,30 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
               </p>
               <p class="text-sm text-foreground-muted">
                 {m.home_handwritten_prefix()}
-                <a
-                  href={localizeHref("/ai-transparency")}
+                <Link
+                  to="/ai-transparency"
                   class="underline underline-offset-4 hover:text-primary"
                 >
                   {m.home_handwritten_linktext()}
-                </a>
+                </Link>
                 {m.home_handwritten_suffix()}
               </p>
               <div class="flex flex-wrap items-center gap-2 pt-2">
-                <a
-                  href={localizeHref("/placement")}
+                <Link
+                  to="/placement"
                   class="rounded-md border border-background-offset px-4 py-2 text-sm font-medium transition-colors hover:bg-background-offset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
                 >
                   {m.home_cta_placement()}
-                </a>
-                <a
-                  href={startDirectHref()}
+                </Link>
+                <Link
+                  to={startDirectHref()}
                   onClick={onStartClick}
                   class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
                 >
-                  {m.home_cta_start()}
-                </a>
+                  {shouldPromptOnStart()
+                    ? m.home_cta_continue()
+                    : m.home_cta_start()}
+                </Link>
               </div>
             </div>
             <div class="relative z-0 mx-auto -mt-8 -mb-32 w-80 shrink-0 md:-mt-4 md:-mb-28 md:w-[26rem]">

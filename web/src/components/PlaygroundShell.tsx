@@ -30,7 +30,7 @@ import {
   DRAFT_STORAGE_PREFIX,
 } from "~/components/StarterPicker";
 import { getUserProject } from "~/server/projects";
-import { AutosaveIndicator } from "@week0/ui";
+import { AutosaveIndicator, TabFocusIndicator } from "@week0/ui";
 import { downloadBlob } from "@week0/utils";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel";
 import { EditorActionsMenu } from "~/components/EditorActionsMenu";
@@ -266,6 +266,7 @@ function ShellInner(props: {
               editorActions={() => (
                 <>
                   <AutosaveIndicator savedAt={savedAt()} dirtyAt={dirtyAt()} />
+                  <TabFocusModeChip />
                   <EditorActionsMenu starter={props.resolved} />
                 </>
               )}
@@ -282,6 +283,7 @@ function ShellInner(props: {
                 compiling: m.playground_compiling(),
                 running: m.playground_running(),
                 loadingEditor: m.playground_loading_editor(),
+                enterEditor: m.playground_enter_editor(),
               }}
             />
           }
@@ -302,6 +304,7 @@ function ShellInner(props: {
             editorActions={() => (
               <>
                 <AutosaveIndicator savedAt={savedAt()} dirtyAt={dirtyAt()} />
+                <TabFocusModeChip />
                 <EditorActionsMenu starter={props.resolved} />
               </>
             )}
@@ -315,12 +318,18 @@ function ShellInner(props: {
             labels={{
               article: "Lesson",
               loadingEditor: m.playground_loading_editor(),
+              enterEditor: m.playground_enter_editor(),
             }}
           />
         </Show>
       </CodeRunnerProvider>
     </ErrorBoundary>
   );
+}
+
+function TabFocusModeChip() {
+  const store = useCodeRunner();
+  return <TabFocusIndicator enabled={store.tabFocusMode()} />;
 }
 
 function ExportButton(props: { starterId: string }) {

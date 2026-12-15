@@ -11,10 +11,23 @@
 
 type ListFrame = { kind: "ol" | "ul"; index: number };
 
-export async function htmlToMarkdown(html: string): Promise<string> {
+export interface HtmlToMarkdownOptions {
+  // Rewrite `<a href>` and `<img src>` values before they land in the
+  // markdown output. Used to turn root-relative hrefs into absolute URLs
+  // so agents consuming the `.md` payload can follow them without a base
+  // URL. Applied to every anchor regardless of where the HTML came from
+  // (MDX `a` slot, raw `<a>` in a Solid component, etc.).
+  absolutizeHref?: (href: string | null) => string | null;
+}
+
+export async function htmlToMarkdown(
+  html: string,
+  options?: HtmlToMarkdownOptions,
+): Promise<string> {
   const chunks: string[] = [];
   const listStack: ListFrame[] = [];
   let currentLinkHref: string | null = null;
+  const absolutize = options?.absolutizeHref ?? ((h) => h);
 
   const push = (s: string): void => {
     chunks.push(s);
@@ -39,7 +52,7 @@ export async function htmlToMarkdown(html: string): Promise<string> {
     .on("b", wrap(push, "**", "**"))
     .on("a", {
       element(el) {
-        currentLinkHref = el.getAttribute("href");
+        currentLinkHref = absolutize(el.getAttribute("href"));
         push("[");
         el.onEndTag(() => {
           push(`](${currentLinkHref ?? ""})`);
@@ -106,7 +119,7 @@ export async function htmlToMarkdown(html: string): Promise<string> {
     })
     .on("img", {
       element(el) {
-        const src = el.getAttribute("src") ?? "";
+        const src = absolutize(el.getAttribute("src")) ?? "";
         const alt = el.getAttribute("alt") ?? "";
         push(`![${alt}](${src})`);
       },

@@ -6,6 +6,7 @@
 
 import {
   createFileRoute,
+  Link,
   useNavigate,
   useRouter,
 } from "@tanstack/solid-router";
@@ -14,7 +15,6 @@ import { TopBar } from "~/components/TopBar/TopBar";
 import { createCustomThemeFn } from "~/server/themes";
 import { setFavoriteTheme, setThemeKind } from "~/server/session";
 import { logger } from "~/lib/logger";
-import { localizeHref } from "~/paraglide/runtime";
 
 const log = logger.child({ scope: "theme-builder" });
 
@@ -66,12 +66,9 @@ function NewThemeRoute() {
           aria-label="Breadcrumb"
           class="mb-4 flex items-center gap-1.5 text-xs text-foreground-muted"
         >
-          <a
-            href={localizeHref("/settings")}
-            class="hover:text-foreground hover:underline"
-          >
+          <Link to="/settings" class="hover:text-foreground hover:underline">
             Settings
-          </a>
+          </Link>
           <span class="text-foreground-subtle">›</span>
           <span class="font-medium text-foreground">New theme</span>
         </nav>

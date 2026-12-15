@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/solid-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/solid-router";
 import { For, Match, Show, Switch, createMemo, createSignal } from "solid-js";
 import {
   closestCenter,
@@ -36,7 +36,7 @@ import {
   type LoadPlacementStateResponse,
   type SubmitPlacementResponse,
 } from "~/server/placement";
-import { getLocale, localizeHref } from "~/paraglide/runtime";
+import { getLocale } from "~/paraglide/runtime";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "placement-route" });
@@ -83,7 +83,7 @@ function PlacementPage() {
       const h = findLesson(index(), u, c, l);
       if (!h) return undefined;
       return {
-        href: localizeHref(`/units/${u}/${c}/${l}`),
+        href: `/units/${u}/${c}/${l}`,
         unitTitle: h.unit.title,
         chapterTitle: h.chapter.title,
         lessonTitle: h.lesson.title,
@@ -815,12 +815,12 @@ function DoneScreen(props: {
               </Show>
             </section>
             <div class="flex gap-3">
-              <a
-                href={localizeHref("/")}
+              <Link
+                to="/"
                 class="rounded-md bg-accent-primary px-5 py-2 text-sm font-medium text-background hover:bg-accent-primary"
               >
                 Back to course
-              </a>
+              </Link>
               <button
                 type="button"
                 onClick={props.onRestart}
@@ -844,7 +844,7 @@ function PassedLesson(props: { id: LessonId }) {
     const h = findLesson(index(), u, c, l);
     if (!h) return undefined;
     return {
-      href: localizeHref(`/units/${u}/${c}/${l}`),
+      href: `/units/${u}/${c}/${l}`,
       unitTitle: h.unit.title,
       chapterTitle: h.chapter.title,
       lessonTitle: h.lesson.title,

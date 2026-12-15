@@ -72,6 +72,7 @@
   "playground_running": "Underway…",
   "playground_compiling": "Forgin' the plans…",
   "playground_loading_editor": "Fetchin' the quill…",
+  "playground_enter_editor": "Board th' code editor",
   "playground_classfile_label": "classfile (first 64 bytes, in scurvy hex):",
   "playground_idle_hint": "Press Set sail t' compile. For now the Rust side mutters \"compile not yet implemented\" — this page proves the riggin' loads and the hatch be reachable.",
   "error_back_home": "Back t' port",

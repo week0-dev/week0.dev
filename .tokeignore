@@ -1,0 +1,6 @@
+# i like https://github.com/XAMPPRocky/tokei, is it a little cringe to track loc?
+# yeah. am i going to do it anyway? yeah.
+pnpm-lock.yaml
+crates/ristretto
+vendor
+docs/agent-output

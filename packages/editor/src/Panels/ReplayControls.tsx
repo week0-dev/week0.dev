@@ -1,5 +1,8 @@
-import { Show, createMemo } from "solid-js";
+import { Show, createMemo, createSignal, onCleanup, onMount } from "solid-js";
+import { Portal } from "solid-js/web";
 import { CaretRightIcon } from "@week0/icons/CaretRightIcon";
+import { PaneCloseIcon } from "@week0/icons/PaneCloseIcon";
+import { PaneOpenIcon } from "@week0/icons/PaneOpenIcon";
 import { PauseIcon } from "@week0/icons/PauseIcon";
 import { SoundIcon } from "@week0/icons/SoundIcon";
 import { MutedIcon } from "@week0/icons/MutedIcon";
@@ -18,6 +21,17 @@ export type ReplayControlsProps = {
   /** Optional events to render as notches on the seek bar. Pass the same
    *  array of ReplayEvents from the recording. */
   events?: readonly { t: number; type: string }[];
+  /** Toggle the replay pane in the host layout. When provided, a toggle
+   *  button renders to the left of play. Its icon swaps based on
+   *  `isOpen()` — close-X when the pane is open, a layout glyph when
+   *  it's closed. */
+  onToggle?: () => void;
+  /** Current open/closed state of the pane. Typically the `isOpen`
+   *  returned by `createReplayPaneLifecycle`. */
+  isOpen?: () => boolean;
+  /** Reset the replay to position 0 and clear any persisted progress.
+   *  Shown as the primary action in the error modal when provided. */
+  onResetToStart?: () => void;
 };
 
 function formatMs(ms: number): string {
@@ -61,6 +75,21 @@ export function ReplayControls(props: ReplayControlsProps) {
   const isPlaying = () => state().kind === "playing";
   const isLoading = () => state().kind === "loading";
   const isAutoPaused = () => state().kind === "auto-paused";
+
+  // Pop up a modal whenever the adapter surfaces an error — the controls
+  // otherwise just appear frozen (seek early-returns while status is
+  // `error`). Track the last dismissed message so the modal re-opens
+  // only for a *new* error, not for the one the user already dismissed.
+  const [dismissedError, setDismissedError] = createSignal<string | null>(null);
+  const errorMessage = () => {
+    const s = state();
+    return s.kind === "error" ? s.message : null;
+  };
+  const showErrorModal = () => {
+    const m = errorMessage();
+    return m !== null && m !== dismissedError();
+  };
+  const dismissError = () => setDismissedError(errorMessage());
 
   const currentMs = () => props.controller?.currentMs() ?? 0;
   const durationMs = () => props.controller?.durationMs() ?? 0;
@@ -121,6 +150,23 @@ export function ReplayControls(props: ReplayControlsProps) {
     props.controller?.setVolume(volumePct() === 0 ? 0.8 : 0);
   };
 
+  // Intercept Ctrl/Cmd+M so the browser's "mute tab" shortcut mutes
+  // only our replay audio, not the whole page. Only engages when a
+  // controller is bound (`enabled()`) — lessons without a recording
+  // keep browser defaults.
+  onMount(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!enabled()) return;
+      if (e.altKey || e.shiftKey) return;
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (e.key.toLowerCase() !== "m") return;
+      e.preventDefault();
+      onToggleMute();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    onCleanup(() => document.removeEventListener("keydown", onKeyDown));
+  });
+
   const transportLabel = () => {
     if (isLoading()) return "Loading replay";
     if (isPlaying()) return "Pause replay";
@@ -129,10 +175,40 @@ export function ReplayControls(props: ReplayControlsProps) {
 
   return (
     <div
-      class="flex min-w-0 items-center gap-3"
+      class="flex w-full min-w-0 items-center gap-3"
       data-testid="replay-controls"
       aria-label="Replay controls"
     >
+      <Show when={props.onToggle}>
+        <HoverCard
+          placement="bottom"
+          content={() => (
+            <div class="max-w-xs">
+              {props.isOpen?.() ? "Close replay panel" : "Open replay panel"}
+            </div>
+          )}
+        >
+          {(ref) => (
+            <button
+              ref={ref}
+              type="button"
+              onClick={() => props.onToggle?.()}
+              aria-label={
+                props.isOpen?.() ? "Close replay pane" : "Open replay pane"
+              }
+              aria-pressed={props.isOpen?.() ? "true" : "false"}
+              class="flex h-7 w-7 items-center justify-center rounded border border-background-offset text-foreground-muted hover:bg-background-offset hover:text-foreground"
+            >
+              <Show
+                when={props.isOpen?.()}
+                fallback={<PaneOpenIcon class="h-3.5 w-3.5" />}
+              >
+                <PaneCloseIcon class="h-3.5 w-3.5" />
+              </Show>
+            </button>
+          )}
+        </HoverCard>
+      </Show>
       <Hint
         when={showAutoPauseHint}
         durationMs={AUTO_PAUSE_HINT_DURATION_MS}
@@ -167,7 +243,7 @@ export function ReplayControls(props: ReplayControlsProps) {
           </button>
         )}
       </Hint>
-      <div class="w-96">
+      <div class="flex-1 min-w-0">
         <SeekBar
           valueMs={currentMs()}
           maxMs={durationMs()}
@@ -177,14 +253,31 @@ export function ReplayControls(props: ReplayControlsProps) {
           ariaLabel="Seek replay"
         />
       </div>
-      <span class="w-20 shrink-0 text-right font-mono text-[10px] text-foreground-muted tabular-nums">
-        {formatMs(currentMs())} / {formatMs(durationMs())}
-      </span>
+      <div class="flex shrink-0 flex-col items-stretch font-mono text-[9px] leading-tight text-foreground-muted tabular-nums">
+        <span class="text-right">{formatMs(currentMs())}</span>
+        <span class="border-t border-foreground-subtle text-right opacity-60">
+          {formatMs(durationMs())}
+        </span>
+      </div>
       <HoverCard
         placement="top"
-        interactive
+        trigger="click"
         content={() => (
           <div class="flex items-center gap-2" data-testid="volume-popover">
+            <button
+              type="button"
+              onClick={onToggleMute}
+              class="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-background-offset text-foreground-muted hover:bg-background-offset hover:text-foreground"
+              aria-label={volumePct() === 0 ? "Unmute" : "Mute"}
+              title={`${volumePct() === 0 ? "Unmute" : "Mute"} (Ctrl+M)`}
+            >
+              <Show
+                when={volumePct() > 0}
+                fallback={<MutedIcon class="h-3.5 w-3.5" />}
+              >
+                <SoundIcon class="h-3.5 w-3.5" />
+              </Show>
+            </button>
             <input
               type="range"
               min={0}
@@ -205,11 +298,10 @@ export function ReplayControls(props: ReplayControlsProps) {
           <button
             ref={ref}
             type="button"
-            onClick={onToggleMute}
             disabled={!enabled()}
             class="flex h-7 w-7 items-center justify-center rounded border border-background-offset hover:bg-background-offset disabled:cursor-not-allowed disabled:opacity-50"
-            aria-label={volumePct() === 0 ? "Unmute" : "Mute"}
-            title={volumePct() === 0 ? "Unmute" : "Mute"}
+            aria-label="Volume"
+            title="Volume"
           >
             <Show
               when={volumePct() > 0}
@@ -220,6 +312,59 @@ export function ReplayControls(props: ReplayControlsProps) {
           </button>
         )}
       </HoverCard>
+      <Show when={showErrorModal()}>
+        <Portal>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="replay-error-title"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ "background-color": "rgba(0, 0, 0, 0.5)" }}
+            onClick={(e) => {
+              // Click on the backdrop (not the panel) dismisses.
+              if (e.target === e.currentTarget) dismissError();
+            }}
+          >
+            <div class="w-full max-w-md rounded border border-background-offset bg-background p-5 shadow-lg">
+              <h2
+                id="replay-error-title"
+                class="text-sm font-semibold text-diagnostic-error"
+              >
+                Error with playback
+              </h2>
+              <p class="mt-2 text-xs text-foreground-muted">
+                It looks like we had an error trying to load the replay for
+                this. Check your connection. If this persists open an issue on
+                github.
+              </p>
+              <p class="mt-3 whitespace-pre-wrap break-words font-mono text-[11px] text-foreground-subtle">
+                {errorMessage()}
+              </p>
+              <div class="mt-4 flex justify-end gap-2">
+                <Show when={props.onResetToStart}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      props.onResetToStart?.();
+                      dismissError();
+                    }}
+                    class="rounded border border-accent-primary bg-accent-primary px-3 py-1 text-xs text-background hover:opacity-90"
+                  >
+                    Reset to start
+                  </button>
+                </Show>
+                <button
+                  type="button"
+                  onClick={dismissError}
+                  class="rounded border border-background-offset px-3 py-1 text-xs text-foreground hover:bg-background-offset"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          </div>
+        </Portal>
+      </Show>
     </div>
   );
 }

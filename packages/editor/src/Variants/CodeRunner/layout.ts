@@ -35,6 +35,17 @@ export type CodeRunnerLayoutOpts = {
 };
 
 export function codeRunnerLayout(opts: CodeRunnerLayoutOpts): PanelLayout {
+  console.log("[layout.code-runner] apply", {
+    variant: opts.mobile
+      ? "mobile"
+      : opts.withArticle
+        ? "desktop-lesson"
+        : "desktop-playground",
+    withArticle: opts.withArticle,
+    withFiles: opts.withFiles,
+    withSnippets: opts.withSnippets,
+    consoleTabs: opts.consoleTabs,
+  });
   if (opts.mobile) return mobileLayout(opts);
   return opts.withArticle ? lessonLayout(opts) : playgroundLayout(opts);
 }

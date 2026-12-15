@@ -10,6 +10,7 @@ import { Portal } from "solid-js/web";
 import { useNavigate } from "@tanstack/solid-router";
 import { CheckIcon } from "@week0/icons/CheckIcon";
 import { DownIcon } from "@week0/icons/DownIcon";
+import { LayoutIcon } from "@week0/icons/LayoutIcon";
 import { UndoIcon } from "@week0/icons/UndoIcon";
 import { UploadIcon } from "@week0/icons/UploadIcon";
 import { ExportIcon } from "@week0/icons/ExportIcon";
@@ -353,6 +354,13 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
     }
     if (layoutControl) {
       list.push({ kind: "separator", id: "sep-layout" });
+      list.push({
+        kind: "action",
+        id: "open-layout-panel",
+        label: "Open layout panel",
+        icon: <LayoutIcon />,
+        run: layoutControl.openLayoutPanel,
+      });
       list.push({
         kind: "action",
         id: "reset-layout",

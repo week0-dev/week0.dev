@@ -25,7 +25,6 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import fixWebmDuration from "fix-webm-duration";
 import {
   awsFromEnvOrDevVars,
   objectUrl,
@@ -134,51 +133,6 @@ function groupByRecording(rows: ObjectRow[]): Map<string, ObjectRow[]> {
   return out;
 }
 
-/** Parse events.jsonl line-by-line and return the `t` of the last line.
- *  That's the recording's duration — the dispatcher stamps `t` in ms
- *  and the final event's `t` matches the recorder's wall clock. Falls
- *  back to `null` if the file is unreadable or empty. */
-function durationFromEvents(path: string): number | null {
-  if (!existsSync(path)) return null;
-  const text = readFileSync(path, "utf8");
-  // Walk backward to the last non-empty line — events.jsonl is NDJSON.
-  const lines = text.split("\n");
-  for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i]!.trim();
-    if (!line) continue;
-    try {
-      const parsed = JSON.parse(line) as { t?: number };
-      if (typeof parsed.t === "number") return parsed.t;
-    } catch {
-      // Malformed trailing line is possible if the recorder crashed mid-
-      // write; keep walking.
-      continue;
-    }
-  }
-  return null;
-}
-
-/**
- * Repair a MediaRecorder WebM so its `SegmentInfo` carries a real
- * `Duration`. MediaRecorder streams the file and never writes one, so
- * browsers end up with `audio.duration === Infinity` and refuse to
- * seek. `fix-webm-duration` injects the duration (in ms) into the
- * header. Returns the fixed bytes copied into a fresh ArrayBuffer so
- * TS's strict Uint8Array<ArrayBuffer> type (which excludes
- * SharedArrayBuffer-backed views) is satisfied downstream.
- */
-async function fixWebmBlob(
-  bytes: Uint8Array,
-  durationMs: number,
-): Promise<Uint8Array> {
-  const blob = new Blob([bytes as BlobPart], { type: "audio/webm" });
-  const fixed = await fixWebmDuration(blob, durationMs, { logger: false });
-  const buf = await fixed.arrayBuffer();
-  const out = new Uint8Array(buf.byteLength);
-  out.set(new Uint8Array(buf));
-  return out;
-}
-
 async function main(): Promise<void> {
   // --- Preflight ----------------------------------------------------
   log.hdr("Preflight");
@@ -254,27 +208,11 @@ async function main(): Promise<void> {
   const groups = groupByRecording(rows);
   const sortedIds = [...groups.keys()].sort();
 
-  // Precompute the event-clock duration per recording so the audio-
-  // repair branch below can inject it into the WebM header. If a
-  // recording has no events.jsonl locally (shouldn't normally happen —
-  // the recorder uploads all three assets at once) we fall through
-  // and upload the audio as-is with a warning.
-  const durations = new Map<string, number>();
-  for (const id of sortedIds) {
-    const assets = groups.get(id)!;
-    const eventsRow = assets.find((a) => a.key.endsWith("/events.jsonl"));
-    if (!eventsRow) continue;
-    const eventsPath = join(blobsDir, eventsRow.blobId);
-    const d = durationFromEvents(eventsPath);
-    if (d != null) durations.set(id, d);
-  }
-
   for (const id of sortedIds) {
     const assets = groups.get(id)!;
     const total = assets.reduce((n, r) => n + r.size, 0);
-    const d = durations.get(id);
     log.info(
-      `${id}  (${assets.length} asset${assets.length === 1 ? "" : "s"}, ${fmtBytes(total)}${d != null ? `, duration ${(d / 1000).toFixed(1)}s` : ", duration unknown"})`,
+      `${id}  (${assets.length} asset${assets.length === 1 ? "" : "s"}, ${fmtBytes(total)})`,
     );
   }
 
@@ -312,37 +250,11 @@ async function main(): Promise<void> {
       );
     }
 
-    // Widen to `Uint8Array` (unparameterized) so both the readFileSync
-    // result and the fix-webm-duration output assign cleanly — TS 5+
-    // parameterizes Uint8Array by its backing buffer kind and they
-    // don't unify otherwise.
-    let bytes: Uint8Array = new Uint8Array(readFileSync(blobPath));
-
-    // Repair MediaRecorder's missing Duration before uploading audio.
-    // Without this, remote R2 ends up serving the same unseekable webm
-    // the user just pulled out of local miniflare — the upload would
-    // move bytes but the replay would still snap back to 0.
-    if (row.key.endsWith("/audio.webm")) {
-      const recordingId = row.key.slice(PREFIX.length).split("/")[0] ?? "";
-      const durationMs = durations.get(recordingId);
-      if (durationMs == null) {
-        log.warn(
-          "no events.jsonl duration for this recording — uploading audio unmodified",
-        );
-      } else {
-        try {
-          const before = bytes.byteLength;
-          bytes = await fixWebmBlob(bytes, durationMs);
-          log.info(
-            `webm fixed  : stamped Duration=${(durationMs / 1000).toFixed(2)}s (${before} B → ${bytes.byteLength} B)`,
-          );
-        } catch (err) {
-          log.warn(
-            `fix-webm-duration threw (${(err as Error).message}) — uploading original bytes`,
-          );
-        }
-      }
-    }
+    // Raw bytes — the recorder now stamps the WebM Duration header at
+    // stop() time (see web/src/routes/dev/record.tsx::startAudioRig),
+    // so audio.webm blobs arrive at R2 already seekable. No post-hoc
+    // fix-webm-duration pass here.
+    const bytes: Uint8Array = new Uint8Array(readFileSync(blobPath));
 
     const url = objectUrl({ bucket: R2_BUCKET, key: row.key });
     const stepStart = Date.now();
@@ -361,8 +273,6 @@ async function main(): Promise<void> {
       const dur = ((Date.now() - stepStart) / 1000).toFixed(2);
       log.ok(`uploaded in ${dur}s (HTTP ${resp.status})`);
       okCount++;
-      // Use the possibly-repaired byte length (fixed webm is slightly
-      // larger than the original) so the summary is accurate.
       totalBytes += bytes.byteLength;
     } catch (err) {
       log.err(`upload threw: ${(err as Error).message}`);

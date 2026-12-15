@@ -15,7 +15,48 @@ const HAVE_METADATA = 1;
 export function createHTMLAudioAdapter(): HTMLAudioAdapter {
   const [status, setStatusRaw] = createSignal<AdapterStatus>({ kind: "idle" });
   const [volume, setVolumeSig] = createSignal(1);
+  const [durationMs, setDurationMs] = createSignal(0);
   const statusSubs = new Set<(s: AdapterStatus) => void>();
+  const endedSubs = new Set<() => void>();
+
+  const readDurationMs = (a: HTMLAudioElement): number => {
+    const d = a.duration;
+    if (!Number.isFinite(d) || d <= 0) return 0;
+    return Math.round(d * 1000);
+  };
+
+  // `audio.play()` rejects with AbortError whenever a pause (which we
+  // issue before every seek) interrupts an in-flight play promise.
+  // That's normal and self-healing — we don't want to flip the
+  // adapter into `error` state for it. Only decode / autoplay failures
+  // (`NotAllowedError`, `NotSupportedError`) are worth surfacing; all
+  // other DOMExceptions bubble to `error` on the catchall.
+  const isBenignPlayRejection = (err: unknown): boolean => {
+    const name = (err as { name?: string })?.name;
+    return name === "AbortError";
+  };
+
+  const mediaErrorLabel = (code: number | undefined): string | null => {
+    switch (code) {
+      case 1:
+        return "MEDIA_ERR_ABORTED: playback was aborted";
+      case 2:
+        return "MEDIA_ERR_NETWORK: network error while fetching the audio";
+      case 3:
+        return "MEDIA_ERR_DECODE: audio could not be decoded";
+      case 4:
+        return "MEDIA_ERR_SRC_NOT_SUPPORTED: audio format not supported by this browser";
+      default:
+        return null;
+    }
+  };
+
+  const describeError = (err: unknown, fallback: string): string => {
+    const name = (err as { name?: string })?.name;
+    const msg = (err as { message?: string })?.message;
+    const parts = [name, msg].filter((s): s is string => Boolean(s));
+    return parts.length > 0 ? parts.join(": ") : fallback;
+  };
 
   const setStatus = (s: AdapterStatus) => {
     setStatusRaw(s);
@@ -64,8 +105,12 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     try {
       audio.currentTime = toSec(target);
     } catch (err) {
-      const message = (err as Error)?.message ?? "currentTime write threw";
-      replayTrace("adapter: currentTime write threw", err);
+      const message = describeError(err, "audio.currentTime write threw");
+      console.error("[replay] audio.currentTime write threw", {
+        targetMs: target,
+        readyState: audio.readyState,
+        err,
+      });
       setStatus({ kind: "error", message });
       return;
     }
@@ -98,6 +143,10 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     setStatus({ kind: "ready" });
     if (wantsPlaying && audio.paused) {
       void audio.play().catch((err) => {
+        // Auto-resume path — browser might AbortError us from any
+        // interleaved pause/play race. Trust the next adapter event
+        // (canplay / seeked / error) to recover; don't surface a
+        // transient rejection here.
         replayTrace("adapter: audio.play() rejected after seeked", err);
       });
     }
@@ -111,12 +160,15 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     setStatus({ kind: "ready" });
     if (audio && wantsPlaying && audio.paused) {
       void audio.play().catch((err) => {
+        // See the onSeeked note — auto-resume rejections are routine
+        // (pause-before-seek interrupts play); don't surface them.
         replayTrace("adapter: audio.play() rejected on canplay", err);
       });
     }
   };
 
   const onLoadedMetadata = () => {
+    if (audio) setDurationMs(readDurationMs(audio));
     if (pendingTargetMs !== null && inflightTargetMs === null) {
       issueSeek();
     } else {
@@ -125,7 +177,19 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
   };
 
   const onError = () => {
-    const message = audio?.error?.message ?? "audio element error";
+    // `audio.error.message` is empty on most browsers; `code` is the
+    // real signal (MEDIA_ERR_* 1-4). Compose a human-readable string
+    // so the UI modal shows actual info, not an empty quote.
+    const err = audio?.error;
+    const codeLabel = err ? mediaErrorLabel(err.code) : null;
+    const message =
+      [codeLabel, err?.message].filter((s) => s && s.length > 0).join(" — ") ||
+      "audio element error";
+    console.error("[replay] <audio> element error", {
+      code: err?.code,
+      message: err?.message,
+      error: err,
+    });
     setStatus({ kind: "error", message });
     clearInflight();
     pendingTargetMs = null;
@@ -135,6 +199,15 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     if (audio) setVolumeSig(audio.volume);
   };
 
+  const onDurationChange = () => {
+    if (audio) setDurationMs(readDurationMs(audio));
+  };
+
+  const onEnded = () => {
+    wantsPlaying = false;
+    for (const cb of endedSubs) cb();
+  };
+
   const listeners: Array<[string, EventListener]> = [
     ["seeked", onSeeked],
     ["waiting", onWaiting],
@@ -142,6 +215,8 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     ["canplay", onCanPlay],
     ["canplaythrough", onCanPlay],
     ["loadedmetadata", onLoadedMetadata],
+    ["durationchange", onDurationChange],
+    ["ended", onEnded],
     ["error", onError],
     ["volumechange", onVolume],
   ];
@@ -155,6 +230,7 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     pendingTargetMs = null;
     wantsPlaying = false;
     audio = null;
+    setDurationMs(0);
     setStatus({ kind: "idle" });
   };
 
@@ -162,6 +238,7 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     if (audio) unbind();
     audio = a;
     setVolumeSig(a.volume);
+    setDurationMs(readDurationMs(a));
     for (const [type, handler] of listeners) {
       a.addEventListener(type, handler);
     }
@@ -173,6 +250,7 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
   return {
     status,
     volume,
+    durationMs,
     bind,
     unbind,
     async play() {
@@ -182,7 +260,20 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
       try {
         await audio.play();
       } catch (err) {
-        replayTrace("adapter: audio.play() rejected", err);
+        // Mobile browsers (Android Chrome especially) can reject
+        // audio.play() even inside a user gesture — autoplay policy,
+        // decode failure. Surface those as an adapter error so the
+        // controller FSM transitions out of "playing" instead of
+        // leaving the UI advancing silently. AbortError is the
+        // routine "pause interrupted play" path — our own seek flow
+        // triggers it constantly — and must not poison state.
+        if (!isBenignPlayRejection(err)) {
+          const message = describeError(err, "audio.play() rejected");
+          console.error("[replay] audio.play() rejected", err);
+          setStatus({ kind: "error", message });
+        } else {
+          replayTrace("adapter: audio.play() rejected (AbortError)", err);
+        }
       }
     },
     pause() {
@@ -209,6 +300,12 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
       statusSubs.add(cb);
       return () => {
         statusSubs.delete(cb);
+      };
+    },
+    onEnded(cb): Disposer {
+      endedSubs.add(cb);
+      return () => {
+        endedSubs.delete(cb);
       };
     },
   };

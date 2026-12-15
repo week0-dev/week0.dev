@@ -1,12 +1,16 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
 import FaqBody from "@week0/content/faq";
+import { Link, absolutizeHref } from "~/components/Link";
 
 // Plain-markdown view of the FAQ. Linked from /llms.txt and from the HTML
 // page's `<link rel="alternate" type="text/markdown">`. Also what the FAQ
 // page's "Copy Markdown" button fetches.
 const handler = async () => {
-  const markdown = await renderToMarkdown(() => <FaqBody />);
+  const markdown = await renderToMarkdown(() => <FaqBody />, {
+    anchorComponent: Link,
+    absolutizeHref,
+  });
   return new Response(markdown, {
     status: 200,
     headers: {

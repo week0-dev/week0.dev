@@ -150,6 +150,7 @@ export default defineConfig({
       emitTsDeclarations: true,
       cookieName: "PARAGLIDE_LOCALE",
       strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
+      routeStrategies: [{ match: "/llms.txt", exclude: true }],
       urlPatterns: [
         {
           pattern: "/:path(.*)?",

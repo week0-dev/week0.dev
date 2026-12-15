@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@tanstack/solid-router": "1.170.39",
     "@thisbeyond/solid-dnd": "^0.7.5",
     "@week0/content": "workspace:*",
     "@week0/db": "workspace:*",

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { MarkdownCopy } from "@week0/markdown/copy";
 import TermsOfServiceBody from "@week0/content/terms-of-service";
+import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 
 export const Route = createFileRoute("/terms-of-service")({
@@ -22,6 +23,7 @@ function TermsOfServicePage() {
         </div>
         <TermsOfServiceBody />
       </main>
+      <Footer />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { Show } from "solid-js";
+import { Link } from "@tanstack/solid-router";
 import { ArrowLeftIcon } from "@week0/icons/ArrowLeftIcon";
 import { ArrowRightIcon } from "@week0/icons/ArrowRightIcon";
 import {
@@ -9,6 +10,8 @@ import {
 export type NavCardDirection = "prev" | "next";
 
 export type NavCardProps = {
+  /** Unprefixed in-app path, e.g. `/units/x/y/z`. TanStack `Link` prepends
+   * the router's locale basepath so the rendered href is `/en/units/…`. */
   href: string;
   /** Small label on top (e.g. "Previous", "Next", "Skip to unread"). */
   label: string;
@@ -26,8 +29,8 @@ export type NavCardProps = {
 export function NavCard(props: NavCardProps) {
   const isNext = () => props.direction === "next";
   return (
-    <a
-      href={props.href}
+    <Link
+      to={props.href}
       rel={props.rel}
       class="group flex min-w-0 items-center gap-3 rounded border border-app-border px-4 py-3 hover:bg-background-offset"
       classList={{
@@ -55,6 +58,6 @@ export function NavCard(props: NavCardProps) {
       <Show when={isNext()}>
         <ArrowRightIcon class="shrink-0 text-base text-foreground-muted group-hover:text-foreground" />
       </Show>
-    </a>
+    </Link>
   );
 }

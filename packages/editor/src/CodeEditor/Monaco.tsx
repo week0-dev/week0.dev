@@ -105,6 +105,21 @@ export interface MonacoEditorProps {
    *  still sees them). Re-evaluated on toggle and on every
    *  content/path change. Omit to disable hiding entirely. */
   hideWeek0Regions?: () => boolean;
+  /** Human-readable label for Monaco's internal textarea (overrides
+   *  Monaco's default `"Editor content;"`). Defaults to `Editing <path>`
+   *  when `path` is set. Kept in sync as `path` changes. */
+  ariaLabel?: string;
+  /** Copy for the visually-hidden focus-entry button rendered before
+   *  the editor. Keyboard users land on this button first; activating
+   *  it calls `editor.focus()`. Tabbing past it without activation
+   *  skips Monaco entirely, since Monaco is taken out of the tab order
+   *  (`tabIndex: -1`). Defaults to `"Enter code editor"`. */
+  enterEditorLabel?: string;
+  /** Fired with Monaco's `tabFocusMode` option on every change (Ctrl+M
+   *  or command-palette toggle) and once immediately post-mount so the
+   *  caller's state reflects whatever value Monaco started with
+   *  (Monaco keeps the toggle sticky across editor creates). */
+  onTabFocusModeChange?: (enabled: boolean) => void;
 }
 
 export function MonacoEditor(inputProps: MonacoEditorProps) {
@@ -134,6 +149,9 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
   let isOnChangeSuppressed = false;
   let lastHiddenRanges: monacoEditor.IRange[] = [];
   let isHideGuardReverting = false;
+
+  const resolveAriaLabel = () =>
+    props.ariaLabel ?? (props.path ? `Editing ${props.path}` : "Code editor");
 
   onMount(async () => {
     console.log("[MonacoEditor] onMount: configuring loader");
@@ -170,6 +188,31 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
       }
 
       props.onMount?.(m, ed, ed.getModel());
+
+      // Mirror Monaco's `tabFocusMode` out to the caller.
+      //
+      // We don't own the toggle — Monaco's built-in
+      // `editor.action.toggleTabFocusMode` command (bound to Ctrl+M) owns
+      // it, and it stores state in a global singleton that `getOption`
+      // can't always read back. We observe instead: `ed.onKeyDown` fires
+      // on Ctrl+M (editor-focus scoped, so this only toggles when Monaco
+      // would also toggle) and we flip our own mirror. Monaco's built-in
+      // command still runs — we don't call `preventDefault`.
+      let currentTabFocusMode = ed.getOption(
+        m.editor.EditorOption.tabFocusMode,
+      );
+      props.onTabFocusModeChange?.(currentTabFocusMode);
+      ed.onKeyDown((e: monacoEditor.IKeyboardEvent) => {
+        if (
+          (e.ctrlKey || e.metaKey) &&
+          e.keyCode === m.KeyCode.KeyM &&
+          !e.shiftKey &&
+          !e.altKey
+        ) {
+          currentTabFocusMode = !currentTabFocusMode;
+          props.onTabFocusModeChange?.(currentTabFocusMode);
+        }
+      });
 
       monacoOnChangeSubscription = ed.onDidChangeModelContent(
         (event: monacoEditor.editor.IModelContentChangedEvent) => {
@@ -342,6 +385,16 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
 
   createEffect(
     on(
+      resolveAriaLabel,
+      (ariaLabel) => {
+        editor()?.updateOptions({ ariaLabel });
+      },
+      { defer: true },
+    ),
+  );
+
+  createEffect(
+    on(
       () => props.path,
       (path, prevPath) => {
         const _monaco = monaco();
@@ -409,6 +462,12 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
         automaticLayout: true,
         fontFamily:
           '"Fira Code Variable", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+        // Pulled out of the page's tab order: the visually-hidden
+        // "Enter code editor" button in the wrapper is the sole
+        // keyboard entry point, so Tab can flow past the editor
+        // instead of getting captured by Monaco's textarea trap.
+        tabIndex: -1,
+        ariaLabel: resolveAriaLabel(),
         ...props.options,
       },
       props.overrideServices,
@@ -421,6 +480,13 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
       width={props.width}
       height={props.height}
     >
+      <button
+        type="button"
+        class="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-2 focus-visible:top-2 focus-visible:z-10 focus-visible:rounded focus-visible:border focus-visible:border-accent-primary focus-visible:bg-background-offset focus-visible:px-3 focus-visible:py-1 focus-visible:text-sm focus-visible:text-primary"
+        onClick={() => editor()?.focus()}
+      >
+        {props.enterEditorLabel ?? "Enter code editor"}
+      </button>
       {!editor() && <Loader>{props.loadingState}</Loader>}
       <div style={{ width: "100%", height: "100%" }} ref={containerRef} />
     </MonacoContainer>

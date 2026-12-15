@@ -13,6 +13,9 @@ import { split, stack, type PanelLayout } from "@week0/workbench";
 export function defaultWireLayout(
   opts: { mobile?: boolean } = {},
 ): PanelLayout {
+  console.log("[layout.wire] apply", {
+    variant: opts.mobile ? "mobile" : "desktop",
+  });
   if (opts.mobile) {
     return stack(["article", "wire"], "article", "wire");
   }

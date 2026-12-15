@@ -1,14 +1,14 @@
 import { createContext, useContext } from "solid-js";
 
 /**
- * Lightweight context exposing a layout-reset callback to the shell's
- * toolbar region. The `<Workbench>` component's own `WorkbenchContext`
- * is only visible to its descendants, so toolbar components (which
- * render as siblings of the workbench inside `CodeWorkbenchShell`)
- * can't reach it. This mirrors just the reset operation.
+ * Lightweight context exposing layout operations to the shell's toolbar
+ * region and the surrounding app chrome (e.g. the project-name dropdown).
+ * The `<Workbench>` component's own `WorkbenchContext` is only visible to
+ * its descendants, so siblings and ancestors can't reach it directly.
  */
 export type LayoutControl = {
   readonly resetLayout: () => void;
+  readonly openLayoutPanel: () => void;
 };
 
 export const LayoutControlContext = createContext<LayoutControl | null>(null);

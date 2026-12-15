@@ -1,4 +1,5 @@
 import { createEffect, createSignal, For, Show, type JSX } from "solid-js";
+import { Link } from "@tanstack/solid-router";
 import { DownIcon } from "@week0/icons/DownIcon";
 import type {
   ContentIndex,
@@ -148,6 +149,7 @@ export function BreadcrumbPanel(props: {
                 props.crumbs.lesson.slug === lesson.slug
               }
               progress={lessonProgress(lesson.status)}
+              to={`/units/${activeUnit().slug}/${activeChapter().slug}/${lesson.slug}`}
               href={localizeHref(
                 `/units/${activeUnit().slug}/${activeChapter().slug}/${lesson.slug}`,
               )}
@@ -187,6 +189,10 @@ function ColumnRow(props: {
   selected: boolean;
   current: boolean;
   progress: ProgressInfo;
+  /** Unprefixed in-app path for client-side nav via `<Link>`. */
+  to?: string;
+  /** Locale-prefixed absolute path used by the right-click context menu
+   * (new tab, copy link) — those branches need the real URL. */
   href?: string;
   lessonId?: string;
   onSelect: () => void;
@@ -195,6 +201,7 @@ function ColumnRow(props: {
   const { onContextMenu, Menu } = createLessonRowContextMenu(
     () => props.href,
     () => props.lessonId,
+    () => props.to,
   );
 
   const base =
@@ -222,18 +229,18 @@ function ColumnRow(props: {
     </>
   );
 
-  if (props.href) {
+  if (props.to) {
     return (
       <>
-        <a
+        <Link
           ref={(el) => (rowRef = el)}
-          href={props.href}
+          to={props.to}
           onClick={props.onSelect}
           onContextMenu={onContextMenu}
           class={`${base} ${stateClass()}`}
         >
           {inner}
-        </a>
+        </Link>
         <Menu />
       </>
     );

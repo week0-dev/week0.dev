@@ -49,7 +49,7 @@ export function LessonRow(props: {
           {kindVerb[props.lesson.kind]}
           <Show when={props.lesson.estMinutes != null}>
             {" "}
-            for{" "}
+            <span class="hidden sm:inline">for </span>
             <span class="inline-block w-[4ch] text-right">
               ~{props.lesson.estMinutes}m
             </span>

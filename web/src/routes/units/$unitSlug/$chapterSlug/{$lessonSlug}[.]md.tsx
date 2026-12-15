@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { buildIndexableLesson, renderToMarkdown } from "@week0/markdown";
 import { CitationList, CitationsProvider } from "@week0/ui";
+import { Link, absolutizeHref } from "~/components/Link";
 import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 
@@ -28,12 +29,15 @@ const handler = async ({
   }
 
   const Body = hit.lesson.Body;
-  const lessonMarkdown = await renderToMarkdown(() => (
-    <CitationsProvider>
-      <Body />
-      <CitationList />
-    </CitationsProvider>
-  ));
+  const lessonMarkdown = await renderToMarkdown(
+    () => (
+      <CitationsProvider>
+        <Body />
+        <CitationList />
+      </CitationsProvider>
+    ),
+    { anchorComponent: Link, absolutizeHref },
+  );
 
   const url = new URL(request.url);
   const lessonPath = localizeHref(

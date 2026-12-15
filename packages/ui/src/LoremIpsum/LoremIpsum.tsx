@@ -2,7 +2,7 @@ import { For } from "solid-js";
 import source from "./LoremIpsum.md?raw";
 
 const PARAGRAPHS = source
-  .split(/\n/)
+  .split(/\n\n/)
   .map((p) => p.trim())
   .filter((p) => p && !p.startsWith("<!--"));
 

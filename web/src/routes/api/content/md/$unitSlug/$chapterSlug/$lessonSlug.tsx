@@ -12,6 +12,7 @@ import {
   summarizeSession,
 } from "@week0/db/data";
 import { iterLessons } from "@week0/metadata/tree";
+import { Link, absolutizeHref } from "~/components/Link";
 import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 
@@ -75,12 +76,15 @@ const handler = async ({
   // Mirror ReadingLesson's wrapper tree so components that depend on a
   // provider (currently <Citation>, which registers against <CitationsProvider>)
   // don't throw during the markdown projection render.
-  const lessonMarkdown = await renderToMarkdown(() => (
-    <CitationsProvider>
-      <Body />
-      <CitationList />
-    </CitationsProvider>
-  ));
+  const lessonMarkdown = await renderToMarkdown(
+    () => (
+      <CitationsProvider>
+        <Body />
+        <CitationList />
+      </CitationsProvider>
+    ),
+    { anchorComponent: Link, absolutizeHref },
+  );
 
   const url = new URL(request.url);
   const lessonPath = localizeHref(
@@ -119,6 +123,8 @@ const handler = async ({
 
   const isCode =
     hit.lesson.kind === "code" ||
+    hit.lesson.kind === "console" ||
+    hit.lesson.kind === "practice" ||
     hit.lesson.kind === "wire" ||
     hit.lesson.kind === "simulate" ||
     hit.lesson.kind === "sim";

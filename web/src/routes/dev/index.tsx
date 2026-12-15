@@ -1,8 +1,7 @@
-import { createFileRoute } from "@tanstack/solid-router";
+import { createFileRoute, Link } from "@tanstack/solid-router";
 import { Show } from "solid-js";
 import { useSession } from "@week0/db";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { localizeHref } from "~/paraglide/runtime";
 
 export const Route = createFileRoute("/dev/")({
   component: DevIndex,
@@ -33,28 +32,26 @@ function DevIndex() {
         >
           <ul class="space-y-3">
             <li>
-              <a
-                href={localizeHref(
-                  "/units/contributing/authoring/our-mdx-variant",
-                )}
+              <Link
+                to="/units/contributing/authoring/our-mdx-variant"
                 class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
               >
                 <div class="font-medium">Contribution guide</div>
                 <div class="text-sm text-foreground-muted">
                   Authoring conventions, MDX variant, components, translation.
                 </div>
-              </a>
+              </Link>
             </li>
             <li>
-              <a
-                href={localizeHref("/dev/record")}
+              <Link
+                to="/dev/record"
                 class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
               >
                 <div class="font-medium">Record a lesson</div>
                 <div class="text-sm text-foreground-muted">
                   Capture screen + audio for a reading or code lesson.
                 </div>
-              </a>
+              </Link>
             </li>
           </ul>
         </Show>

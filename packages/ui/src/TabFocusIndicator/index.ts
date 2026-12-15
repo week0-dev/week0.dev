@@ -1,0 +1,1 @@
+export { TabFocusIndicator } from "./TabFocusIndicator";

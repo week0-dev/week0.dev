@@ -18,7 +18,7 @@ export const meta = defineLesson({
     "Introduces the in-browser editor and the course's importance tags \
     (essential, useful, niche). Teaches editor tools, text editing \
     notes on typing speed, .",
-  recording: "46fb8d14ec5b4ccb2abd705f681ef132f19c6cd69d272e670fbf857e669beea4",
+  recording: "91c4b6434fa234650a83d6f9cf11514dbae8530b2af9146dc1dda627638fa84f",
   starter: "markdown-intro",
   snippets: [header, emphasis, bulletedList, link, codeBlock],
 });

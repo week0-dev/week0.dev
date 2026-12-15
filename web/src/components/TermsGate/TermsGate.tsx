@@ -1,5 +1,6 @@
 import { createEffect, createSignal, Show } from "solid-js";
 import { isServer } from "solid-js/web";
+import { Link } from "@tanstack/solid-router";
 import { useSession } from "@week0/db";
 import { showModal } from "@week0/ui";
 import { acceptTermsOfService, declineTermsOfService } from "~/server/session";
@@ -81,23 +82,23 @@ function TermsGateBody() {
       <h2 class="text-lg font-semibold">Before you continue</h2>
       <p class="mt-3 text-sm text-foreground-muted">
         By continuing, I accept the{" "}
-        <a
-          href={localizeHref("/terms-of-service")}
+        <Link
+          to="/terms-of-service"
           target="_blank"
           rel="noreferrer"
           class="underline text-accent-primary"
         >
           Terms of Service
-        </a>{" "}
+        </Link>{" "}
         and{" "}
-        <a
-          href={localizeHref("/privacy-policy")}
+        <Link
+          to="/privacy-policy"
           target="_blank"
           rel="noreferrer"
           class="underline text-accent-primary"
         >
           Privacy Policy
-        </a>
+        </Link>
         .
       </p>
       <p class="mt-2 text-xs text-foreground-subtle">

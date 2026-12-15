@@ -993,11 +993,7 @@ function EditStage(props: {
    * once mounted. Author inserts land at the playhead via this accessor. */
   const scrubMs = () => controller()?.currentMs() ?? 0;
   const [tStart, setTStart] = createSignal(0);
-  const [tEnd, setTEnd] = createSignal(
-    props.initialEvents.length > 0
-      ? props.initialEvents[props.initialEvents.length - 1].t
-      : 0,
-  );
+  const [tEnd, setTEnd] = createSignal(props.audio?.durationMs ?? 0);
 
   // Blob URL is stable across event edits (same audio). The preview
   // re-mounts when the events-array identity changes — that resets audio
@@ -1007,10 +1003,10 @@ function EditStage(props: {
     if (audioUrl) URL.revokeObjectURL(audioUrl);
   });
 
-  const duration = () => {
-    const e = events();
-    return e.length > 0 ? e[e.length - 1].t : 0;
-  };
+  // Duration-of-truth is the recorded audio length, not the last event.
+  // The author may go silent for the final stretch — no events there,
+  // but the audio continues.
+  const duration = () => props.audio?.durationMs ?? 0;
 
   const pushUndo = () => setUndoStack((prev) => [...prev, events()]);
   const onUndo = () => {
@@ -1100,20 +1096,11 @@ function EditStage(props: {
                 durationMs: duration(),
                 ...audioMeta,
               };
-      // MediaRecorder's WebM/Opus output doesn't stamp a `Duration`
-      // element into the SegmentInfo — browsers see
-      // `audio.duration === Infinity` and refuse to seek before full
-      // buffer. `fix-webm-duration` rewrites the header with the real
-      // duration (we know it from the event clock). Only applies to
-      // webm codecs — ogg/mp4 carry duration natively.
-      const rawBlob = props.audio?.blob ?? null;
-      const needsFix = props.audio?.codec.needsWebmDurationFix ?? false;
-      const fixedAudioBlob =
-        rawBlob && needsFix
-          ? await fixWebmDuration(rawBlob, duration(), { logger: false })
-          : rawBlob;
-      const audioBytes = fixedAudioBlob
-        ? new Uint8Array(await fixedAudioBlob.arrayBuffer())
+      // Blob is already Duration-stamped by the recorder rig (so the
+      // edit preview's <audio> can report a finite `audio.duration`
+      // without waiting for publish).
+      const audioBytes = props.audio
+        ? new Uint8Array(await props.audio.blob.arrayBuffer())
         : null;
       const audioExtension = props.audio?.codec.extension;
       const bundle = encodeBundle({
@@ -1477,6 +1464,11 @@ type RecorderRig = {
 export type AudioRecording = {
   blob: Blob;
   codec: RecorderCodec;
+  /** Recorded length in ms, measured against the shared AudioContext
+   *  clock between MediaRecorder `start` and `stop`. This is the source
+   *  of truth for the recording's duration — event timestamps only go
+   *  up to the last event, which may be well before recording stopped. */
+  durationMs: number;
 };
 
 /**
@@ -1546,10 +1538,22 @@ async function startAudioRig(
           { once: true },
         );
       });
+      // Capture the AudioContext timestamp against the same `t0Audio`
+      // that pins event timestamps, so recording length and event
+      // timestamps share one clock. Must happen before `stop()` because
+      // `audioCtx.close()` in teardown will freeze currentTime.
+      const durationMs = Math.round((audioCtx.currentTime - t0Audio) * 1000);
       mediaRecorder.stop();
-      const blob = await stopped;
+      const rawBlob = await stopped;
       teardown();
-      return { blob, codec };
+      // Stamp the Duration header into the WebM up front — the edit
+      // preview binds an <audio> to this blob and needs
+      // `audio.duration` to be finite immediately, not only after
+      // publish. Other codecs (ogg/mp4) carry duration natively.
+      const blob = codec.needsWebmDurationFix
+        ? await fixWebmDuration(rawBlob, durationMs, { logger: false })
+        : rawBlob;
+      return { blob, codec, durationMs };
     },
     abort() {
       if (mediaRecorder.state !== "inactive") mediaRecorder.stop();

@@ -56,6 +56,7 @@ export type PracticeProps = {
     compiling?: string;
     running?: string;
     loadingEditor?: string;
+    enterEditor?: string;
   };
 };
 

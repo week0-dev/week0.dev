@@ -1,5 +1,5 @@
 import { FirstCopyright } from "@week0/ui";
-import { localizeHref } from "~/paraglide/runtime";
+import { Link, absolutizeHref } from "~/components/Link";
 
 export function Footer() {
   return (
@@ -14,47 +14,44 @@ export function Footer() {
           open an issue
         </FooterLink>
         <span>·</span>
-        <FooterLink href={localizeHref("/discord")}>
-          join the Discord
-        </FooterLink>
+        <FooterLink to="/discord">join the Discord</FooterLink>
         <span>·</span>
-        <FooterLink
-          href={localizeHref("/units/contributing/authoring/our-mdx-variant")}
-        >
+        <FooterLink to="/units/contributing/authoring/our-mdx-variant">
           contributing
         </FooterLink>
       </div>
       <FirstCopyright class="text-xs text-foreground-subtle" />
       <p class="text-xs text-foreground-subtle">
-        AI agents: see{" "}
-        <FooterLink href={localizeHref("/llms.txt")}>llms.txt</FooterLink>.
-        Every lesson is also available as markdown by adding <code>.md</code> to
-        its URL.
+        AI agents: see <FooterLink href="/llms.txt">llms.txt</FooterLink>. Every
+        lesson is also available as markdown by adding <code>.md</code> to its
+        URL.
       </p>
       <p class="text-xs text-foreground-subtle">
         Lesson content is CC BY-NC-SA 4.0. Starter code is MIT-0. The platform
         is PolyForm Noncommercial 1.0.0. See{" "}
-        <FooterLink href={localizeHref("/about")}>About</FooterLink> for the
-        full text and why it's licensed this way. See also the{" "}
-        <FooterLink href={localizeHref("/terms-of-service")}>
-          Terms of Service
-        </FooterLink>{" "}
-        and{" "}
-        <FooterLink href={localizeHref("/privacy-policy")}>
-          Privacy Policy
-        </FooterLink>
-        .
+        <FooterLink to="/about">About</FooterLink> for the full text and why
+        it's licensed this way. See also the{" "}
+        <FooterLink to="/terms-of-service">Terms of Service</FooterLink> and{" "}
+        <FooterLink to="/privacy-policy">Privacy Policy</FooterLink>.
       </p>
     </footer>
   );
 }
 
-function FooterLink(props: { href: string; children: string }) {
+const linkClass = "underline underline-offset-4 hover:text-primary";
+
+function FooterLink(
+  props: ({ href: string } | { to: string }) & { children: string },
+) {
+  if ("to" in props) {
+    return (
+      <Link to={props.to} class={linkClass}>
+        {props.children}
+      </Link>
+    );
+  }
   return (
-    <a
-      href={props.href}
-      class="underline underline-offset-4 hover:text-primary"
-    >
+    <a href={absolutizeHref(props.href)} class={linkClass}>
       {props.children}
     </a>
   );

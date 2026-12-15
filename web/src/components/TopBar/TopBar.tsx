@@ -1,5 +1,6 @@
 import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Portal } from "solid-js/web";
+import { Link } from "@tanstack/solid-router";
 import { GithubIcon } from "@week0/icons/GithubIcon";
 import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
 import { FullscreenIcon } from "@week0/icons/FullscreenIcon";
@@ -156,24 +157,15 @@ export function TopBar(
                       "px-5": props.variant === "floating",
                     }}
                   >
-                    <a
-                      href={localizeHref("/playground")}
-                      class="text-xs hover:underline"
-                    >
+                    <Link to="/playground" class="text-xs hover:underline">
                       {m.nav_playground()}
-                    </a>
-                    <a
-                      href={localizeHref("/discord")}
-                      class="text-xs hover:underline"
-                    >
+                    </Link>
+                    <Link to="/discord" class="text-xs hover:underline">
                       {m.nav_discord()}
-                    </a>
-                    <a
-                      href={localizeHref("/about")}
-                      class="text-xs hover:underline"
-                    >
+                    </Link>
+                    <Link to="/about" class="text-xs hover:underline">
                       {m.nav_about()}
-                    </a>
+                    </Link>
                   </div>
                 </Show>
               </>
@@ -197,44 +189,33 @@ export function TopBar(
                 content={() => <>To return to courses click here</>}
               >
                 {(ref) => (
-                  <a
+                  <Link
                     ref={ref as (el: HTMLAnchorElement) => void}
-                    href={localizeHref("/")}
+                    to="/"
                     class="block text-inherit"
                   >
                     <Logo class="hidden h-[1.6rem] w-auto sm:block" />
                     <LogoSquare class="h-[1.6rem] w-[1.6rem] sm:hidden" />
-                  </a>
+                  </Link>
                 )}
               </Hint>
               <Show
                 when={props.crumbs}
                 fallback={
                   <div class="hidden items-center gap-3 sm:flex">
-                    <a
-                      href={localizeHref("/playground")}
-                      class="text-xs hover:underline"
-                    >
+                    <Link to="/playground" class="text-xs hover:underline">
                       {m.nav_playground()}
-                    </a>
-                    {/*<a
-                        href={localizeHref("/discord")}
-                        class="text-xs hover:underline"
-                      >
+                    </Link>
+                    {/* Hidden secondary nav — restore when ready:
+                      <Link to="/discord" class="text-xs hover:underline">
                         {m.nav_discord()}
-                      </a>
-                      <a
-                        href={localizeHref("/faq")}
-                        class="text-xs hover:underline"
-                      >
+                      </Link>
+                      <Link to="/faq" class="text-xs hover:underline">
                         {m.nav_faq()}
-                      </a>
-                      <a
-                        href={localizeHref("/about")}
-                        class="text-xs hover:underline"
-                      >
+                      </Link>
+                      <Link to="/about" class="text-xs hover:underline">
                         {m.nav_about()}
-                      </a>*/}
+                      </Link> */}
                   </div>
                 }
               >
@@ -321,14 +302,14 @@ export function TopBar(
                   <div class="flex items-center gap-1.5">
                     <HoverCard content={() => <>Settings</>}>
                       {(ref) => (
-                        <a
+                        <Link
                           ref={ref as (el: HTMLAnchorElement) => void}
-                          href={localizeHref("/settings")}
+                          to="/settings"
                           aria-label="Settings"
                           class="rounded border border-background-offset p-1 text-base hover:bg-background-offset"
                         >
                           <SettingsIcon />
-                        </a>
+                        </Link>
                       )}
                     </HoverCard>
                     <HoverCard

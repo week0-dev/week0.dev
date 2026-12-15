@@ -54,13 +54,6 @@ If you clone without recursive, run
 git submodule init
 ```
 
-## Building
-
-```sh
-just # builds all our dependencies
-just dev # runs a dev server on localhost:5173
-```
-
 ### Runtime bundles: pure local vs seed from R2
 
 The JDK, WPILib, and practice-field libraries are shipped to the browser as
@@ -80,6 +73,13 @@ just seed-local-r2
 Both land the same tarballs into `web/.wrangler/state/v3/r2/` which get pulled
 by the local worker's r2 config. Re-run after bumping a pin in
 `packages/bundling/src/pins.ts`.
+
+## Building
+
+```sh
+just # builds all our dependencies
+just dev # runs a dev server on localhost:5173
+```
 
 # Readings
 

@@ -12,12 +12,9 @@ import { useIsMobile } from "@week0/utils";
 import {
   Workbench,
   createPersistedLayout,
-  findStackById,
   findStackContainingTab,
   focusTab,
-  normalizeLayout,
   openLayoutPanel,
-  removeTab,
   splitStackWithTab,
   type PanelEntry,
   type PanelLayout,
@@ -28,11 +25,13 @@ import type { MonacoEditorProps } from "../../CodeEditor";
 import { FormatButton, type FormatLanguage } from "../../Shared/Format";
 import { MarkdownPreview } from "../../Shared/MarkdownPreview";
 import { createReplayController, type ReplayController } from "@week0/replay";
+import { createReplayProgressPersist } from "../../replay/progress-persist";
 import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { CodeEditorPane } from "../CodeRunner/CodeEditorPane";
 import { ReplayEditorPane } from "../CodeRunner/ReplayEditorPane";
 import type { RecordingPlayback } from "./types";
 import { LayoutControlContext } from "./layout-control";
+import { createReplayPaneLifecycle } from "./replay-pane-lifecycle";
 
 /**
  * Common chrome for code-editing variants (CodeRunner, Simulate). Owns:
@@ -123,6 +122,7 @@ export type CodeWorkbenchShellProps = {
     preview?: string;
     stdoutTab?: string;
     loadingEditor?: string;
+    enterEditor?: string;
   };
 };
 
@@ -183,6 +183,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
             dispatcher={props.dispatcher}
             hideWeek0Regions={props.hideWeek0Regions}
             loadingLabel={L().loadingEditor}
+            enterEditorLabel={L().enterEditor}
           />
         ),
         headerActions: props.editorActions
@@ -236,6 +237,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
                 tabSize={props.tabSize}
                 registerThemes={props.registerThemes}
                 loadingLabel={L().loadingEditor}
+                enterEditorLabel={L().enterEditor}
               />
             )}
           </Show>
@@ -257,49 +259,32 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
     props.rebuildLayout(),
   );
 
-  // Split a Replay stack off the bottom of the editor stack when a
-  // recording is present. Gate on `Boolean(props.recording)` so the
-  // effect fires only on the presence/absence transition — never on
-  // every `setLayout(...)` call during a splitter drag (previously
-  // this starved the resize loop by walking the tree 60×/sec).
-  //
-  // When the recording unsets, strip the stale `replay-editor` tab so
-  // navigating from a recorded lesson to a plain one doesn't leave a
-  // ghost tab in the persisted layout.
-  createEffect(
-    on(
-      () => Boolean(props.recording),
-      (hasRec) => {
-        if (hasRec) {
-          const current = layout();
-          const owning = findStackContainingTab(current, "replay-editor");
-          if (owning) {
-            if (props.autoFocusRecording && owning.active !== "replay-editor") {
-              setLayout(focusTab(current, "replay-editor"));
-            }
-            return;
-          }
-          const editorStack = findStackById(current, "editor");
-          if (!editorStack) return;
-          const next = splitStackWithTab(
-            current,
-            editorStack.id,
-            "replay-editor",
-            "bottom",
-          );
-          if (next !== current) setLayout(next);
-          return;
-        }
-        // No recording — remove any lingering `replay-editor` tab.
-        const current = layout();
-        const owning = findStackContainingTab(current, "replay-editor");
-        if (!owning) return;
-        setLayout(
-          normalizeLayout(removeTab(current, owning.id, "replay-editor")),
-        );
-      },
-    ),
-  );
+  // Replay pane shows up only after the student presses play, and
+  // reappears cleanly after a "Reset layout" — see the shared hook
+  // for the full rationale.
+  const replayPane = createReplayPaneLifecycle({
+    controller: replayController,
+    hasRecording: () => Boolean(props.recording),
+    layout,
+    setLayout,
+    tabId: "replay-editor",
+    targetStackId: "editor",
+    splitDirection: "bottom",
+    autoFocus: () => props.autoFocusRecording ?? true,
+  });
+
+  const replayProgress = createReplayProgressPersist({
+    controller: replayController,
+    lessonId: () => props.recording?.lessonId,
+    recordingId: () => props.recording?.recordingId,
+  });
+
+  const resetReplayToStart = () => {
+    const c = replayController();
+    if (!c) return;
+    replayProgress.clear();
+    c.seek(0);
+  };
 
   // When the running program asks for stdin for the first time, split
   // a new "Input" stack off the Output stack. Same `on` gate as above:
@@ -352,6 +337,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
 
   const layoutControl = {
     resetLayout: () => setLayout(props.rebuildLayout()),
+    openLayoutPanel: () => setLayout(openLayoutPanel(layout())),
   };
 
   return (
@@ -368,28 +354,25 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
     >
       <LayoutControlContext.Provider value={layoutControl}>
         <div class="flex h-full w-full min-h-0 min-w-0 flex-col overflow-hidden">
-          <div class="flex min-h-7 shrink-0 items-stretch border-b border-background-offset bg-background">
-            <div class="flex min-w-0 flex-1 items-center gap-3 border-r border-background-offset px-4 py-2">
+          <div class="flex min-h-7 min-w-0 shrink-0 flex-wrap items-stretch border-b border-background-offset bg-background">
+            <div
+              class="flex min-w-0 items-center gap-3 border-r border-background-offset px-4 py-2"
+              classList={{ "flex-1": !props.recording }}
+            >
               {props.toolbarLeft?.()}
             </div>
             <Show when={props.recording}>
-              <div class="flex shrink-0 items-center gap-3 border-r border-background-offset px-3 py-2">
+              <div class="order-first flex w-full items-center gap-3 border-b border-background-offset px-3 py-2 md:order-none md:w-auto md:min-w-0 md:flex-1 md:border-b-0 md:border-r">
                 <ReplayControls
                   controller={replayController()}
                   events={props.recording?.events}
+                  onToggle={replayPane.toggle}
+                  isOpen={replayPane.isOpen}
+                  onResetToStart={resetReplayToStart}
                 />
               </div>
             </Show>
             <div class="flex shrink-0 items-center gap-3 px-3 py-2">
-              <button
-                type="button"
-                data-testid="workbench-open-layout"
-                onClick={() => setLayout(openLayoutPanel(layout()))}
-                title="Open the Layout tab (tree view + reset)"
-                class="inline-flex items-center gap-1.5 rounded border border-background-offset px-2 py-1 text-xs text-foreground-muted hover:bg-background-offset hover:text-foreground"
-              >
-                Layout
-              </button>
               <Show
                 when={
                   props.hideFormat ? null : formatLanguageOf(store.activeFile())

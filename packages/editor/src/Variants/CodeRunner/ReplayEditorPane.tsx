@@ -22,6 +22,7 @@ export type ReplayEditorPaneProps = {
   tabSize: () => number;
   registerThemes?: MonacoEditorProps["registerThemes"];
   loadingLabel?: string;
+  enterEditorLabel?: string;
 };
 
 /**
@@ -90,6 +91,8 @@ export function ReplayEditorPane(props: ReplayEditorPaneProps) {
           value={initialValue()}
           theme={props.monacoTheme()}
           path={`replay://${initialPath()}`}
+          ariaLabel={`Replaying ${initialPath()}`}
+          enterEditorLabel={props.enterEditorLabel}
           registerThemes={props.registerThemes}
           options={{
             readOnly: true,

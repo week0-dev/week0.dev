@@ -1,8 +1,7 @@
 import { createSignal, For, Show } from "solid-js";
-import { useNavigate } from "@tanstack/solid-router";
+import { Link, useNavigate } from "@tanstack/solid-router";
 import type { IndexedCompletedProject } from "~/lib/content";
 import { getCompletedProjects } from "~/lib/completedProjects";
-import { localizeHref } from "~/paraglide/runtime";
 import { createUserProject } from "~/server/projects";
 
 export function CompletedProjectsPicker() {
@@ -78,12 +77,12 @@ export function CompletedProjectsPicker() {
           )}
         </For>
       </ul>
-      <a
-        href={localizeHref("/playground")}
+      <Link
+        to="/playground"
         class="inline-block text-xs text-foreground-muted hover:text-foreground"
       >
         ← Back to playground
-      </a>
+      </Link>
     </div>
   );
 }

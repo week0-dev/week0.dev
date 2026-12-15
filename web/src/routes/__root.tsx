@@ -14,6 +14,8 @@ import { EditorDataProvider, UserDataProvider, useTheme } from "@week0/db";
 import { getSession } from "~/server/session";
 import { ErrorPage } from "~/components/ErrorPage/ErrorPage";
 import { ModalManagerProvider } from "@week0/ui";
+import { MdxAnchorOverrideContext } from "@week0/markdown";
+import { Link, absolutizeHref } from "~/components/Link";
 import { TermsGate } from "~/components/TermsGate/TermsGate";
 import {
   applyPalette,
@@ -95,7 +97,11 @@ export const Route = createRootRoute({
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       // LLM-friendly index of all lessons, per the llms.txt v2.1 convention.
-      { rel: "describedby", href: "/llms.txt", type: "text/plain" },
+      {
+        rel: "describedby",
+        href: absolutizeHref("/llms.txt"),
+        type: "text/plain",
+      },
     ],
   }),
   beforeLoad: async () => {
@@ -233,8 +239,10 @@ function RootDocument() {
           <EnvironmentProvider environment={() => ctx().environment}>
             <EditorDataProvider>
               <ModalManagerProvider>
-                <TermsGate />
-                <Outlet />
+                <MdxAnchorOverrideContext.Provider value={Link}>
+                  <TermsGate />
+                  <Outlet />
+                </MdxAnchorOverrideContext.Provider>
               </ModalManagerProvider>
             </EditorDataProvider>
           </EnvironmentProvider>

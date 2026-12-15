@@ -103,6 +103,12 @@ export type CodeRunnerStore = {
    *  anticipated + already-imported + `java.lang.*` + user classes.
    *  Empty when the lesson doesn't declare any. */
   anticipatedImports: Accessor<readonly string[]>;
+
+  /** Monaco's `tabFocusMode`: true when Ctrl+M has flipped Tab to move
+   *  focus out of the editor instead of inserting a tab character.
+   *  Mirrored from the active editor via `onTabFocusModeChange`. */
+  tabFocusMode: Accessor<boolean>;
+  setTabFocusMode: (enabled: boolean) => void;
 };
 
 const CodeRunnerContext = createContext<CodeRunnerStore>();
@@ -200,6 +206,7 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
   const [runFailure, setRunFailure] = createSignal<RunFailureDetails | null>(
     null,
   );
+  const [tabFocusMode, setTabFocusMode] = createSignal(false);
   // Stdin state is per-run. `stdinOpen` flips to true on the first
   // `stdin-requested` event from the worker and back to false on each
   // new run; the shell watches it to split an Input panel off Output.
@@ -523,6 +530,8 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     closeStdin,
     symbolStore,
     anticipatedImports: () => props.anticipatedImports ?? [],
+    tabFocusMode,
+    setTabFocusMode,
   };
 
   return (

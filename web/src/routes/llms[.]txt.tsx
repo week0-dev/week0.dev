@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
+import { Link, absolutizeHref } from "~/components/Link";
 import { getContentIndex } from "~/lib/content";
 import { getLocale } from "~/paraglide/runtime";
 
@@ -57,7 +58,12 @@ async function buildLlmsTxt(origin: string, locale: string): Promise<string> {
       lines.push("");
     }
     const Blurb = unit.Blurb;
-    const blurb = (await renderToMarkdown(() => <Blurb />)).trim();
+    const blurb = (
+      await renderToMarkdown(() => <Blurb />, {
+        anchorComponent: Link,
+        absolutizeHref,
+      })
+    ).trim();
     if (blurb) {
       lines.push(blurb);
       lines.push("");

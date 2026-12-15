@@ -13,9 +13,11 @@ const srcRoot = join(here, "src");
 
 type Entry = { from: string; name: string };
 
-// Icons authored in-house (e.g. drawn in Figma) must NOT be listed here, or
-// `generate` will overwrite their bodies with the upstream solid-icons art.
-// Currently excluded: ArrowLeftIcon, ArrowRightIcon.
+// Icons authored in-house (e.g. drawn in Figma, or codicon traces whose
+// upstream isn't in our solid-icons fork) must NOT be listed here, or
+// `generate` will overwrite their bodies with the upstream art.
+// Currently excluded: ArrowLeftIcon, ArrowRightIcon, PaneOpenIcon,
+// PaneCloseIcon.
 const ICON_MANIFEST: Entry[] = [
   { from: "ai/AiFillCheckCircle", name: "CheckCircleIcon" },
   { from: "ai/AiFillDiscord", name: "DiscordIcon" },
@@ -35,6 +37,7 @@ const ICON_MANIFEST: Entry[] = [
   { from: "ai/AiOutlineFullscreenExit", name: "FullscreenExitIcon" },
   { from: "ai/AiOutlineFullscreen", name: "FullscreenIcon" },
   { from: "ai/AiOutlineInfoCircle", name: "InfoCircleIcon" },
+  { from: "ai/AiOutlineLayout", name: "LayoutIcon" },
   { from: "ai/AiOutlineMenuUnfold", name: "MenuUnfoldIcon" },
   { from: "ai/AiOutlineMobile", name: "MobileIcon" },
   { from: "ai/AiOutlineMuted", name: "MutedIcon" },

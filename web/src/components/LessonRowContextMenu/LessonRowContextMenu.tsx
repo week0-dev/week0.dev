@@ -1,6 +1,6 @@
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Portal } from "solid-js/web";
-import { useRouter } from "@tanstack/solid-router";
+import { useNavigate, useRouter } from "@tanstack/solid-router";
 import {
   markLessonFinished,
   markLessonNotStarted,
@@ -8,11 +8,16 @@ import {
 import { m } from "~/paraglide/messages";
 
 export function createLessonRowContextMenu(
+  /** Locale-prefixed absolute path, used by new-tab + copy-link. */
   getHref: () => string | undefined,
   getLessonId: () => string | undefined,
+  /** Unprefixed in-app path for client-side nav on Open. Falls back to a
+   * full-page load via `getHref()` when absent. */
+  getTo?: () => string | undefined,
 ) {
   const [menu, setMenu] = createSignal<{ x: number; y: number } | null>(null);
   const router = useRouter();
+  const navigate = useNavigate();
 
   const onContextMenu = (e: MouseEvent) => {
     if (!getHref() || !getLessonId()) return;
@@ -20,6 +25,15 @@ export function createLessonRowContextMenu(
     setMenu({ x: e.clientX, y: e.clientY });
   };
 
+  const openHere = () => {
+    const to = getTo?.();
+    if (to) {
+      void navigate({ to });
+      return;
+    }
+    const h = getHref();
+    if (h) window.location.href = h;
+  };
   const openNewTab = () => {
     const h = getHref();
     if (h) window.open(h, "_blank", "noopener,noreferrer");
@@ -56,10 +70,7 @@ export function createLessonRowContextMenu(
           x={pos().x}
           y={pos().y}
           onClose={() => setMenu(null)}
-          onOpen={() => {
-            const h = getHref();
-            if (h) window.location.href = h;
-          }}
+          onOpen={openHere}
           onOpenNewTab={openNewTab}
           onCopyLink={copyLink}
           onMarkCompleted={markCompleted}

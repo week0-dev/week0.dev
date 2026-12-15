@@ -208,6 +208,9 @@ importers:
       '@monaco-editor/loader':
         specifier: ^1.7.0
         version: 1.7.0
+      '@tanstack/solid-router':
+        specifier: 1.170.39
+        version: 1.170.39(solid-js@1.9.19)
       '@week0/content':
         specifier: workspace:*
         version: link:../../content
@@ -487,6 +490,9 @@ importers:
 
   packages/quiz:
     dependencies:
+      '@tanstack/solid-router':
+        specifier: 1.170.39
+        version: 1.170.39(solid-js@1.9.19)
       '@thisbeyond/solid-dnd':
         specifier: ^0.7.5
         version: 0.7.5(solid-js@1.9.19)
@@ -595,6 +601,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@tanstack/solid-router':
+        specifier: 1.170.39
+        version: 1.170.39(solid-js@1.9.19)
       '@thisbeyond/solid-dnd':
         specifier: ^0.7.5
         version: 0.7.5(solid-js@1.9.19)

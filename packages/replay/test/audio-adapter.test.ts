@@ -177,4 +177,66 @@ describe("HTMLAudioAdapter", () => {
     adapter.setVolume(2);
     expect(audio.volume).toBe(1);
   });
+
+  it("durationMs reflects audio.duration once finite", () => {
+    const adapter = createHTMLAudioAdapter();
+    const audio = new FakeAudio();
+    audio.duration = NaN; // Not yet loaded.
+    adapter.bind(audio as unknown as HTMLAudioElement);
+    expect(adapter.durationMs()).toBe(0);
+
+    audio.duration = 14 * 60; // 14 minutes.
+    audio.fire("durationchange");
+    expect(adapter.durationMs()).toBe(14 * 60 * 1000);
+  });
+
+  it("durationMs stays 0 when audio.duration is Infinity (unfixed WebM)", () => {
+    const adapter = createHTMLAudioAdapter();
+    const audio = new FakeAudio();
+    audio.duration = Infinity;
+    adapter.bind(audio as unknown as HTMLAudioElement);
+    expect(adapter.durationMs()).toBe(0);
+  });
+
+  it("onEnded fires on audio `ended` event", () => {
+    const { adapter, audio } = makeAdapter();
+    const cb = vi.fn();
+    adapter.onEnded(cb);
+    audio.fire("ended");
+    expect(cb).toHaveBeenCalledTimes(1);
+  });
+
+  it("surfaces audio.play() rejection as error status", async () => {
+    const adapter = createHTMLAudioAdapter();
+    const audio = new FakeAudio();
+    audio.play = vi.fn(async () => {
+      throw new Error("decode failed on mobile");
+    });
+    adapter.bind(audio as unknown as HTMLAudioElement);
+
+    await adapter.play();
+    const s = adapter.status();
+    expect(s.kind).toBe("error");
+    // Message is "<name>: <message>" so the UI modal has both the
+    // DOMException kind (AbortError / NotAllowedError / ...) and the
+    // detail, not just a bare string.
+    if (s.kind === "error")
+      expect(s.message).toBe("Error: decode failed on mobile");
+  });
+
+  it("filters AbortError rejections — seek-pause-play races don't poison state", async () => {
+    const adapter = createHTMLAudioAdapter();
+    const audio = new FakeAudio();
+    audio.play = vi.fn(async () => {
+      const err = new Error("The play() request was interrupted by pause()");
+      (err as Error & { name: string }).name = "AbortError";
+      throw err;
+    });
+    adapter.bind(audio as unknown as HTMLAudioElement);
+
+    await adapter.play();
+    // AbortError is routine when our pause-before-seek flow interrupts
+    // an in-flight play; it must not flip to `error`.
+    expect(adapter.status().kind).not.toBe("error");
+  });
 });

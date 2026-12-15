@@ -62,6 +62,7 @@ export type CodeRunnerProps = {
     compiling?: string;
     running?: string;
     loadingEditor?: string;
+    enterEditor?: string;
   };
 };
 

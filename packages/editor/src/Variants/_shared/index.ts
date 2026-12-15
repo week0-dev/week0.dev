@@ -10,3 +10,7 @@ export {
   useOptionalLayoutControl,
   type LayoutControl,
 } from "./layout-control";
+export {
+  createReplayPaneLifecycle,
+  type ReplayPaneLifecycleOptions,
+} from "./replay-pane-lifecycle";

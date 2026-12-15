@@ -19,6 +19,12 @@ export type PracticeLayoutOpts = {
 };
 
 export function practiceLayout(opts: PracticeLayoutOpts): PanelLayout {
+  console.log("[layout.practice] apply", {
+    variant: opts.mobile ? "mobile" : "desktop",
+    withFiles: opts.withFiles,
+    withSnippets: opts.withSnippets,
+    consoleTabs: opts.consoleTabs,
+  });
   if (opts.mobile) return mobileLayout(opts);
   const articleTabs = opts.withSnippets
     ? (["article", "snippets"] as const)

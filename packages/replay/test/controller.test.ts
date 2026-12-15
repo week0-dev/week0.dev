@@ -237,6 +237,27 @@ describe("createReplayController — PlaybackState FSM", () => {
     dispose();
   });
 
+  it("durationMs tracks adapter duration (from audio element), not event-last", () => {
+    const { controller, dispose } = setup();
+    // FakeAudio defaults to duration=60s, so controller should report
+    // 60000ms — not 500ms (the last event's t).
+    expect(controller.durationMs()).toBe(60_000);
+    dispose();
+  });
+
+  it("audio `ended` event → ended state, pauses clock + audio", async () => {
+    const { controller, audio, dispose } = setup();
+    await controller.play();
+    await flush();
+    expect(controller.state().kind).toBe("playing");
+    audio.fire("ended");
+    await flush();
+    expect(controller.state().kind).toBe("ended");
+    // Audio should have been paused by the controller's ended handler.
+    expect(audio.pause).toHaveBeenCalled();
+    dispose();
+  });
+
   it("scrub coalescing: multiple seeks in flight resolve to final target", async () => {
     const { controller, audio, dispose } = setup();
     await controller.play();

@@ -6,4 +6,9 @@ export type RecordingPlayback = {
   events: readonly ReplayEvent[];
   audioUrl: string;
   metadata?: Record<string, unknown>;
+  /** Lesson slug path (e.g. "01-foo/02-bar/03-baz"). Together with
+   *  `recordingId` keys the per-lesson scrub-position in localStorage. */
+  lessonId?: string;
+  /** SHA256 id the recording is stored under in R2. */
+  recordingId?: string;
 };

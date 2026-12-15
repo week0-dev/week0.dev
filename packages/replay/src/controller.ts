@@ -54,12 +54,16 @@ export type ReplayController = {
 export function createReplayController(
   opts: ReplayControllerOptions,
 ): ReplayController {
-  const totalDurationMs =
-    opts.events.length > 0 ? opts.events[opts.events.length - 1].t : 0;
+  const adapter = createHTMLAudioAdapter();
 
-  const clock = createReplayClock({ totalDurationMs });
+  // Duration is the recorded audio's length. Reading it off the bound
+  // `<audio>` element avoids the old events-last heuristic — if the
+  // author went silent for the last 30s of a recording there are no
+  // trailing events, but the audio still has samples there.
+  const durationMs = adapter.durationMs;
+
+  const clock = createReplayClock({ totalDurationMs: durationMs });
   const [currentMs, setCurrentMs] = createSignal(0);
-  const [durationMs] = createSignal(totalDurationMs);
   const [state, setState] = createSignal<PlaybackState>({ kind: "paused" });
   // Plain variable (not signal) — transitions are driven synchronously
   // from intent calls and adapter.onStatusChange callbacks.
@@ -88,7 +92,6 @@ export function createReplayController(
       : undefined,
   });
 
-  const adapter = createHTMLAudioAdapter();
   adapter.bind(opts.audio);
 
   const LOADING_DEBOUNCE_MS = opts.loadingDebounceMs ?? 120;
@@ -190,7 +193,11 @@ export function createReplayController(
       replayTrace("controller: auto-pause", { resumeOn });
     }
   });
-  const endUnsub = engine.onEnd(() => {
+  // "Ended" is driven by the audio element, not the event stream. A
+  // recording's event timestamps can end well before the audio does (the
+  // author went silent for the last 30s) — the UI should keep playing
+  // until the actual audio buffer ends.
+  const endUnsub = adapter.onEnded(() => {
     setState({ kind: "ended" });
     wantsPlaying = false;
     clock.pause();
@@ -198,7 +205,11 @@ export function createReplayController(
     replayTrace("controller: ended");
   });
 
-  const clamp = (ms: number) => Math.max(0, Math.min(ms, totalDurationMs));
+  const clamp = (ms: number) => {
+    const total = durationMs();
+    if (total <= 0) return Math.max(0, ms);
+    return Math.max(0, Math.min(ms, total));
+  };
 
   onCleanup(() => {
     clearPendingLoading();

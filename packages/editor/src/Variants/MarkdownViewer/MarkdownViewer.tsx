@@ -1,5 +1,6 @@
 import { createMemo, type JSX } from "solid-js";
 import type { EventDispatcher } from "@week0/events";
+import { useIsMobile } from "@week0/utils";
 import type { PanelEntry } from "@week0/workbench";
 import type { MonacoEditorProps } from "../../CodeEditor";
 import {
@@ -43,6 +44,7 @@ export type MarkdownViewerProps = {
     editor?: string;
     preview?: string;
     loadingEditor?: string;
+    enterEditor?: string;
   };
 };
 
@@ -57,10 +59,12 @@ export function MarkdownViewer(props: MarkdownViewerProps) {
     },
   }));
 
+  const isMobile = useIsMobile();
   const rebuildLayout = () =>
     markdownViewerLayout({
       withFiles: Boolean(props.filesSlot),
       withSnippets: Boolean(props.snippetsSlot),
+      mobile: isMobile(),
     });
 
   return (

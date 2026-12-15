@@ -7,8 +7,10 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # Requires R2 creds in web/.dev.vars (R2_ACCESS_KEY_ID /
 # R2_SECRET_ACCESS_KEY) — the staged teavm compile artifacts live on
 # R2 and are pulled fresh each bootstrap.
-default: install codegen build stage-teavm seed-local-r2
-    @printf '\n\033[32m✓ bootstrap complete.\033[0m  Next: \033[36mjust dev\033[0m\n'
+default: install codegen build stage-teavm
+    @printf '\n\033[32m✓ bootstrap complete.\033[0m'
+    @printf '\n\033[32m✓ Remember to seed local dependencies.\033[0m'
+    @printf '\n\033[32m✓ bootstrap complete.\033[0m'
 
 # --- Logging helper -----------------------------------------------------
 # Section banner. Called at the top of each recipe body.
