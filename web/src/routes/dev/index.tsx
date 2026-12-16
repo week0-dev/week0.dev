@@ -53,6 +53,53 @@ function DevIndex() {
                 </div>
               </Link>
             </li>
+            <li>
+              <Link
+                to="/dev/open-graph"
+                class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
+              >
+                <div class="font-medium">Open Graph preview</div>
+                <div class="text-sm text-foreground-muted">
+                  Inspect the social-card metadata every page emits.
+                </div>
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/robots"
+                class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
+              >
+                <div class="font-medium">Robot poses</div>
+                <div class="text-sm text-foreground-muted">
+                  View and configure Gus &amp; Kip poses (faces, arms, drives)
+                  for use in lessons.
+                </div>
+              </Link>
+            </li>
+            <li>
+              <a
+                href="/robots.txt"
+                class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
+              >
+                <div class="font-medium">robots.txt</div>
+                <div class="text-sm text-foreground-muted">
+                  Served at <code>/robots.txt</code>. References the sitemap and
+                  disallows admin, api, dev, settings.
+                </div>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/sitemap.xml"
+                class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
+              >
+                <div class="font-medium">sitemap.xml</div>
+                <div class="text-sm text-foreground-muted">
+                  Served at <code>/sitemap.xml</code>. Every page in both
+                  locales with hreflang alternates.
+                </div>
+              </a>
+            </li>
           </ul>
         </Show>
       </main>

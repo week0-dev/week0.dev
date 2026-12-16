@@ -1,21 +1,68 @@
 version = 1
 
-# this is all
+# Catch-all: platform code is MIT-0 (fork it, host it, embed it, no
+# strings attached). Everything in the repo falls under this unless a
+# later, more-specific annotation below overrides it.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 Kennan Hunter and week0.dev contributors"
+SPDX-License-Identifier = "MIT-0"
+
+# Lesson prose (authored MDX) is published under CC-BY-NC-SA-4.0 so it
+# can be excerpted/translated under the same noncommercial terms.
 [[annotations]]
 path = "content/**/*.mdx"
+precedence = "override"
 SPDX-FileCopyrightText = "2026 Kennan Hunter"
 SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
-
-# these are all code examples, completely free to use
-[[annotations]]
-path = ["content/**/*.java"]
-SPDX-FileCopyrightText = "2026 Kennan Hunter"
-SPDX-License-Identifier = "MIT-0"
 
 # libavoid-js (orthogonal connector routing, WebAssembly build of
 # libavoid) is a runtime dependency of @week0/hardware. Attribute
 # upstream; our source does not relicense.
 [[annotations]]
 path = "node_modules/libavoid-js/**"
+precedence = "override"
 SPDX-FileCopyrightText = "libavoid-js contributors <https://github.com/Aksem/libavoid-js>"
 SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+# crates/ristretto — git submodule pointing at our fork of theseus-rs/ristretto
+# (the Rust JVM that backs @week0/compiler). Dual-licensed upstream;
+# downstream modifications stay under the same terms.
+[[annotations]]
+path = "crates/ristretto/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Ristretto contributors <https://github.com/theseus-rs/ristretto>"
+SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+# vendor/allwpilib — git submodule of wpilibsuite/allwpilib, the upstream
+# FRC robot libraries we build against.
+[[annotations]]
+path = "vendor/allwpilib/**"
+precedence = "override"
+SPDX-FileCopyrightText = "FIRST and other WPILib contributors <https://github.com/wpilibsuite/allwpilib>"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# vendor/teavm-javac — git submodule of konsoletyper/teavm-javac, the
+# in-browser OpenJDK javac + TeaVM build we stage into
+# @week0/teavm-compiler.
+[[annotations]]
+path = "vendor/teavm-javac/**"
+precedence = "override"
+SPDX-FileCopyrightText = "TeaVM contributors <https://github.com/konsoletyper/teavm-javac>"
+SPDX-License-Identifier = "Apache-2.0"
+
+# packages/ts-ebml — git submodule of our fork of legokichi/ts-ebml,
+# used by the lesson recorder for seekable WebM output.
+[[annotations]]
+path = "packages/ts-ebml/**"
+precedence = "override"
+SPDX-FileCopyrightText = ["Legokichi Duckscallion", "2026 Kennan Hunter"]
+SPDX-License-Identifier = "MIT"
+
+# packages/themes/src/vendored/solid-color — vendored copy of xbmlz/solid-color
+# (a Solid port of react-color), used by the theme editor UI.
+[[annotations]]
+path = "packages/themes/src/vendored/solid-color/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2022 xbmlz"
+SPDX-License-Identifier = "MIT"

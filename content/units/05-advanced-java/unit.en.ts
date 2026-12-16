@@ -3,6 +3,8 @@ import { defineUnit } from "../../lib/define";
 export default defineUnit({
   id: "advanced-java",
   title: "Advanced Java",
+  textDescription:
+    "Everything past the basics: datatypes, control flow, OOP, exceptions, files, and a final project that ties it together.",
   sections: [
     {
       beforeChapter: "what-really-is-java",

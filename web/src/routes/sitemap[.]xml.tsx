@@ -1,0 +1,134 @@
+import { createFileRoute } from "@tanstack/solid-router";
+import { getContentIndex } from "~/lib/content";
+import { baseLocale, locales } from "~/paraglide/runtime";
+
+// Pages whose text comes through Paraglide messages — these have full
+// coverage in every locale `web/messages/<locale>.json` ships. They
+// render in every locale of `locales` unconditionally. New marketing
+// pages belong here; routes behind a locale-gated content tree
+// (lessons, units) use their own `locales` field instead.
+const PARAGLIDE_PAGES: readonly string[] = [
+  "/",
+  "/about",
+  "/ai-transparency",
+  "/discord",
+  "/placement",
+  "/faq",
+  "/privacy-policy",
+  "/terms-of-service",
+  "/playground",
+  "/playground/java",
+  "/playground/simulate",
+];
+
+function xmlEscape(value: string): string {
+  return value.replace(/[<>&'"]/g, (ch) => {
+    switch (ch) {
+      case "<":
+        return "&lt;";
+      case ">":
+        return "&gt;";
+      case "&":
+        return "&amp;";
+      case "'":
+        return "&apos;";
+      case '"':
+        return "&quot;";
+      default:
+        return ch;
+    }
+  });
+}
+
+function url(origin: string, locale: string, path: string): string {
+  return `${origin}/${locale}${path === "/" ? "" : path}`;
+}
+
+/** Emit one `<url>` entry per available locale, each listing the full
+ * alternate set + an `x-default` pointer at the base locale. Pages that
+ * don't carry a translated locale get a single `<url>` with just the
+ * base locale alternates. */
+function emitPage(
+  origin: string,
+  path: string,
+  available: readonly string[],
+): string[] {
+  const lines: string[] = [];
+  const baseHref = xmlEscape(url(origin, baseLocale, path));
+  const alternates: string[] = [];
+  for (const l of available) {
+    alternates.push(
+      `    <xhtml:link rel="alternate" hreflang="${l}" href="${xmlEscape(url(origin, l, path))}"/>`,
+    );
+  }
+  alternates.push(
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${baseHref}"/>`,
+  );
+  const alternatesBlock = alternates.join("\n");
+  for (const l of available) {
+    lines.push(`  <url>`);
+    lines.push(`    <loc>${xmlEscape(url(origin, l, path))}</loc>`);
+    lines.push(alternatesBlock);
+    lines.push(`  </url>`);
+  }
+  return lines;
+}
+
+function buildSitemapXml(origin: string): string {
+  // Index lives in memory (eager glob) and its content doesn't vary by
+  // locale structurally — pick the base locale so we iterate once.
+  const index = getContentIndex(baseLocale);
+  const out: string[] = [];
+  out.push(`<?xml version="1.0" encoding="UTF-8"?>`);
+  out.push(
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`,
+  );
+
+  for (const path of PARAGLIDE_PAGES) {
+    for (const line of emitPage(origin, path, locales)) out.push(line);
+  }
+
+  for (const unit of index.units) {
+    const unitAvailable = unit.locales.filter((l) =>
+      (locales as readonly string[]).includes(l),
+    );
+    for (const line of emitPage(origin, `/units/${unit.slug}`, unitAvailable))
+      out.push(line);
+    for (const chapter of unit.chapters) {
+      for (const lesson of chapter.lessons) {
+        const lessonAvailable = lesson.locales.filter((l) =>
+          (locales as readonly string[]).includes(l),
+        );
+        for (const line of emitPage(
+          origin,
+          `/units/${unit.slug}/${chapter.slug}/${lesson.slug}`,
+          lessonAvailable,
+        ))
+          out.push(line);
+      }
+    }
+  }
+
+  out.push(`</urlset>`);
+  return out.join("\n");
+}
+
+const handler = async ({ request }: { request: Request }) => {
+  const url = new URL(request.url);
+  const body = buildSitemapXml(url.origin);
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "no-cache",
+    },
+  });
+};
+
+export const Route = createFileRoute("/sitemap.xml")({
+  server: {
+    handlers: {
+      GET: handler,
+    },
+  },
+});

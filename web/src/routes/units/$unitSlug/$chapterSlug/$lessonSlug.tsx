@@ -59,7 +59,14 @@ import { Footer } from "~/components/Footer/Footer";
 import { CloseIcon } from "@week0/icons/CloseIcon";
 import { MenuUnfoldIcon } from "@week0/icons/MenuUnfoldIcon";
 import { findAdjacentLessons, findNextMatchingLesson } from "@week0/content";
-import { findLesson, getContentIndex, type LessonStatus } from "~/lib/content";
+import {
+  findLesson,
+  getContentIndex,
+  type LessonStatus,
+  type IndexedUnit,
+  type IndexedChapter,
+  type IndexedLesson,
+} from "~/lib/content";
 import { resolveStarter } from "~/lib/starters";
 import { startAggressivePrefetch } from "~/offline/prefetcher";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
@@ -80,7 +87,12 @@ import {
 import { setShowContributing } from "~/server/session";
 import { logger } from "~/lib/logger";
 import { m } from "~/paraglide/messages";
-import { getLocale, localizeHref } from "~/paraglide/runtime";
+import { getLocale, getUrlOrigin, localizeHref } from "~/paraglide/runtime";
+import { lessonJsonLd, breadcrumbsJsonLd, type Breadcrumb } from "~/lib/jsonld";
+import { buildAlternateLinks } from "~/lib/alternates";
+import { ogUrlFor, ogMetaTags } from "~/lib/og";
+import { ensureOgServerFn } from "~/server/og";
+import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
 
 const SearchSchema = v.object({});
 
@@ -89,24 +101,124 @@ export const Route = createFileRoute(
 )({
   validateSearch: (search) => v.parse(SearchSchema, search),
   staleTime: Infinity,
-  head: ({ params }) => ({
-    links: [
-      {
-        rel: "alternate",
-        type: "text/markdown",
-        href: `/units/${params.unitSlug}/${params.chapterSlug}/${params.lessonSlug}.md`,
-      },
-    ],
-  }),
+  head: ({ params }) => {
+    const path = `/units/${params.unitSlug}/${params.chapterSlug}/${params.lessonSlug}`;
+    const mdAlternate = {
+      rel: "alternate" as const,
+      type: "text/markdown",
+      href: `${path}.md`,
+    };
+    const locale = getLocale();
+    const origin = getUrlOrigin();
+
+    const hit = findLesson(
+      getContentIndex(locale),
+      params.unitSlug,
+      params.chapterSlug,
+      params.lessonSlug,
+    ) as
+      | { unit: IndexedUnit; chapter: IndexedChapter; lesson: IndexedLesson }
+      | undefined;
+    // head() runs before the loader decides whether this lesson exists.
+    // A bad slug still gets a `.md` alternate hint but no SEO payload —
+    // the 404 handler takes over for the actual response.
+    if (!hit) return { links: [mdAlternate] };
+    const { unit, chapter, lesson } = hit;
+    const canonicalUrl = `${origin}/${locale}${path}`;
+    const description =
+      lesson.conceptSummary?.trim() || chapter.description || SITE_DESCRIPTION;
+    const crumbs: Breadcrumb[] = [
+      { name: "Home", url: `${origin}/${locale}/` },
+      { name: unit.title, url: `${origin}/${locale}/units/${unit.slug}` },
+      { name: lesson.title, url: canonicalUrl },
+    ];
+    const ogImageUrl = `${origin}${ogUrlFor({
+      kind: "lesson",
+      title: lesson.title,
+      description,
+      unitSlug: unit.slug,
+      chapterSlug: chapter.slug,
+      unitTitle: unit.title,
+    })}`;
+    return {
+      meta: [
+        { title: `${lesson.title} — ${SITE_NAME}` },
+        { name: "description", content: description },
+        ...ogMetaTags({
+          title: `${lesson.title} — ${unit.title}`,
+          description,
+          url: canonicalUrl,
+          imageUrl: ogImageUrl,
+          imageAlt: `${lesson.title} — ${SITE_NAME}`,
+          type: "article",
+          siteName: SITE_NAME,
+          locale,
+        }),
+      ],
+      links: [
+        mdAlternate,
+        ...buildAlternateLinks({ origin, path, locales: lesson.locales }),
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(
+            lessonJsonLd({
+              unit,
+              chapter,
+              lesson,
+              origin,
+              locale,
+              imageUrl: ogImageUrl,
+            }),
+          ),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(breadcrumbsJsonLd(crumbs)),
+        },
+      ],
+    };
+  },
   // Loader only re-runs when explicitly invalidated (by markLessonStarted /
   // markLessonFinished), not on every client-side mount.
   shouldReload: false,
-  loader: async () => {
+  loader: async ({ params }) => {
+    // Kick off OG image generation in parallel with the user/progress
+    // loads. On cold lessons this is ~200–500 ms (Satori render); on
+    // warm ones ~20 ms (R2 head). Awaited so the social-crawler fetch
+    // after the HTML streams never races a half-populated R2.
+    const locale = getLocale();
+    const hit = findLesson(
+      getContentIndex(locale),
+      params.unitSlug,
+      params.chapterSlug,
+      params.lessonSlug,
+    ) as
+      | { unit: IndexedUnit; chapter: IndexedChapter; lesson: IndexedLesson }
+      | undefined;
+    const ogPromise = hit
+      ? ensureOgServerFn({
+          data: {
+            kind: "lesson" as const,
+            title: hit.lesson.title,
+            description:
+              hit.lesson.conceptSummary?.trim() ||
+              hit.chapter.description ||
+              SITE_DESCRIPTION,
+            unitSlug: hit.unit.slug,
+            chapterSlug: hit.chapter.slug,
+            unitTitle: hit.unit.title,
+          },
+        })
+      : Promise.resolve({ url: undefined });
+
     try {
       const [started, finished, placement] = await Promise.all([
         loadLessonsStarted(),
         loadLessonsFinished(),
         loadPlacementPassedIds(),
+        ogPromise,
       ]);
       return {
         startedEntries: started.map((r) => ({
@@ -1150,8 +1262,10 @@ function ReadingLessonView(props: {
     lessonId: string;
     recordingId: string;
   } | null>(null);
+
   onMount(async () => {
     if (!props.recordingId) return;
+
     try {
       const rec = await getRecording({ data: { id: props.recordingId } });
       setRecording({
@@ -1164,6 +1278,7 @@ function ReadingLessonView(props: {
       console.error("[lesson] failed to load reading recording", err);
     }
   });
+
   return (
     <ReadingLesson
       title={props.title}

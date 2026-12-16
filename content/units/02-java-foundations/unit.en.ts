@@ -3,6 +3,8 @@ import { defineUnit } from "../../lib/define";
 export default defineUnit({
   id: "java-foundations",
   title: "Java foundations",
+  textDescription:
+    "Move Gus through introductory tasks that cover the basics and some Object Oriented programming enough to reason about your first WPILib robot.",
   sections: [
     {
       beforeChapter: "the-basics",

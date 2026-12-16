@@ -52,10 +52,10 @@ import {
 import { useTabSize, useTheme } from "@week0/db";
 import { getLocale } from "~/paraglide/runtime";
 import { uploadRecordingAsset } from "~/server/recordings";
-// ts-ebml's build is CommonJS (uses `exports`); eager-importing it blows
-// up SSR in the Workers runtime ("exports is not defined"). It's only
-// called from the recorder's `stop()` client-side, so we `await import`
-// at the use site to keep it out of the server bundle entirely.
+// ts-ebml pulls in a Node-flavored transitive graph (`buffer`,
+// `events`, `int64-buffer`, `ebml`, `matroska-schema`) that we don't
+// want in the Workers SSR bundle. It's only called from the recorder's
+// `stop()` client-side, so we `await import` at the use site.
 import { chooseRecorderCodec, type RecorderCodec } from "@week0/replay";
 
 export const Route = createFileRoute("/dev/record")({

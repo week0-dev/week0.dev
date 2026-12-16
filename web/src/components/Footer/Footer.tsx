@@ -27,10 +27,9 @@ export function Footer() {
         URL.
       </p>
       <p class="text-xs text-foreground-subtle">
-        Lesson content is CC BY-NC-SA 4.0. Starter code is MIT-0. The platform
-        is PolyForm Noncommercial 1.0.0. See{" "}
-        <FooterLink to="/about">About</FooterLink> for the full text and why
-        it's licensed this way. See also the{" "}
+        Lesson content is CC BY-NC-SA 4.0. Starter code and the platform are
+        MIT-0. See <FooterLink to="/about">About</FooterLink> for the full text.
+        See also the{" "}
         <FooterLink to="/terms-of-service">Terms of Service</FooterLink> and{" "}
         <FooterLink to="/privacy-policy">Privacy Policy</FooterLink>.
       </p>

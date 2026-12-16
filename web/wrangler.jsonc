@@ -23,10 +23,15 @@
     }
   ],
   "r2_buckets": [
-    { "binding": "R2", "bucket_name": "learn-robotics-dev-storage" }
+    {
+      "binding": "R2",
+      "bucket_name": "learn-robotics-dev-storage"
+    }
   ],
   "triggers": {
-    "crons": ["*/5 * * * *"]
+    // */5 fires the anon-cleanup; Sunday 03:00 fires OG garbage
+    // collection (sharing the handler, differentiated by event.cron).
+    "crons": ["*/5 * * * *", "0 3 * * SUN"]
   },
   "vars": {
     "DEPLOYMENT_URL": "http://localhost:5173",
@@ -53,12 +58,22 @@
         }
       ],
       "r2_buckets": [
-        { "binding": "R2", "bucket_name": "learn-robotics-dev-storage" }
+        {
+          "binding": "R2",
+          "bucket_name": "learn-robotics-dev-storage"
+        }
       ],
       "triggers": {
-        // Preview: run every 5 min so cleanup is observable.
-        "crons": ["*/5 * * * *"]
+        // Preview: */5 for observable anon cleanup; Sunday 03:00 for
+        // OG garbage collection (handler differentiates by event.cron).
+        "crons": ["*/5 * * * *", "0 3 * * SUN"]
       },
+      "kv_namespaces": [
+        {
+          "binding": "week0_kv",
+          "id": "644df6cb7f4347c4b81ada39e859c635"
+        }
+      ],
       "vars": {
         "DEPLOYMENT_URL": "https://preview.week0.dev",
         "ENVIRONMENT": "preview",
@@ -82,12 +97,22 @@
         }
       ],
       "r2_buckets": [
-        { "binding": "R2", "bucket_name": "learn-robotics-dev-storage" }
+        {
+          "binding": "R2",
+          "bucket_name": "learn-robotics-dev-storage"
+        }
       ],
       "triggers": {
-        // Production: weekly, Sunday 03:00 UTC.
+        // Production: weekly, Sunday 03:00 UTC. Runs anon cleanup AND
+        // OG garbage collection in the same tick.
         "crons": ["0 3 * * SUN"]
       },
+      "kv_namespaces": [
+        {
+          "binding": "week0_kv",
+          "id": "644df6cb7f4347c4b81ada39e859c635"
+        }
+      ],
       "vars": {
         "DEPLOYMENT_URL": "https://week0.dev",
         "ENVIRONMENT": "production",
@@ -96,5 +121,11 @@
         "ANON_CLEANUP_CRON": "0 3 * * SUN"
       }
     }
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "week0_kv",
+      "id": "644df6cb7f4347c4b81ada39e859c635"
+    }
+  ]
 }

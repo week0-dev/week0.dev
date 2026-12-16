@@ -169,6 +169,14 @@ export type UnitSectionDef = {
 export type UnitDef = {
   id: string;
   title: string;
+  /** One-sentence plain-text description. Powers SEO-adjacent surfaces
+   * that need a sync string: `<meta name="description">`, OG card body,
+   * JSON-LD `description`, future social link previews. The rich blurb
+   * (`blurb.<locale>.mdx`) is for the website and will grow to carry
+   * images and interactives; `textDescription` stays as a plain string
+   * so it's safe to drop into a PNG or a crawler-facing tag. ~1 sentence,
+   * ideally under 160 chars. */
+  textDescription: string;
   /** Named phase headers interleaved into the course detail page,
    * anchored to a specific chapter by slug. */
   sections?: readonly UnitSectionDef[];

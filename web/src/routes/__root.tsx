@@ -29,8 +29,9 @@ import {
   EnvironmentProvider,
   type Environment,
 } from "~/lib/environment-context";
-import { getLocale } from "~/paraglide/runtime";
+import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
+import { siteJsonLd } from "~/lib/jsonld";
 import styles from "~/styles.css?url";
 
 // Pre-rendered palette CSS, served inline so the first paint has
@@ -101,6 +102,12 @@ export const Route = createRootRoute({
         rel: "describedby",
         href: absolutizeHref("/llms.txt"),
         type: "text/plain",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(siteJsonLd(getUrlOrigin())),
       },
     ],
   }),

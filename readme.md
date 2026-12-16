@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/license-PolyForm_NC_1.0.0-blue?style=for-the-badge" alt="License: PolyForm NC 1.0.0" />
+  <img src="https://img.shields.io/badge/license-MIT--0-blue?style=for-the-badge" alt="License: MIT-0" />
   <img src="https://img.shields.io/badge/rust-%23000000.svg?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
   <img src="https://img.shields.io/badge/WebAssembly-654FF0?style=for-the-badge&logo=webassembly&logoColor=white" alt="WebAssembly" />
   <img src="https://img.shields.io/badge/SolidJS-2C4F7C?style=for-the-badge&logo=solid&logoColor=white" alt="SolidJS" />
@@ -112,25 +112,24 @@ in ways to support the migration.
 
 # Licensing
 
-Just want your students to use `week0.dev`? Go ahead, even for a paid camp or
-class. Licensing only matters if you want to **copy, adapt, or host** our
-content or code yourself.
+week0.dev is open source. The platform code is MIT-0 — fork it, host it, embed
+it, sell it, no strings attached. Lesson content is CC BY-NC-SA 4.0, which keeps
+the curriculum free to share and adapt noncommercially with credit.
 
 - **No license needed:** using the site with students (camps, teams, classes),
-  or linking to any lesson
-- **Free with credit (noncommercial):** copying or adapting lessons for things
-  like team training docs or class handouts. Credit us and share your version
-  under the same license:
+  or linking to any lesson.
+- **Free with credit (lesson content, noncommercial):** copying or adapting
+  lessons for things like team training docs or class handouts. Credit us and
+  share your version under the same license:
   > Adapted from [week0.dev](https://week0.dev), licensed
   > [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-- **Commercial license needed:** hosting your own paid, subscription, or
-  ad-supported instance, or using our content in a paid product (book, paid
-  course, etc.)
+- **Commercial license needed (lesson content only):** using our lesson content
+  in a paid product (book, paid course, etc.). The platform itself has no such
+  restriction.
 
 Doing something we'd probably get behind, like a nonprofit program, community
 event, or FIRST outreach? Reach out to `licensing@kennan.dev` and we'll work
-something out, most likely for free. Same address for questions or commercial
-licenses.
+something out, most likely for free.
 
 ## Your code is yours
 
@@ -144,22 +143,11 @@ _Summaries below; the files in [LICENSES](./LICENSES) are what actually count._
 
 Lesson text, audio, and video. Share, translate, and remix freely as long as you
 give credit, don't use it commercially, and share your version under the same
-license. Embedded third-party videos (like YouTube match footage) belong to
-their owners.
+license. Embedded third-party videos belong to their owners.
 
-## Code examples: [MIT-0](./LICENSES/MIT-0.txt)
+## Code examples and platform: [MIT-0](./LICENSES/MIT-0.txt)
 
-Starter code and examples. Use them in your robot however you like, no credit
-needed!
+Starter code, examples, and the platform itself. Use any of it however you like
+— no credit needed.
 
 <!--Some starter code is adapted from the WPILib examples and stays under WPILib's [BSD-3-Clause](./LICENSES/BSD-3-Clause.txt) license. Those files are marked.-->
-
-## Platform code: [PolyForm Noncommercial 1.0.0](./LICENSE)
-
-Anyone can run a free, noncommercial instance, including robotics teams,
-schools, and nonprofits, since the license allows use by any _"charitable
-organization, educational institution, [...] or government institution [...]
-regardless of the source of funding."_ Want to host it? Great! Reach out to
-`contact@kennan.dev` for help anytime.
-
-Making money off it (paid, subscription, or ad-supported) requires a license.

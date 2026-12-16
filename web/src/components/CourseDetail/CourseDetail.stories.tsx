@@ -46,6 +46,9 @@ const unit = (overrides: Partial<IndexedUnit> = {}): IndexedUnit => ({
   order: 2,
   slug: "sample",
   title: "Introduction to Java programming",
+  textDescription:
+    "Learn the fundamentals of Java by writing code and running it.",
+  locales: ["en"],
   Blurb: () => (
     <p>Learn the fundamentals of Java by writing code and running it.</p>
   ),

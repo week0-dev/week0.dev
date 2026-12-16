@@ -1,5 +1,5 @@
 import { onCleanup, onMount, type JSX } from "solid-js";
-import tileFieldUrl from "./tile-field.svg?url";
+import tileFieldUrl from "@week0/assets/tile-field.svg?url";
 
 const SIZE = 5;
 const SHIFT_PX = 5;

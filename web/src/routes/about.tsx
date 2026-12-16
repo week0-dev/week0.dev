@@ -4,15 +4,10 @@ import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import ccLicense from "../../../LICENSES/CC-BY-NC-SA-4.0.txt?raw";
 import mit0License from "../../../LICENSES/MIT-0.txt?raw";
-import polyformLicense from "../../../LICENSES/PolyForm-Noncommercial-1.0.0.md?raw";
 
 const licenseFiles: Array<{ title: string; body: string }> = [
   { title: "Lesson content — CC BY-NC-SA 4.0", body: ccLicense },
-  { title: "Starter code — MIT-0", body: mit0License },
-  {
-    title: "Platform code — PolyForm Noncommercial 1.0.0",
-    body: polyformLicense,
-  },
+  { title: "Starter code and platform — MIT-0", body: mit0License },
 ];
 
 export const Route = createFileRoute("/about")({
@@ -155,26 +150,22 @@ function About() {
         <section class="space-y-4 border-t border-background-offset pt-8">
           <h2 class="text-xl font-semibold tracking-tight">Licensing</h2>
           <p class="text-foreground-muted">
-            week0.dev isn't open source. The reasoning is simple: we never want
-            to prevent someone from doing something cool with this work. We do
-            want to prevent someone taking it without effort and making money
-            off it.
-          </p>
-          <p class="text-foreground-muted">
-            Just want your students to use the site? Go ahead, even for a paid
-            camp or class. Licensing only matters if you want to{" "}
-            <span class="font-medium text-primary">copy, adapt, or host</span>{" "}
-            our content or code yourself.
+            week0.dev is open source. The platform code is{" "}
+            <span class="font-medium text-primary">MIT-0</span> — fork it, host
+            it, embed it, sell it, no strings attached. Lesson content is{" "}
+            <span class="font-medium text-primary">CC BY-NC-SA 4.0</span>, which
+            keeps the curriculum free to share and adapt noncommercially with
+            credit.
           </p>
           <ul class="space-y-3 text-foreground-muted">
             <li>
               <span class="font-medium text-primary">No license needed:</span>{" "}
-              using the site with students (camps, teams, classes), or linking
-              to any lesson.
+              using the site with students (camps, teams, classes), linking to
+              any lesson, or running your own instance of the platform.
             </li>
             <li>
               <span class="font-medium text-primary">
-                Free with credit (noncommercial):
+                Free with credit (lesson content, noncommercial):
               </span>{" "}
               copying or adapting lessons for things like team training docs or
               class handouts. Credit us and share your version under the same
@@ -182,11 +173,10 @@ function About() {
             </li>
             <li>
               <span class="font-medium text-primary">
-                Commercial license needed:
+                Commercial license needed (lesson content only):
               </span>{" "}
-              hosting your own paid, subscription, or ad-supported instance, or
-              using our content in a paid product (book, paid course, and so
-              on).
+              using our lesson content in a paid product (book, paid course, and
+              so on). The platform itself has no such restriction.
             </li>
           </ul>
           <p class="text-foreground-muted">
@@ -198,15 +188,13 @@ function About() {
             >
               licensing@kennan.dev
             </a>{" "}
-            and we'll work something out, most likely for free. Same address for
-            questions or commercial licenses.
+            and we'll work something out, most likely for free.
           </p>
           <p class="text-sm text-foreground-subtle">
             Summaries above; the files below are what actually count. Content is{" "}
-            <span class="font-medium">CC BY-NC-SA 4.0</span>, starter code is{" "}
-            <span class="font-medium">MIT-0</span>, and the platform is{" "}
-            <span class="font-medium">PolyForm Noncommercial 1.0.0</span>. You
-            own the code you write on the site.
+            <span class="font-medium">CC BY-NC-SA 4.0</span>; starter code and
+            the platform are <span class="font-medium">MIT-0</span>. You own the
+            code you write on the site.
           </p>
 
           <div class="space-y-4 pt-4">

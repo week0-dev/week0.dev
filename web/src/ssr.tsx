@@ -7,6 +7,7 @@ import { createServerEntry } from "@tanstack/solid-start/server-entry";
 import { paraglideMiddleware } from "./paraglide/server.js";
 import { Register } from "@tanstack/solid-start";
 import { cleanupAnonymousUsers } from "./server/cleanup";
+import { purgeStaleOgImages } from "./server/og-purge";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "worker" });
@@ -52,8 +53,19 @@ export default {
     log.info({ cron: event.cron }, "scheduled: tick");
     ctx.waitUntil(
       cleanupAnonymousUsers().catch((err) => {
-        log.error({ err }, "scheduled: cleanup failed");
+        log.error({ err }, "scheduled: anon cleanup failed");
       }),
     );
+    // Weekly OG garbage collection. In prod this shares the Sunday
+    // 03:00 slot with anon cleanup; in dev/preview it also runs
+    // alongside the frequent anon cron since both crons go through
+    // this handler.
+    if (event.cron === "0 3 * * SUN") {
+      ctx.waitUntil(
+        purgeStaleOgImages().catch((err) => {
+          log.error({ err }, "scheduled: og-purge failed");
+        }),
+      );
+    }
   },
 };

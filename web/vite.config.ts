@@ -56,6 +56,7 @@ function remarkGfmNoAutolinks(this: { data: () => Record<string, unknown[]> }) {
 }
 import { watchContent } from "./vite-plugins/watch-content";
 import { lessonSizeManifest } from "./vite-plugins/lesson-size-manifest";
+import { binaryInline } from "./vite-plugins/binary-inline";
 
 // Assign kebab-case `id` attributes to every heading (h1–h6) so lesson
 // prose can be deep-linked and a future TOC can anchor to sections.
@@ -130,6 +131,7 @@ export default defineConfig({
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart({ customViteSolidPlugin: true }),
     mdRaw(),
+    binaryInline(),
     watchContent(),
     lessonSizeManifest(),
     {
@@ -150,7 +152,15 @@ export default defineConfig({
       emitTsDeclarations: true,
       cookieName: "PARAGLIDE_LOCALE",
       strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
-      routeStrategies: [{ match: "/llms.txt", exclude: true }],
+      routeStrategies: [
+        { match: "/llms.txt", exclude: true },
+        { match: "/sitemap.xml", exclude: true },
+        { match: "/robots.txt", exclude: true },
+        // `/og/<kind>/<hash>.png` serves binary PNGs; locale prefix
+        // would be noise. If paraglide's matcher can't take a prefix
+        // string, swap for per-route excludes by exact match.
+        { match: "/og/", exclude: true },
+      ],
       urlPatterns: [
         {
           pattern: "/:path(.*)?",

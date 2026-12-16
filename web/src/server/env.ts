@@ -5,6 +5,9 @@ export type Bindings = {
   DB: D1Database;
   R2: R2Bucket;
   ASSETS: Fetcher;
+  /** Shared KV namespace. Access goes through the typed wrappers in
+   *  `~/lib/kv/` — don't touch `week0_kv` directly outside that dir. */
+  week0_kv: KVNamespace;
   BETTER_AUTH_SECRET: string;
   DEPLOYMENT_URL: string;
   GITHUB_CLIENT_ID: string;

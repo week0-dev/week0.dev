@@ -25,6 +25,7 @@ type NonQuizLessonDef = Exclude<LessonDef, QuizLessonDef>;
 export type IndexedLessonBase = {
   order: number;
   slug: string;
+  locales: readonly string[];
 };
 
 // Everything is eagerly loaded. We tried per-lesson code splitting for
@@ -47,9 +48,11 @@ export type IndexedChapter = ChapterDef & {
   slug: string;
   lessons: IndexedLesson[];
 };
+
 export type IndexedUnit = Omit<UnitDef, "sections"> & {
   order: number;
   slug: string;
+  locales: readonly string[];
   chapters: IndexedChapter[];
   /** Short course description, authored in a sibling `blurb.<locale>.mdx`
    * next to `unit.<locale>.ts`. Rendered on the home page and course detail
@@ -345,11 +348,19 @@ function buildIndex(
     // Preview is optional — fall back through locale → baseLocale → undefined.
     const Preview =
       b.previewsByLocale.get(locale) ?? b.previewsByLocale.get(baseLocale);
+    // A locale "fully exists" for this unit only when BOTH its meta and
+    // blurb are authored in that locale; without both, render time falls
+    // back to the base locale and crawlers shouldn't be told it's a
+    // separate translation.
+    const locales = [...b.byLocale.keys()].filter((l) =>
+      b.blurbsByLocale.has(l),
+    );
     const { sections: declaredSections, ...rest } = def;
     unitsByDir.set(b.dir, {
       ...rest,
       order,
       slug,
+      locales,
       chapters: [],
       Blurb,
       Preview,
@@ -373,7 +384,13 @@ function buildIndex(
   for (const b of buckets.lessons.values()) {
     const entry = pick(b.byLocale, locale, baseLocale);
     const chapter = chaptersByKey.get(`${b.unitDir}/${b.chapterDir}`)!;
-    const base = { order: b.order, slug: b.slug };
+    // Meta → body join is enforced in `collectBuckets()`, so every
+    // locale key here has both files present.
+    const base = {
+      order: b.order,
+      slug: b.slug,
+      locales: [...b.byLocale.keys()] as readonly string[],
+    };
     if (entry.meta.kind === "quiz") {
       chapter.lessons.push({
         ...entry.meta,
