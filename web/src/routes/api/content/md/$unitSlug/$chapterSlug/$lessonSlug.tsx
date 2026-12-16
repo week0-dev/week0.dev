@@ -12,6 +12,7 @@ import {
   summarizeSession,
 } from "@week0/db/data";
 import { iterLessons } from "@week0/metadata/tree";
+import { content } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
 import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
@@ -72,7 +73,12 @@ const handler = async ({
   if (hit.lesson.kind === "quiz") {
     return new Response("quiz lessons have no markdown body", { status: 404 });
   }
-  const Body = hit.lesson.Body;
+  const Body = await content.loadLessonBody(
+    hit.unit.slug,
+    hit.chapter.slug,
+    hit.lesson.slug,
+    locale,
+  );
   // Mirror ReadingLesson's wrapper tree so components that depend on a
   // provider (currently <Citation>, which registers against <CitationsProvider>)
   // don't throw during the markdown projection render.

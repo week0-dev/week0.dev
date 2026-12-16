@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
-import FaqBody from "@week0/content/faq";
+// TODO(wave-6): migrate to content.loadStaticPage("faq", locale).
+import FaqBody from "../../../content/faq/body.en.mdx";
 import { Link, absolutizeHref } from "~/components/Link";
 
 // Plain-markdown view of the FAQ. Linked from /llms.txt and from the HTML

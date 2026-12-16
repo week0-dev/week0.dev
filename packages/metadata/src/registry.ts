@@ -30,20 +30,15 @@ export type { LessonLocation } from "./tree";
 type NonQuizLessonDef = Exclude<LessonDef, QuizLessonDef>;
 
 /**
- * Glob-free inputs for the content registry. The caller (`content/lib/index.ts`
- * in phase 02) owns the `import.meta.glob` calls and hands the registry the
- * eager metadata records plus loader thunks for the deferred content.
+ * Glob-free inputs for the content registry. The caller (`content/lib/index.ts`)
+ * owns the `import.meta.glob` calls and hands the registry the eager metadata
+ * records plus loader thunks for the deferred content.
  *
  * Metadata is kept eager because the per-locale index needs to resolve
  * every unit / chapter / lesson at build time to compute aggregates and
  * ordering. Bodies / quiz questions / starter files / completed-project
  * files are lazy (loader thunks) because they're the bulky per-lesson
  * chunks the SSR / IDB route layer wants to hand off as discrete bytes.
- *
- * Phase 01 note: `lessonBodies` / `quizQuestions` / `starterFiles` /
- * `completedProjectFiles` eager records are still accepted for backwards
- * compatibility with the current `IndexedLesson.Body` surface. Phase 02
- * drops those alongside the fields on the indexed types.
  */
 export type RegistryInputs = {
   // Per-locale unit metadata: path → unit.<locale>.ts default export.
@@ -72,16 +67,6 @@ export type RegistryInputs = {
   completedProjectModules: Record<string, CompletedProjectDef>;
   // Completed project file loaders: path → thunk producing the raw file text.
   completedProjectFileLoaders: Record<string, () => Promise<string>>;
-  /** Phase 01 compat: eager body records so `getContentIndex` can fill
-   * `IndexedLesson.Body` synchronously. Phase 02 drops this field once
-   * consumers have migrated to `loadLessonBody()`. */
-  lessonBodiesEager?: Record<string, Component>;
-  /** Phase 01 compat: eager quiz question records. */
-  quizQuestionsEager?: Record<string, readonly QuizQuestion[]>;
-  /** Phase 01 compat: eager starter file records (raw text). */
-  starterFilesEager?: Record<string, string>;
-  /** Phase 01 compat: eager completed-project file records (raw text). */
-  completedProjectFilesEager?: Record<string, string>;
 };
 
 function parseLocaleFile(
@@ -114,16 +99,13 @@ type ChapterBucket = {
   unitDir: string;
   byLocale: Map<string, ChapterDef>;
 };
-type LessonLocaleEntry =
-  | { meta: NonQuizLessonDef; Body: Component }
-  | { meta: QuizLessonDef; questions: readonly QuizQuestion[] };
 type LessonBucket = {
   unitDir: string;
   chapterDir: string;
   lessonDir: string;
   order: number;
   slug: string;
-  byLocale: Map<string, LessonLocaleEntry>;
+  byLocale: Map<string, LessonDef>;
 };
 
 function collectBuckets(inputs: RegistryInputs): {
@@ -185,19 +167,6 @@ function collectBuckets(inputs: RegistryInputs): {
     chapters.set(key, b);
   }
 
-  const bodyLookup = new Map<string, Component>();
-  for (const [path, Body] of Object.entries(inputs.lessonBodiesEager ?? {})) {
-    const parts = segments(path);
-    const { locale } = parseLocaleFile(parts[3]!, "body");
-    bodyLookup.set(`${parts[0]}/${parts[1]}/${parts[2]}/${locale}`, Body);
-  }
-  const questionsLookup = new Map<string, readonly QuizQuestion[]>();
-  for (const [path, qs] of Object.entries(inputs.quizQuestionsEager ?? {})) {
-    const parts = segments(path);
-    const { locale } = parseLocaleFile(parts[3]!, "body");
-    questionsLookup.set(`${parts[0]}/${parts[1]}/${parts[2]}/${locale}`, qs);
-  }
-
   for (const [path, def] of Object.entries(inputs.lessonMetas)) {
     const parts = segments(path);
     const { locale } = parseLocaleFile(parts[3]!, "meta");
@@ -209,26 +178,9 @@ function collectBuckets(inputs: RegistryInputs): {
       lessonDir: parts[2]!,
       order,
       slug,
-      byLocale: new Map<string, LessonLocaleEntry>(),
+      byLocale: new Map<string, LessonDef>(),
     };
-    const lookupKey = `${parts[0]}/${parts[1]}/${parts[2]}/${locale}`;
-    if (def.kind === "quiz") {
-      const questions = questionsLookup.get(lookupKey);
-      if (!questions) {
-        throw new Error(
-          `content: quiz meta at ${path} has no sibling body.${locale}.tsx`,
-        );
-      }
-      b.byLocale.set(locale, { meta: def, questions });
-    } else {
-      const Body = bodyLookup.get(lookupKey);
-      if (!Body) {
-        throw new Error(
-          `content: lesson meta at ${path} has no sibling body.${locale}.mdx`,
-        );
-      }
-      b.byLocale.set(locale, { meta: def as NonQuizLessonDef, Body });
-    }
+    b.byLocale.set(locale, def);
     lessons.set(key, b);
   }
 
@@ -291,68 +243,28 @@ function buildIndex(
   }
 
   for (const b of buckets.lessons.values()) {
-    const entry = pick(b.byLocale, locale, baseLocale);
+    const meta = pick(b.byLocale, locale, baseLocale);
     const chapter = chaptersByKey.get(`${b.unitDir}/${b.chapterDir}`)!;
     const base = {
       order: b.order,
       slug: b.slug,
       locales: [...b.byLocale.keys()] as readonly string[],
     };
-    if (entry.meta.kind === "quiz") {
-      chapter.lessons.push({
-        ...entry.meta,
-        ...base,
-        questions: (entry as { questions: readonly QuizQuestion[] }).questions,
-      });
+    if (meta.kind === "quiz") {
+      chapter.lessons.push({ ...meta, ...base });
     } else {
-      chapter.lessons.push({
-        ...entry.meta,
-        ...base,
-        Body: (entry as { Body: Component }).Body,
-      });
+      chapter.lessons.push({ ...(meta as NonQuizLessonDef), ...base });
     }
   }
 
   const starters: Record<string, IndexedStarter> = {};
-  const contentsByDir = new Map<string, Record<string, string>>();
-  for (const [path, content] of Object.entries(
-    inputs.starterFilesEager ?? {},
-  )) {
-    const m = path.match(/\/starters\/[^/]+\/([^/]+)\/([^/]+)$/);
-    if (!m) continue;
-    const [, dirName, fileName] = m;
-    const map = contentsByDir.get(dirName!) ?? {};
-    map[fileName!] = content;
-    contentsByDir.set(dirName!, map);
-  }
-  for (const [path, def] of Object.entries(inputs.starterModules)) {
-    const m = path.match(/\/starters\/[^/]+\/([^/]+)\/starter\.ts$/);
-    const dirName = m?.[1] ?? def.id;
-    starters[def.id] = {
-      ...def,
-      contents: contentsByDir.get(dirName) ?? {},
-    };
+  for (const def of Object.values(inputs.starterModules)) {
+    starters[def.id] = { ...def };
   }
 
   const completedProjects: Record<string, IndexedCompletedProject> = {};
-  const completedContentsByDir = new Map<string, Record<string, string>>();
-  for (const [path, content] of Object.entries(
-    inputs.completedProjectFilesEager ?? {},
-  )) {
-    const m = path.match(/\/completed-projects\/([^/]+\/[^/]+)\/([^/]+)$/);
-    if (!m) continue;
-    const [, dirName, fileName] = m;
-    const map = completedContentsByDir.get(dirName!) ?? {};
-    map[fileName!] = content;
-    completedContentsByDir.set(dirName!, map);
-  }
-  for (const [path, def] of Object.entries(inputs.completedProjectModules)) {
-    const m = path.match(/\/completed-projects\/([^/]+\/[^/]+)\/project\.ts$/);
-    const dirName = m?.[1] ?? def.id;
-    completedProjects[def.id] = {
-      ...def,
-      contents: completedContentsByDir.get(dirName) ?? {},
-    };
+  for (const def of Object.values(inputs.completedProjectModules)) {
+    completedProjects[def.id] = { ...def };
   }
 
   const units = [...unitsByDir.values()].sort((a, b) => a.order - b.order);
@@ -399,6 +311,47 @@ function findLoaderKey(
 }
 
 /**
+ * Starter directory lookup. Each starter is authored at
+ * `/content/starters/<kind>/<dir>/starter.ts` with sibling file loaders at
+ * `/content/starters/<kind>/<dir>/<file>`. The `starter.id` is authored
+ * freely; its mapping to `<dir>` is recovered from the module path.
+ */
+function buildStarterDirIndex(
+  starterModules: Record<string, StarterDef>,
+): Map<string, string> {
+  const out = new Map<string, string>(); // id → full path under /starters/
+  for (const [path, def] of Object.entries(starterModules)) {
+    const m = path.match(/\/starters\/([^/]+\/[^/]+)\/starter\.ts$/);
+    if (m) out.set(def.id, m[1]!);
+  }
+  return out;
+}
+
+function buildCompletedProjectDirIndex(
+  completedProjectModules: Record<string, CompletedProjectDef>,
+): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [path, def] of Object.entries(completedProjectModules)) {
+    const m = path.match(/\/completed-projects\/([^/]+\/[^/]+)\/project\.ts$/);
+    if (m) out.set(def.id, m[1]!);
+  }
+  return out;
+}
+
+/**
+ * Loaded starter shape — metadata plus the resolved file contents.
+ * Produced by `loadStarter(id)` which awaits every `?raw` loader keyed
+ * under the starter's directory.
+ */
+export type LoadedStarter = IndexedStarter & {
+  contents: Record<string, string>;
+};
+
+export type LoadedCompletedProject = IndexedCompletedProject & {
+  contents: Record<string, string>;
+};
+
+/**
  * Build a content registry from eager metadata + loader thunks. The caller
  * owns the glob resolution; this module only knows how to join the pieces.
  *
@@ -412,6 +365,10 @@ export function createContentRegistry(opts: {
 }) {
   const buckets = collectBuckets(opts.inputs);
   const indexCache = new Map<string, ContentIndex>();
+  const starterDirs = buildStarterDirIndex(opts.inputs.starterModules);
+  const completedProjectDirs = buildCompletedProjectDirIndex(
+    opts.inputs.completedProjectModules,
+  );
 
   function getContentIndex(locale: string): ContentIndex {
     let cached = indexCache.get(locale);
@@ -470,24 +427,62 @@ export function createContentRegistry(opts: {
     return opts.inputs.quizQuestionsLoaders[key]!();
   }
 
-  async function loadStarter(starterId: string): Promise<IndexedStarter> {
+  async function loadStarter(starterId: string): Promise<LoadedStarter> {
     const index = getContentIndex(opts.baseLocale);
     const starter = index.starters[starterId];
     if (!starter) {
       throw new Error(`content: unknown starter id "${starterId}"`);
     }
-    return starter;
+    const dir = starterDirs.get(starterId);
+    if (!dir) {
+      return { ...starter, contents: {} };
+    }
+    const prefix = `/starters/${dir}/`;
+    const entries: [string, Promise<string>][] = [];
+    for (const [path, loader] of Object.entries(
+      opts.inputs.starterFileLoaders,
+    )) {
+      const idx = path.indexOf(prefix);
+      if (idx === -1) continue;
+      const fileName = path.slice(idx + prefix.length);
+      entries.push([fileName, loader()]);
+    }
+    const resolved = await Promise.all(entries.map(([, p]) => p));
+    const contents: Record<string, string> = {};
+    entries.forEach(([name], i) => {
+      contents[name] = resolved[i]!;
+    });
+    return { ...starter, contents };
   }
 
   async function loadCompletedProject(
     id: string,
-  ): Promise<IndexedCompletedProject> {
+  ): Promise<LoadedCompletedProject> {
     const index = getContentIndex(opts.baseLocale);
     const project = index.completedProjects[id];
     if (!project) {
       throw new Error(`content: unknown completed-project id "${id}"`);
     }
-    return project;
+    const dir = completedProjectDirs.get(id);
+    if (!dir) {
+      return { ...project, contents: {} };
+    }
+    const prefix = `/completed-projects/${dir}/`;
+    const entries: [string, Promise<string>][] = [];
+    for (const [path, loader] of Object.entries(
+      opts.inputs.completedProjectFileLoaders,
+    )) {
+      const idx = path.indexOf(prefix);
+      if (idx === -1) continue;
+      const fileName = path.slice(idx + prefix.length);
+      entries.push([fileName, loader()]);
+    }
+    const resolved = await Promise.all(entries.map(([, p]) => p));
+    const contents: Record<string, string> = {};
+    entries.forEach(([name], i) => {
+      contents[name] = resolved[i]!;
+    });
+    return { ...project, contents };
   }
 
   return {

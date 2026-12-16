@@ -4,7 +4,6 @@ import type {
   CompletedProjectDef,
   LessonDef,
   QuizLessonDef,
-  QuizQuestion,
   StarterDef,
   UnitDef,
   UnitSectionDef,
@@ -18,19 +17,15 @@ export type IndexedLessonBase = {
   locales: readonly string[];
 };
 
-// Everything is eagerly loaded. We tried per-lesson code splitting for
-// bodies via dynamic imports, but a dynamic-imported Component (or JSX
-// question array) is not serializable through Solid's hydration script,
-// so SSR would render the real body while the client first paint fell
-// back to a loading state → hydration mismatch. All lesson bodies
-// across both current units weigh ~12 KB combined, so eager shipping
-// is cheap; the real code-split-worth deps (Monaco, compiler wasm,
-// R2 bundles) already split on their own.
-export type IndexedNonQuizLesson = NonQuizLessonDef &
-  IndexedLessonBase & { Body: Component };
+// Lesson bodies and quiz questions are lazy — one Vite chunk per
+// `body.<locale>.mdx` / `body.<locale>.tsx` file, resolved through
+// `content.loadLessonBody()` / `content.loadQuizQuestions()`. The
+// indexed shape therefore only carries metadata (title, kind, slug,
+// locales); the materialized Body / questions used to live here but
+// were dropped when the registry switched from eager to lazy globs.
+export type IndexedNonQuizLesson = NonQuizLessonDef & IndexedLessonBase;
 
-export type IndexedQuizLesson = QuizLessonDef &
-  IndexedLessonBase & { questions: readonly QuizQuestion[] };
+export type IndexedQuizLesson = QuizLessonDef & IndexedLessonBase;
 
 export type IndexedLesson = IndexedNonQuizLesson | IndexedQuizLesson;
 export type IndexedChapter = ChapterDef & {
@@ -67,15 +62,13 @@ export type IndexedUnit = Omit<UnitDef, "sections"> & {
   };
 };
 
-export type IndexedStarter = StarterDef & {
-  /** path (basename) → raw file content, loaded via ?raw at build time. */
-  contents: Record<string, string>;
-};
+// Starter file contents are loaded lazily via `content.loadStarter(id)`
+// — the indexed shape carries only the authored metadata (id, title,
+// language, activeFile). Call sites that need the raw files await the
+// loader.
+export type IndexedStarter = StarterDef;
 
-export type IndexedCompletedProject = CompletedProjectDef & {
-  /** path (basename) → raw file content, loaded via ?raw at build time. */
-  contents: Record<string, string>;
-};
+export type IndexedCompletedProject = CompletedProjectDef;
 
 export type ContentIndex = {
   units: IndexedUnit[];

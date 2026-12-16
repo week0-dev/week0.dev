@@ -18,6 +18,10 @@ export function CompletedProjectsPicker() {
     setCloning(p.id);
     setError(null);
     try {
+      // TODO(wave-6): await content.loadCompletedProject(p.id) for files.
+      const loaded = await import("@week0/content").then((m) =>
+        m.content.loadCompletedProject(p.id),
+      );
       const row = await createUserProject({
         data: {
           title: p.title,
@@ -27,7 +31,7 @@ export function CompletedProjectsPicker() {
           starterId: p.id,
           bindingKey: null,
           activeFile: p.activeFile,
-          files: { ...p.contents },
+          files: { ...loaded.contents },
         },
       });
       // Completed-reference opens into the lean Java editor — none of
@@ -67,9 +71,9 @@ export function CompletedProjectsPicker() {
               >
                 <span class="text-sm font-medium">{p.title}</span>
                 <span class="text-xs text-foreground-subtle">{p.blurb}</span>
+                {/* TODO(wave-6): file count awaits content.loadCompletedProject(id). */}
                 <span class="text-[11px] text-foreground-muted">
-                  {p.language} · {Object.keys(p.contents).length} file
-                  {Object.keys(p.contents).length === 1 ? "" : "s"}
+                  {p.language}
                   <Show when={cloning() === p.id}> · opening…</Show>
                 </span>
               </button>

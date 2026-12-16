@@ -17,7 +17,6 @@
     "./lesson-link": "./src/lesson-link.ts",
     "./indexed-types": "./src/indexed-types.ts",
     "./registry": "./src/registry.ts",
-    "./index-builder": "./src/index-builder.ts",
     "./defer": "./src/defer.tsx",
     "./bundle-deps": "./src/bundle-deps.ts",
     "./content-namespace": "./src/content-namespace.ts",

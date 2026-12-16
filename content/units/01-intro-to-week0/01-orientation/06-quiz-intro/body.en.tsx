@@ -1,4 +1,4 @@
-import { defineQuestion } from "../../../../lib/define";
+import { defineQuestion } from "@week0/metadata/define";
 export const printlnOutput = defineQuestion({
   id: "println-output",
   kind: "multiple-choice",

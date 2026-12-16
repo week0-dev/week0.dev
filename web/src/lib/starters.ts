@@ -1,6 +1,7 @@
 import type { IndexedStarter } from "~/lib/content";
 import { getContentIndex } from "~/lib/content";
 import { resolveCompletedProject } from "~/lib/completedProjects";
+import { content } from "@week0/content";
 import { baseLocale } from "~/paraglide/runtime";
 
 /** All starters, keyed by id. Locale-independent. */
@@ -24,6 +25,11 @@ export type ResolvedStarter = {
  * Resolve a starter id to the shape the CodeRunner store wants
  * ({ files: Record<path, content>, activeFile, language }). Returns null
  * when the id doesn't match a known starter.
+ *
+ * TODO(wave-6): make this async by awaiting `content.loadStarter(id)` so
+ * files hydrate off the lazy file loaders instead of a sync stub. The
+ * sync surface stays for one more wave so the editor's seed path stays
+ * synchronous through its current callers.
  */
 export function resolveStarter(id: string): ResolvedStarter | null {
   const starter = getStarter(id);
@@ -33,7 +39,26 @@ export function resolveStarter(id: string): ResolvedStarter | null {
     title: starter.title,
     language: starter.language,
     activeFile: starter.activeFile,
-    files: { ...starter.contents },
+    // Wave 4: starter file contents are no longer materialized on the
+    // index — the files load through `content.loadStarter(id)`. Wave 6
+    // flips call sites to async; this stub keeps a sync surface with
+    // empty files so the type-level and build paths line up.
+    files: {},
+  };
+}
+
+export async function resolveStarterAsync(
+  id: string,
+): Promise<ResolvedStarter | null> {
+  const starter = getStarter(id);
+  if (!starter) return null;
+  const loaded = await content.loadStarter(id);
+  return {
+    id: starter.id,
+    title: starter.title,
+    language: starter.language,
+    activeFile: starter.activeFile,
+    files: { ...loaded.contents },
   };
 }
 

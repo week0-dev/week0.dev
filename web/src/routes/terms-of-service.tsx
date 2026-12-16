@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { MarkdownCopy } from "@week0/markdown/copy";
-import TermsOfServiceBody from "@week0/content/terms-of-service";
+// TODO(wave-6): migrate to content.loadStaticPage("terms-of-service", locale).
+import TermsOfServiceBody from "../../../content/terms_of_service/body.en.mdx";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { pageHead } from "~/lib/page-head";

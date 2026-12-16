@@ -1,5 +1,10 @@
-import { createContentRegistry } from "@week0/content";
-import { baseLocale, type Locale } from "~/paraglide/runtime";
+import { content } from "@week0/content";
+import type { Locale } from "~/paraglide/runtime";
+
+// Thin shim over `@week0/content`'s shared registry so existing call sites
+// keep using `~/lib/content` and we don't re-build the registry (and its
+// per-locale index cache) a second time in the web bundle. Wave 6 migrates
+// these consumers to the `content.*` namespace directly.
 
 export type {
   LessonDef,
@@ -17,8 +22,6 @@ export type {
 } from "@week0/content";
 export { findLesson } from "@week0/content";
 
-const registry = createContentRegistry({ baseLocale });
-
 export function getContentIndex(locale: Locale) {
-  return registry.getContentIndex(locale);
+  return content.index.get(locale);
 }

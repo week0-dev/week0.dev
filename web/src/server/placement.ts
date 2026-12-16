@@ -11,7 +11,7 @@ import {
   type PlacementPassedInsert,
   type StoredPlacementAttempt,
 } from "@week0/db/data";
-import { getPlacementTest } from "@week0/content/placement-registry";
+import { getPlacementTest } from "@week0/metadata/placement-registry";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "placement" });
@@ -166,7 +166,7 @@ export const submitPlacementAttempt = createServerFn({ method: "POST" })
  *  runtime we fall back to the client's claim (defensive: closures
  *  survived the import graph, so we can call them). */
 function gradeAnswer(
-  question: import("@week0/content/types").QuizQuestion,
+  question: import("@week0/metadata/types").QuizQuestion,
   payload: unknown,
 ): boolean {
   switch (question.kind) {

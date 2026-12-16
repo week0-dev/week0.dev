@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { createJSXDecorator } from "storybook-solidjs-vite";
-import type { DragReorderQuestion } from "@week0/content/types";
+import type { DragReorderQuestion } from "@week0/metadata/types";
 import { DragReorderPane } from "./DragReorderPane";
 import { QuizProvider } from "./quiz-store";
 

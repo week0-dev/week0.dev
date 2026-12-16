@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { buildIndexableLesson, renderToMarkdown } from "@week0/markdown";
 import { CitationList, CitationsProvider } from "@week0/ui";
+import { content } from "@week0/content";
+import type { LessonKind } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
 import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
@@ -17,18 +19,30 @@ const handler = async ({
   request: Request;
   params: { unitSlug: string; chapterSlug: string; lessonSlug: string };
 }) => {
+  const locale = getLocale();
   const hit = findLesson(
-    getContentIndex(getLocale()),
+    getContentIndex(locale),
     params.unitSlug,
     params.chapterSlug,
     params.lessonSlug,
-  );
+  ) as
+    | {
+        unit: { slug: string };
+        chapter: { slug: string };
+        lesson: { slug: string; kind: LessonKind; title: string };
+      }
+    | undefined;
   if (!hit) return new Response("lesson not found", { status: 404 });
   if (hit.lesson.kind === "quiz") {
     return new Response("quiz lessons have no markdown body", { status: 404 });
   }
 
-  const Body = hit.lesson.Body;
+  const Body = await content.loadLessonBody(
+    hit.unit.slug,
+    hit.chapter.slug,
+    hit.lesson.slug,
+    locale,
+  );
   const lessonMarkdown = await renderToMarkdown(
     () => (
       <CitationsProvider>

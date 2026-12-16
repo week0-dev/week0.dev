@@ -1,4 +1,4 @@
-import { defineSnippet } from "../lib/define";
+import { defineSnippet } from "@week0/metadata/define";
 
 export const header = defineSnippet({
   title: "Header",

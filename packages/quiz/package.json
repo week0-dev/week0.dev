@@ -14,6 +14,7 @@
     "@thisbeyond/solid-dnd": "^0.7.5",
     "@week0/content": "workspace:*",
     "@week0/db": "workspace:*",
+    "@week0/metadata": "workspace:*",
     "@week0/editor": "workspace:*",
     "@week0/markdown": "workspace:*"
   },

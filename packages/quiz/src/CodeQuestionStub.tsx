@@ -1,5 +1,5 @@
 import { createEffect } from "solid-js";
-import type { CodeUnitTestQuestion } from "@week0/content/types";
+import type { CodeUnitTestQuestion } from "@week0/metadata/types";
 import { useQuiz } from "./quiz-store";
 
 export function CodeQuestionStub(props: { question: CodeUnitTestQuestion }) {

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
-import TermsOfServiceBody from "@week0/content/terms-of-service";
+// TODO(wave-6): migrate to content.loadStaticPage("terms-of-service", locale).
+import TermsOfServiceBody from "../../../content/terms_of_service/body.en.mdx";
 import { Link, absolutizeHref } from "~/components/Link";
 
 const handler = async () => {

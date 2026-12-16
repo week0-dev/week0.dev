@@ -1,4 +1,4 @@
-import { defineChapter } from "../../../lib/define";
+import { defineChapter } from "@week0/metadata/define";
 
 export default defineChapter({
   id: "variables",

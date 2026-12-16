@@ -1,4 +1,4 @@
-import { defineUnit } from "../../lib/define";
+import { defineUnit } from "@week0/metadata/define";
 
 export default defineUnit({
   id: "tank-drive",

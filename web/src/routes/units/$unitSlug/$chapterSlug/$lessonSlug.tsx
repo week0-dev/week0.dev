@@ -7,6 +7,7 @@ import {
   Show,
   createEffect,
   onCleanup,
+  type Component,
 } from "solid-js";
 import * as v from "valibot";
 import { createMemo, createSignal, onMount } from "solid-js";
@@ -19,12 +20,12 @@ import {
 } from "~/server/lesson-started";
 import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
 import { useRouter } from "@tanstack/solid-router";
-import { CompletionContext } from "@week0/content/completion";
+import { CompletionContext } from "@week0/metadata/completion";
 import {
   LessonLinkContext,
   type LessonLinkResolver,
   type LessonId,
-} from "@week0/content/lesson-link";
+} from "@week0/metadata/lesson-link";
 import type { ProjectRecord } from "@week0/db";
 import {
   LessonArticlePane,
@@ -58,7 +59,12 @@ import { TopBar } from "~/components/TopBar/TopBar";
 import { Footer } from "~/components/Footer/Footer";
 import { CloseIcon } from "@week0/icons/CloseIcon";
 import { MenuUnfoldIcon } from "@week0/icons/MenuUnfoldIcon";
-import { findAdjacentLessons, findNextMatchingLesson } from "@week0/content";
+import {
+  findAdjacentLessons,
+  findNextMatchingLesson,
+  content as contentNs,
+  type QuizQuestion,
+} from "@week0/content";
 import {
   findLesson,
   getContentIndex,
@@ -206,13 +212,40 @@ export const Route = createFileRoute(
         })
       : Promise.resolve({ url: undefined });
 
+    // Wave 4: lesson bodies / quiz questions are lazy on the registry.
+    // Load them here so the route component can render synchronously once
+    // the loader resolves. Wave 5 wires the IDB route in the SW so this
+    // fetch becomes an IDB read for returning offline visitors.
+    const bodyPromise =
+      hit && hit.lesson.kind !== "quiz"
+        ? contentNs.loadLessonBody(
+            hit.unit.slug,
+            hit.chapter.slug,
+            hit.lesson.slug,
+            locale,
+          )
+        : Promise.resolve(undefined);
+    const questionsPromise =
+      hit && hit.lesson.kind === "quiz"
+        ? contentNs.loadQuizQuestions(
+            hit.unit.slug,
+            hit.chapter.slug,
+            hit.lesson.slug,
+            locale,
+          )
+        : Promise.resolve(undefined);
+
     try {
-      const [started, finished, placement] = await Promise.all([
-        loadLessonsStarted(),
-        loadLessonsFinished(),
-        loadPlacementPassedIds(),
-        ogPromise,
-      ]);
+      const [started, finished, placement, Body, questions] = await Promise.all(
+        [
+          loadLessonsStarted(),
+          loadLessonsFinished(),
+          loadPlacementPassedIds(),
+          ogPromise.then(() => undefined),
+          bodyPromise,
+          questionsPromise,
+        ],
+      );
       return {
         startedEntries: started.map((r) => ({
           lessonId: r.lessonId,
@@ -223,12 +256,19 @@ export const Route = createFileRoute(
           finishedAt: r.createdAt,
         })),
         placementPassedIds: placement.lessonIds,
+        // `Body` is undefined for quiz lessons (which carry `questions`
+        // instead). Components that reach for either should narrow on the
+        // lesson kind before dereferencing.
+        Body: Body as Component | undefined,
+        questions: questions as readonly QuizQuestion[] | undefined,
       };
     } catch {
       return {
         startedEntries: [] as { lessonId: string; startedAt: number }[],
         finishedEntries: [] as { lessonId: string; finishedAt: number }[],
         placementPassedIds: [] as string[],
+        Body: undefined as Component | undefined,
+        questions: undefined as readonly QuizQuestion[] | undefined,
       };
     }
   },
@@ -446,13 +486,7 @@ function LessonPage() {
                   >
                     <ReadingLessonView
                       title={hit()!.lesson.title}
-                      Body={
-                        (
-                          hit()!.lesson as {
-                            Body: import("solid-js").Component;
-                          }
-                        ).Body
-                      }
+                      Body={(loaderData()?.Body ?? (() => null)) as Component}
                       markdownUrl={markdownUrl()}
                       prev={neighborLink(neighbors().prev)}
                       next={neighborLink(neighbors().next)}
@@ -504,6 +538,7 @@ function LessonPage() {
                         hit()!.lesson.kind as "code" | "console" | "practice"
                       }
                       lesson={hit()!.lesson}
+                      Body={(loaderData()?.Body ?? (() => null)) as Component}
                       lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
                       markdownUrl={markdownUrl()}
                       prev={neighborLink(neighbors().prev)}
@@ -537,6 +572,7 @@ function LessonPage() {
                     <CodeLessonView
                       variant="simulate"
                       lesson={hit()!.lesson}
+                      Body={(loaderData()?.Body ?? (() => null)) as Component}
                       lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
                       markdownUrl={markdownUrl()}
                       prev={neighborLink(neighbors().prev)}
@@ -555,6 +591,7 @@ function LessonPage() {
                   >
                     <WireLessonView
                       lesson={hit()!.lesson}
+                      Body={(loaderData()?.Body ?? (() => null)) as Component}
                       lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
                       prev={neighborLink(neighbors().prev)}
                       next={neighborLink(neighbors().next)}
@@ -573,6 +610,7 @@ function LessonPage() {
                         { kind: "quiz" }
                       >
                     }
+                    questions={loaderData()?.questions ?? []}
                     markdownUrl={markdownUrl()}
                     prev={neighborLink(neighbors().prev)}
                     next={neighborLink(neighbors().next)}
@@ -612,6 +650,7 @@ function CodeLessonView(props: {
    * `code`; the variant flag only partitions its persisted layout. */
   variant: "code" | "simulate" | "console" | "practice";
   lesson: NonNullable<ReturnType<typeof findLesson>>["lesson"];
+  Body: Component;
   lessonSlug: string;
   markdownUrl: string | undefined;
   prev: NeighborLink;
@@ -684,7 +723,7 @@ function CodeLessonView(props: {
 
   const articleSlot = () => (
     <CodeLessonArticle
-      Body={lesson.Body}
+      Body={props.Body}
       markdownUrl={props.markdownUrl}
       footer={
         <LessonNav
@@ -938,6 +977,7 @@ const BLANK_WIRE_CIRCUIT = JSON.stringify({
 
 function WireLessonView(props: {
   lesson: NonNullable<ReturnType<typeof findLesson>>["lesson"];
+  Body: Component;
   lessonSlug: string;
   prev: NeighborLink;
   next: NeighborLink;
@@ -963,7 +1003,7 @@ function WireLessonView(props: {
 
   const articleSlot = () => (
     <LessonArticlePane
-      Body={lesson.Body}
+      Body={props.Body}
       footer={
         <LessonNav
           prev={props.prev}
@@ -1081,6 +1121,7 @@ type QuizLessonType = Extract<
 
 function QuizLessonView(props: {
   lesson: QuizLessonType;
+  questions: readonly QuizQuestion[];
   markdownUrl: string | undefined;
   prev: NeighborLink;
   next: NeighborLink;
@@ -1102,7 +1143,7 @@ function QuizLessonView(props: {
   const mastered = () => new Set(state()?.mastered ?? []);
   createEffect(() => {
     const m = mastered();
-    const qs = props.lesson.questions;
+    const qs = props.questions;
     if (qs.length === 0) return;
     if (qs.every((q) => m.has(q.id))) {
       props.onMaybeFinished();
@@ -1121,7 +1162,7 @@ function QuizLessonView(props: {
       <QuizLesson
         quizId={props.lesson.id}
         title={props.lesson.title}
-        questions={props.lesson.questions}
+        questions={props.questions}
         mastered={mastered()}
         markdownUrl={props.markdownUrl}
         prev={props.prev}

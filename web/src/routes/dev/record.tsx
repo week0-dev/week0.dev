@@ -226,13 +226,17 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
       // Quizzes aren't recordable — the student-facing UI is interactive,
       // not a timeline the author narrates.
       if (lesson.kind === "quiz") continue;
+      // Wave 4: lesson bodies no longer live on the index — attribute
+      // an empty stub here so this picker shell builds; Wave 6 will wire
+      // the body loader through `content.loadLessonBody()` when a lesson
+      // is selected.
       const base = {
         lessonId: lesson.id,
         lessonTitle: lesson.title,
         unitTitle: unit.title,
         chapterTitle: chapter.title,
         groupLabel: `${unit.title} · ${chapter.title}`,
-        Body: lesson.Body,
+        Body: (() => null) as Component,
       };
       if (lesson.kind === "reading") {
         out.push({ ...base, kind: "reading" });

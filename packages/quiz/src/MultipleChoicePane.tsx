@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createUniqueId } from "solid-js";
-import type { MultipleChoiceQuestion } from "@week0/content/types";
+import type { MultipleChoiceQuestion } from "@week0/metadata/types";
 import { useQuiz } from "./quiz-store";
 
 type MarkerState = "default" | "selected" | "correct" | "wrong" | "muted";

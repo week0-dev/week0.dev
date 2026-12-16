@@ -4,21 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./lib/index.ts",
-    "./types": "./lib/types.ts",
-    "./define": "./lib/define.ts",
-    "./placement": "./lib/placement.ts",
-    "./placement-registry": "./lib/placement-registry.ts",
-    "./index-builder": "./lib/index-builder.ts",
-    "./components/MarkCompletion": "./lib/components/MarkCompletion/MarkCompletion.tsx",
-    "./components/LessonLink": "./lib/components/LessonLink/LessonLink.tsx",
-    "./components/PlacementQuestion": "./lib/components/PlacementQuestion/PlacementQuestion.tsx",
-    "./components/InlineMarkdown": "./lib/components/InlineMarkdown/InlineMarkdown.tsx",
-    "./completion": "./lib/completion.ts",
-    "./lesson-link": "./lib/lesson-link.ts",
-    "./faq": "./faq/body.en.mdx",
-    "./privacy-policy": "./privacy_policy/body.en.mdx",
-    "./terms-of-service": "./terms_of_service/body.en.mdx"
+    ".": "./lib/index.ts"
   },
   "scripts": {
     "codegen": "pnpm --filter @week0/metadata codegen",

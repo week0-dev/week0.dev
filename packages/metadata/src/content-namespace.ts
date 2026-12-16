@@ -161,3 +161,4 @@ export type { LessonLinkResolver, ResolvedLessonLink } from "./lesson-link";
 export type { CompletionCtx } from "./completion";
 export type { PlacementQuestionEntry } from "./placement";
 export type { LessonId } from "./lesson-ids.generated";
+export type { LoadedStarter, LoadedCompletedProject } from "./registry";

@@ -2,7 +2,7 @@ import { For, Show, createMemo } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { InfoCircleIcon } from "@week0/icons/InfoCircleIcon";
 import { HoverCard } from "@week0/ui";
-import { InlineMarkdown } from "@week0/content/components/InlineMarkdown";
+import { InlineMarkdown } from "@week0/metadata/components/InlineMarkdown";
 import type {
   IndexedChapter,
   IndexedUnit,

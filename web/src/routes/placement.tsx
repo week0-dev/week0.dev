@@ -14,20 +14,20 @@ import {
   LessonLinkContext,
   type LessonLinkResolver,
   type LessonId,
-} from "@week0/content/lesson-link";
-import { PlacementQuestion } from "@week0/content/components/PlacementQuestion";
+} from "@week0/metadata/lesson-link";
+import { PlacementQuestion } from "@week0/metadata/components/PlacementQuestion";
 import { LessonLink } from "@week0/ui";
 import type {
   CodeMarkdownQuestion,
   DragReorderQuestion,
   MultipleChoiceQuestion,
   QuizQuestion,
-} from "@week0/content/types";
+} from "@week0/metadata/types";
 import type {
   PlacementQuestionEntry,
   PlacementTestDef,
-} from "@week0/content/placement";
-import { getPlacementTest } from "@week0/content/placement-registry";
+} from "@week0/metadata/placement";
+import { getPlacementTest } from "@week0/metadata/placement-registry";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { getContentIndex } from "~/lib/content";
 import {

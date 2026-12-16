@@ -1,4 +1,4 @@
-import { defineStarter } from "../../../lib/define";
+import { defineStarter } from "@week0/metadata/define";
 
 export default defineStarter({
   id: "main-hello-world",

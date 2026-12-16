@@ -115,9 +115,9 @@ export function StarterPicker(props: {
                     <span class="text-xs text-foreground-subtle">
                       {s.language} · {s.activeFile}
                     </span>
+                    {/* TODO(wave-6): file count awaits content.loadStarter(id). */}
                     <span class="text-[11px] text-foreground-muted">
-                      {Object.keys(s.contents).length} file
-                      {Object.keys(s.contents).length === 1 ? "" : "s"}
+                      starter
                     </span>
                   </button>
                 </li>

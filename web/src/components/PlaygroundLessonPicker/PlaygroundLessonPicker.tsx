@@ -1,25 +1,46 @@
-import { createMemo, createSignal, For, onMount, Show } from "solid-js";
+import {
+  createMemo,
+  createResource,
+  createSignal,
+  For,
+  onMount,
+  Show,
+} from "solid-js";
 import { LessonArticlePane } from "@week0/editor";
 import { iterLessons } from "@week0/metadata/tree";
+import { content } from "@week0/content";
 import { getLocale } from "~/paraglide/runtime";
-import { getContentIndex } from "~/lib/content";
-import type { IndexedNonQuizLesson } from "~/lib/content";
+import {
+  getContentIndex,
+  type IndexedChapter,
+  type IndexedLesson,
+  type IndexedNonQuizLesson,
+  type IndexedUnit,
+} from "~/lib/content";
 
 type LessonOption = {
   readonly key: string;
   readonly label: string;
+  readonly unitSlug: string;
+  readonly chapterSlug: string;
+  readonly lessonSlug: string;
   readonly lesson: IndexedNonQuizLesson;
 };
 
 function flattenLessonOptions(locale: string): LessonOption[] {
   const out: LessonOption[] = [];
-  for (const { unit, chapter, lesson } of iterLessons(
-    getContentIndex(locale as never),
-  )) {
+  for (const { unit, chapter, lesson } of iterLessons<
+    IndexedLesson,
+    IndexedChapter,
+    IndexedUnit
+  >(getContentIndex(locale as never))) {
     if (lesson.kind === "quiz") continue;
     out.push({
       key: `${unit.slug}/${chapter.slug}/${lesson.slug}`,
       label: `${unit.title} · ${chapter.title} · ${lesson.title}`,
+      unitSlug: unit.slug,
+      chapterSlug: chapter.slug,
+      lessonSlug: lesson.slug,
       lesson: lesson as IndexedNonQuizLesson,
     });
   }
@@ -51,7 +72,7 @@ export function PlaygroundLessonPicker(props: PlaygroundLessonPickerProps) {
     if (stored && opts.some((o) => o.key === stored)) {
       setSelected(stored);
     } else if (opts.length > 0) {
-      setSelected(opts[0].key);
+      setSelected(opts[0]!.key);
     }
   });
 
@@ -65,6 +86,31 @@ export function PlaygroundLessonPicker(props: PlaygroundLessonPickerProps) {
   };
 
   const activeOption = () => options().find((o) => o.key === selected());
+
+  // Wave 4: lesson bodies no longer live on the index; load them lazily
+  // through the content namespace. Wave 5 wires the SW IDB route for the
+  // generated body chunks.
+  const [body] = createResource(
+    () => {
+      const opt = activeOption();
+      if (!opt) return null;
+      return {
+        unitSlug: opt.unitSlug,
+        chapterSlug: opt.chapterSlug,
+        lessonSlug: opt.lessonSlug,
+        locale: getLocale(),
+      };
+    },
+    async (args) => {
+      if (!args) return null;
+      return content.loadLessonBody(
+        args.unitSlug,
+        args.chapterSlug,
+        args.lessonSlug,
+        args.locale,
+      );
+    },
+  );
 
   return (
     <div class="relative flex h-full flex-col">
@@ -88,14 +134,14 @@ export function PlaygroundLessonPicker(props: PlaygroundLessonPickerProps) {
       </header>
       <div class="min-h-0 flex-1 overflow-hidden">
         <Show
-          when={activeOption()}
+          when={activeOption() && body()}
           fallback={
             <div class="p-5 text-xs italic text-foreground-muted">
               Pick a lesson to read alongside your code.
             </div>
           }
         >
-          {(opt) => <LessonArticlePane Body={opt().lesson.Body} />}
+          <LessonArticlePane Body={body()!} />
         </Show>
       </div>
     </div>

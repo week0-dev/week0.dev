@@ -55,7 +55,7 @@ function remarkGfmNoAutolinks(this: { data: () => Record<string, unknown[]> }) {
   push("toMarkdownExtensions", gfmTaskListItemToMarkdown());
 }
 import { watchContent } from "./vite-plugins/watch-content";
-import { lessonSizeManifest } from "./vite-plugins/lesson-size-manifest";
+import { lessonManifest } from "./vite-plugins/lesson-manifest";
 import { binaryInline } from "./vite-plugins/binary-inline";
 import { contentLastmod } from "./vite-plugins/content-lastmod";
 
@@ -134,7 +134,7 @@ export default defineConfig({
     mdRaw(),
     binaryInline(),
     watchContent(),
-    lessonSizeManifest(),
+    lessonManifest(),
     contentLastmod(),
     {
       enforce: "pre",

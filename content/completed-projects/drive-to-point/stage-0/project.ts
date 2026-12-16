@@ -1,4 +1,4 @@
-import { defineCompletedProject } from "../../../lib/define";
+import { defineCompletedProject } from "@week0/metadata/define";
 
 export default defineCompletedProject({
   id: "robot-speed-calculator",

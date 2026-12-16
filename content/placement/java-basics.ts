@@ -1,4 +1,4 @@
-import { definePlacementTest } from "../lib/placement";
+import { definePlacementTest } from "@week0/metadata/placement";
 
 export default definePlacementTest({
   id: "java-basics",

@@ -1,4 +1,4 @@
-import { defineLesson } from "../../../../lib/define";
+import { defineLesson } from "@week0/metadata/define";
 import {
   mainClassBundle,
   variablesAndMath,

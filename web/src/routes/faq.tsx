@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { createMemo } from "solid-js";
 import { MarkdownCopy } from "@week0/markdown/copy";
-import FaqBody from "@week0/content/faq";
+// TODO(wave-6): migrate to content.loadStaticPage("faq", locale).
+import FaqBody from "../../../content/faq/body.en.mdx";
 import {
   LessonLinkContext,
   type LessonId,
   type LessonLinkResolver,
-} from "@week0/content/lesson-link";
+} from "@week0/metadata/lesson-link";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { findLesson, getContentIndex } from "~/lib/content";

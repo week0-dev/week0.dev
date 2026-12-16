@@ -5,7 +5,7 @@ import {
   link,
   codeBlock,
 } from "../../../../snippets/markdown";
-import { defineLesson } from "../../../../lib/define";
+import { defineLesson } from "@week0/metadata/define";
 
 export const meta = defineLesson({
   id: "editor-tour",
