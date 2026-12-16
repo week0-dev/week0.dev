@@ -42,11 +42,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # The three bundles that compile from a submodule need the
-          # submodule tree; `jdk` and `practice-field` don't. Set
-          # unconditionally to `recursive` here — the GHA checkout
-          # action handles unused submodules cheaply enough that the
-          # branching isn't worth the per-matrix condition.
           submodules: recursive
 
       - name: Setup Rust (ristretto only)
