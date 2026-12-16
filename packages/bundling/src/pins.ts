@@ -24,3 +24,13 @@ export const WPILIB_PIN = `wpilib-${WPILIB_VERSION}-min1`;
 // re-download the jar. Rust intrinsic implementation changes ship in the
 // runtime wasm and don't require a bump here.
 export const PRACTICE_FIELD_PIN = "practice-field-v0";
+
+// Ristretto-based runtime wasm. Unlike the other pins, this one is a
+// content hash (short sha256 of the sorted-concatenated jco-emitted
+// cores) rather than a manual version suffix — the inputs
+// (crates/runtime/, crates/ristretto/) are in-tree and change often,
+// and we want "forgot to bump" to be a fail-closed CI error rather
+// than a silent stale-wasm deploy. Compute + rewrite with
+// `pnpm tsx packages/bundling/bin/cli.ts compute-ristretto-pin --write`;
+// verify in CI with `verify-ristretto-pin`.
+export const RUNTIME_PIN = "runtime-UNSET";

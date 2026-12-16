@@ -1,13 +1,16 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-# Full bootstrap: deps → codegen → runtime wasm → teavm artifacts
+# Full bootstrap: deps → codegen → teavm artifacts → ristretto cores
 # → local miniflare R2 seed. After this, `just dev` runs the full
 # stack with no network for the browser side.
 #
 # Requires R2 creds in web/.dev.vars (R2_ACCESS_KEY_ID /
-# R2_SECRET_ACCESS_KEY) — the staged teavm compile artifacts live on
-# R2 and are pulled fresh each bootstrap.
-default: install codegen build stage-teavm
+# R2_SECRET_ACCESS_KEY) — both the teavm compile artifacts and the
+# ristretto runtime cores live on R2 and are pulled fresh each
+# bootstrap. If you're actively editing crates/runtime/, run
+# `just build` instead of `just stage-ristretto` to use your local
+# build rather than the committed pin from R2.
+default: install codegen stage-teavm stage-ristretto
     @printf '\n\033[32m✓ bootstrap complete.\033[0m'
     @printf '\n\033[32m✓ Remember to seed local dependencies.\033[0m'
     @printf '\n\033[32m✓ bootstrap complete.\033[0m'
@@ -27,12 +30,20 @@ codegen:
     @just _section "Codegen (lesson ids)"
     @pnpm --filter @week0/metadata codegen
 
-# Rust tests. `runtime`'s component glue can't be instantiated by the default
-# test harness (its WIT `host::log` import is unsatisfied), so tests live in
-# `tests/` and run on the host, where the component module is cfg'd out and
-# only pure helpers compile. `profile` is a host-only tool and is excluded.
+# Integration tests. Today just cargo (`runtime`'s component glue can't
+# be instantiated by the default test harness — its WIT `host::log`
+# import is unsatisfied — so tests live in `tests/` and run on the
+# host, where the component module is cfg'd out and only pure helpers
+# compile; `profile` is a host-only tool and is excluded). Future
+# Java integration tests exercising teavm → JDK → ristretto together
+# land here too.
+#
+# NOT run by the deploy-gating `ci.yml` — this is site-independent
+# correctness, not a deploy signal. CI runs it from the
+# `integration-tests` job in `.github/workflows/bundles.yml` after
+# the publish matrix has pushed fresh bundles to R2.
 test:
-    @just _section "Rust tests"
+    @just _section "Integration tests"
     cargo test --workspace --exclude profile
 
 # End-to-end playground pipeline test (teavm → JDK → ristretto) running in
@@ -178,12 +189,59 @@ seed-local-r2:
     @pnpm tsx packages/bundling/bin/cli.ts seed-local
 
 # Compile the runtime crate to wasm and transpile it into the JS package.
+# Thin wrapper around `build-ristretto` in packages/bundling so the
+# toolchain assumptions (rustflags, RUSTC_BOOTSTRAP, submodule check)
+# live in one place.
 build:
     @just _section "Building ristretto runtime (wasm → JS)"
-    @RUSTC_BOOTSTRAP=1 \
-     CARGO_TARGET_WASM32_WASIP2_RUSTFLAGS="-C link-arg=-zstack-size=8388608" \
-     cargo build --release -p runtime --target wasm32-wasip2
-    @pnpm --filter @week0/runtime build
+    @pnpm tsx packages/bundling/bin/cli.ts build-ristretto
+
+# Fetch ristretto cores + JS shim from R2 → packages/webassembly/runtime/dist.
+# Counterpart of `stage-teavm`. Use on a fresh clone or when you want
+# to run against the committed RUNTIME_PIN without rebuilding locally.
+stage-ristretto:
+    @just _section "Staging ristretto cores from R2"
+    @pnpm tsx packages/bundling/bin/cli.ts stage-ristretto
+
+# Push locally-built ristretto cores to R2 under runtime/<pin>/.
+# Idempotent; fails if the committed RUNTIME_PIN doesn't match the
+# current build output (bump it via `compute-ristretto-pin`).
+upload-ristretto:
+    @just _section "Uploading ristretto cores → R2"
+    @pnpm tsx packages/bundling/bin/cli.ts upload-ristretto
+
+# Rewrite RUNTIME_PIN in packages/bundling/src/pins.ts to the sha256
+# of the current build output. Run after editing crates/runtime/ or
+# crates/ristretto/ and rebuilding; commit pins.ts alongside the code
+# change. Without `--write` just prints the diff.
+compute-ristretto-pin:
+    @just _section "Computing RUNTIME_PIN from build output"
+    @pnpm tsx packages/bundling/bin/cli.ts compute-ristretto-pin --write
+
+# One-shot: build, verify-pin, upload. Mirrors publish-teavm and
+# friends. Called from the ristretto shard in bundles.yml.
+publish-ristretto:
+    @just _section "Publish ristretto (build → verify-pin → upload)"
+    @pnpm tsx packages/bundling/bin/cli.ts publish-ristretto
+
+# Mirrors of the other bundle publish composites. Each one does
+# `build + upload` for its bundle; bundles.yml's matrix calls the
+# same subcommand per shard.
+publish-teavm:
+    @just _section "Publish teavm (build → upload)"
+    @pnpm tsx packages/bundling/bin/cli.ts publish-teavm
+
+publish-jdk:
+    @just _section "Publish jdk (build → upload-compile-classlib → upload-runtime)"
+    @pnpm tsx packages/bundling/bin/cli.ts publish-jdk
+
+publish-wpilib:
+    @just _section "Publish wpilib (build → upload-runtime)"
+    @pnpm tsx packages/bundling/bin/cli.ts publish-wpilib
+
+publish-practice-field:
+    @just _section "Publish practice-field (build → upload-runtime)"
+    @pnpm tsx packages/bundling/bin/cli.ts publish-practice-field
 
 # Run the web dev server (SSR on workerd via vite). The `predev` script in
 # web/package.json runs metadata codegen; no need to duplicate it here.

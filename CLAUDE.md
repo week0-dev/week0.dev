@@ -318,8 +318,7 @@ when you have a real reason.
 - **Patched dep**: `@tanstack/start-client-core` — see
   `patches/@tanstack__start-client-core.patch`, registered in
   `pnpm-workspace.yaml` under `patchedDependencies`. Required for Paraglide
-  locale prefixes to hydrate correctly. If pnpm complains after an upgrade, see
-  [docs/agent-output/client-hydration-renders-object-object.md](docs/agent-output/client-hydration-renders-object-object.md).
+  locale prefixes to hydrate correctly.
 
 ## web/ — scripts
 

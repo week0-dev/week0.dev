@@ -12,15 +12,20 @@ export type AlternateLink = {
 };
 
 /** Build `<link rel="alternate" hreflang="…">` descriptors for a given
- * page path across the locales it's actually translated into. Always
- * emits an `x-default` entry pointing at the base locale. */
+ * page path across the locales it's actually translated into. Emits an
+ * `x-default` entry pointing at `baseLocale` when it's available, else
+ * the first provided locale. If `locales` is empty, nothing is emitted
+ * (including no `x-default`) — Google ignores an `x-default` that
+ * resolves to a 404. */
 export function buildAlternateLinks(args: {
   origin: string;
   path: string;
   locales: readonly string[];
 }): readonly AlternateLink[] {
   const { origin, path, locales } = args;
+  if (locales.length === 0) return [];
   const suffix = path === "/" ? "" : path;
+  const defaultLocale = locales.includes(baseLocale) ? baseLocale : locales[0]!;
   const base: AlternateLink[] = locales.map((locale) => ({
     rel: "alternate",
     hreflang: locale,
@@ -29,7 +34,7 @@ export function buildAlternateLinks(args: {
   base.push({
     rel: "alternate",
     hreflang: "x-default",
-    href: `${origin}/${baseLocale}${suffix}`,
+    href: `${origin}/${defaultLocale}${suffix}`,
   });
   return base;
 }

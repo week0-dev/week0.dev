@@ -1,12 +1,6 @@
-import {
-  AnimatedKip,
-  kipSleep,
-  swerveSleep,
-  wakeOnHover,
-} from "@week0/animations/robot";
-import { armVariants } from "@week0/2d-visualizations";
 import { tileFieldUrl } from "@week0/practice-field";
 import { Logo } from "@week0/ui";
+import { LazySleepingAnimation } from "~/components/Landing/LazySleepingAnimation";
 
 export function LandingUnderDevelopment() {
   return (
@@ -29,19 +23,7 @@ export function LandingUnderDevelopment() {
             </div>
             <div class="flex items-end justify-center">
               <div class="aspect-square w-full">
-                <AnimatedKip
-                  drive={{
-                    kind: "swerve",
-                    topLeft: 30,
-                    topRight: -30,
-                    bottomLeft: -30,
-                    bottomRight: 30,
-                  }}
-                  face={{ kind: "asleep" }}
-                  arm={armVariants.stowed}
-                  effects={["sleeping"]}
-                  animations={[kipSleep(), swerveSleep(), wakeOnHover()]}
-                />
+                <LazySleepingAnimation />
               </div>
             </div>
             <section class="-mt-24 space-y-5 text-center">

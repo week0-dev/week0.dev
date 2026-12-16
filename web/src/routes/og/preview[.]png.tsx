@@ -41,6 +41,7 @@ function propsForPath(path: string): OgCardProps | undefined {
       unitSlug: unit.slug,
       chapterSlug: chapter.slug,
       unitTitle: unit.title,
+      chapterTitle: chapter.title,
     };
   }
   if (unitMatch) {

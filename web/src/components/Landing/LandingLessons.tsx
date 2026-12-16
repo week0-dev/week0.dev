@@ -9,14 +9,8 @@ import {
   StartLearningModal,
   type StartLearningColumn,
 } from "@week0/ui";
-import {
-  AnimatedKip,
-  kipSleep,
-  swerveSleep,
-  wakeOnHover,
-} from "@week0/animations/robot";
-import { armVariants } from "@week0/2d-visualizations";
 import { iterLessons, type LessonLocation } from "@week0/metadata/tree";
+import { LazySleepingAnimation } from "~/components/Landing/LazySleepingAnimation";
 import { useShowContributing } from "@week0/db";
 import { useIsMobile } from "@week0/utils";
 import { UnitCard } from "~/components/UnitCard/UnitCard";
@@ -253,7 +247,7 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
               </noscript>
             </NoHydration>
           </div>
-          <section class="flex flex-col-reverse gap-2 py-1 md:flex-row md:items-center md:justify-between md:gap-6">
+          <section class="flex flex-col-reverse gap-2 pt-1 pb-3 md:flex-row md:items-center md:justify-between md:gap-6">
             <div class="max-w-2xl flex-1 space-y-3">
               <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">
                 {m.home_tagline_prefix()}
@@ -298,19 +292,7 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
             </div>
             <div class="relative z-0 mx-auto -mt-8 -mb-32 w-80 shrink-0 md:-mt-4 md:-mb-28 md:w-[26rem]">
               <div class="aspect-square w-full">
-                <AnimatedKip
-                  drive={{
-                    kind: "swerve",
-                    topLeft: 30,
-                    topRight: -30,
-                    bottomLeft: -30,
-                    bottomRight: 30,
-                  }}
-                  face={{ kind: "asleep" }}
-                  arm={armVariants.stowed}
-                  effects={["sleeping"]}
-                  animations={[kipSleep(), swerveSleep(), wakeOnHover()]}
-                />
+                <LazySleepingAnimation />
               </div>
             </div>
           </section>

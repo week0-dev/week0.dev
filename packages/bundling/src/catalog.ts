@@ -6,6 +6,7 @@ import {
   JDK_PIN,
   JDK_VERSION,
   PRACTICE_FIELD_PIN,
+  RUNTIME_PIN,
   TEAVM_PIN,
   WPILIB_PIN,
   WPILIB_VERSION,
@@ -35,6 +36,40 @@ export const TEAVM_FILES: readonly TeavmFile[] = [
 
 export function teavmKey(filename: string): string {
   return bundleKey({ kind: "teavm", pin: TEAVM_PIN, filename });
+}
+
+// Ristretto runtime artifacts. Flat layout at `runtime/<pin>/<file>` —
+// mirrors the teavm pattern. Two populations:
+//
+//   - `.wasm` cores: fetched individually by the browser via
+//     `/api/bundles/runtime/<pin>/<core>.wasm` at run time.
+//   - JS shim + manifest + .d.ts: imported at Vite build time from
+//     `@week0/runtime/*` after `stage-ristretto` writes them into the
+//     package's dist/. Not fetched by the browser at run time.
+//
+// Upload/stage both enumerate the full package dist/ dynamically so
+// jco dep bumps (which can add auxiliary cores or .d.ts files) don't
+// require a catalog edit. The fixed list below is only for pinning
+// the files the *route handler* exposes to the browser.
+export const RUNTIME_WASM_CORES: readonly string[] = [
+  "runtime.core.wasm",
+  "runtime.core2.wasm",
+  "runtime.core3.wasm",
+  "runtime.conditional-host-import-0.wasm",
+];
+
+export function runtimeKey(filename: string): string {
+  return bundleKey({ kind: "runtime", pin: RUNTIME_PIN, filename });
+}
+
+/** Content-type to serve for a given runtime artifact filename. .wasm
+ *  are served by the route handler; the rest are only pulled by
+ *  stage-ristretto for inclusion in the package dist/. */
+export function runtimeContentType(filename: string): string {
+  if (filename.endsWith(".wasm")) return "application/wasm";
+  if (filename.endsWith(".js")) return "application/javascript";
+  if (filename.endsWith(".d.ts")) return "text/plain";
+  return "application/octet-stream";
 }
 
 // Corretto-derived compile classlib fragment. Built locally from the
@@ -101,6 +136,7 @@ export {
   JDK_PIN,
   JDK_VERSION,
   PRACTICE_FIELD_PIN,
+  RUNTIME_PIN,
   TEAVM_PIN,
   WPILIB_PIN,
   WPILIB_VERSION,

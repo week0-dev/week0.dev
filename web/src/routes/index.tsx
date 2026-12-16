@@ -10,10 +10,9 @@ import {
 } from "~/server/lesson-started";
 import { loadPlacementPassedIds } from "~/server/placement";
 import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
-import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
-import { ogUrlFor, ogMetaTags } from "~/lib/og";
+import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 import { ensureOgServerFn } from "~/server/og";
-import { buildAlternateLinks } from "~/lib/alternates";
+import { pageHead } from "~/lib/page-head";
 import { homeJsonLd } from "@week0/jsonld";
 
 const SearchSchema = v.object({});
@@ -22,44 +21,16 @@ export const Route = createFileRoute("/")({
   validateSearch: (search) => v.parse(SearchSchema, search),
   staleTime: Infinity,
   shouldReload: false,
-  head: () => {
-    const locale = getLocale();
-    const origin = getUrlOrigin();
-    const canonicalUrl = `${origin}/${locale}/`;
-    const ogImageUrl = `${origin}${ogUrlFor({
-      kind: "home",
+  head: () =>
+    pageHead({
+      path: "/",
+      locales,
+      title: SITE_NAME,
       description: SITE_DESCRIPTION,
-    })}`;
-    return {
-      meta: [
-        { title: SITE_NAME },
-        { name: "description", content: SITE_DESCRIPTION },
-        ...ogMetaTags({
-          title: SITE_NAME,
-          description: SITE_DESCRIPTION,
-          url: canonicalUrl,
-          imageUrl: ogImageUrl,
-          imageAlt: SITE_NAME,
-          type: "website",
-          siteName: SITE_NAME,
-          locale,
-        }),
-      ],
-      links: [
-        ...buildAlternateLinks({
-          origin,
-          path: "/",
-          locales: ["en", "pirate"],
-        }),
-      ],
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify(homeJsonLd({ origin, locale })),
-        },
-      ],
-    };
-  },
+      ogCard: { kind: "home", description: SITE_DESCRIPTION },
+      ogImageAlt: SITE_NAME,
+      jsonld: homeJsonLd({ origin: getUrlOrigin(), locale: getLocale() }),
+    }),
   loader: async () => {
     // Warm the home-page OG image alongside progress loads.
     const ogPromise = ensureOgServerFn({

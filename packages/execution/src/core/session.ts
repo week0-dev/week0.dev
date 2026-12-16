@@ -19,6 +19,7 @@ import { load as loadTeavm } from "@week0/teavm-compiler/compiler.wasm-runtime.j
 import { withTiming, withTimingSync } from "./timings";
 import { lineBufferedStream } from "./pipeline-internals";
 import type {
+  ChannelEvent,
   CompiledClass,
   CompileResult,
   Diagnostic,
@@ -237,6 +238,12 @@ export async function createSession(
   // Build the WASIShim once. The stdout/stderr writers route through a
   // mutable `currentLog` closure so each run can collect its own lines.
   let currentLog: (line: string) => void = () => {};
+  // Per-run forwarder for intrinsic channel events (practice-field,
+  // wpilib, ...). Swapped at the top of `session.run` and reset to a
+  // no-op afterwards so events emitted outside a run (shouldn't
+  // happen, but defensive) are dropped rather than leaked to a stale
+  // hook.
+  let currentChannelEvent: (event: ChannelEvent) => void = () => {};
   const preopens: Record<string, FsNode> = { [jdk.mountPath]: jdk.tree };
   for (const lib of libraries) {
     if (preopens[lib.mountPath]) {
@@ -410,6 +417,26 @@ export async function createSession(
               });
             },
           },
+          // Typed channel events emitted by the practice-field Rust
+          // intrinsics. Each function here is one channel; the body
+          // is a trivial forward to the per-run hook. No drawing,
+          // no state — this file runs in a worker.
+          "learnrobotics:runtime/practice-field": {
+            robotSpawned: (id: number, kind: number, x: number, y: number) => {
+              currentChannelEvent({
+                subsystem: "practice-field",
+                kind: "robot-spawned",
+                args: { id, kind, x, y },
+              });
+            },
+            robotMoved: (id: number, x: number, y: number, heading: number) => {
+              currentChannelEvent({
+                subsystem: "practice-field",
+                kind: "robot-moved",
+                args: { id, x, y, heading },
+              });
+            },
+          },
         } as never,
         captureCore as never,
         {
@@ -562,6 +589,7 @@ export async function createSession(
           stdoutLines.push(line);
           hooks?.onLog?.(line);
         };
+        currentChannelEvent = (event) => hooks?.onChannelEvent?.(event);
 
         // Clear any trap captured by a previous run so classification
         // doesn't attribute it to this one.
@@ -596,6 +624,7 @@ export async function createSession(
         } finally {
           flushUserBytes();
           currentLog = () => {};
+          currentChannelEvent = () => {};
         }
 
         return {

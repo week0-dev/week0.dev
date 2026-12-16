@@ -3,13 +3,34 @@ import { MarkdownCopy } from "@week0/markdown/copy";
 import PrivacyPolicyBody from "@week0/content/privacy-policy";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
+import { pageHead } from "~/lib/page-head";
+import { webPageJsonLd } from "@week0/jsonld";
+import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 
 export const Route = createFileRoute("/privacy-policy")({
-  head: () => ({
-    links: [
-      { rel: "alternate", type: "text/markdown", href: "/privacy-policy.md" },
-    ],
-  }),
+  head: () => {
+    const title = `Privacy Policy — ${SITE_NAME}`;
+    const description = `How ${SITE_NAME} handles your data.`;
+    return pageHead({
+      path: "/privacy-policy",
+      locales,
+      title,
+      description,
+      ogCard: { kind: "home", description: SITE_DESCRIPTION },
+      ogImageAlt: title,
+      jsonld: webPageJsonLd({
+        origin: getUrlOrigin(),
+        locale: getLocale(),
+        path: "/privacy-policy",
+        name: title,
+        description,
+      }),
+      extraLinks: [
+        { rel: "alternate", type: "text/markdown", href: "/privacy-policy.md" },
+      ],
+    });
+  },
   component: PrivacyPolicyPage,
 });
 

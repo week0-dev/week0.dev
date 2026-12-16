@@ -22,3 +22,12 @@ export function teavmStageDir(): string {
   // packages/bundling → packages/webassembly/teavm-compiler/dist
   return join(pkgRoot(), "..", "webassembly", "teavm-compiler", "dist");
 }
+
+// The jco transpile step (`packages/webassembly/runtime/scripts/build.mjs`)
+// writes cores + the JS shim here. Both `upload-ristretto` (source) and
+// `stage-ristretto` (destination) target this directory, and `seed-local`
+// reads cores out of it into miniflare.
+export function runtimeDistDir(): string {
+  // packages/bundling → packages/webassembly/runtime/dist
+  return join(pkgRoot(), "..", "webassembly", "runtime", "dist");
+}

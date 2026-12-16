@@ -75,18 +75,6 @@ export async function stageTeavm(): Promise<void> {
   }
   console.log(`Staged ${results.length} teavm artifacts into ${dist}`);
 
-  // Emit pin.js + pin.d.ts alongside the artifacts so the web app can
-  // import the pin via `@week0/teavm-compiler/pin.js` without pulling
-  // @week0/bundling (Node-only) into the Worker bundle.
-  writeFileSync(
-    join(dist, "pin.js"),
-    `export const TEAVM_PIN = ${JSON.stringify(TEAVM_PIN)};\n`,
-  );
-  writeFileSync(
-    join(dist, "pin.d.ts"),
-    `export declare const TEAVM_PIN: string;\n`,
-  );
-
   // Merge the Corretto compile-classlib fragment into
   // compile-classlib-teavm.bin if it's been uploaded. Missing in R2 is
   // a warning, not a failure — the pipeline still works without

@@ -10,11 +10,12 @@ wit_bindgen::generate!({
 });
 
 pub(crate) use learnrobotics::runtime::host;
+pub(crate) use learnrobotics::runtime::practice_field;
 
 mod intrinsics;
 mod logging;
 
-use intrinsics::{HostStderr, HostStdin, HostStdout, practice_field_entries};
+use intrinsics::{HostStderr, HostStdin, HostStdout, practice_field_entries, practice_field_reset};
 use logging::init_logging;
 
 struct Component;
@@ -69,6 +70,12 @@ async fn run_classes_async(
     user_classes: Vec<(String, Vec<u8>)>,
     main_class: &str,
 ) -> Result<(), String> {
+    // Every `run` dispatch starts on a fresh practice field. The wasm
+    // instance may be reused across runs, so the module-level FIELD
+    // mutex has to be explicitly cleared here - no OnceLock-style
+    // lazy init to avoid cross-run state leakage.
+    practice_field_reset();
+
     let memory = Memory::new("user-classes");
 
     for (name, bytes) in &user_classes {

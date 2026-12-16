@@ -25,8 +25,23 @@ interface host {
     read-stdin: func(max: u32) -> list<u8>;
 }
 
+/// Typed channels emitted by the `dev.week0.practice` intrinsics.
+/// Each function is one channel - the guest fires it from inside an
+/// intrinsic; the JS host impl just forwards to `postMessage` and the
+/// main thread reduces the stream into a `PracticeFieldSnapshot`.
+/// WPILib will add its own interface with the same pattern.
+interface practice-field {
+    /// A robot entered the field. `kind` is the JVM-side RobotType
+    /// ordinal (`Pusher`=0, `Arm`=1); coords are field-space tile units.
+    robot-spawned: func(id: u32, kind: u8, x: f32, y: f32);
+
+    /// A robot's pose changed. Heading is radians, 0 = +x.
+    robot-moved: func(id: u32, x: f32, y: f32, heading: f32);
+}
+
 world runtime {
     import host;
+    import practice-field;
 
     export ping: func();
 

@@ -37,7 +37,7 @@ async function buildLlmsTxt(origin: string, locale: string): Promise<string> {
   lines.push(`Base URL: ${origin}/`);
   lines.push("");
   lines.push(
-    "Every lesson is also available as plain markdown at the same URL with `.md` appended. All content is CC BY-NC-SA 4.0.",
+    "Every lesson is also available as plain markdown at the same URL with `.md` appended or by using Accepts: Markdown. All content is CC BY-NC-SA 4.0.",
   );
   lines.push("");
   lines.push(

@@ -17,16 +17,10 @@ import {
   type PhrasingContent,
   type Parent,
 } from "@week0/markdown/parse";
+import { el, type SatoriNode } from "./satori-node";
+import { FONT_FAMILIES } from "./theme";
 
-export type SatoriNode = {
-  type: string;
-  props: {
-    style?: Record<string, unknown>;
-    children?: SatoriChildren;
-  };
-};
-
-type SatoriChildren = string | SatoriNode | (string | SatoriNode)[];
+export type { SatoriNode };
 
 export type MarkdownRenderOptions = {
   /** Base text color for prose. */
@@ -42,16 +36,6 @@ export type MarkdownRenderOptions = {
   /** Vertical gap between block-level children. */
   blockGap: number;
 };
-
-function el(
-  type: string,
-  style: Record<string, unknown>,
-  children?: SatoriChildren,
-): SatoriNode {
-  const props: SatoriNode["props"] =
-    children === undefined ? { style } : { style, children };
-  return { type, props };
-}
 
 /** Walk any mdast node and concatenate its raw text content. Used as
  * the "I don't know this node kind" fallback so we always emit
@@ -104,7 +88,7 @@ function renderInline(
             "span",
             {
               display: "flex",
-              fontFamily: "Fira Code",
+              fontFamily: FONT_FAMILIES.mono,
               fontSize: `${Math.round(opts.fontSize * 0.9)}px`,
               backgroundColor: opts.codeBackground,
               padding: "2px 8px",

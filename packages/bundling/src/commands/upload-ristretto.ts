@@ -1,0 +1,88 @@
+// Push every file in `packages/webassembly/runtime/dist/` to R2 under
+// `runtime/<pin>/<file>`. Mirrors upload-teavm.ts — idempotent via
+// putIfMissing, one PUT per file.
+//
+// The source of truth on disk is `packages/webassembly/runtime/dist/`,
+// populated by `build-ristretto` (local) or the ristretto bundles.yml
+// shard (CI). We upload the full directory rather than a fixed file
+// list so jco dep bumps that add new auxiliary cores or .d.ts files
+// propagate to R2 without a catalog edit — `RUNTIME_WASM_CORES` only
+// pins what the public route handler exposes.
+
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import {
+  R2_BUCKET,
+  RUNTIME_PIN,
+  RUNTIME_WASM_CORES,
+  runtimeContentType,
+  runtimeKey,
+} from "../catalog.ts";
+import { runtimeDistDir } from "../paths.ts";
+import { awsFromEnvOrDevVars, putIfMissing } from "../r2.ts";
+
+export async function uploadRistretto(): Promise<void> {
+  if (RUNTIME_PIN === "runtime-UNSET") {
+    throw new Error(
+      "upload-ristretto: RUNTIME_PIN is still the placeholder. Run `compute-ristretto-pin --write` first.",
+    );
+  }
+
+  const dist = runtimeDistDir();
+  if (!existsSync(dist)) {
+    throw new Error(
+      `upload-ristretto: ${dist} doesn't exist — run \`build-ristretto\` first.`,
+    );
+  }
+
+  const files = readdirSync(dist, { withFileTypes: true })
+    .filter((d) => d.isFile())
+    .map((d) => d.name)
+    .sort();
+
+  // Validate the public route handler contract: every core the route
+  // exposes must exist locally before upload. Catches jco dep bumps
+  // that silently dropped a core.
+  for (const core of RUNTIME_WASM_CORES) {
+    if (!files.includes(core)) {
+      throw new Error(
+        `upload-ristretto: ${core} missing from ${dist} but declared in RUNTIME_WASM_CORES — build output doesn't match catalog.`,
+      );
+    }
+  }
+
+  const aws = awsFromEnvOrDevVars();
+  let failed = false;
+
+  for (const name of files) {
+    const local = join(dist, name);
+    const bytes = readFileSync(local);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    const contentType = runtimeContentType(name);
+    const key = runtimeKey(name);
+    try {
+      const result = await putIfMissing({
+        aws,
+        bucket: R2_BUCKET,
+        key,
+        bytes,
+        contentType,
+        sha256,
+      });
+      const size = statSync(local).size;
+      if (result.uploaded) {
+        console.log(
+          `  ${name}  PUT  (${(size / 1024 / 1024).toFixed(1)} MB, sha256=${sha256.slice(0, 12)}…) → r2://${R2_BUCKET}/${key}`,
+        );
+      } else {
+        console.log(`  ${name}  SKIP  (already at r2://${R2_BUCKET}/${key})`);
+      }
+    } catch (err) {
+      console.error(`  ${name}  FAILED  ${(err as Error).message}`);
+      failed = true;
+    }
+  }
+
+  if (failed) throw new Error("upload-ristretto: one or more uploads failed");
+}

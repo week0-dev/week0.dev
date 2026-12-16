@@ -15,11 +15,14 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { pkgRoot, teavmStageDir } from "../paths.ts";
+import { pkgRoot, runtimeDistDir, teavmStageDir } from "../paths.ts";
 import {
   R2_BUCKET,
-  RUNTIME_BUNDLES,
   runtimeBundleKey,
+  runtimeContentType,
+  runtimeKey,
+  RUNTIME_BUNDLES,
+  RUNTIME_WASM_CORES,
   TEAVM_FILES,
   teavmKey,
 } from "../catalog.ts";
@@ -101,7 +104,7 @@ async function putLocal(
 
 export async function seedLocal(): Promise<void> {
   console.log(
-    `Seeding local R2 bucket ${R2_BUCKET} with ${RUNTIME_BUNDLES.length} runtime bundle(s) + teavm artifacts.`,
+    `Seeding local R2 bucket ${R2_BUCKET} with ${RUNTIME_BUNDLES.length} runtime bundle(s) + teavm + ristretto artifacts.`,
   );
 
   for (const bundle of RUNTIME_BUNDLES) {
@@ -131,6 +134,27 @@ export async function seedLocal(): Promise<void> {
     const key = teavmKey(name);
     console.log(`  put ${key}`);
     await putLocal(R2_BUCKET, key, file, contentType);
+    const info = await stat(file);
+    console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
+  }
+
+  // Ristretto wasm cores live at `runtime/<pin>/<core>.wasm`. Only the
+  // public route-exposed cores need to be in miniflare — the JS shim
+  // + manifest files are imported at Vite build time from the package
+  // dist/ (not fetched through /api/bundles/...), so they don't live in
+  // local R2 at all. Same "skip with a hint" pattern as teavm above.
+  const runtimeDist = runtimeDistDir();
+  for (const name of RUNTIME_WASM_CORES) {
+    const file = join(runtimeDist, name);
+    if (!existsSync(file)) {
+      console.warn(
+        `• runtime/${name}: not found at ${file} — run \`just stage-ristretto\` (or \`just publish-ristretto\`) first`,
+      );
+      continue;
+    }
+    const key = runtimeKey(name);
+    console.log(`  put ${key}`);
+    await putLocal(R2_BUCKET, key, file, runtimeContentType(name));
     const info = await stat(file);
     console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
   }

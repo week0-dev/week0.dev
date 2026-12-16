@@ -35,6 +35,19 @@ const ARTIFACT_KINDS = {
     maxBytes: 32 * 1024 * 1024,
     visibility: "public",
   },
+  // Ristretto runtime wasm cores served to the browser at
+  // `/api/bundles/runtime/<pin>/<core>.wasm`. Flat layout at
+  // `runtime/<pin>/<file>`. Built + uploaded by `build-ristretto` +
+  // `upload-ristretto`. The jco JS shim + .d.ts also live under the
+  // same R2 prefix but are pulled by `stage-ristretto` into the
+  // package dist/ at CI time, not served through this route.
+  "runtime-cores": {
+    bucket: "learn-robotics-dev-storage",
+    prefix: "runtime/",
+    contentTypes: ["application/wasm"],
+    maxBytes: 32 * 1024 * 1024,
+    visibility: "public",
+  },
   // Admin-authored lesson recordings. Each recording is three objects
   // under `recordings/<id>/{events.jsonl, audio.webm, metadata.json}`.
   "lesson-recording": {

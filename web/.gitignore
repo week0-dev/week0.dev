@@ -5,6 +5,7 @@ dist
 worker-configuration.d.ts
 src/routeTree.gen.ts
 src/paraglide
+src/lastmod.generated.ts
 project.inlang/cache
 playwright-report
 test-results

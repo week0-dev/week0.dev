@@ -12,7 +12,7 @@
 
 import type { OgCardProps } from "./types";
 
-export const TEMPLATE_VERSION = "17";
+export const TEMPLATE_VERSION = "18";
 
 /** `og/<kind>/<16-hex-char>.png`. */
 export function ogCacheKey(props: OgCardProps): string {

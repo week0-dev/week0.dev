@@ -93,8 +93,8 @@ import {
   breadcrumbsJsonLd,
   type Breadcrumb,
 } from "@week0/jsonld";
-import { buildAlternateLinks } from "~/lib/alternates";
-import { ogUrlFor, ogMetaTags } from "~/lib/og";
+import { pageHead } from "~/lib/page-head";
+import { ogUrlFor } from "~/lib/og";
 import { ensureOgServerFn } from "~/server/og";
 import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
 
@@ -108,7 +108,7 @@ export const Route = createFileRoute(
   head: ({ params }) => {
     const path = `/units/${params.unitSlug}/${params.chapterSlug}/${params.lessonSlug}`;
     const mdAlternate = {
-      rel: "alternate" as const,
+      rel: "alternate",
       type: "text/markdown",
       href: `${path}.md`,
     };
@@ -136,53 +136,41 @@ export const Route = createFileRoute(
       { name: unit.title, url: `${origin}/${locale}/units/${unit.slug}` },
       { name: lesson.title, url: canonicalUrl },
     ];
-    const ogImageUrl = `${origin}${ogUrlFor({
-      kind: "lesson",
+    const ogCard = {
+      kind: "lesson" as const,
       title: lesson.title,
       description,
       unitSlug: unit.slug,
       chapterSlug: chapter.slug,
       unitTitle: unit.title,
-    })}`;
-    return {
-      meta: [
-        { title: `${lesson.title} — ${SITE_NAME}` },
-        { name: "description", content: description },
-        ...ogMetaTags({
-          title: `${lesson.title} — ${unit.title}`,
-          description,
-          url: canonicalUrl,
-          imageUrl: ogImageUrl,
-          imageAlt: `${lesson.title} — ${SITE_NAME}`,
-          type: "article",
-          siteName: SITE_NAME,
-          locale,
-        }),
-      ],
-      links: [
-        mdAlternate,
-        ...buildAlternateLinks({ origin, path, locales: lesson.locales }),
-      ],
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify(
-            lessonJsonLd({
-              unit,
-              chapter,
-              lesson,
-              origin,
-              locale,
-              imageUrl: ogImageUrl,
-            }),
-          ),
-        },
-        {
-          type: "application/ld+json",
-          children: JSON.stringify(breadcrumbsJsonLd(crumbs)),
-        },
-      ],
+      chapterTitle: chapter.title,
     };
+    const ogImageUrl = `${origin}${ogUrlFor(ogCard)}`;
+    return pageHead({
+      path,
+      locales: lesson.locales,
+      title: `${lesson.title} — ${SITE_NAME}`,
+      description,
+      ogCard,
+      ogImageAlt: `${lesson.title} — ${SITE_NAME}`,
+      ogType: "article",
+      extraMeta: [
+        // OG title overrides the site-suffix version used in <title>.
+        { property: "og:title", content: `${lesson.title} — ${unit.title}` },
+      ],
+      extraLinks: [mdAlternate],
+      jsonld: [
+        lessonJsonLd({
+          unit,
+          chapter,
+          lesson,
+          origin,
+          locale,
+          imageUrl: ogImageUrl,
+        }),
+        breadcrumbsJsonLd(crumbs),
+      ],
+    });
   },
   // Loader only re-runs when explicitly invalidated (by markLessonStarted /
   // markLessonFinished), not on every client-side mount.
@@ -213,6 +201,7 @@ export const Route = createFileRoute(
             unitSlug: hit.unit.slug,
             chapterSlug: hit.chapter.slug,
             unitTitle: hit.unit.title,
+            chapterTitle: hit.chapter.title,
           },
         })
       : Promise.resolve({ url: undefined });

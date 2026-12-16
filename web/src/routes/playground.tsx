@@ -10,6 +10,10 @@ import { TopBar } from "~/components/TopBar/TopBar";
 import { StarterPicker } from "~/components/StarterPicker";
 import { PlaygroundLanding } from "~/components/PlaygroundLanding";
 import { CompletedProjectsPicker } from "~/components/CompletedProjectsPicker";
+import { pageHead } from "~/lib/page-head";
+import { webPageJsonLd } from "@week0/jsonld";
+import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 
 const PickSchema = v.picklist(["java", "simulate", "open", "completed"]);
 
@@ -19,6 +23,25 @@ const SearchSchema = v.object({
 
 export const Route = createFileRoute("/playground")({
   validateSearch: (search) => v.parse(SearchSchema, search),
+  head: () => {
+    const title = `Playground — ${SITE_NAME}`;
+    const description = `Compile and run Java in the browser. Pick a starter and start writing code — no setup, no download.`;
+    return pageHead({
+      path: "/playground",
+      locales,
+      title,
+      description,
+      ogCard: { kind: "home", description: SITE_DESCRIPTION },
+      ogImageAlt: title,
+      jsonld: webPageJsonLd({
+        origin: getUrlOrigin(),
+        locale: getLocale(),
+        path: "/playground",
+        name: title,
+        description,
+      }),
+    });
+  },
   component: Playground,
 });
 

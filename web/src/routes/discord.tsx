@@ -5,12 +5,35 @@ import { FIRST } from "@week0/ui";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { m } from "~/paraglide/messages";
+import { pageHead } from "~/lib/page-head";
+import { webPageJsonLd } from "@week0/jsonld";
+import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 
 const JOIN_URL = "https://kennan.dev/lrd-discord";
 const DISCORD_TERMS_URL = "https://discord.com/terms";
 const DISCORD_PRIVACY_URL = "https://discord.com/privacy";
 
 export const Route = createFileRoute("/discord")({
+  head: () => {
+    const title = `Discord — ${SITE_NAME}`;
+    const description = `Join the ${SITE_NAME} Discord — get help with a lesson, flag a mistake, or talk to other students and mentors.`;
+    return pageHead({
+      path: "/discord",
+      locales,
+      title,
+      description,
+      ogCard: { kind: "home", description: SITE_DESCRIPTION },
+      ogImageAlt: title,
+      jsonld: webPageJsonLd({
+        origin: getUrlOrigin(),
+        locale: getLocale(),
+        path: "/discord",
+        name: title,
+        description,
+      }),
+    });
+  },
   component: DiscordPage,
 });
 

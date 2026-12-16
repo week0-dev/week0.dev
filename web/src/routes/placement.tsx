@@ -36,8 +36,11 @@ import {
   type LoadPlacementStateResponse,
   type SubmitPlacementResponse,
 } from "~/server/placement";
-import { getLocale } from "~/paraglide/runtime";
+import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 import { logger } from "~/lib/logger";
+import { pageHead } from "~/lib/page-head";
+import { webPageJsonLd } from "@week0/jsonld";
+import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
 
 const log = logger.child({ scope: "placement-route" });
 
@@ -48,6 +51,25 @@ const SearchSchema = v.object({});
 
 export const Route = createFileRoute("/placement")({
   validateSearch: (search) => v.parse(SearchSchema, search),
+  head: () => {
+    const title = `Placement — ${SITE_NAME}`;
+    const description = `Take the placement test to skip straight to where you actually need to learn on ${SITE_NAME}.`;
+    return pageHead({
+      path: "/placement",
+      locales,
+      title,
+      description,
+      ogCard: { kind: "home", description: SITE_DESCRIPTION },
+      ogImageAlt: title,
+      jsonld: webPageJsonLd({
+        origin: getUrlOrigin(),
+        locale: getLocale(),
+        path: "/placement",
+        name: title,
+        description,
+      }),
+    });
+  },
   loader: async (): Promise<{
     testId: string;
     state: LoadPlacementStateResponse;

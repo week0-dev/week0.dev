@@ -8,9 +8,8 @@ Each numbered phase is its own file — scope, package layout, verification. Lat
 phases get written when their turn approaches so the plan doesn't rot before we
 reach it.
 
-For the full cross-series picture (compile → run → understand, including how
-this series relates to `wpilib-sim/`), see
-[`../java-tooling.md`](../java-tooling.md).
+The related runtime-side plans live in [`../wpilib-sim/`](../wpilib-sim/); that
+series depends on phase 2 of this one.
 
 ## Order + status
 
@@ -58,8 +57,7 @@ learns something.
 ## Dependency on other series
 
 - **`wpilib-sim/`** depends on phase 2 of this series. WPILib arrives as a
-  second Bundle; the Bundle abstraction is the prerequisite. See
-  `../java-tooling.md` for the full phase order across both series.
+  second Bundle; the Bundle abstraction is the prerequisite.
 - **`plans/`** (IDE-surface roadmap — theme, workbench, keybindings, command
   palette, preferences) is independent. Phase 1's Monaco completion provider
   lives inside the editor package the IDE roadmap produces, but neither series

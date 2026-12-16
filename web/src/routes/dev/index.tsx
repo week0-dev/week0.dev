@@ -66,6 +66,18 @@ function DevIndex() {
             </li>
             <li>
               <Link
+                to="/dev/accept-markdown"
+                class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
+              >
+                <div class="font-medium">Accept-markdown probe</div>
+                <div class="text-sm text-foreground-muted">
+                  Fetch any route with <code>Accept: text/markdown</code> and
+                  inspect the response.
+                </div>
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/robots"
                 class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
               >

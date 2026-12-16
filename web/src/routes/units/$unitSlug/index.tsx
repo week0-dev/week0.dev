@@ -13,10 +13,9 @@ import { TopBar } from "~/components/TopBar/TopBar";
 import { Footer } from "~/components/Footer/Footer";
 import { CourseDetail } from "~/components/CourseDetail/CourseDetail";
 import { unitJsonLd, breadcrumbsJsonLd, type Breadcrumb } from "@week0/jsonld";
-import { buildAlternateLinks } from "~/lib/alternates";
-import { ogUrlFor, ogMetaTags } from "~/lib/og";
+import { pageHead } from "~/lib/page-head";
 import { ensureOgServerFn } from "~/server/og";
-import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { SITE_NAME } from "@week0/content";
 
 const SearchSchema = v.object({});
 
@@ -37,39 +36,20 @@ export const Route = createFileRoute("/units/$unitSlug/")({
       { name: "Home", url: `${origin}/${locale}/` },
       { name: unit.title, url: canonicalUrl },
     ];
-    const ogImageUrl = `${origin}${ogUrlFor({
-      kind: "unit",
-      title: unit.title,
+    return pageHead({
+      path,
+      locales: unit.locales,
+      title: `${unit.title} — ${SITE_NAME}`,
       description,
-      lessonCount: unit.totals.lessonCount,
-    })}`;
-    return {
-      meta: [
-        { title: `${unit.title} — ${SITE_NAME}` },
-        { name: "description", content: description },
-        ...ogMetaTags({
-          title: unit.title,
-          description,
-          url: canonicalUrl,
-          imageUrl: ogImageUrl,
-          imageAlt: `${unit.title} — ${SITE_NAME}`,
-          type: "website",
-          siteName: SITE_NAME,
-          locale,
-        }),
-      ],
-      links: [...buildAlternateLinks({ origin, path, locales: unit.locales })],
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify(unitJsonLd({ unit, origin, locale })),
-        },
-        {
-          type: "application/ld+json",
-          children: JSON.stringify(breadcrumbsJsonLd(crumbs)),
-        },
-      ],
-    };
+      ogCard: {
+        kind: "unit",
+        title: unit.title,
+        description,
+        lessonCount: unit.totals.lessonCount,
+      },
+      ogImageAlt: `${unit.title} — ${SITE_NAME}`,
+      jsonld: [unitJsonLd({ unit, origin, locale }), breadcrumbsJsonLd(crumbs)],
+    });
   },
   loader: async ({ params }) => {
     // Kick off OG image generation in parallel with user/progress.

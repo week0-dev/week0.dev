@@ -6,11 +6,30 @@ import { R2_BUCKET, RUNTIME_BUNDLES, runtimeBundleKey } from "../catalog.ts";
 import { bundleDistPath } from "../paths.ts";
 import { awsFromEnvOrDevVars, putIfMissing } from "../r2.ts";
 
-export async function uploadRuntime(): Promise<void> {
+export type UploadRuntimeOptions = {
+  /** If set, only upload the bundle with this kind (e.g. "jdk"). The
+   *  bundles.yml matrix shards publish one kind at a time; this filter
+   *  lets each shard reuse the same command without touching other
+   *  bundles' R2 keys. */
+  kind?: string;
+};
+
+export async function uploadRuntime(
+  options: UploadRuntimeOptions = {},
+): Promise<void> {
   const aws = awsFromEnvOrDevVars();
   let failed = false;
 
-  for (const { kind, pin } of RUNTIME_BUNDLES) {
+  const bundles = options.kind
+    ? RUNTIME_BUNDLES.filter((b) => b.kind === options.kind)
+    : RUNTIME_BUNDLES;
+  if (options.kind && bundles.length === 0) {
+    throw new Error(
+      `upload-runtime: no bundle with kind="${options.kind}" in RUNTIME_BUNDLES.`,
+    );
+  }
+
+  for (const { kind, pin } of bundles) {
     const local = bundleDistPath(kind, pin);
     let stat: Stats;
     try {

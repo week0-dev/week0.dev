@@ -320,6 +320,7 @@ export function TopBar(
                           ref={ref}
                           class="flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-background shadow-sm transition-all hover:bg-primary hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interactive-focus"
                           onClick={onGithub}
+                          aria-label={m.nav_sign_in_github()}
                         >
                           <GithubIcon class="text-sm" />
                           <span class="hidden sm:inline">

@@ -146,6 +146,7 @@ async function handleRun(msg: {
       onPhase: (phase) => post({ type: "phase", phase }),
       onLog: (message) => post({ type: "log", message }),
       onTiming: (timing) => post({ type: "timing", timing }),
+      onChannelEvent: (event) => post({ type: "channel-event", event }),
     };
     const result: PipelineResult = await sess.run(
       { files: msg.files, activeFile: msg.activeFile },

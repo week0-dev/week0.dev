@@ -33,6 +33,8 @@ import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
 import { siteJsonLd } from "@week0/jsonld";
 import styles from "~/styles.css?url";
+import plexSans400 from "@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Regular-Latin1.woff2?url";
+import plexSans600 from "@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-SemiBold-Latin1.woff2?url";
 
 // Pre-rendered palette CSS, served inline so the first paint has
 // complete rules before hydration. Two parts:
@@ -93,6 +95,20 @@ export const Route = createRootRoute({
       { title: "week0.dev" },
     ],
     links: [
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: plexSans400,
+        crossorigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: plexSans600,
+        crossorigin: "anonymous",
+      },
       { rel: "stylesheet", href: styles },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },

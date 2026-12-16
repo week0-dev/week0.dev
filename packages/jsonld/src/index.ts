@@ -9,6 +9,7 @@ import type {
   WithContext,
 } from "schema-dts";
 import { FAQ_QUESTIONS } from "./faq.generated";
+export { webPageJsonLd } from "./web-page";
 import {
   SITE_NAME,
   SITE_TAGLINE,

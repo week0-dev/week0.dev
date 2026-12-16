@@ -233,17 +233,6 @@ export async function buildTeavm(): Promise<void> {
     console.log(note);
   }
 
-  // Emit the pin into both dirs so the web app can import it via
-  // `@week0/teavm-compiler/pin.js` and know which R2 keys to fetch
-  // without pulling @week0/bundling (a Node CLI) into the Worker bundle.
-  // Pair with a .d.ts so tsc resolves the JS import under strict mode.
-  const pinJs = `export const TEAVM_PIN = ${JSON.stringify(TEAVM_PIN)};\n`;
-  const pinDts = `export declare const TEAVM_PIN: string;\n`;
-  writeFileSync(join(distDir, "pin.js"), pinJs);
-  writeFileSync(join(distDir, "pin.d.ts"), pinDts);
-  writeFileSync(join(stageDir, "pin.js"), pinJs);
-  writeFileSync(join(stageDir, "pin.d.ts"), pinDts);
-
   console.log(
     `[build-teavm] done in ${((Date.now() - t0) / 1000).toFixed(1)}s — staged to ${stageDir} and ${distDir}`,
   );

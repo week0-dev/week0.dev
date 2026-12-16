@@ -10,21 +10,30 @@ import {
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { findLesson, getContentIndex } from "~/lib/content";
-import { getLocale, getUrlOrigin, localizeHref } from "~/paraglide/runtime";
+import {
+  getLocale,
+  getUrlOrigin,
+  locales,
+  localizeHref,
+} from "~/paraglide/runtime";
 import { faqJsonLd } from "@week0/jsonld";
+import { pageHead } from "~/lib/page-head";
+import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
 
 export const Route = createFileRoute("/faq")({
-  head: () => ({
-    links: [{ rel: "alternate", type: "text/markdown", href: "/faq.md" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(
-          faqJsonLd({ origin: getUrlOrigin(), locale: getLocale() }),
-        ),
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      path: "/faq",
+      locales,
+      title: `FAQ — ${SITE_NAME}`,
+      description: `Frequently asked questions about ${SITE_NAME}.`,
+      ogCard: { kind: "home", description: SITE_DESCRIPTION },
+      ogImageAlt: `FAQ — ${SITE_NAME}`,
+      jsonld: faqJsonLd({ origin: getUrlOrigin(), locale: getLocale() }),
+      extraLinks: [
+        { rel: "alternate", type: "text/markdown", href: "/faq.md" },
+      ],
+    }),
   component: FaqPage,
 });
 

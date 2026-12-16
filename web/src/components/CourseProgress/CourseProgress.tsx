@@ -37,6 +37,7 @@ export function CourseProgress(props: CourseProgressCounts) {
       <div
         class="flex h-2 flex-1 overflow-hidden rounded-full bg-background-offset"
         role="progressbar"
+        aria-label="Unit progress"
         aria-valuenow={props.done + props.placedOut}
         aria-valuemin="0"
         aria-valuemax={props.total}

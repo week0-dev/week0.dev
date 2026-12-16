@@ -4,7 +4,7 @@ import {
   RequestHandler,
 } from "@tanstack/solid-start/server";
 import { createServerEntry } from "@tanstack/solid-start/server-entry";
-import { paraglideMiddleware } from "./paraglide/server.js";
+import { siteMiddleware } from "./server/middleware";
 import { Register } from "@tanstack/solid-start";
 import { cleanupAnonymousUsers } from "./server/cleanup";
 import { purgeStaleOgImages } from "./server/og-purge";
@@ -14,9 +14,10 @@ const log = logger.child({ scope: "worker" });
 
 const startHandler = createStartHandler(defaultStreamHandler);
 
-// paraglide strips the locale prefix before TanStack sees the URL (server
-// router basepath is "/"). The client router (src/router.tsx) uses
-// basepath=`/${getLocale()}` so both sides agree on the matched route tree.
+// siteMiddleware runs paraglide (locale-prefix strip; client router uses
+// basepath=`/${getLocale()}` to match the same route tree) and
+// accept-markdown content negotiation before dispatching to the start
+// handler. See web/src/server/middleware.ts for the ordered roles.
 //
 // Top-level try/catch: TanStack's route-level errorComponent catches most
 // render-time throws, but a loader rejecting synchronously or the
@@ -28,8 +29,8 @@ const fetch: RequestHandler<Register> = async (
   opts,
 ): Promise<Response> => {
   try {
-    return await paraglideMiddleware(request, ({ request: localizedRequest }) =>
-      startHandler(localizedRequest, opts),
+    return await siteMiddleware(request, (localized) =>
+      startHandler(localized, opts),
     );
   } catch (err) {
     log.error(

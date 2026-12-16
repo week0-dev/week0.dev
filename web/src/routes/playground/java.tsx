@@ -8,6 +8,10 @@ import { Show } from "solid-js";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { PlaygroundShell } from "~/components/PlaygroundShell";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
+import { pageHead } from "~/lib/page-head";
+import { webPageJsonLd } from "@week0/jsonld";
+import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 
 const SearchSchema = v.object({
   s: v.optional(v.string()),
@@ -16,6 +20,25 @@ const SearchSchema = v.object({
 
 export const Route = createFileRoute("/playground/java")({
   validateSearch: (search) => v.parse(SearchSchema, search),
+  head: () => {
+    const title = `Java Playground — ${SITE_NAME}`;
+    const description = `Lean Java compile-and-run playground. Faster cold starts than the simulator — no WPILib bundle.`;
+    return pageHead({
+      path: "/playground/java",
+      locales,
+      title,
+      description,
+      ogCard: { kind: "home", description: SITE_DESCRIPTION },
+      ogImageAlt: title,
+      jsonld: webPageJsonLd({
+        origin: getUrlOrigin(),
+        locale: getLocale(),
+        path: "/playground/java",
+        name: title,
+        description,
+      }),
+    });
+  },
   component: PlaygroundJava,
 });
 

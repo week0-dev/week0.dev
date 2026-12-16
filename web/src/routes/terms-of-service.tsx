@@ -3,13 +3,38 @@ import { MarkdownCopy } from "@week0/markdown/copy";
 import TermsOfServiceBody from "@week0/content/terms-of-service";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
+import { pageHead } from "~/lib/page-head";
+import { webPageJsonLd } from "@week0/jsonld";
+import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 
 export const Route = createFileRoute("/terms-of-service")({
-  head: () => ({
-    links: [
-      { rel: "alternate", type: "text/markdown", href: "/terms-of-service.md" },
-    ],
-  }),
+  head: () => {
+    const title = `Terms of Service — ${SITE_NAME}`;
+    const description = `The terms you agree to when using ${SITE_NAME}.`;
+    return pageHead({
+      path: "/terms-of-service",
+      locales,
+      title,
+      description,
+      ogCard: { kind: "home", description: SITE_DESCRIPTION },
+      ogImageAlt: title,
+      jsonld: webPageJsonLd({
+        origin: getUrlOrigin(),
+        locale: getLocale(),
+        path: "/terms-of-service",
+        name: title,
+        description,
+      }),
+      extraLinks: [
+        {
+          rel: "alternate",
+          type: "text/markdown",
+          href: "/terms-of-service.md",
+        },
+      ],
+    });
+  },
   component: TermsOfServicePage,
 });
 

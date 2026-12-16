@@ -9,6 +9,10 @@ import { Show } from "solid-js";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { PlaygroundShell } from "~/components/PlaygroundShell";
 import { createCodeSimWorker } from "~/workers/create-code-sim-worker";
+import { pageHead } from "~/lib/page-head";
+import { webPageJsonLd } from "@week0/jsonld";
+import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 
 const SearchSchema = v.object({
   s: v.optional(v.string()),
@@ -17,6 +21,25 @@ const SearchSchema = v.object({
 
 export const Route = createFileRoute("/playground/simulate")({
   validateSearch: (search) => v.parse(SearchSchema, search),
+  head: () => {
+    const title = `WPILib Simulator — ${SITE_NAME}`;
+    const description = `Compile Java against WPILib and run it against a browser-based robot simulator. Test autos without a robot.`;
+    return pageHead({
+      path: "/playground/simulate",
+      locales,
+      title,
+      description,
+      ogCard: { kind: "home", description: SITE_DESCRIPTION },
+      ogImageAlt: title,
+      jsonld: webPageJsonLd({
+        origin: getUrlOrigin(),
+        locale: getLocale(),
+        path: "/playground/simulate",
+        name: title,
+        description,
+      }),
+    });
+  },
   component: PlaygroundSimulate,
 });
 

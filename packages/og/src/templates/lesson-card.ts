@@ -8,6 +8,7 @@ export async function renderLessonCard(
   return renderToPng(
     CardShell({
       kicker: "Lesson",
+      breadcrumb: `${props.unitTitle} · ${props.chapterTitle}`,
       title: props.title,
       description: props.description,
     }),

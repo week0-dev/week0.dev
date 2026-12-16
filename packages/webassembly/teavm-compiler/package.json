@@ -12,10 +12,6 @@
       "types": "./types/compiler.wasm-runtime.d.ts",
       "default": "./dist/compiler.wasm-runtime.js"
     },
-    "./pin.js": {
-      "types": "./dist/pin.d.ts",
-      "default": "./dist/pin.js"
-    },
     "./*": "./dist/*"
   },
   "scripts": {

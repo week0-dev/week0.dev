@@ -11,11 +11,15 @@ export type LessonCardProps = {
   title: string;
   /** One-sentence description (lesson.conceptSummary || chapter.description). */
   description: string;
-  /** Unit slug + chapter slug, used as a small breadcrumb under the body. */
+  /** Unit + chapter slugs. Not drawn on the card — folded into the
+   *  cache key so two lessons with the same title/description but
+   *  different URLs get distinct images. */
   unitSlug: string;
   chapterSlug: string;
-  /** Visible on-card label of the unit (e.g. "Java foundations"). */
+  /** Rendered as a "Unit title · Chapter title" breadcrumb beneath the
+   *  "Lesson" kicker. Titles rather than slugs so the card is readable. */
   unitTitle: string;
+  chapterTitle: string;
 };
 
 export type UnitCardProps = {

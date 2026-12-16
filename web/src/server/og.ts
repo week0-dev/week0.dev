@@ -17,6 +17,7 @@ const LessonPropsSchema = v.object({
   unitSlug: v.string(),
   chapterSlug: v.string(),
   unitTitle: v.string(),
+  chapterTitle: v.string(),
 });
 
 const UnitPropsSchema = v.object({

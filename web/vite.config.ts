@@ -57,6 +57,7 @@ function remarkGfmNoAutolinks(this: { data: () => Record<string, unknown[]> }) {
 import { watchContent } from "./vite-plugins/watch-content";
 import { lessonSizeManifest } from "./vite-plugins/lesson-size-manifest";
 import { binaryInline } from "./vite-plugins/binary-inline";
+import { contentLastmod } from "./vite-plugins/content-lastmod";
 
 // Assign kebab-case `id` attributes to every heading (h1–h6) so lesson
 // prose can be deep-linked and a future TOC can anchor to sections.
@@ -134,6 +135,7 @@ export default defineConfig({
     binaryInline(),
     watchContent(),
     lessonSizeManifest(),
+    contentLastmod(),
     {
       enforce: "pre",
       ...mdx({

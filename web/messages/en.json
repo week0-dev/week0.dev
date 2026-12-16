@@ -143,7 +143,7 @@
   "home_tagline_suffix": " programmer",
   "home_affiliation_prefix": "Not affiliated with ",
   "home_affiliation_suffix": ". Written by an alumni, for students, mentors, and anyone else curious. Always open-source.",
-  "home_systemcore_note": "Built for the 2027 SystemCore changes, covering both FTC and FRC. All lessons have live coding replay in the browser and a real Java simulator to test your code as you follow along.",
+  "home_systemcore_note": "Built for the 2027 SystemCore changes, covering both FTC and FRC. All lessons have live coding replay in the browser and a real Java simulator to test your code as you follow along. This course is designed to work entirely in the browser, even chromebooks.",
   "home_handwritten_prefix": "All lessons are hand written, performed, and recorded by humans. For our policy on AI use, read ",
   "home_handwritten_linktext": "AI Transparency",
   "home_handwritten_suffix": ".",

@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { getContentIndex } from "~/lib/content";
 import { baseLocale, locales } from "~/paraglide/runtime";
+import { buildAlternateLinks } from "~/lib/alternates";
+import { BUILD_TIME_ISO, CONTENT_LASTMOD } from "~/lastmod.generated";
 
 // Pages whose text comes through Paraglide messages — these have full
 // coverage in every locale `web/messages/<locale>.json` ships. They
@@ -45,29 +47,26 @@ function url(origin: string, locale: string, path: string): string {
 }
 
 /** Emit one `<url>` entry per available locale, each listing the full
- * alternate set + an `x-default` pointer at the base locale. Pages that
- * don't carry a translated locale get a single `<url>` with just the
- * base locale alternates. */
+ * alternate set. Pages with no available locales produce nothing. */
 function emitPage(
   origin: string,
   path: string,
   available: readonly string[],
+  lastmod: string,
 ): string[] {
+  if (available.length === 0) return [];
+  const alternates = buildAlternateLinks({ origin, path, locales: available });
+  const alternatesBlock = alternates
+    .map(
+      (alt) =>
+        `    <xhtml:link rel="${alt.rel}" hreflang="${alt.hreflang}" href="${xmlEscape(alt.href)}"/>`,
+    )
+    .join("\n");
   const lines: string[] = [];
-  const baseHref = xmlEscape(url(origin, baseLocale, path));
-  const alternates: string[] = [];
-  for (const l of available) {
-    alternates.push(
-      `    <xhtml:link rel="alternate" hreflang="${l}" href="${xmlEscape(url(origin, l, path))}"/>`,
-    );
-  }
-  alternates.push(
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${baseHref}"/>`,
-  );
-  const alternatesBlock = alternates.join("\n");
   for (const l of available) {
     lines.push(`  <url>`);
     lines.push(`    <loc>${xmlEscape(url(origin, l, path))}</loc>`);
+    lines.push(`    <lastmod>${lastmod}</lastmod>`);
     lines.push(alternatesBlock);
     lines.push(`  </url>`);
   }
@@ -85,24 +84,34 @@ function buildSitemapXml(origin: string): string {
   );
 
   for (const path of PARAGLIDE_PAGES) {
-    for (const line of emitPage(origin, path, locales)) out.push(line);
+    for (const line of emitPage(origin, path, locales, BUILD_TIME_ISO))
+      out.push(line);
   }
 
   for (const unit of index.units) {
     const unitAvailable = unit.locales.filter((l) =>
       (locales as readonly string[]).includes(l),
     );
-    for (const line of emitPage(origin, `/units/${unit.slug}`, unitAvailable))
+    const unitLastmod = CONTENT_LASTMOD[`units/${unit.slug}`] ?? BUILD_TIME_ISO;
+    for (const line of emitPage(
+      origin,
+      `/units/${unit.slug}`,
+      unitAvailable,
+      unitLastmod,
+    ))
       out.push(line);
     for (const chapter of unit.chapters) {
       for (const lesson of chapter.lessons) {
         const lessonAvailable = lesson.locales.filter((l) =>
           (locales as readonly string[]).includes(l),
         );
+        const lessonKey = `units/${unit.slug}/${chapter.slug}/${lesson.slug}`;
+        const lessonLastmod = CONTENT_LASTMOD[lessonKey] ?? BUILD_TIME_ISO;
         for (const line of emitPage(
           origin,
           `/units/${unit.slug}/${chapter.slug}/${lesson.slug}`,
           lessonAvailable,
+          lessonLastmod,
         ))
           out.push(line);
       }

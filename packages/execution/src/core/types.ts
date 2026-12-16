@@ -35,9 +35,12 @@ export type Providers = {
   teavmSdk: () => Promise<Uint8Array | ArrayBuffer>;
   /**
    * The exhaustive list of ristretto core wasm module names jco emits
-   * for this build — sourced from `@week0/runtime/cores.json`.
-   * The outer worker uses this to pre-compile every module once; jco
-   * then calls `ristrettoCore(name)` back for each at instantiate time.
+   * for this build. Kept in sync with `RUNTIME_WASM_CORES` in
+   * `packages/bundling/src/catalog.ts` and the `/api/bundles/runtime`
+   * route's `VALID_FILES`; `publish-ristretto` validates the three
+   * agree before upload. The outer worker uses this to pre-compile
+   * every module once; jco then calls `ristrettoCore(name)` back for
+   * each at instantiate time.
    */
   ristrettoCoreNames: readonly string[];
   ristrettoCore: (name: string) => Promise<WebAssembly.Module>;
@@ -74,6 +77,21 @@ export type TimingPhase =
 
 export type Timing = { phase: TimingPhase; ms: number };
 
+/** A typed event emitted by a Rust intrinsic on one of its WIT
+ *  channels. Each `subsystem` (`practice-field`, future `wpilib`) is
+ *  a WIT interface; each `kind` is one function on that interface.
+ *  Args are the function's scalar parameters, keyed by name.
+ *
+ *  Marshalling at the WIT boundary is done by jco for scalars, so no
+ *  binary codec exists at this layer. Larger payloads (byte buffers)
+ *  would land as `Uint8Array` in `args` and should be transferred via
+ *  `postMessage`'s transferList on their way to the main thread. */
+export type ChannelEvent = {
+  subsystem: "practice-field";
+  kind: "robot-spawned" | "robot-moved";
+  args: Record<string, number>;
+};
+
 export type PipelineHooks = {
   onPhase?: (phase: PipelinePhase) => void;
   onLog?: (line: string) => void;
@@ -88,6 +106,10 @@ export type PipelineHooks = {
    *  walk; cheaper surface (`onClasslibNames`) is also fired so the
    *  store can light up autocomplete before metadata resolves. */
   onClasslibEntries?: (entries: readonly ClasslibEntryMetadata[]) => void;
+  /** A Rust intrinsic emitted a typed channel event. The main
+   *  thread reduces the stream into a subsystem-specific snapshot
+   *  (e.g. `createPracticeFieldStore` in `@week0/practice-field`). */
+  onChannelEvent?: (event: ChannelEvent) => void;
 };
 
 export type PipelineInput = {
@@ -172,6 +194,10 @@ export type ExecutionEvent =
    *  `classlib-names` (currently in the same tick; may become
    *  deferred). Powers hover / typedef rendering. */
   | { type: "classlib-entries"; entries: readonly ClasslibEntryMetadata[] }
+  /** Forwarded `ChannelEvent` from a Rust intrinsic. Consumers route
+   *  on `subsystem` to the matching domain store
+   *  (`@week0/practice-field` for `"practice-field"`). */
+  | { type: "channel-event"; event: ChannelEvent }
   | { type: "done"; ok: true; mainClass?: string }
   | {
       type: "error";
