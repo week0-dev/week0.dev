@@ -259,12 +259,30 @@ migrate-local:
     @just _section "Applying D1 migrations (local)"
     @pnpm --filter week0-web db:migrate
 
-# Format Rust (cargo fmt), JS/TS/etc (prettier), and Java (spotless via gradle).
+# Format Rust (cargo fmt), JS/TS/etc (prettier), and Java (spotless via gradle)
+# — scoped to files changed vs HEAD plus untracked. Formatters are only invoked
+# when their file type is actually in the change set; the big win is skipping
+# Gradle's 5-15s JVM startup entirely when no Java changed.
 format:
-    @just _section "Formatting (Rust / JS / Java)"
-    @cargo fmt --all
-    @pnpm exec prettier --write .
-    @cd content/completed-projects && ./gradlew --quiet spotlessApply
+    @just _section "Formatting changed files (Rust / JS / Java)"
+    @bash -c ' \
+      files=$({ git diff --name-only --diff-filter=ACMR HEAD; \
+                git ls-files --others --exclude-standard; } | sort -u); \
+      if [[ -z "$files" ]]; then \
+        echo "  no changed files."; \
+        exit 0; \
+      fi; \
+      if echo "$files" | grep -q "\.rs$"; then \
+        echo "  rust: cargo fmt --all"; \
+        cargo fmt --all; \
+      fi; \
+      printf "%s\n" $files | xargs -r pnpm exec prettier --write --ignore-unknown; \
+      java_files=$(echo "$files" | grep "^content/completed-projects/.*\.java$" || true); \
+      if [[ -n "$java_files" ]]; then \
+        abs=$(printf "%s\n" $java_files | sed "s|^|$(pwd)/|" | paste -sd"|" -); \
+        echo "  spotless: $(echo "$java_files" | wc -l) java file(s)"; \
+        (cd content/completed-projects && ./gradlew --quiet spotlessApply "-PspotlessFiles=$abs"); \
+      fi'
 
 # Non-mutating counterpart of `just format`. Fails with a non-zero exit when
 # Rust or JS/TS/MD files aren't formatted. Called by .husky/pre-commit.
