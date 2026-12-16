@@ -10,11 +10,20 @@ import {
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { findLesson, getContentIndex } from "~/lib/content";
-import { getLocale, localizeHref } from "~/paraglide/runtime";
+import { getLocale, getUrlOrigin, localizeHref } from "~/paraglide/runtime";
+import { faqJsonLd } from "@week0/jsonld";
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
     links: [{ rel: "alternate", type: "text/markdown", href: "/faq.md" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(
+          faqJsonLd({ origin: getUrlOrigin(), locale: getLocale() }),
+        ),
+      },
+    ],
   }),
   component: FaqPage,
 });

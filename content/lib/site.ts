@@ -7,7 +7,7 @@ export const SITE_NAME = "week0.dev";
 export const SITE_TAGLINE = "Learn robotics in the browser.";
 
 export const SITE_DESCRIPTION =
-  "A free, open-source programming course for FIRST students, starting with Java and ending with Controls Theory.";
+  "A free, open-source programming course for FIRST students, starting with Java and ending with Controls Theory. Every lesson is hand written and audio narrated with a live code replay so you can watch exactly how to program it.";
 
 // Path (not absolute URL) — call sites resolve against the request origin.
 export const SITE_LOGO_PATH = "/favicon.svg";

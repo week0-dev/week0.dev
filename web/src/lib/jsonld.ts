@@ -1,16 +1,3 @@
-// Schema.org JSON-LD builders. Each function returns a plain object;
-// the caller is responsible for JSON.stringify at the injection site
-// (route `head().scripts[]` with `type: "application/ld+json"`).
-//
-// Multilingual strategy: every page-level builder takes `locale` and
-// stamps it into `inLanguage`. Localized name/description already come
-// from `getContentIndex(locale)`, so once `meta.pirate.ts` / `unit.pirate.ts`
-// files ship, the pirate pages ship pirate-localized JSON-LD with no
-// code change. Translation cross-links are expressed via hreflang in
-// the HTML head (see ~/lib/alternates) and the sitemap, not via
-// JSON-LD `workTranslation` — Google treats both signals the same and
-// hreflang is the documented minimum.
-
 import {
   SITE_NAME,
   SITE_DESCRIPTION,
@@ -93,10 +80,9 @@ export function lessonJsonLd(args: {
 }): JsonLdObject {
   const { unit, chapter, lesson, origin, locale, imageUrl } = args;
   const url = `${origin}/${locale}/units/${unit.slug}/${chapter.slug}/${lesson.slug}`;
-  // Description fallback: author-written lesson summary → chapter
-  // description → omit (per JSON-LD validator preference for missing
-  // over empty).
+
   const description = lesson.conceptSummary?.trim() || chapter.description;
+
   return compact({
     "@context": "https://schema.org",
     "@type": "LearningResource",
@@ -108,6 +94,7 @@ export function lessonJsonLd(args: {
       "@type": "Course",
       name: SITE_NAME,
       url: `${origin}/${locale}/`,
+      description: SITE_DESCRIPTION,
     },
     learningResourceType: learningResourceType(lesson.kind),
     educationalLevel: "beginner",

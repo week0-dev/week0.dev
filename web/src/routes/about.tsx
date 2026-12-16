@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/solid-router";
 import { FIRST, FirstCopyright, Info } from "@week0/ui";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
+import { aboutJsonLd } from "@week0/jsonld";
+import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
 import ccLicense from "../../../LICENSES/CC-BY-NC-SA-4.0.txt?raw";
 import mit0License from "../../../LICENSES/MIT-0.txt?raw";
 
@@ -11,6 +13,16 @@ const licenseFiles: Array<{ title: string; body: string }> = [
 ];
 
 export const Route = createFileRoute("/about")({
+  head: () => ({
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(
+          aboutJsonLd({ origin: getUrlOrigin(), locale: getLocale() }),
+        ),
+      },
+    ],
+  }),
   component: About,
 });
 

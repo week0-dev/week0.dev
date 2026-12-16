@@ -88,7 +88,11 @@ import { setShowContributing } from "~/server/session";
 import { logger } from "~/lib/logger";
 import { m } from "~/paraglide/messages";
 import { getLocale, getUrlOrigin, localizeHref } from "~/paraglide/runtime";
-import { lessonJsonLd, breadcrumbsJsonLd, type Breadcrumb } from "~/lib/jsonld";
+import {
+  lessonJsonLd,
+  breadcrumbsJsonLd,
+  type Breadcrumb,
+} from "@week0/jsonld";
 import { buildAlternateLinks } from "~/lib/alternates";
 import { ogUrlFor, ogMetaTags } from "~/lib/og";
 import { ensureOgServerFn } from "~/server/og";

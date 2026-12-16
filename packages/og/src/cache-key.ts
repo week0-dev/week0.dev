@@ -12,13 +12,7 @@
 
 import type { OgCardProps } from "./types";
 
-/** Bump this when any template's rendered output changes. Invalidates
- * every cached image on the next request.
- *  "2" — dark bg + three-color week0.dev logo + italic FIRST® tagline
- *        + markdown-rendered description.
- *  "3" — grid-line background replaced with the practice-field
- *        tile-field.svg from @week0/assets. */
-export const TEMPLATE_VERSION = "16";
+export const TEMPLATE_VERSION = "17";
 
 /** `og/<kind>/<16-hex-char>.png`. */
 export function ogCacheKey(props: OgCardProps): string {

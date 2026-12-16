@@ -14,6 +14,7 @@ import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
 import { ogUrlFor, ogMetaTags } from "~/lib/og";
 import { ensureOgServerFn } from "~/server/og";
 import { buildAlternateLinks } from "~/lib/alternates";
+import { homeJsonLd } from "@week0/jsonld";
 
 const SearchSchema = v.object({});
 
@@ -50,6 +51,12 @@ export const Route = createFileRoute("/")({
           path: "/",
           locales: ["en", "pirate"],
         }),
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(homeJsonLd({ origin, locale })),
+        },
       ],
     };
   },

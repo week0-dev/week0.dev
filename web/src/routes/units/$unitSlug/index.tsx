@@ -12,7 +12,7 @@ import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { Footer } from "~/components/Footer/Footer";
 import { CourseDetail } from "~/components/CourseDetail/CourseDetail";
-import { unitJsonLd, breadcrumbsJsonLd, type Breadcrumb } from "~/lib/jsonld";
+import { unitJsonLd, breadcrumbsJsonLd, type Breadcrumb } from "@week0/jsonld";
 import { buildAlternateLinks } from "~/lib/alternates";
 import { ogUrlFor, ogMetaTags } from "~/lib/og";
 import { ensureOgServerFn } from "~/server/og";

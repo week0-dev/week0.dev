@@ -1,0 +1,73 @@
+name: Playwright
+
+run-name: >-
+  Playwright — manual ${{ github.ref_name }} (${{ github.sha }})
+
+on:
+  workflow_dispatch:
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
+          targets: wasm32-wasip2
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Build runtime wasm (release)
+        env:
+          RUSTC_BOOTSTRAP: "1"
+          CARGO_TARGET_WASM32_WASIP2_RUSTFLAGS: "-C link-arg=-zstack-size=8388608"
+        run: cargo build --release -p runtime --target wasm32-wasip2
+
+      - name: Install JS deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Transpile runtime component
+        run: pnpm --filter '@week0/runtime' build
+
+      # Playwright drives the real dev server; the playground route imports
+      # @week0/teavm-compiler/compiler.wasm?url, which is staged here.
+      - name: Stage teavm artifacts
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: pnpm tsx packages/bundling/bin/cli.ts stage-teavm
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright browsers
+        working-directory: web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        working-directory: web
+        run: pnpm test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: web/playwright-report
+          if-no-files-found: ignore

@@ -31,7 +31,7 @@ import {
 } from "~/lib/environment-context";
 import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
 import { m } from "~/paraglide/messages";
-import { siteJsonLd } from "~/lib/jsonld";
+import { siteJsonLd } from "@week0/jsonld";
 import styles from "~/styles.css?url";
 
 // Pre-rendered palette CSS, served inline so the first paint has

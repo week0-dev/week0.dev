@@ -1,0 +1,21 @@
+{
+  "name": "@week0/jsonld",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "codegen": "tsx scripts/gen-faq.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@week0/content": "workspace:*",
+    "schema-dts": "^2.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^7.0.0"
+  }
+}
