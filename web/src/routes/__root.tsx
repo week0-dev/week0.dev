@@ -6,8 +6,12 @@ import {
   useMatch,
   useRouter,
 } from "@tanstack/solid-router";
-import { createEffect, Show } from "solid-js";
+import { createEffect, onMount, Show } from "solid-js";
 import { HydrationScript, isServer } from "solid-js/web";
+import * as offlinePrefetch from "@week0/offline/prefetch";
+import { content } from "@week0/content";
+import { prefetchContext } from "~/offline/hooks";
+import { registerRecordingFetcher } from "~/offline/init";
 import { createServerFn } from "@tanstack/solid-start";
 import { logger } from "~/lib/logger";
 import { EditorDataProvider, UserDataProvider, useTheme } from "@week0/db";
@@ -235,6 +239,22 @@ export const Route = createRootRoute({
 function RootDocument() {
   const ctx = Route.useRouteContext();
 
+  // App-boot wiring for `@week0/offline`:
+  //   1. Register the recording fetcher adapter so lesson recordings
+  //      can resolve from IDB (hit) or the server fn (miss).
+  //   2. Walk the lesson plan forward from the current location (or
+  //      from the first lesson on the splash page) and warm bundle
+  //      downloads at low priority. Subsequent high-priority fetches
+  //      from a lesson route loader join the same in-flight Promise.
+  onMount(() => {
+    if (isServer) return;
+    registerRecordingFetcher();
+    offlinePrefetch.startBackgroundBundlePrefetch({
+      ...prefetchContext({ priority: "low" }),
+      fromLesson: currentLessonOrFirst(),
+    });
+  });
+
   // Server-side palette resolution:
   //   - Explicit `themeKind` ("light" | "dark") → SSR writes
   //     `[data-palette]` + class so first paint matches the user's
@@ -317,6 +337,26 @@ function RootDocument() {
       </body>
     </html>
   );
+}
+
+// Resolve the "start lesson" for the background prefetch walk. If the
+// user landed on a lesson route (`/<locale>/units/<unit>/<chapter>/<lesson>`)
+// use that; otherwise walk from the first lesson in the index for the
+// active locale. Called on the client only (see onMount above).
+function currentLessonOrFirst(): string {
+  const locale = getLocale();
+  const path = typeof window !== "undefined" ? window.location.pathname : "";
+  // Strip the locale prefix (e.g. `/en` / `/pirate`) if present. The
+  // router's basepath is the locale, so the lesson route lives under
+  // `/<locale>/units/...` for localized URLs.
+  const stripped = path.replace(new RegExp(`^/${locale}(?=/|$)`), "");
+  const m = stripped.match(/^\/units\/([^/]+)\/([^/]+)\/([^/]+)/);
+  if (m) {
+    return `${m[1]!}/${m[2]!}/${m[3]!}`;
+  }
+  const index = content.index.get(locale);
+  const first = index.units[0]?.chapters[0]?.lessons[0];
+  return first?.id ?? "";
 }
 
 function HtmlThemeClassSync() {

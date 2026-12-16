@@ -8,19 +8,14 @@ import {
   Show,
 } from "solid-js";
 import { Portal } from "solid-js/web";
-import { useRouter } from "@tanstack/solid-router";
 import { CloseIcon } from "@week0/icons/CloseIcon";
 import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
 import { MobileIcon } from "@week0/icons/MobileIcon";
+import { content } from "@week0/content";
+import * as offlinePrefetch from "@week0/offline/prefetch";
 import { logger } from "~/lib/logger";
-import { prefetchAll, prefetchUnit, type PrefetchProgress } from "./prefetcher";
-import { createUnitDownloadedStatus } from "./status";
-import {
-  formatBytes,
-  loadSizeManifest,
-  type LessonSizeManifest,
-  type UnitSizeEntry,
-} from "./size-manifest";
+import { prefetchContext, createUnitDownloadedStatus } from "./hooks";
+import { getLocale } from "~/paraglide/runtime";
 import {
   canPrompt,
   firePrompt,
@@ -30,19 +25,40 @@ import {
 
 const log = logger.child({ scope: "offline.modal" });
 
-export function OfflineModal(props: { open: boolean; onClose: () => void }) {
-  const router = useRouter();
-  const [manifest, setManifest] = createSignal<LessonSizeManifest | undefined>(
-    undefined,
-  );
-  const [overall, setOverall] = createSignal<PrefetchProgress | null>(null);
-  const [busy, setBusy] = createSignal<null | "all" | string>(null);
+// Wave 7 rewrites this modal as a two-pane Units → Chapters → Lessons
+// tree with a per-bundle DependenciesPanel. Until then, this is the
+// Wave-5-compatible shim: it uses the new `@week0/offline/prefetch`
+// API and reads the unit list straight from the content index. No
+// size manifest, no legacy `PrefetchProgress` shape — just unit slugs
+// and a "Download" button per unit.
 
-  onMount(async () => {
+type UnitRowData = {
+  slug: string;
+  title: string;
+};
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export function OfflineModal(props: { open: boolean; onClose: () => void }) {
+  const [units, setUnits] = createSignal<readonly UnitRowData[]>([]);
+  const [busy, setBusy] = createSignal<null | "all" | string>(null);
+  const [totalBytes] = createSignal(0);
+
+  onMount(() => {
     try {
-      setManifest(await loadSizeManifest());
+      const index = content.index.get(getLocale());
+      setUnits(
+        index.units.map((u) => ({
+          slug: u.slug,
+          title: u.title,
+        })),
+      );
     } catch (err) {
-      log.warn({ err }, "modal: load size manifest failed");
+      log.warn({ err }, "modal: enumerate units failed");
     }
   });
 
@@ -56,17 +72,16 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
     onCleanup(() => window.removeEventListener("keydown", onKey));
   });
 
-  const totalBytes = createMemo(() => manifest()?.total ?? 0);
+  const totalBytesMemo = createMemo(() => totalBytes());
 
   async function onDownloadAll() {
     if (busy()) return;
     setBusy("all");
     log.info("modal: Download all clicked");
     try {
-      await prefetchAll(router, (p) => setOverall(p));
+      await offlinePrefetch.prefetchAll(prefetchContext({ priority: "high" }));
     } finally {
       setBusy(null);
-      setOverall(null);
     }
   }
 
@@ -75,10 +90,12 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
     setBusy(unitSlug);
     log.info({ unitSlug }, "modal: unit download clicked");
     try {
-      await prefetchUnit(router, unitSlug, (p) => setOverall(p));
+      await offlinePrefetch.prefetchUnit(
+        unitSlug,
+        prefetchContext({ priority: "high" }),
+      );
     } finally {
       setBusy(null);
-      setOverall(null);
     }
   }
 
@@ -131,8 +148,8 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
                   background.
                 </p>
                 <p class="mt-2 font-mono text-xs text-foreground-muted">
-                  <Show when={totalBytes() > 0} fallback="— MB">
-                    {formatBytes(totalBytes())}
+                  <Show when={totalBytesMemo() > 0} fallback="— MB">
+                    {formatBytes(totalBytesMemo())}
                   </Show>
                 </p>
                 <button
@@ -206,41 +223,12 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
               </section>
             </div>
 
-            <Show when={overall()}>
-              {(p) => (
-                <div class="border-t border-background-offset px-5 py-3">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="text-foreground-muted">Downloading…</span>
-                    <span class="font-mono">
-                      {p().completed} / {p().total}
-                    </span>
-                  </div>
-                  <div
-                    class="mt-2 h-1.5 overflow-hidden rounded-full bg-background-offset"
-                    role="progressbar"
-                    aria-valuenow={p().completed}
-                    aria-valuemin="0"
-                    aria-valuemax={p().total}
-                  >
-                    <div
-                      class="h-full bg-primary transition-all"
-                      style={{
-                        width: `${
-                          p().total > 0 ? (p().completed / p().total) * 100 : 0
-                        }%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-            </Show>
-
             <section class="border-t border-background-offset px-5 py-3">
               <h3 class="text-xs font-semibold uppercase tracking-wider text-foreground-muted">
                 Units
               </h3>
               <ul class="mt-2 flex flex-col divide-y divide-app-border">
-                <For each={manifest()?.units ?? []}>
+                <For each={units()}>
                   {(unit) => (
                     <UnitRow
                       unit={unit}
@@ -250,9 +238,9 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
                     />
                   )}
                 </For>
-                <Show when={(manifest()?.units ?? []).length === 0}>
+                <Show when={units().length === 0}>
                   <li class="py-2 text-xs text-foreground-muted">
-                    Size manifest not available (run a production build).
+                    No units in the content tree.
                   </li>
                 </Show>
               </ul>
@@ -265,7 +253,7 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
 }
 
 function UnitRow(props: {
-  unit: UnitSizeEntry;
+  unit: UnitRowData;
   busy: boolean;
   disabled: boolean;
   onDownload: () => void;
@@ -290,10 +278,7 @@ function UnitRow(props: {
       >
         {indicator()}
       </span>
-      <span class="min-w-0 flex-1 truncate">{props.unit.slug}</span>
-      <span class="shrink-0 font-mono text-xs text-foreground-muted">
-        {formatBytes(props.unit.total)}
-      </span>
+      <span class="min-w-0 flex-1 truncate">{props.unit.title}</span>
       <button
         type="button"
         onClick={props.onDownload}

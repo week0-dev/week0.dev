@@ -74,7 +74,8 @@ import {
   type IndexedLesson,
 } from "~/lib/content";
 import { resolveStarter } from "~/lib/starters";
-import { startAggressivePrefetch } from "~/offline/prefetcher";
+import * as offlinePrefetch from "@week0/offline/prefetch";
+import { prefetchContext } from "~/offline/hooks";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
 import { createCodePracticeWorker } from "~/workers/create-code-practice-worker";
 import {
@@ -246,6 +247,22 @@ export const Route = createFileRoute(
           questionsPromise,
         ],
       );
+      // Fire-and-forget: now that the user is reading the lesson, pull
+      // its assets (bundles, recording, body chunk) into IDB at high
+      // priority. The in-flight dedup inside `@week0/offline/bundles`
+      // joins any already-running background prefetch of the same
+      // (kind, sha) so the user never waits twice.
+      if (hit && !isServer) {
+        void contentNs
+          .lessonAssets(hit.lesson, locale)
+          .then((assets) =>
+            offlinePrefetch.prefetchLesson(
+              assets,
+              prefetchContext({ priority: "high" }),
+            ),
+          )
+          .catch(() => void 0);
+      }
       return {
         startedEntries: started.map((r) => ({
           lessonId: r.lessonId,
@@ -410,18 +427,11 @@ function LessonPage() {
     });
   });
 
-  // Walk forward through the rest of the current unit on idle, preloading
-  // each lesson's route chunk + loader data through the SW's runtime
-  // caches. Fires once per lesson-route entry; preloadRoute is dedup'd
-  // internally so re-entry on the same unit is cheap.
-  onMount(() => {
-    if (isServer) return;
-    startAggressivePrefetch(router, {
-      unitSlug: params().unitSlug,
-      chapterSlug: params().chapterSlug,
-      lessonSlug: params().lessonSlug,
-    });
-  });
+  // Background bundle prefetch is kicked off by `__root.tsx`'s
+  // `onMount` — walking forward from the current lesson at low
+  // priority. The route loader's high-priority `prefetchLesson` call
+  // (above) handles the active lesson's assets; no per-route mount
+  // prefetch is needed here.
 
   const lessonId = () =>
     `${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`;

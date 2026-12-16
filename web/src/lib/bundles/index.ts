@@ -1,23 +1,85 @@
 // Thin adapter over `@week0/offline/bundles`. The IDB plumbing moved
 // into the shared `@week0/offline` package (phase 03); this module
 // now owns only the glue that unpacks the raw tarball into a
-// `BundlePreopen` the execution layer expects.
+// `BundlePreopen` the execution layer expects, plus the static
+// per-kind shape config (mountPath + classpathJars + size estimates)
+// that doesn't change with a sha bump.
 //
 // Callers keep the pre-wave-3 signature: `ensureBundle(name, { onProgress })`
 // returns a `BundlePreopen`.
 
 import { getBundle } from "@week0/offline/bundles";
+import type { BundleKind } from "@week0/kv/keys";
 import type { FsNode } from "@week0/execution";
 import { buildPreopenTree, gunzip, parseTar } from "@week0/execution/bundle";
 import { logger } from "~/lib/logger";
-import {
-  RUNTIME_BUNDLE_SHAPES,
-  readBundleSha,
-  type BundleName,
-} from "~/lib/bundles/manifest";
 
-export { RUNTIME_BUNDLE_SHAPES } from "~/lib/bundles/manifest";
-export type { BundleName } from "~/lib/bundles/manifest";
+// Shape for runtime bundles (jdk, wpilib, practice-field) consumed by
+// `ensureBundle`. Shas live in sessionStorage (`week0_bundles`,
+// SSR-injected from KV), not here — this module now only encodes the
+// static per-kind config (mountPath + classpathJars + size estimates)
+// that doesn't change with a sha bump.
+
+export type BundleManifestEntry = {
+  kind: BundleKind;
+  mountPath: string;
+  // Paths inside mountPath to add to the ristretto classpath. JDK uses
+  // java_home instead of classpath entries and leaves this empty.
+  classpathJars: readonly string[];
+  // Rough uncompressed size; informational, for progress UIs.
+  approxBytes: number;
+};
+
+export const RUNTIME_BUNDLE_SHAPES: Record<
+  "jdk" | "wpilib" | "practice-field",
+  BundleManifestEntry
+> = {
+  jdk: {
+    kind: "jdk",
+    mountPath: "/bundles/jdk",
+    classpathJars: [],
+    approxBytes: 140 * 1024 * 1024,
+  },
+  wpilib: {
+    kind: "wpilib",
+    mountPath: "/bundles/wpilib",
+    // Classpath order: wpiutil + hal are low-level; wpimath depends on
+    // wpiutil; wpilibj depends on all three. Ristretto's classloader
+    // walks the list in order, so leaf deps first keeps the first
+    // resolution attempt hot.
+    classpathJars: ["wpiutil.jar", "wpimath.jar", "hal.jar", "wpilibj.jar"],
+    approxBytes: 30 * 1024 * 1024,
+  },
+  "practice-field": {
+    kind: "practice-field",
+    mountPath: "/bundles/practice-field",
+    classpathJars: ["practice-field.jar"],
+    // Tiny — classfiles only, no resources. Real size at build time
+    // was ~0.9 KB raw / ~0.6 KB packed.
+    approxBytes: 2 * 1024,
+  },
+};
+
+/** Back-compat name — call sites still import `BundleName`. */
+export type BundleName = keyof typeof RUNTIME_BUNDLE_SHAPES;
+
+/** Read the SSR-injected sha for a runtime-bundle kind. Browser-only
+ *  — Node tests read from `web/.cache/bundles/staged-manifest.json`
+ *  instead (see `scripts/bundle-local.ts`). */
+function readBundleSha(name: BundleName): string {
+  const raw = globalThis.sessionStorage?.getItem("week0_bundles");
+  if (!raw) {
+    throw new Error(
+      "week0_bundles missing from sessionStorage — the __root.tsx SSR injection did not run.",
+    );
+  }
+  const map = JSON.parse(raw) as Record<string, string>;
+  const sha = map[name];
+  if (!sha) {
+    throw new Error(`week0_bundles has no sha for kind="${name}".`);
+  }
+  return sha;
+}
 
 const log = logger.child({ scope: "bundles" });
 

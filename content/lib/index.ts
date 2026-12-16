@@ -188,3 +188,4 @@ export type {
   PlacementTestDef,
 } from "@week0/metadata/placement";
 export type { LessonId } from "@week0/metadata/ids";
+export type { LessonAssets } from "@week0/metadata/content-namespace";

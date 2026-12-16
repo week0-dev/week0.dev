@@ -4,7 +4,7 @@ import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
 import { ArrowRightIcon } from "@week0/icons/ArrowRightIcon";
 import type { IndexedUnit } from "~/lib/content";
 import { localizeHref } from "~/paraglide/runtime";
-import { createUnitDownloadedStatus } from "~/offline/status";
+import { createUnitDownloadedStatus } from "~/offline/hooks";
 import {
   CourseProgress,
   computeCourseProgress,
