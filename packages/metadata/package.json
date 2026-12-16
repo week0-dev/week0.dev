@@ -7,13 +7,43 @@
     "./naming": "./src/naming.mjs",
     "./sizes": "./src/sizes.ts",
     "./tree": "./src/tree.ts",
-    "./ids": "./src/lesson-ids.generated.ts"
+    "./ids": "./src/lesson-ids.generated.ts",
+    "./types": "./src/types.ts",
+    "./define": "./src/define.ts",
+    "./site": "./src/site.ts",
+    "./placement": "./src/placement.ts",
+    "./placement-registry": "./src/placement-registry.ts",
+    "./completion": "./src/completion.ts",
+    "./lesson-link": "./src/lesson-link.ts",
+    "./indexed-types": "./src/indexed-types.ts",
+    "./registry": "./src/registry.ts",
+    "./index-builder": "./src/index-builder.ts",
+    "./defer": "./src/defer.tsx",
+    "./bundle-deps": "./src/bundle-deps.ts",
+    "./content-namespace": "./src/content-namespace.ts",
+    "./components/LessonLink": "./src/components/LessonLink/LessonLink.tsx",
+    "./components/MarkCompletion": "./src/components/MarkCompletion/MarkCompletion.tsx",
+    "./components/PlacementQuestion": "./src/components/PlacementQuestion/PlacementQuestion.tsx",
+    "./components/InlineMarkdown": "./src/components/InlineMarkdown/InlineMarkdown.tsx",
+    "./components/Figure": "./src/components/Figure/Figure.tsx",
+    "./components/CoordinateGrid": "./src/components/CoordinateGrid/CoordinateGrid.tsx",
+    "./components/YouTube": "./src/components/YouTube/YouTube.tsx"
   },
   "scripts": {
     "codegen": "node scripts/gen-lesson-ids.mjs",
     "typecheck": "tsc --noEmit"
   },
+  "peerDependencies": {
+    "solid-js": "^1.9.0"
+  },
+  "dependencies": {
+    "@week0/kv": "workspace:*",
+    "@week0/markdown": "workspace:*",
+    "@week0/ui": "workspace:*"
+  },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "solid-js": "^1.9.19",
+    "typescript": "^7.0.2",
+    "vite": "^7.0.0"
   }
 }
