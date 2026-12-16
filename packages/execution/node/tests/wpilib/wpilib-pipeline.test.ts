@@ -44,25 +44,26 @@ import {
   type Session,
 } from "@week0/execution";
 import { createNodeProviders } from "../../fixtures/providers";
-import { WPILIB_PIN } from "@week0/bundling/pins";
 
 const TEST_TIMEOUT_MS = 180_000;
 
 function wpilibBundlePath(): string {
   const here = dirname(fileURLToPath(import.meta.url));
   // packages/execution/node/tests/wpilib → repo root (5 up) →
-  // packages/bundling.
+  // packages/bundling. Content-addressed storage means the sha is
+  // only known after the build — the Node fixtures layer always
+  // reads from `dist/wpilib/current/`.
   return resolve(
     here,
     "../../../../..",
     "packages/bundling/dist/wpilib",
-    WPILIB_PIN,
+    "current",
     "bundle.tar.gz",
   );
 }
 
 const bundleExists = existsSync(wpilibBundlePath());
-const skipMsg = `WPILib bundle not built at ${wpilibBundlePath()}; run \`just build-wpilib-bundle\``;
+const skipMsg = `WPILib bundle not built at ${wpilibBundlePath()}; run \`pnpm tsx packages/bundling/bin/cli.ts build-wpilib\``;
 
 let providers: Providers;
 let session: Session;

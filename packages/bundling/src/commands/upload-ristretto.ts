@@ -1,6 +1,6 @@
 // Push every file in `packages/webassembly/runtime/dist/` to R2 under
-// `runtime/<pin>/<file>`. Mirrors upload-teavm.ts — idempotent via
-// putIfMissing, one PUT per file.
+// `ristretto/<sha>/<file>`. Mirrors upload-teavm.ts — idempotent via
+// putIfMissing, one PUT per file, KV write-through at the end.
 //
 // The source of truth on disk is `packages/webassembly/runtime/dist/`,
 // populated by `build-ristretto` (local) or the ristretto bundles.yml
@@ -8,27 +8,27 @@
 // list so jco dep bumps that add new auxiliary cores or .d.ts files
 // propagate to R2 without a catalog edit — `RUNTIME_WASM_CORES` only
 // pins what the public route handler exposes.
+//
+// `<sha>` is the content hash of the entire dist/ tree (sorted
+// relative-path TLV through one sha256). Stable across jco ordering
+// so idempotent reruns of an unchanged build SKIP on R2 and write the
+// same sha through to KV.
 
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
   R2_BUCKET,
-  RUNTIME_PIN,
   RUNTIME_WASM_CORES,
+  ristrettoKey,
   runtimeContentType,
-  runtimeKey,
 } from "../catalog.ts";
+import { publishShaToPreview } from "../kv-publish.ts";
 import { runtimeDistDir } from "../paths.ts";
 import { awsFromEnvOrDevVars, putIfMissing } from "../r2.ts";
+import { shortShaOfDir } from "../sha.ts";
 
 export async function uploadRistretto(): Promise<void> {
-  if (RUNTIME_PIN === "runtime-UNSET") {
-    throw new Error(
-      "upload-ristretto: RUNTIME_PIN is still the placeholder. Run `compute-ristretto-pin --write` first.",
-    );
-  }
-
   const dist = runtimeDistDir();
   if (!existsSync(dist)) {
     throw new Error(
@@ -52,6 +52,9 @@ export async function uploadRistretto(): Promise<void> {
     }
   }
 
+  const sha = shortShaOfDir(dist);
+  console.log(`  ristretto bundle sha: ${sha}`);
+
   const aws = awsFromEnvOrDevVars();
   let failed = false;
 
@@ -60,7 +63,7 @@ export async function uploadRistretto(): Promise<void> {
     const bytes = readFileSync(local);
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     const contentType = runtimeContentType(name);
-    const key = runtimeKey(name);
+    const key = ristrettoKey(sha, name);
     try {
       const result = await putIfMissing({
         aws,
@@ -85,4 +88,5 @@ export async function uploadRistretto(): Promise<void> {
   }
 
   if (failed) throw new Error("upload-ristretto: one or more uploads failed");
+  await publishShaToPreview({ kind: "ristretto", sha });
 }

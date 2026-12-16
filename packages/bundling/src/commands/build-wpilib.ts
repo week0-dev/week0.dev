@@ -26,7 +26,7 @@ import { dirname, join } from "node:path";
 import { createGzip } from "node:zlib";
 import { spawn } from "node:child_process";
 import { pipeline } from "node:stream/promises";
-import { RUNTIME_BUNDLES, WPILIB_PIN } from "../catalog.ts";
+import { RUNTIME_BUNDLES } from "../catalog.ts";
 import { bundleDistPath, pkgRoot } from "../paths.ts";
 
 // Gradle subprojects corresponding to each kept jar. Order matches
@@ -201,7 +201,7 @@ export async function buildWpilib(): Promise<void> {
   if (!bundle) {
     throw new Error("wpilib runtime bundle missing from catalog");
   }
-  const out = bundleDistPath("wpilib", WPILIB_PIN);
+  const out = bundleDistPath("wpilib", "current");
   mkdirSync(dirname(out), { recursive: true });
 
   const tasks = SUBPROJECTS.map((sub) => `:${sub}:jar`);
@@ -229,7 +229,7 @@ export async function buildWpilib(): Promise<void> {
   }
 
   // Build a staging dir with renamed jars, then tar from it.
-  const stage = join(pkgRoot(), "work", "wpilib", WPILIB_PIN, "stage");
+  const stage = join(pkgRoot(), "work", "wpilib", "current", "stage");
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
   for (const { src, name } of staged) {

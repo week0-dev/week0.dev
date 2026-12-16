@@ -14,38 +14,21 @@ const ARTIFACT_KINDS = {
     maxBytes: 64 * 1024 * 1024,
     visibility: "public",
   },
-  // Pinned Java dependency bundles (JDK, WPILib, façades) fed to ristretto
-  // via the preopen filesystem. Keyed by `<kind>/<pin>/bundle.tar.gz` under
-  // this prefix. Built + uploaded by the packages/bundling CLI.
-  "runtime-bundle": {
+  // Every browser-fetched bundle after the content-addressed migration
+  // lives under `<kind>/<sha>/<file>` in `learn-robotics-dev-storage`,
+  // served through the one `/api/bundles/$kind/$sha/$file` route.
+  // Historically this was three kinds (runtime-bundle / teavm-artifact
+  // / runtime-cores); collapsed now that every kind shares the layout.
+  bundles: {
     bucket: "learn-robotics-dev-storage",
-    prefix: "bundles/",
-    contentTypes: ["application/gzip"],
+    prefix: "",
+    contentTypes: [
+      "application/gzip",
+      "application/javascript",
+      "application/wasm",
+      "application/octet-stream",
+    ],
     maxBytes: 256 * 1024 * 1024,
-    visibility: "public",
-  },
-  // TeaVM compiler artifacts (compiler.wasm.gz + classlib *.bin.gz +
-  // compiler.wasm-runtime.js). Flat layout at `teavm/<pin>/<file>` —
-  // predates the `bundles/` convention; see catalog.ts in @week0/bundling.
-  // Built + uploaded by `build-teavm` + `upload-teavm`.
-  "teavm-artifact": {
-    bucket: "learn-robotics-dev-storage",
-    prefix: "teavm/",
-    contentTypes: ["application/gzip", "application/javascript"],
-    maxBytes: 32 * 1024 * 1024,
-    visibility: "public",
-  },
-  // Ristretto runtime wasm cores served to the browser at
-  // `/api/bundles/runtime/<pin>/<core>.wasm`. Flat layout at
-  // `runtime/<pin>/<file>`. Built + uploaded by `build-ristretto` +
-  // `upload-ristretto`. The jco JS shim + .d.ts also live under the
-  // same R2 prefix but are pulled by `stage-ristretto` into the
-  // package dist/ at CI time, not served through this route.
-  "runtime-cores": {
-    bucket: "learn-robotics-dev-storage",
-    prefix: "runtime/",
-    contentTypes: ["application/wasm"],
-    maxBytes: 32 * 1024 * 1024,
     visibility: "public",
   },
   // Admin-authored lesson recordings. Each recording is three objects
@@ -146,7 +129,7 @@ export async function presignUpload<K extends ArtifactKind>(options: {
   expiresInSeconds?: number;
 }): Promise<string> {
   const cfg = ARTIFACT_KINDS[options.kind];
-  if (!cfg.contentTypes.includes(options.contentType)) {
+  if (!(cfg.contentTypes as readonly string[]).includes(options.contentType)) {
     throw new Error(
       `content-type ${options.contentType} not allowed for kind ${options.kind}`,
     );

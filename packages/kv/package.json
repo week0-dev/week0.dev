@@ -1,0 +1,23 @@
+{
+  "name": "@week0/kv",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./keys": "./src/keys.ts",
+    "./worker": "./src/worker.ts",
+    "./rest": "./src/rest.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@cloudflare/workers-types": "^5.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261114.1",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

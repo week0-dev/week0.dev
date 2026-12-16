@@ -11,8 +11,8 @@ export function distDir(): string {
   return join(pkgRoot(), "dist");
 }
 
-export function bundleDistPath(kind: string, pin: string): string {
-  return join(distDir(), kind, pin, "bundle.tar.gz");
+export function bundleDistPath(kind: string, sha: string): string {
+  return join(distDir(), kind, sha, "bundle.tar.gz");
 }
 
 // Teavm's staged artifacts have to land where the web package imports them
@@ -30,4 +30,17 @@ export function teavmStageDir(): string {
 export function runtimeDistDir(): string {
   // packages/bundling → packages/webassembly/runtime/dist
   return join(pkgRoot(), "..", "webassembly", "runtime", "dist");
+}
+
+// Repo-root path to the `web/.cache/bundles/` directory that holds the
+// local cache + the `staged-manifest.json` Node tests read. Lives in
+// one place so both seeding and consuming code agree.
+export function webBundleCacheDir(): string {
+  return resolve(pkgRoot(), "..", "..", "web", ".cache", "bundles");
+}
+
+/** Path to the Node-tests manifest. Rewritten by `bundle-local` + each
+ *  `stage-*` command — never committed. */
+export function stagedManifestPath(): string {
+  return join(webBundleCacheDir(), "staged-manifest.json");
 }

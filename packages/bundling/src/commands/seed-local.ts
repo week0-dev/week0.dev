@@ -1,36 +1,50 @@
-// Seed the local miniflare R2 bucket (web/.wrangler/state/v3/r2/) with
-// the pinned runtime bundles, so `pnpm --filter week0-web dev`
-// can serve them through the `env.R2` binding without hitting the real
-// Cloudflare R2 over the network.
+// Seed the local miniflare R2 bucket AND local miniflare KV with the
+// current content-addressed artifacts. Called by `scripts/bundle-local.ts`
+// as the final step.
 //
-// For each entry in RUNTIME_BUNDLES:
-//   1. Ensure the tarball is cached at web/.cache/bundles/<kind>-<pin>.tar.gz.
-//      Fetch from the preview deployment if missing.
-//   2. `wrangler r2 object put ... --local --remote=false` from the web/
-//      directory so miniflare state lands under web/.wrangler/.
+// Inputs (resolved from argv):
+//   --manifest <path>  JSON `{teavm, ristretto, jdk, wpilib, "practice-field"}`
+//                      with the shas each kind is seeded under. Written
+//                      by the orchestrator in scripts/bundle-local.ts.
+//   --skip-kv          Only seed R2, not KV (used in rare cases).
+//   --skip-r2          Only seed KV, not R2 (ditto).
 //
-// Idempotent: miniflare just overwrites if the key already exists.
+// Source bytes resolution:
+//   - teavm: from packages/webassembly/teavm-compiler/dist/ (whatever
+//     stage-teavm or build-teavm wrote there)
+//   - ristretto: from packages/webassembly/runtime/dist/
+//   - jdk/wpilib/practice-field: from web/.cache/bundles/<kind>-<sha>.tar.gz
+//     (populated by the orchestrator; cached across runs so re-seeds are
+//     one-shot)
+//
+// All pushes go through `wrangler r2 object put --local --remote=false`
+// and `wrangler kv key put --local` from `web/` so miniflare state lands
+// under web/.wrangler/. Idempotent: miniflare overwrites existing keys.
 
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, writeFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { stat } from "node:fs/promises";
 import { pkgRoot, runtimeDistDir, teavmStageDir } from "../paths.ts";
 import {
   R2_BUCKET,
-  runtimeBundleKey,
-  runtimeContentType,
-  runtimeKey,
-  RUNTIME_BUNDLES,
   RUNTIME_WASM_CORES,
   TEAVM_FILES,
+  ristrettoKey,
+  runtimeBundleKey,
+  runtimeContentType,
   teavmKey,
 } from "../catalog.ts";
+import {
+  BUNDLE_KINDS,
+  bundleChannelKey,
+  type BundleKind,
+} from "@week0/kv/keys";
 
-const PREVIEW_HOST = "https://preview.week0.dev";
+type SeedManifest = Record<BundleKind, string>;
 
 function webRoot(): string {
-  // packages/bundling → repo-root/web
   return resolve(pkgRoot(), "..", "..", "web");
 }
 
@@ -38,62 +52,55 @@ function cacheDir(): string {
   return join(webRoot(), ".cache", "bundles");
 }
 
-function cachePath(kind: string, pin: string): string {
-  return join(cacheDir(), `${kind}-${pin}.tar.gz`);
-}
-
-async function ensureCached(kind: string, pin: string): Promise<string> {
-  const path = cachePath(kind, pin);
-  if (existsSync(path)) {
-    const info = await stat(path);
-    console.log(
-      `• ${kind}/${pin}: using cached ${Math.round(info.size / 1024 / 1024)} MiB`,
+function parseArgs(): {
+  manifestPath: string;
+  skipKv: boolean;
+  skipR2: boolean;
+} {
+  const argv = process.argv.slice(3);
+  let manifestPath: string | undefined;
+  let skipKv = false;
+  let skipR2 = false;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    if (a === "--manifest") manifestPath = argv[++i];
+    else if (a.startsWith("--manifest="))
+      manifestPath = a.slice("--manifest=".length);
+    else if (a === "--skip-kv") skipKv = true;
+    else if (a === "--skip-r2") skipR2 = true;
+  }
+  if (!manifestPath) {
+    throw new Error(
+      "seed-local: --manifest <path> is required (bundle-local writes it).",
     );
-    return path;
   }
-  const url = `${PREVIEW_HOST}/api/bundles/${encodeURIComponent(kind)}/${encodeURIComponent(pin)}`;
-  console.log(`• ${kind}/${pin}: downloading from ${url}`);
-  const resp = await fetch(url, { redirect: "follow" });
-  if (!resp.ok) {
-    throw new Error(`fetch ${url} failed: ${resp.status} ${resp.statusText}`);
-  }
-  const bytes = new Uint8Array(await resp.arrayBuffer());
-  await mkdir(cacheDir(), { recursive: true });
-  await writeFile(path, bytes);
-  console.log(
-    `  cached ${Math.round(bytes.byteLength / 1024 / 1024)} MiB → ${path}`,
-  );
-  return path;
+  return { manifestPath, skipKv, skipR2 };
 }
 
 function runWrangler(args: readonly string[]): Promise<void> {
-  return new Promise((resolve, reject) => {
+  return new Promise((res, rej) => {
     const child = spawn("pnpm", ["exec", "wrangler", ...args], {
       cwd: webRoot(),
       stdio: "inherit",
     });
     child.on("exit", (code) => {
-      if (code === 0) resolve();
-      else reject(new Error(`wrangler ${args.join(" ")} exited ${code}`));
+      if (code === 0) res();
+      else rej(new Error(`wrangler ${args.join(" ")} exited ${code}`));
     });
-    child.on("error", reject);
+    child.on("error", rej);
   });
 }
 
-async function putLocal(
-  bucket: string,
+async function putR2(
   key: string,
   file: string,
   contentType: string,
 ): Promise<void> {
-  // Wrangler accepts the key as `<bucket>/<key>` for `r2 object put`.
-  // --local on its own writes to miniflare state only; --remote would be
-  // the real-R2 target.
   await runWrangler([
     "r2",
     "object",
     "put",
-    `${bucket}/${key}`,
+    `${R2_BUCKET}/${key}`,
     "--file",
     file,
     "--content-type",
@@ -102,60 +109,96 @@ async function putLocal(
   ]);
 }
 
+async function putKv(key: string, value: string): Promise<void> {
+  await runWrangler([
+    "kv",
+    "key",
+    "put",
+    "--binding",
+    "week0_kv",
+    "--local",
+    key,
+    value,
+  ]);
+}
+
 export async function seedLocal(): Promise<void> {
-  console.log(
-    `Seeding local R2 bucket ${R2_BUCKET} with ${RUNTIME_BUNDLES.length} runtime bundle(s) + teavm + ristretto artifacts.`,
-  );
+  const { manifestPath, skipKv, skipR2 } = parseArgs();
+  const manifest = JSON.parse(
+    await readFile(manifestPath, "utf8"),
+  ) as SeedManifest;
 
-  for (const bundle of RUNTIME_BUNDLES) {
-    const file = await ensureCached(bundle.kind, bundle.pin);
-    const key = runtimeBundleKey(bundle.kind, bundle.pin);
-    console.log(`  put ${key}`);
-    await putLocal(R2_BUCKET, key, file, "application/gzip");
-    const info = await stat(file);
-    console.log(`  ok (${Math.round(info.size / 1024 / 1024)} MiB staged)`);
+  // Sanity-check the manifest is complete so a half-seed doesn't
+  // confuse later debugging.
+  for (const kind of BUNDLE_KINDS) {
+    if (!manifest[kind]) {
+      throw new Error(
+        `seed-local: manifest missing sha for ${kind} — refuse to seed partial state.`,
+      );
+    }
   }
 
-  // TeaVM artifacts live at `teavm/<pin>/<file>` in R2 (flat layout, not
-  // under `bundles/`). Source of truth on disk is
-  // `packages/webassembly/teavm-compiler/dist/`, populated by either
-  // `build-teavm` or `stage-teavm`. If the dist hasn't been populated yet,
-  // skip with a hint rather than failing the whole seed — the dev who
-  // just cloned can `just stage-teavm` and re-run this.
-  const teavmDist = teavmStageDir();
-  for (const { name, contentType } of TEAVM_FILES) {
-    const file = join(teavmDist, name);
-    if (!existsSync(file)) {
-      console.warn(
-        `• teavm/${name}: not found at ${file} — run \`just stage-teavm\` (or \`just build-teavm-wasm\`) first`,
-      );
-      continue;
+  if (!skipR2) {
+    // teavm: four files under teavm/<sha>/
+    const teavmDist = teavmStageDir();
+    const teavmSha = manifest.teavm;
+    for (const { name, contentType } of TEAVM_FILES) {
+      const file = join(teavmDist, name);
+      if (!existsSync(file)) {
+        console.warn(
+          `• teavm/${name}: not found at ${file} — stage-teavm or build-teavm didn't produce it`,
+        );
+        continue;
+      }
+      const key = teavmKey(teavmSha, name);
+      console.log(`  put ${key}`);
+      await putR2(key, file, contentType);
+      const info = await stat(file);
+      console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
     }
-    const key = teavmKey(name);
-    console.log(`  put ${key}`);
-    await putLocal(R2_BUCKET, key, file, contentType);
-    const info = await stat(file);
-    console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
+
+    // ristretto: every file in runtime/dist/ under ristretto/<sha>/
+    const runtimeDist = runtimeDistDir();
+    const ristrettoSha = manifest.ristretto;
+    for (const name of RUNTIME_WASM_CORES) {
+      const file = join(runtimeDist, name);
+      if (!existsSync(file)) {
+        console.warn(
+          `• ristretto/${name}: not found at ${file} — build-ristretto or stage-ristretto didn't produce it`,
+        );
+        continue;
+      }
+      const key = ristrettoKey(ristrettoSha, name);
+      console.log(`  put ${key}`);
+      await putR2(key, file, runtimeContentType(name));
+      const info = await stat(file);
+      console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
+    }
+
+    // jdk/wpilib/practice-field: one tarball each under <kind>/<sha>/bundle.tar.gz
+    for (const kind of ["jdk", "wpilib", "practice-field"] as const) {
+      const sha = manifest[kind];
+      const file = join(cacheDir(), `${kind}-${sha}.tar.gz`);
+      if (!existsSync(file)) {
+        console.warn(
+          `• ${kind}/${sha}: not found at ${file} — bundle-local didn't stage it`,
+        );
+        continue;
+      }
+      const key = runtimeBundleKey(kind, sha);
+      console.log(`  put ${key}`);
+      await putR2(key, file, "application/gzip");
+      const info = await stat(file);
+      console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
+    }
   }
 
-  // Ristretto wasm cores live at `runtime/<pin>/<core>.wasm`. Only the
-  // public route-exposed cores need to be in miniflare — the JS shim
-  // + manifest files are imported at Vite build time from the package
-  // dist/ (not fetched through /api/bundles/...), so they don't live in
-  // local R2 at all. Same "skip with a hint" pattern as teavm above.
-  const runtimeDist = runtimeDistDir();
-  for (const name of RUNTIME_WASM_CORES) {
-    const file = join(runtimeDist, name);
-    if (!existsSync(file)) {
-      console.warn(
-        `• runtime/${name}: not found at ${file} — run \`just stage-ristretto\` (or \`just publish-ristretto\`) first`,
-      );
-      continue;
+  if (!skipKv) {
+    for (const kind of BUNDLE_KINDS) {
+      const sha = manifest[kind];
+      const key = bundleChannelKey("preview", kind);
+      console.log(`  kv put ${key} = ${sha}`);
+      await putKv(key, sha);
     }
-    const key = runtimeKey(name);
-    console.log(`  put ${key}`);
-    await putLocal(R2_BUCKET, key, file, runtimeContentType(name));
-    const info = await stat(file);
-    console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
   }
 }

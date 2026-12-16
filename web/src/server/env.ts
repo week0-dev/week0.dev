@@ -5,9 +5,12 @@ export type Bindings = {
   DB: D1Database;
   R2: R2Bucket;
   ASSETS: Fetcher;
-  /** Shared KV namespace. Access goes through the typed wrappers in
-   *  `~/lib/kv/` — don't touch `week0_kv` directly outside that dir. */
+  /** Shared KV namespace. Access goes through `kvFor(env.week0_kv)`
+   *  from `@week0/kv/worker` — don't touch `week0_kv` directly. */
   week0_kv: KVNamespace;
+  /** Which bundle channel this Worker serves. Set in wrangler.jsonc:
+   *  dev/preview → "preview", production → "prod". */
+  BUNDLE_CHANNEL?: "preview" | "prod";
   BETTER_AUTH_SECRET: string;
   DEPLOYMENT_URL: string;
   GITHUB_CLIENT_ID: string;

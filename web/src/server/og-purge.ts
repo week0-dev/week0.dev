@@ -9,7 +9,7 @@
 //   - Everything else: skip.
 
 import { getEnv } from "./env";
-import { kvFor } from "~/lib/kv";
+import { kvFor } from "@week0/kv/worker";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "og-purge" });
@@ -19,7 +19,7 @@ const STALE_MS = 60 * 24 * 60 * 60 * 1000; // 60 days
 
 export async function purgeStaleOgImages(): Promise<void> {
   const env = getEnv();
-  const ogMeta = kvFor(env).ogMeta;
+  const ogMeta = kvFor(env.week0_kv).ogMeta;
   const now = Date.now();
   let examined = 0;
   let deleted = 0;

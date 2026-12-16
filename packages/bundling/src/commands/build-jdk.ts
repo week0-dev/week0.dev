@@ -9,23 +9,27 @@
 //                     jimage format the bootstrap classloader uses.
 //
 // If a lesson ever uses `javax.sql.*`, `java.net.http.*`, etc., add the
-// module here and bump JDK_PIN. jlink will fail loudly if a required
-// module is missing, which beats a confusing NoClassDefFoundError inside
-// ristretto.
+// module here and re-publish — the new module set produces a new sha,
+// which propagates to KV preview automatically. jlink will fail loudly
+// if a required module is missing, which beats a confusing
+// NoClassDefFoundError inside ristretto.
 import { spawn, spawnSync } from "node:child_process";
 import { createWriteStream, mkdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
-import { JDK_KEEP, JDK_PIN, JDK_SOURCE_URL } from "../catalog.ts";
+import { JDK_KEEP, JDK_SOURCE_URL } from "../catalog.ts";
 import { bundleDistPath, pkgRoot } from "../paths.ts";
 
 const JLINK_MODULES = ["java.base", "jdk.zipfs"];
 
 export async function buildJdk(): Promise<void> {
-  const work = join(pkgRoot(), "work", "jdk", JDK_PIN);
-  const out = bundleDistPath("jdk", JDK_PIN);
+  // Content-addressed: build output goes into dist/jdk/current/; the
+  // upload step computes the sha from `bundle.tar.gz` and keys R2
+  // under `jdk/<sha>/bundle.tar.gz`.
+  const work = join(pkgRoot(), "work", "jdk", "current");
+  const out = bundleDistPath("jdk", "current");
 
   mkdirSync(dirname(out), { recursive: true });
   rmSync(work, { recursive: true, force: true });

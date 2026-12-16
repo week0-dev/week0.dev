@@ -6,7 +6,7 @@ import {
   useMatch,
   useRouter,
 } from "@tanstack/solid-router";
-import { createEffect } from "solid-js";
+import { createEffect, Show } from "solid-js";
 import { HydrationScript, isServer } from "solid-js/web";
 import { createServerFn } from "@tanstack/solid-start";
 import { logger } from "~/lib/logger";
@@ -59,6 +59,35 @@ const fetchEnvironment = createServerFn({ method: "GET" }).handler(
     try {
       return getEnvironment(getEnv());
     } catch {
+      return undefined;
+    }
+  },
+);
+
+// Resolve the bundle manifest for the active channel at SSR time. The
+// result is embedded as an inline `<script>` on the initial HTML so
+// sessionStorage has `week0_bundles` populated before any client
+// module runs — subsequent fetches construct content-addressed URLs
+// inline (`/api/bundles/<kind>/<sha>/<file>`) without an extra round
+// trip.
+//
+// Server-only: this function runs inside the Worker where it has a
+// KV binding. Dropping below surfaces a plain JSON string the loader
+// can serialize into the `<script>` body.
+const fetchBundleManifest = createServerFn({ method: "GET" }).handler(
+  async (): Promise<string | undefined> => {
+    try {
+      const { getEnv } = await import("~/server/env");
+      const { kvFor } = await import("@week0/kv/worker");
+      const env = getEnv();
+      const channel = (env.BUNDLE_CHANNEL ?? "preview") as "preview" | "prod";
+      const manifest = await kvFor(env.week0_kv).bundles.getManifest(channel);
+      return JSON.stringify(manifest);
+    } catch {
+      // Don't block page SSR if KV is unseeded (common on first local
+      // run before `just bundle-local`) — the client can retry via
+      // /api/bundles/manifest and the error surfaces next to the
+      // actual missing-dep site.
       return undefined;
     }
   },
@@ -129,11 +158,12 @@ export const Route = createRootRoute({
   }),
   beforeLoad: async () => {
     try {
-      const [session, environment] = await Promise.all([
+      const [session, environment, bundleManifestJson] = await Promise.all([
         getSession(),
         fetchEnvironment(),
+        fetchBundleManifest(),
       ]);
-      return { session, environment };
+      return { session, environment, bundleManifestJson };
     } catch (err) {
       rootLog.error({ err }, "root: beforeLoad failed");
       throw err;
@@ -248,6 +278,19 @@ function RootDocument() {
             `@week0/markdown/mdx-provider` still highlights
             explicitly. */}
         <script innerHTML="window.Prism={manual:true};" />
+        {/* Prime sessionStorage with the bundle manifest before any
+            client module loads — `~/lib/providers` reads it inline when
+            constructing /api/bundles/<kind>/<sha>/<file> URLs. The
+            embedded JSON is pure JSON.stringify of a Record<string,
+            string> of short hex shas, so it's safe to inline. */}
+        <Show when={ctx().bundleManifestJson}>
+          {(json) => (
+            <script
+              // eslint-disable-next-line solid/no-innerhtml
+              innerHTML={`(function(){try{sessionStorage.setItem('week0_bundles',${JSON.stringify(json())});}catch(e){}})();`}
+            />
+          )}
+        </Show>
         <HydrationScript />
         <HeadContent />
         <style

@@ -10,7 +10,7 @@
 //
 // Input A: `packages/webassembly/teavm-compiler/dist/compile-classlib-teavm.bin.gz`
 //          (staged by `stage-teavm`)
-// Input B: `packages/bundling/dist/jdk/<pin>/classlib.bin.gz`
+// Input B: `packages/bundling/dist/jdk/current/classlib.bin.gz`
 //          (produced by `build-classlib-jdk`)
 // Output : overwrites Input A with gzip(gunzip(A) ++ gunzip(B)).
 //
@@ -20,7 +20,6 @@
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { join } from "node:path";
-import { JDK_PIN } from "../catalog.ts";
 import { pkgRoot, teavmStageDir } from "../paths.ts";
 
 export async function stageClasslib(): Promise<void> {
@@ -29,7 +28,7 @@ export async function stageClasslib(): Promise<void> {
     pkgRoot(),
     "dist",
     "jdk",
-    JDK_PIN,
+    "current",
     "classlib.bin.gz",
   );
 

@@ -1,30 +1,32 @@
-// Build + upload the Corretto-derived compile-classlib fragment to R2.
-// Downstream `stage-teavm` fetches this and concatenates onto the
-// teavm-provided compile-classlib-teavm.bin.
+// Build + upload the Corretto-derived compile-classlib fragment to R2
+// under `jdk/<jdkSha>/classlib.bin.gz`. Downstream `stage-teavm`
+// fetches this and concatenates it onto the teavm-provided
+// compile-classlib-teavm.bin.
 //
-// Assumes `build-jdk` has already extracted
-// work/jdk/<pin>/extracted/jmods/java.base.jmod locally; this is the
-// same prerequisite `build-classlib-jdk` has. `ci` runs build-jdk
-// first, so composite calls are fine.
+// Assumes `build-jdk` has already run — it extracts
+// `work/jdk/current/extracted/jmods/java.base.jmod` and also writes
+// `dist/jdk/current/bundle.tar.gz`, which we use to compute the shared
+// JDK sha the bundle.tar.gz lives under.
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   COMPILE_CLASSLIB_FILENAME,
   compileClasslibKey,
-  JDK_PIN,
   R2_BUCKET,
 } from "../catalog.ts";
 import { pkgRoot } from "../paths.ts";
 import { awsFromEnvOrDevVars, putIfMissing } from "../r2.ts";
 import { buildClasslib } from "./build-classlib.ts";
+import { readBuiltBundleSha } from "./upload-runtime.ts";
 
 export async function uploadCompileClasslib(): Promise<void> {
+  const jdkSha = readBuiltBundleSha("jdk");
   const outPath = join(
     pkgRoot(),
     "dist",
     "jdk",
-    JDK_PIN,
+    "current",
     COMPILE_CLASSLIB_FILENAME,
   );
 
@@ -33,7 +35,7 @@ export async function uploadCompileClasslib(): Promise<void> {
       pkgRoot(),
       "work",
       "jdk",
-      JDK_PIN,
+      "current",
       "extracted",
       "jmods",
       "java.base.jmod",
@@ -43,7 +45,7 @@ export async function uploadCompileClasslib(): Promise<void> {
         `upload-compile-classlib: ${jmodPath} missing — run \`build-jdk\` first to extract Corretto.`,
       );
     }
-    console.log(`Building Corretto classlib fragment for JDK pin "${JDK_PIN}"`);
+    console.log(`Building Corretto classlib fragment for JDK sha ${jdkSha}`);
     await buildClasslib({
       archivePath: jmodPath,
       outPath,
@@ -52,7 +54,7 @@ export async function uploadCompileClasslib(): Promise<void> {
   }
 
   const bytes = new Uint8Array(readFileSync(outPath));
-  const key = compileClasslibKey();
+  const key = compileClasslibKey(jdkSha);
   const aws = awsFromEnvOrDevVars();
   const result = await putIfMissing({
     aws,

@@ -1,18 +1,39 @@
-// Push built runtime bundles to R2. Idempotent: putIfMissing HEAD-checks
-// each (kind, pin) so reruns are cheap.
+// Push built runtime bundles (jdk / wpilib / practice-field) to R2.
+// Content-addressed: the sha of `bundle.tar.gz` becomes the key
+// segment. Idempotent via putIfMissing. After upload, writes the new
+// sha through to KV `bundles:channels:preview:<kind>`.
+
 import { createHash } from "node:crypto";
-import { readFileSync, statSync, type Stats } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { R2_BUCKET, RUNTIME_BUNDLES, runtimeBundleKey } from "../catalog.ts";
+import type { BundleKind } from "@week0/kv/keys";
+import { publishShaToPreview } from "../kv-publish.ts";
 import { bundleDistPath } from "../paths.ts";
 import { awsFromEnvOrDevVars, putIfMissing } from "../r2.ts";
+import { shortShaOfBytes } from "../sha.ts";
 
 export type UploadRuntimeOptions = {
   /** If set, only upload the bundle with this kind (e.g. "jdk"). The
    *  bundles.yml matrix shards publish one kind at a time; this filter
    *  lets each shard reuse the same command without touching other
    *  bundles' R2 keys. */
-  kind?: string;
+  kind?: BundleKind;
 };
+
+/** Compute the sha of a jdk/wpilib/practice-field bundle by reading
+ *  the tarball produced by its `build-*` command. Exported so the
+ *  publish-jdk composite can hand the same sha to
+ *  `upload-compile-classlib` (both must live under the same JDK sha
+ *  for the admin UI's "object history" to group cleanly). */
+export function readBuiltBundleSha(kind: BundleKind): string {
+  const local = bundleDistPath(kind, "current");
+  if (!existsSync(local)) {
+    throw new Error(
+      `readBuiltBundleSha(${kind}): ${local} missing — run \`build-${kind}\` first.`,
+    );
+  }
+  return shortShaOfBytes(readFileSync(local));
+}
 
 export async function uploadRuntime(
   options: UploadRuntimeOptions = {},
@@ -29,21 +50,20 @@ export async function uploadRuntime(
     );
   }
 
-  for (const { kind, pin } of bundles) {
-    const local = bundleDistPath(kind, pin);
-    let stat: Stats;
-    try {
-      stat = statSync(local);
-    } catch {
+  for (const { kind } of bundles) {
+    const local = bundleDistPath(kind, "current");
+    if (!existsSync(local)) {
       console.log(
-        `  ${kind}/${pin}  SKIP  (no local bundle — run build-${kind} first)`,
+        `  ${kind}  SKIP  (no local bundle — run build-${kind} first)`,
       );
       continue;
     }
 
     const bytes = readFileSync(local);
+    const sha = shortShaOfBytes(bytes);
     const sha256 = createHash("sha256").update(bytes).digest("hex");
-    const key = runtimeBundleKey(kind, pin);
+    const stat = statSync(local);
+    const key = runtimeBundleKey(kind, sha);
     try {
       const result = await putIfMissing({
         aws,
@@ -55,15 +75,18 @@ export async function uploadRuntime(
       });
       if (result.uploaded) {
         console.log(
-          `  ${kind}/${pin}  PUT  (${(stat.size / 1024 / 1024).toFixed(1)} MB, sha256=${sha256.slice(0, 12)}…) → r2://${R2_BUCKET}/${key}`,
+          `  ${kind}/${sha}  PUT  (${(stat.size / 1024 / 1024).toFixed(1)} MB, sha256=${sha256.slice(0, 12)}…) → r2://${R2_BUCKET}/${key}`,
         );
       } else {
         console.log(
-          `  ${kind}/${pin}  SKIP  (already at r2://${R2_BUCKET}/${key})`,
+          `  ${kind}/${sha}  SKIP  (already at r2://${R2_BUCKET}/${key})`,
         );
       }
+      // Write-through to KV only after a successful (or idempotent)
+      // upload. Failing shards don't advance the channel.
+      await publishShaToPreview({ kind, sha });
     } catch (err) {
-      console.error(`  ${kind}/${pin}  FAILED  ${(err as Error).message}`);
+      console.error(`  ${kind}  FAILED  ${(err as Error).message}`);
       failed = true;
     }
   }

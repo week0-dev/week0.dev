@@ -1,23 +1,19 @@
 // Authoring catalogs: the pinned inputs each subcommand consumes. Pure
 // data, no filesystem or network — imported by every subcommand so the
 // list of things we mirror lives in one place.
-import { bundleKey, R2_BUCKET } from "./key.ts";
-import {
-  JDK_PIN,
-  JDK_VERSION,
-  PRACTICE_FIELD_PIN,
-  RUNTIME_PIN,
-  TEAVM_PIN,
-  WPILIB_PIN,
-  WPILIB_VERSION,
-} from "./pins.ts";
+//
+// Note: after the KV-channel migration, this file no longer carries any
+// `*_PIN` constants. Which sha is "current" for a channel lives in KV
+// (`bundles:channels:{preview,prod}:<kind>`). Only the upstream-tracking
+// version strings (JDK_VERSION, WPILIB_VERSION) remain here — they feed
+// `source` URLs for Gradle, not consumer identity.
+import { R2_BUCKET } from "./key";
 
 export { R2_BUCKET };
 
-// Teavm artifacts are served flat under teavm/<pin>/<file>. This layout
-// predates the runtime-bundle tar.gz pattern; keeping it avoids orphaning
-// existing R2 objects. Built locally from `vendor/teavm-javac` via
-// `build-teavm` + `upload-teavm` (we no longer mirror teavm.org).
+// Teavm artifacts are served flat under teavm/<sha>/<file>. Built
+// locally from `vendor/teavm-javac` via `build-teavm` + `upload-teavm`
+// (we no longer mirror teavm.org). Four files per upload.
 
 export type TeavmFile = { name: string; contentType: string };
 
@@ -34,15 +30,16 @@ export const TEAVM_FILES: readonly TeavmFile[] = [
   },
 ];
 
-export function teavmKey(filename: string): string {
-  return bundleKey({ kind: "teavm", pin: TEAVM_PIN, filename });
+/** Content-addressed teavm key: `teavm/<sha>/<filename>`. */
+export function teavmKey(sha: string, filename: string): string {
+  return `teavm/${sha}/${filename}`;
 }
 
-// Ristretto runtime artifacts. Flat layout at `runtime/<pin>/<file>` —
-// mirrors the teavm pattern. Two populations:
+// Ristretto runtime artifacts. Flat layout at `ristretto/<sha>/<file>`
+// — mirrors the teavm pattern. Two populations:
 //
 //   - `.wasm` cores: fetched individually by the browser via
-//     `/api/bundles/runtime/<pin>/<core>.wasm` at run time.
+//     `/api/bundles/ristretto/<sha>/<core>.wasm` at run time.
 //   - JS shim + manifest + .d.ts: imported at Vite build time from
 //     `@week0/runtime/*` after `stage-ristretto` writes them into the
 //     package's dist/. Not fetched by the browser at run time.
@@ -58,8 +55,9 @@ export const RUNTIME_WASM_CORES: readonly string[] = [
   "runtime.conditional-host-import-0.wasm",
 ];
 
-export function runtimeKey(filename: string): string {
-  return bundleKey({ kind: "runtime", pin: RUNTIME_PIN, filename });
+/** Content-addressed ristretto key: `ristretto/<sha>/<filename>`. */
+export function ristrettoKey(sha: string, filename: string): string {
+  return `ristretto/${sha}/${filename}`;
 }
 
 /** Content-type to serve for a given runtime artifact filename. .wasm
@@ -72,43 +70,43 @@ export function runtimeContentType(filename: string): string {
   return "application/octet-stream";
 }
 
+// Upstream-tracking version strings. These are NOT pins — the sha the
+// Worker serves is in KV. These are just config the build commands
+// use to construct Gradle source URLs + the WPILib build metadata.
+export const JDK_VERSION = "25.0.5.1.2";
+export const WPILIB_VERSION = "v2027.0.0-alpha-8-197-ge74d9b954";
+
 // Corretto-derived compile classlib fragment. Built locally from the
 // extracted java.base.jmod via `build-classlib-jdk`, uploaded to R2 by
 // `upload-compile-classlib`, fetched by `stage-teavm` which concatenates
-// it onto the teavm-provided compile-classlib-teavm.bin. Pinned to the
-// JDK — a new Corretto drop bumps JDK_PIN and re-triggers upload.
+// it onto the teavm-provided compile-classlib-teavm.bin. Lives under
+// the JDK's sha so promotion + eviction stay coupled to the JDK itself.
 export const COMPILE_CLASSLIB_FILENAME = "classlib.bin.gz";
-export function compileClasslibKey(): string {
-  return bundleKey({
-    kind: "compile-classlib-corretto",
-    pin: JDK_PIN,
-    filename: COMPILE_CLASSLIB_FILENAME,
-  });
+export function compileClasslibKey(jdkSha: string): string {
+  return `jdk/${jdkSha}/${COMPILE_CLASSLIB_FILENAME}`;
 }
 
-// Runtime bundles are single tar.gz per pin, mounted into the browser's
-// WASI preopen tree at <kind>/<pin>/bundle.tar.gz.
+// Runtime bundles are single tar.gz per sha, served at
+// `<kind>/<sha>/bundle.tar.gz` in the shared bucket.
 export const JDK_SOURCE_URL = `https://corretto.aws/downloads/resources/${JDK_VERSION}/amazon-corretto-${JDK_VERSION}-linux-x64.tar.gz`;
 // Files kept out of the extracted JDK. ristretto reads `release` for the
 // JAVA_VERSION string and `lib/modules` as the bootstrap jimage.
 export const JDK_KEEP: readonly string[] = ["release", "lib/modules"];
 
 export type RuntimeBundle = {
-  kind: string;
-  pin: string;
+  kind: "jdk" | "wpilib" | "practice-field";
   source: string;
   keep: readonly string[];
 };
 
 export const RUNTIME_BUNDLES: readonly RuntimeBundle[] = [
-  { kind: "jdk", pin: JDK_PIN, source: JDK_SOURCE_URL, keep: JDK_KEEP },
+  { kind: "jdk", source: JDK_SOURCE_URL, keep: JDK_KEEP },
   // WPILib's `source` is a local path — the Gradle build runs out of the
   // vendored submodule, not an upstream URL. `keep` lists the jar basenames
   // that wind up in bundle.tar.gz; everything else (native .so/.dll, docs,
   // sources jars) is filtered during pack.
   {
     kind: "wpilib",
-    pin: WPILIB_PIN,
     source: "vendor/allwpilib",
     keep: ["wpilibj.jar", "wpimath.jar", "wpiutil.jar", "hal.jar"],
   },
@@ -118,26 +116,16 @@ export const RUNTIME_BUNDLES: readonly RuntimeBundle[] = [
   // `crates/runtime/src/component/intrinsics/practice_field.rs`.
   {
     kind: "practice-field",
-    pin: PRACTICE_FIELD_PIN,
     source: "packages/practice-field/java",
     keep: ["practice-field.jar"],
   },
 ];
 
+/** Content-addressed runtime-bundle key: `<kind>/<sha>/bundle.tar.gz`. */
 export function runtimeBundleKey(
   kind: string,
-  pin: string,
+  sha: string,
   filename: string = "bundle.tar.gz",
 ): string {
-  return bundleKey({ prefix: "bundles", kind, pin, filename });
+  return `${kind}/${sha}/${filename}`;
 }
-
-export {
-  JDK_PIN,
-  JDK_VERSION,
-  PRACTICE_FIELD_PIN,
-  RUNTIME_PIN,
-  TEAVM_PIN,
-  WPILIB_PIN,
-  WPILIB_VERSION,
-};

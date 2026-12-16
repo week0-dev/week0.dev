@@ -1,23 +1,22 @@
 /// <reference lib="webworker" />
-// Thin wrapper around @week0/execution/worker. Vite's `?url`
-// imports in `createBrowserProviders` need to be resolved against the
-// web app's module graph, so the providers factory stays here; the
-// actual worker protocol and Session lifecycle live in the execution
-// package so they're testable in one place.
+// Thin wrapper around @week0/execution/worker. Vite's `?url` imports
+// in the provider factory need to be resolved against the web app's
+// module graph, so we keep this entrypoint in web/; the actual worker
+// protocol and Session lifecycle live in `@week0/execution` so they're
+// testable in one place.
 //
 // This is the OUTER worker. The inner is spawned via `createInnerWorker`
 // below — Vite bundles it as a separate worker chunk. The outer holds
 // byte caches + compiled Modules; the inner holds the live ristretto
-// instance that a `stop` can safely terminate without losing warm
-// state.
+// instance that a `stop` can safely terminate without losing warm state.
 
 import { startExecutionWorker } from "@week0/execution/worker";
 import { createInnerWorker } from "@week0/execution/spawn-inner";
-import { createBrowserProviders } from "~/lib/providers";
+import { createWorkerProviders } from "~/workers/providers";
 
 startExecutionWorker({
   makeProviders: (post) =>
-    createBrowserProviders({
+    createWorkerProviders({
       onDepsProgress: (received, total) =>
         post({ type: "deps-progress", received, total }),
     }),

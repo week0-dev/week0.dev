@@ -1,10 +1,14 @@
 import { logger } from "~/lib/logger";
 import { fetchBundleBytes, type FetchOptions } from "~/lib/bundles/fetch";
-import { BUNDLES, type BundleName } from "~/lib/bundles/manifest";
+import {
+  RUNTIME_BUNDLE_SHAPES,
+  readBundleSha,
+  type BundleName,
+} from "~/lib/bundles/manifest";
 import type { FsNode } from "@week0/execution";
 import { buildPreopenTree, gunzip, parseTar } from "@week0/execution/bundle";
 
-export { BUNDLES } from "~/lib/bundles/manifest";
+export { RUNTIME_BUNDLE_SHAPES } from "~/lib/bundles/manifest";
 export type { BundleName } from "~/lib/bundles/manifest";
 
 const log = logger.child({ scope: "bundles" });
@@ -28,10 +32,11 @@ export function ensureBundle(
   if (existing) return existing;
 
   const p = (async () => {
-    const entry = BUNDLES[name];
+    const entry = RUNTIME_BUNDLE_SHAPES[name];
+    const sha = readBundleSha(name);
     const t0 = performance.now();
-    log.info({ name, pin: entry.pin }, "fetching bundle");
-    const compressed = await fetchBundleBytes(entry, options);
+    log.info({ name, sha }, "fetching bundle");
+    const compressed = await fetchBundleBytes(entry, sha, options);
     log.info(
       {
         name,

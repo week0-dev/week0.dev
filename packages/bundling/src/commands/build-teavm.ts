@@ -25,7 +25,9 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { TEAVM_PIN } from "../catalog.ts";
+// Build output goes into dist/teavm/current/; the upload step computes
+// the sha and keys R2 by that sha. Content-addressed. No TEAVM_PIN.
+const BUILD_DIR_NAME = "current";
 import { pkgRoot, teavmStageDir } from "../paths.ts";
 
 // `gzip`      — wasm comes out of Gradle raw; we compress it at stage time
@@ -189,8 +191,10 @@ export async function buildTeavm(): Promise<void> {
 
   const compilerBuildDir = join(teavmJavacRoot(), "compiler", "build");
 
-  // Stage into packages/bundling/dist/teavm/<pin>/ (for upload-teavm).
-  const distDir = join(pkgRoot(), "dist", "teavm", TEAVM_PIN);
+  // Stage into packages/bundling/dist/teavm/current/ (for upload-teavm).
+  // upload-teavm reads the files, computes the sha, and keys R2 under
+  // `teavm/<sha>/<file>` — the sha-named directory lives only in R2.
+  const distDir = join(pkgRoot(), "dist", "teavm", BUILD_DIR_NAME);
   rmSync(distDir, { recursive: true, force: true });
   mkdirSync(distDir, { recursive: true });
 

@@ -19,22 +19,40 @@ const CACHE_DIR = path.join(REPO_ROOT, "web", ".cache", "bundles");
 
 function jdkFixturePlugin(): Plugin {
   const prefix = "/__fixtures__/jdk/";
+  const manifestPath = "/__fixtures__/staged-manifest.json";
   return {
     name: "execution-dev-jdk-fixture",
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        if (!req.url || !req.url.startsWith(prefix)) return next();
-        const pin = decodeURIComponent(req.url.slice(prefix.length));
-        if (!/^[a-zA-Z0-9._-]{1,128}$/.test(pin)) {
-          res.statusCode = 400;
-          res.end("invalid pin");
+        if (!req.url) return next();
+        // Expose the staged manifest so the profiler worker can look up
+        // the current JDK sha. Mirrors web/.cache/bundles/staged-manifest.json
+        // one-to-one — just a disk read.
+        if (req.url === manifestPath) {
+          const filePath = path.join(CACHE_DIR, "staged-manifest.json");
+          if (!existsSync(filePath)) {
+            res.statusCode = 404;
+            res.end(`${filePath} missing — run \`just bundle-local\` first.`);
+            return;
+          }
+          const bytes = await readFile(filePath);
+          res.setHeader("content-type", "application/json");
+          res.setHeader("content-length", String(bytes.byteLength));
+          res.end(bytes);
           return;
         }
-        const filePath = path.join(CACHE_DIR, `jdk-${pin}.tar.gz`);
+        if (!req.url.startsWith(prefix)) return next();
+        const sha = decodeURIComponent(req.url.slice(prefix.length));
+        if (!/^[a-f0-9]{8,32}$/.test(sha)) {
+          res.statusCode = 400;
+          res.end("invalid sha");
+          return;
+        }
+        const filePath = path.join(CACHE_DIR, `jdk-${sha}.tar.gz`);
         if (!existsSync(filePath)) {
           res.statusCode = 404;
           res.end(
-            `JDK fixture not cached at ${filePath}. Run \`just test-pipeline\` once (with network) to populate web/.cache/bundles/.`,
+            `JDK fixture not cached at ${filePath}. Run \`just bundle-local\` once (with network) to populate web/.cache/bundles/.`,
           );
           return;
         }

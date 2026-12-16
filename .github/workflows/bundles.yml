@@ -2,15 +2,21 @@ name: bundles
 
 # One source of truth for every binary dep the browser consumes. Each
 # matrix shard builds and uploads one bundle through the
-# `packages/bundling` CLI; the `integration-tests` job downstream
-# stages the fresh pins from R2 and runs `just test` against them.
-# Every upload is idempotent (putIfMissing HEAD-checks each key) so
-# reruns and untouched-bundle shards are cheap no-ops. There is no
-# "latest" tag — every object is immutable at <kind>/<pin>/.
+# `packages/bundling` CLI; `publish-<bundle>` ends with a write-through
+# to the KV preview channel (`bundles:channels:preview:<kind>`) so the
+# Worker resolves the new sha on its next request.
+#
+# Content-addressed: R2 keys are `<kind>/<sha>/<file>`, immutable. There
+# is no "latest" tag — every object stays forever; the mutable sha
+# lives in KV. `promote-prod` (human-driven, separate command) moves
+# the active prod sha when preview QA passes.
 #
 # Secrets required (repo-level):
 #   R2_ACCESS_KEY_ID
 #   R2_SECRET_ACCESS_KEY
+#   CLOUDFLARE_API_TOKEN     (KV write-through for publish + stage reads)
+#   CLOUDFLARE_ACCOUNT_ID    (ditto)
+#   KV_NAMESPACE_ID          (week0_kv namespace id)
 
 on:
   workflow_dispatch:
@@ -18,6 +24,7 @@ on:
     branches: [main]
     paths:
       - "packages/bundling/**"
+      - "packages/kv/**"
       - "packages/webassembly/runtime/**"
       - "crates/runtime/**"
       - "crates/ristretto/**"
@@ -113,6 +120,9 @@ jobs:
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID }}
           WPILIB_JDK_HOME: ${{ env.JAVA_HOME }}
           TEAVM_JDK_HOME: ${{ env.JAVA_HOME }}
         run: pnpm tsx packages/bundling/bin/cli.ts publish-${{ matrix.bundle }}
@@ -125,7 +135,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # `just test` today is cargo-only, so the ristretto submodule
+          # `cargo test` today is Rust-only, so the ristretto submodule
           # is needed. Future Java integration tests will need teavm
           # and allwpilib too.
           submodules: recursive
@@ -137,7 +147,6 @@ jobs:
           targets: wasm32-wasip2
 
       - uses: Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@just
 
       - uses: pnpm/action-setup@v4
         with:
@@ -150,17 +159,19 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Stage every bundle from R2 locally so `just test` (eventually
-      # including cross-bundle Java integration tests) can resolve them
-      # without re-running the Java toolchains. publish-* jobs above
-      # just staged them into R2 at their committed pins.
-      - name: Stage bundles from R2
+      # Stage every bundle from R2 locally. stage-* commands resolve the
+      # sha from the preview channel via @week0/kv/rest when neither
+      # --sha nor the per-kind env var is set.
+      - name: Stage bundles from R2 (preview channel)
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID }}
         run: |
           pnpm tsx packages/bundling/bin/cli.ts stage-teavm
           pnpm tsx packages/bundling/bin/cli.ts stage-ristretto
 
       - name: Run integration tests
-        run: just test
+        run: cargo test --workspace --exclude profile

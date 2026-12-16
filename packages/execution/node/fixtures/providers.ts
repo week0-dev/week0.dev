@@ -6,12 +6,15 @@
 // mirrors the browser worker's Providers contract so compileAndRun /
 // createSession behave identically.
 //
-// Cache location: `<repo-root>/web/.cache/bundles/jdk-<pin>.tar.gz`
-// by default (matches `just seed-local-r2`). Override with
-// `BUNDLE_CACHE_DIR=/custom/path` or the `jdkCacheDir` option.
+// Cache location: `<repo-root>/web/.cache/bundles/jdk-<sha>.tar.gz`
+// by default (populated by `just bundle-local`). The JDK/WPILib/
+// practice-field shas are read from
+// `<repo-root>/web/.cache/bundles/staged-manifest.json` rather than
+// the deleted `*_PIN` constants; overridable via
+// `BUNDLE_CACHE_DIR=/custom/path` + per-kind options below.
 
 import { readFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +22,7 @@ import { gunzipSync } from "node:zlib";
 
 import type { Preopen, Providers } from "@week0/execution";
 import { buildPreopenTree, gunzip, parseTar } from "@week0/execution/bundle";
-import { JDK_PIN, PRACTICE_FIELD_PIN, WPILIB_PIN } from "@week0/bundling/pins";
+import type { BundleKind } from "@week0/kv/keys";
 import { CORES } from "@week0/runtime/cores.js";
 
 const require = createRequire(import.meta.url);
@@ -38,21 +41,49 @@ function defaultBundleCacheDir(): string {
   return path.resolve(here, "../../../..", "web/.cache/bundles");
 }
 
+function readStagedManifest(
+  cacheDir: string,
+): Partial<Record<BundleKind, string>> {
+  const p = path.join(cacheDir, "staged-manifest.json");
+  if (!existsSync(p)) return {};
+  try {
+    return JSON.parse(readFileSync(p, "utf8")) as Partial<
+      Record<BundleKind, string>
+    >;
+  } catch {
+    return {};
+  }
+}
+
+function readShaOrThrow(cacheDir: string, kind: BundleKind): string {
+  const manifest = readStagedManifest(cacheDir);
+  const sha = manifest[kind];
+  if (!sha) {
+    throw new Error(
+      `createNodeProviders: no sha for ${kind} in ${cacheDir}/staged-manifest.json. ` +
+        `Run \`just bundle-local\` to populate it.`,
+    );
+  }
+  return sha;
+}
+
 export type NodeProvidersOptions = {
-  /** Override the directory holding `jdk-<pin>.tar.gz`. */
+  /** Override the directory holding `<kind>-<sha>.tar.gz` +
+   *  `staged-manifest.json`. */
   jdkCacheDir?: string;
-  /** Override the JDK pin (default: `JDK_PIN` from @week0/bundling). */
-  jdkPin?: string;
+  /** Override the JDK sha explicitly. Default: read from
+   *  `<cacheDir>/staged-manifest.json`. */
+  jdkSha?: string;
   /**
    * Include the WPILib bundle. Reads
-   * `packages/bundling/dist/wpilib/<WPILIB_PIN>/bundle.tar.gz` (produced
-   * by `just build-wpilib-bundle`). Defaults to false so legacy tests
-   * stay JDK-only.
+   * `packages/bundling/dist/wpilib/current/bundle.tar.gz` (produced
+   * by `pnpm tsx packages/bundling/bin/cli.ts build-wpilib`).
+   * Defaults to false so legacy tests stay JDK-only.
    */
   withWpilib?: boolean;
   /**
    * Include the first-party `practice-field` bundle. Reads
-   * `packages/bundling/dist/practice-field/<PIN>/bundle.tar.gz`
+   * `packages/bundling/dist/practice-field/current/bundle.tar.gz`
    * (produced by `pnpm tsx packages/bundling/bin/cli.ts
    * build-practice-field`). Defaults to false.
    */
@@ -66,7 +97,6 @@ export function createNodeProviders(
   options: NodeProvidersOptions = {},
 ): Providers {
   const jdkCacheDir = options.jdkCacheDir ?? defaultBundleCacheDir();
-  const jdkPin = options.jdkPin ?? JDK_PIN;
   const withWpilib = options.withWpilib ?? false;
   const withPracticeField = options.withPracticeField ?? false;
 
@@ -80,12 +110,15 @@ export function createNodeProviders(
   const coreCache = new Map<string, Promise<WebAssembly.Module>>();
 
   async function loadPracticeFieldPreopen(): Promise<Preopen> {
+    // Node fixtures look for the local build output; bundle-local's
+    // staged cache only covers runtime (R2-source) kinds. practice-field
+    // is first-party, so if you want it in tests you've built it.
     const here = path.dirname(fileURLToPath(import.meta.url));
     const bundlePath = path.resolve(
       here,
       "../../../..",
       "packages/bundling/dist/practice-field",
-      PRACTICE_FIELD_PIN,
+      "current",
       "bundle.tar.gz",
     );
     if (!existsSync(bundlePath)) {
@@ -111,18 +144,17 @@ export function createNodeProviders(
   }
 
   async function loadWpilibPreopen(): Promise<Preopen> {
-    // packages/execution/node/fixtures/providers.ts → repo root → packages/bundling
     const here = path.dirname(fileURLToPath(import.meta.url));
     const bundlePath = path.resolve(
       here,
       "../../../..",
       "packages/bundling/dist/wpilib",
-      WPILIB_PIN,
+      "current",
       "bundle.tar.gz",
     );
     if (!existsSync(bundlePath)) {
       throw new Error(
-        `WPILib bundle not found at ${bundlePath}. Run \`just build-wpilib-bundle\` first.`,
+        `WPILib bundle not found at ${bundlePath}. Run \`pnpm tsx packages/bundling/bin/cli.ts build-wpilib\` first.`,
       );
     }
     const buf = await readFile(bundlePath);
@@ -175,10 +207,6 @@ export function createNodeProviders(
       if (!p) {
         p = (async () => {
           const bytes = await readPkgFile(`@week0/runtime/${name}`);
-          // Copy into a fresh ArrayBuffer so TS's structural narrowing
-          // of BufferSource (which excludes SharedArrayBuffer-backed
-          // views) is satisfied. Node's readFile returns a Buffer whose
-          // .buffer is typed as ArrayBufferLike.
           const ab = new ArrayBuffer(bytes.byteLength);
           new Uint8Array(ab).set(bytes);
           return WebAssembly.compile(ab);
@@ -190,11 +218,12 @@ export function createNodeProviders(
     jdkPreopen: () => {
       if (!jdkPromise) {
         jdkPromise = (async () => {
-          const tarPath = path.join(jdkCacheDir, `jdk-${jdkPin}.tar.gz`);
+          const jdkSha = options.jdkSha ?? readShaOrThrow(jdkCacheDir, "jdk");
+          const tarPath = path.join(jdkCacheDir, `jdk-${jdkSha}.tar.gz`);
           if (!existsSync(tarPath)) {
             throw new Error(
               `JDK tarball not cached at ${tarPath}. ` +
-                `Run \`just seed-local-r2\` (or populate the cache another way) first.`,
+                `Run \`just bundle-local\` to populate the cache.`,
             );
           }
           const buf = await readFile(tarPath);

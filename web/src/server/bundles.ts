@@ -1,96 +1,105 @@
 import { createServerFn } from "@tanstack/solid-start";
 import { requireAdmin } from "@week0/db/data";
+import { BUNDLE_KINDS, BUNDLE_METADATA, type BundleKind } from "@week0/kv/keys";
+import { kvFor } from "@week0/kv/worker";
+import { getEnv } from "~/server/env";
 import { listBucketObjects, type R2Object } from "~/server/r2";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "admin-bundles" });
 
-// R2 bundle inventory. Each prefix below corresponds to a kind of artifact
-// we host — teavm is flat-file-per-pin (legacy layout), runtime-bundle
-// is single-tar-per-pin. Both live in `learn-robotics-dev-storage`.
-const BUNDLE_SOURCES = [
-  { label: "teavm", bucket: "learn-robotics-dev-storage", prefix: "teavm/" },
-  {
-    label: "runtime-bundle",
-    bucket: "learn-robotics-dev-storage",
-    prefix: "bundles/",
-  },
-] as const;
+const R2_BUCKET = "learn-robotics-dev-storage";
 
-export type BundleObject = R2Object & {
-  source: string;
-  kind: string;
-  pin: string;
+export type BundleObjectRow = R2Object & {
+  sha: string;
   filename: string;
 };
 
-export type BundleInventory = {
-  sources: {
-    label: string;
-    bucket: string;
-    prefix: string;
-    objects: BundleObject[];
-    error?: string;
-  }[];
+export type KindInventory = {
+  kind: BundleKind;
+  humanName: string;
+  humanDescription: string;
+  previewSha: string | null;
+  prodSha: string | null;
+  objects: BundleObjectRow[];
+  error?: string;
 };
 
-function parseKey(
-  prefix: string,
+export type BundleInventory = {
+  kinds: KindInventory[];
+};
+
+function parseKeyForKind(
+  kind: BundleKind,
   key: string,
-): { kind: string; pin: string; filename: string } {
-  // Expect prefix + "<kind>/<pin>/<filename>" OR prefix + "<pin>/<filename>" (teavm).
-  const rest = key.startsWith(prefix) ? key.slice(prefix.length) : key;
-  const parts = rest.split("/");
-  if (parts.length >= 3) {
-    return {
-      kind: parts[0] ?? "",
-      pin: parts[1] ?? "",
-      filename: parts.slice(2).join("/"),
-    };
-  }
-  if (parts.length === 2) {
-    // Legacy teavm shape: prefix="teavm/" → rest="<pin>/<file>"
-    return {
-      kind: prefix.replace(/\/+$/, ""),
-      pin: parts[0] ?? "",
-      filename: parts[1] ?? "",
-    };
-  }
-  return { kind: "", pin: "", filename: rest };
+): { sha: string; filename: string } | null {
+  const prefix = `${kind}/`;
+  if (!key.startsWith(prefix)) return null;
+  const rest = key.slice(prefix.length);
+  const slash = rest.indexOf("/");
+  if (slash < 0) return null;
+  return { sha: rest.slice(0, slash), filename: rest.slice(slash + 1) };
 }
 
 export const listBundles = createServerFn({ method: "GET" }).handler(
   async (): Promise<BundleInventory> => {
     await requireAdmin();
-    const sources = await Promise.all(
-      BUNDLE_SOURCES.map(async (src) => {
+    const env = getEnv();
+    const bundlesKv = kvFor(env.week0_kv).bundles;
+    const [preview, prod] = await Promise.all([
+      bundlesKv.getManifestOrNull("preview"),
+      bundlesKv.getManifestOrNull("prod"),
+    ]);
+
+    const kinds: KindInventory[] = await Promise.all(
+      BUNDLE_KINDS.map(async (kind) => {
+        const meta = BUNDLE_METADATA[kind];
         try {
           const raw = await listBucketObjects({
-            bucket: src.bucket,
-            prefix: src.prefix,
+            bucket: R2_BUCKET,
+            prefix: `${kind}/`,
           });
-          const objects = raw.map((obj) => ({
-            ...obj,
-            source: src.label,
-            ...parseKey(src.prefix, obj.key),
-          }));
-          return { ...src, objects };
+          const objects: BundleObjectRow[] = raw
+            .map((obj) => {
+              const parsed = parseKeyForKind(kind, obj.key);
+              if (!parsed) return null;
+              return { ...obj, ...parsed };
+            })
+            .filter((v): v is BundleObjectRow => v !== null)
+            .sort((a, b) => {
+              const am = a.lastModified ?? "";
+              const bm = b.lastModified ?? "";
+              return am < bm ? 1 : am > bm ? -1 : 0;
+            });
+          return {
+            kind,
+            humanName: meta.humanName,
+            humanDescription: meta.humanDescription,
+            previewSha: preview[kind],
+            prodSha: prod[kind],
+            objects,
+          };
         } catch (err) {
           log.warn(
             {
-              source: src.label,
+              kind,
               err: err instanceof Error ? err.message : String(err),
             },
             "listBundles: source failed",
           );
           return {
-            ...src,
-            objects: [] as BundleObject[],
+            kind,
+            humanName: meta.humanName,
+            humanDescription: meta.humanDescription,
+            previewSha: preview[kind],
+            prodSha: prod[kind],
+            objects: [],
             error: err instanceof Error ? err.message : String(err),
           };
         }
       }),
     );
-    return { sources };
+
+    return { kinds };
   },
 );

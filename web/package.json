@@ -49,6 +49,7 @@
     "@week0/hardware": "workspace:*",
     "@week0/icons": "workspace:*",
     "@week0/jsonld": "workspace:*",
+    "@week0/kv": "workspace:*",
     "@week0/markdown": "workspace:*",
     "@week0/assets": "workspace:*",
     "@week0/metadata": "workspace:*",

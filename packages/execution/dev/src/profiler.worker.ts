@@ -11,7 +11,10 @@ import core2Url from "@week0/runtime/runtime.core2.wasm?url";
 import core3Url from "@week0/runtime/runtime.core3.wasm?url";
 import { CORES as coresManifest } from "@week0/runtime/cores.js";
 
-import { JDK_PIN } from "@week0/bundling/pins";
+// The JDK sha is resolved by fetching the staged-manifest.json endpoint
+// (served by the dev Vite plugin from web/.cache/bundles/staged-manifest.json).
+// Replaces the previous `JDK_PIN` import — content-addressed layout means
+// shas live in the staged manifest, not a committed constant.
 import { startExecutionWorker } from "@week0/execution/worker";
 import { createInnerWorker } from "@week0/execution/spawn-inner";
 import { buildPreopenTree, gunzip, parseTar } from "./bundles";
@@ -64,8 +67,21 @@ startExecutionWorker({
       // single "started" progress event so the UI can show a spinner
       // during the ~1 s gunzip + parse, then another when it's done.
       post({ type: "deps-progress", received: 0, total: null });
+      const manifestRes = await fetch("/__fixtures__/staged-manifest.json");
+      if (!manifestRes.ok) {
+        throw new Error(
+          `staged manifest fetch failed: ${manifestRes.status} — run \`just bundle-local\` to populate web/.cache/bundles/staged-manifest.json first.`,
+        );
+      }
+      const manifest = (await manifestRes.json()) as { jdk?: string };
+      const jdkSha = manifest.jdk;
+      if (!jdkSha) {
+        throw new Error(
+          "staged manifest missing jdk sha — run `just bundle-local`.",
+        );
+      }
       const compressed = await fetchBytes(
-        `/__fixtures__/jdk/${encodeURIComponent(JDK_PIN)}`,
+        `/__fixtures__/jdk/${encodeURIComponent(jdkSha)}`,
         "jdk tarball",
       );
       post({

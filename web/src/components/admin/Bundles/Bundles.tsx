@@ -1,5 +1,5 @@
 import { createResource, For, Match, Show, Switch } from "solid-js";
-import { listBundles, type BundleObject } from "~/server/bundles";
+import { listBundles, type BundleInventory } from "~/server/bundles";
 
 export function Bundles() {
   const [inv] = createResource(() => listBundles());
@@ -7,16 +7,19 @@ export function Bundles() {
   return (
     <div class="flex h-full flex-col">
       <div class="border-b border-background-offset px-6 py-4">
-        <h2 class="text-xl font-medium">Bundles</h2>
+        <h2 class="text-xl font-medium text-foreground-primary">Bundles</h2>
         <p class="text-xs text-foreground-muted">
-          Artifacts hosted on R2. Teavm uses a flat file-per-pin layout;
-          runtime-bundles are a single <code>bundle.tar.gz</code> per kind/pin.
+          Artifacts hosted on R2. Each kind is keyed by{" "}
+          <code>&lt;kind&gt;/&lt;sha&gt;/&lt;file&gt;</code>; the mutable
+          "current version per channel" state lives in KV (
+          <code>bundles:channels:preview</code> and{" "}
+          <code>bundles:channels:prod</code>).
         </p>
       </div>
       <div class="flex-1 overflow-auto p-6">
         <Switch>
           <Match when={inv.error}>
-            <p class="text-sm text-red-500">
+            <p class="text-sm text-accent-danger">
               Failed to load: {String(inv.error)}
             </p>
           </Match>
@@ -24,13 +27,7 @@ export function Bundles() {
             <p class="text-sm text-foreground-muted">Loading…</p>
           </Match>
           <Match when={inv()}>
-            {(data) => (
-              <div class="space-y-6">
-                <For each={data().sources}>
-                  {(src) => <SourceSection source={src} />}
-                </For>
-              </div>
-            )}
+            {(data) => <BundleKindCards inventory={data()} />}
           </Match>
         </Switch>
       </div>
@@ -38,87 +35,114 @@ export function Bundles() {
   );
 }
 
-type SourceProps = {
-  source: {
-    label: string;
-    bucket: string;
-    prefix: string;
-    objects: BundleObject[];
-    error?: string;
-  };
-};
+function BundleKindCards(props: { inventory: BundleInventory }) {
+  return (
+    <div class="space-y-6">
+      <For each={props.inventory.kinds}>
+        {(kind) => <KindSection kind={kind} />}
+      </For>
+    </div>
+  );
+}
 
-function SourceSection(props: SourceProps) {
-  const totals = () => {
-    const objs = props.source.objects;
-    const pins = new Set(objs.map((o) => `${o.kind}/${o.pin}`));
-    return {
-      pins: pins.size,
-      objects: objs.length,
-      bytes: objs.reduce((n, o) => n + o.size, 0),
-    };
-  };
-
+function KindSection(props: { kind: BundleInventory["kinds"][number] }) {
   return (
     <section class="rounded border border-background-offset">
-      <header class="flex items-center justify-between border-b border-background-offset px-4 py-2">
-        <div>
-          <h3 class="text-sm font-semibold">{props.source.label}</h3>
-          <p class="text-xs text-foreground-muted">
-            r2://{props.source.bucket}/{props.source.prefix}
-          </p>
-        </div>
-        <div class="text-right text-xs text-foreground-muted">
+      <header class="border-b border-background-offset px-4 py-3">
+        <div class="flex items-center justify-between">
           <div>
-            {totals().pins} pins · {totals().objects} objects
+            <h3 class="text-sm font-semibold text-foreground-primary">
+              {props.kind.humanName}
+            </h3>
+            <p class="mt-0.5 text-xs text-foreground-muted">
+              {props.kind.humanDescription}
+            </p>
           </div>
-          <div>{formatBytes(totals().bytes)}</div>
+          <code class="text-[11px] text-foreground-subtle">
+            {props.kind.kind}
+          </code>
         </div>
+        <dl class="mt-3 grid grid-cols-2 gap-x-6 text-xs">
+          <ChannelPill label="Preview" sha={props.kind.previewSha} />
+          <ChannelPill label="Prod" sha={props.kind.prodSha} />
+        </dl>
       </header>
-      <Show when={props.source.error}>
-        <p class="px-4 py-2 text-xs text-red-500">{props.source.error}</p>
+      <Show when={props.kind.error}>
+        <p class="px-4 py-2 text-xs text-accent-danger">{props.kind.error}</p>
       </Show>
       <Show
-        when={props.source.objects.length > 0}
+        when={props.kind.objects.length > 0}
         fallback={
           <p class="px-4 py-4 text-sm text-foreground-muted">No objects.</p>
         }
       >
-        <ObjectTable objects={props.source.objects} />
+        <ObjectTable
+          objects={props.kind.objects}
+          previewSha={props.kind.previewSha}
+          prodSha={props.kind.prodSha}
+        />
       </Show>
     </section>
   );
 }
 
-function ObjectTable(props: { objects: BundleObject[] }) {
+function ChannelPill(props: { label: string; sha: string | null }) {
+  return (
+    <>
+      <dt class="font-medium text-foreground-muted">{props.label}</dt>
+      <dd class="font-mono text-foreground-primary">
+        <Show
+          when={props.sha}
+          fallback={<span class="text-foreground-subtle">unset</span>}
+        >
+          {(sha) => sha()}
+        </Show>
+      </dd>
+    </>
+  );
+}
+
+function ObjectTable(props: {
+  objects: BundleInventory["kinds"][number]["objects"];
+  previewSha: string | null;
+  prodSha: string | null;
+}) {
   return (
     <table class="w-full text-sm">
       <thead class="bg-background-offset">
         <tr class="text-left text-xs uppercase tracking-wide text-foreground-muted">
-          <th class="px-4 py-2 font-medium">Kind</th>
-          <th class="px-4 py-2 font-medium">Pin</th>
+          <th class="px-4 py-2 font-medium">Sha</th>
           <th class="px-4 py-2 font-medium">File</th>
           <th class="px-4 py-2 font-medium text-right">Size</th>
           <th class="px-4 py-2 font-medium">Uploaded</th>
-          <th class="px-4 py-2 font-medium">ETag</th>
+          <th class="px-4 py-2 font-medium">Status</th>
         </tr>
       </thead>
       <tbody>
         <For each={props.objects}>
           {(obj) => (
             <tr class="border-t border-background-offset">
-              <td class="px-4 py-2 font-mono text-xs">{obj.kind}</td>
-              <td class="px-4 py-2 font-mono text-xs">{obj.pin}</td>
+              <td class="px-4 py-2 font-mono text-xs">{obj.sha}</td>
               <td class="px-4 py-2 font-mono text-xs">{obj.filename}</td>
               <td class="px-4 py-2 text-right font-mono text-xs">
                 {formatBytes(obj.size)}
               </td>
               <td class="px-4 py-2 text-xs">{formatDate(obj.lastModified)}</td>
-              <td
-                class="px-4 py-2 font-mono text-xs text-foreground-muted"
-                title={obj.etag}
-              >
-                {obj.etag?.slice(0, 10) ?? "—"}
+              <td class="px-4 py-2 text-xs">
+                <Show when={obj.sha === props.prodSha}>
+                  <span class="mr-2 rounded bg-accent-primary/10 px-1.5 py-0.5 font-medium text-accent-primary">
+                    prod
+                  </span>
+                </Show>
+                <Show
+                  when={
+                    obj.sha === props.previewSha && obj.sha !== props.prodSha
+                  }
+                >
+                  <span class="rounded bg-background-offset px-1.5 py-0.5 font-medium text-foreground-muted">
+                    preview
+                  </span>
+                </Show>
               </td>
             </tr>
           )}

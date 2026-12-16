@@ -38,6 +38,10 @@
     "ENVIRONMENT": "development",
     "ADMIN_GITHUB_USER_ID": "64097683",
     "R2_ACCOUNT_ID": "1de9d7646d10b16be16d4afc4ac9a19b",
+    // Which bundle channel this process serves. Local dev reads from
+    // the preview channel (seeded by `just bundle-local`); production
+    // overrides this to "prod".
+    "BUNDLE_CHANNEL": "preview",
     // Mirrors `triggers.crons` above. Used by the settings UI to show the
     // next scheduled anonymous-cleanup run after an account's TTL expires.
     "ANON_CLEANUP_CRON": "*/5 * * * *"
@@ -79,6 +83,7 @@
         "ENVIRONMENT": "preview",
         "ADMIN_GITHUB_USER_ID": "64097683",
         "R2_ACCOUNT_ID": "1de9d7646d10b16be16d4afc4ac9a19b",
+        "BUNDLE_CHANNEL": "preview",
         "ANON_CLEANUP_CRON": "*/5 * * * *"
       }
     },
@@ -118,6 +123,7 @@
         "ENVIRONMENT": "production",
         "ADMIN_GITHUB_USER_ID": "64097683",
         "R2_ACCOUNT_ID": "1de9d7646d10b16be16d4afc4ac9a19b",
+        "BUNDLE_CHANNEL": "prod",
         "ANON_CLEANUP_CRON": "0 3 * * SUN"
       }
     }

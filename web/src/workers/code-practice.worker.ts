@@ -15,11 +15,11 @@
 
 import { startExecutionWorker } from "@week0/execution/worker";
 import { createInnerWorker } from "@week0/execution/spawn-inner";
-import { createBrowserProviders } from "~/lib/providers";
+import { createWorkerProviders } from "~/workers/providers";
 
 startExecutionWorker({
   makeProviders: (post) =>
-    createBrowserProviders({
+    createWorkerProviders({
       onDepsProgress: (received, total) =>
         post({ type: "deps-progress", received, total }),
       libraries: ["practice-field"],

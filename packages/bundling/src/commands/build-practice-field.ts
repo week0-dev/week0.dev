@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
 
-import { PRACTICE_FIELD_PIN, RUNTIME_BUNDLES } from "../catalog.ts";
+import { RUNTIME_BUNDLES } from "../catalog.ts";
 import { bundleDistPath, pkgRoot } from "../paths.ts";
 
 function practiceFieldRoot(): string {
@@ -93,7 +93,7 @@ export async function buildPracticeField(): Promise<void> {
   if (!bundle) {
     throw new Error("practice-field runtime bundle missing from catalog");
   }
-  const out = bundleDistPath("practice-field", PRACTICE_FIELD_PIN);
+  const out = bundleDistPath("practice-field", "current");
   mkdirSync(dirname(out), { recursive: true });
 
   console.log("[build-practice-field] Gradle: :jar");
@@ -116,7 +116,7 @@ export async function buildPracticeField(): Promise<void> {
 
   // Stage into its own dir so `tar -C stage` pulls in just the jar at
   // the top of the archive (matches wpilib's layout).
-  const stage = join(pkgRoot(), "work", "practice-field", PRACTICE_FIELD_PIN);
+  const stage = join(pkgRoot(), "work", "practice-field", "current");
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
   const link = join(stage, "practice-field.jar");

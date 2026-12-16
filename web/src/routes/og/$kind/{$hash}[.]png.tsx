@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { kvFor } from "~/lib/kv";
+import { kvFor } from "@week0/kv/worker";
 import { getEnv } from "~/server/env";
 
 const handler = async ({
@@ -23,7 +23,7 @@ const handler = async ({
   // Awaited (~10 ms) because TanStack Start route handlers don't
   // surface `ctx.waitUntil` — kept short enough that the user-visible
   // delay next to R2.get is a wash.
-  await kvFor(env).ogMeta.recordAccess(cacheKey);
+  await kvFor(env.week0_kv).ogMeta.recordAccess(cacheKey);
 
   const headers = new Headers();
   headers.set("Content-Type", "image/png");

@@ -7,13 +7,14 @@
     ".": "./src/index.ts",
     "./r2": "./src/r2.ts",
     "./key": "./src/key.ts",
-    "./pins": "./src/pins.ts"
+    "./browser/providers": "./src/browser/providers.ts"
   },
   "scripts": {
     "cli": "tsx bin/cli.ts",
     "test": "vitest run"
   },
   "dependencies": {
+    "@week0/kv": "workspace:*",
     "aws4fetch": "^1.0.20"
   },
   "devDependencies": {

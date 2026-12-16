@@ -1,14 +1,14 @@
-// Fetch the compressed bundle bytes. IndexedDB cache first, then the
-// server-issued presigned R2 URL served via /api/bundles/<kind>/<pin>
-// (a 302 to the long-TTL signed URL). Going through an API route keeps
-// server-only modules (cloudflare:workers, R2 creds) out of the worker
-// bundle, which is where this code runs.
+// Fetch the compressed bundle bytes. IndexedDB cache first (keyed by
+// `${kind}:${sha}` — immutable content means a sha bump naturally
+// invalidates the old entry), then the content-addressed endpoint at
+// /api/bundles/<kind>/<sha>/bundle.tar.gz (local: streams from
+// miniflare R2; preview/prod: 302 to a long-TTL presigned URL).
 
 import { readCached, writeCached } from "~/lib/bundles/cache";
 import type { BundleManifestEntry } from "~/lib/bundles/manifest";
 
-function bundleEndpoint(entry: BundleManifestEntry): string {
-  return `/api/bundles/${encodeURIComponent(entry.kind)}/${encodeURIComponent(entry.pin)}`;
+function bundleEndpoint(entry: BundleManifestEntry, sha: string): string {
+  return `/api/bundles/${encodeURIComponent(entry.kind)}/${encodeURIComponent(sha)}/bundle.tar.gz`;
 }
 
 export type FetchOptions = {
@@ -45,20 +45,21 @@ async function readBody(
 
 export async function fetchBundleBytes(
   entry: BundleManifestEntry,
+  sha: string,
   options?: FetchOptions,
 ): Promise<Uint8Array> {
-  const cached = await readCached(entry.kind, entry.pin);
+  const cached = await readCached(entry.kind, sha);
   if (cached) return cached;
 
-  const resp = await fetch(bundleEndpoint(entry));
+  const resp = await fetch(bundleEndpoint(entry, sha));
   if (!resp.ok) {
     throw new Error(
-      `bundle fetch failed: ${resp.status} for ${entry.kind}/${entry.pin}`,
+      `bundle fetch failed: ${resp.status} for ${entry.kind}/${sha}`,
     );
   }
   const bytes = await readBody(resp, options?.onProgress);
   try {
-    await writeCached(entry.kind, entry.pin, bytes);
+    await writeCached(entry.kind, sha, bytes);
   } catch (err) {
     // Non-fatal: the bundle still works this session, we just re-fetch next time.
     console.warn("runtime bundle cache write failed", err);

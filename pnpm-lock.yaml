@@ -155,6 +155,9 @@ importers:
 
   packages/bundling:
     dependencies:
+      '@week0/kv':
+        specifier: workspace:*
+        version: link:../kv
       aws4fetch:
         specifier: ^1.0.20
         version: 1.0.20
@@ -442,6 +445,18 @@ importers:
       vite:
         specifier: ^7.0.0
         version: 7.3.8(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/kv:
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261114.1
+        version: 5.20261114.1
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.5
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
 
   packages/logos:
     devDependencies:
@@ -908,6 +923,9 @@ importers:
       '@week0/jsonld':
         specifier: workspace:*
         version: link:../packages/jsonld
+      '@week0/kv':
+        specifier: workspace:*
+        version: link:../packages/kv
       '@week0/markdown':
         specifier: workspace:*
         version: link:../packages/markdown
