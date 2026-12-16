@@ -82,6 +82,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: pnpm/action-setup@v4
         with:
@@ -133,9 +135,6 @@ jobs:
           if-no-files-found: ignore
 
   deploy:
-    # Playwright is informational — don't block preview/production deploys
-    # on flaky e2e. If you want to gate on it, use branch protection on
-    # the `playwright` job's status check instead.
     needs: [build]
     if: |
       always()
@@ -144,6 +143,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: pnpm/action-setup@v4
         with:
