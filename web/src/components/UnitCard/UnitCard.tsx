@@ -2,7 +2,7 @@ import { Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
 import { ArrowRightIcon } from "@week0/icons/ArrowRightIcon";
-import type { IndexedUnit } from "~/lib/content";
+import type { IndexedUnit } from "@week0/content";
 import { localizeHref } from "~/paraglide/runtime";
 import { createUnitDownloadedStatus } from "~/offline/hooks";
 import {

@@ -1,6 +1,6 @@
-import { createSignal, For, Show } from "solid-js";
+import { createResource, createSignal, For, Show, Suspense } from "solid-js";
 import { Link, useNavigate } from "@tanstack/solid-router";
-import type { IndexedCompletedProject } from "~/lib/content";
+import { content, type IndexedCompletedProject } from "@week0/content";
 import { getCompletedProjects } from "~/lib/completedProjects";
 import { createUserProject } from "~/server/projects";
 
@@ -18,10 +18,7 @@ export function CompletedProjectsPicker() {
     setCloning(p.id);
     setError(null);
     try {
-      // TODO(wave-6): await content.loadCompletedProject(p.id) for files.
-      const loaded = await import("@week0/content").then((m) =>
-        m.content.loadCompletedProject(p.id),
-      );
+      const loaded = await content.loadCompletedProject(p.id);
       const row = await createUserProject({
         data: {
           title: p.title,
@@ -62,22 +59,12 @@ export function CompletedProjectsPicker() {
       <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <For each={projects}>
           {(p) => (
-            <li>
-              <button
-                type="button"
-                onClick={() => void cloneAndOpen(p)}
-                disabled={cloning() !== null}
-                class="flex w-full flex-col items-start gap-1 rounded border border-background-offset bg-background p-4 text-left transition enabled:hover:border-accent-primary enabled:hover:bg-background-offset disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <span class="text-sm font-medium">{p.title}</span>
-                <span class="text-xs text-foreground-subtle">{p.blurb}</span>
-                {/* TODO(wave-6): file count awaits content.loadCompletedProject(id). */}
-                <span class="text-[11px] text-foreground-muted">
-                  {p.language}
-                  <Show when={cloning() === p.id}> · opening…</Show>
-                </span>
-              </button>
-            </li>
+            <CompletedProjectCard
+              project={p}
+              cloning={cloning() === p.id}
+              disabled={cloning() !== null}
+              onOpen={() => void cloneAndOpen(p)}
+            />
           )}
         </For>
       </ul>
@@ -88,5 +75,54 @@ export function CompletedProjectsPicker() {
         ← Back to playground
       </Link>
     </div>
+  );
+}
+
+function CompletedProjectCard(props: {
+  project: IndexedCompletedProject;
+  cloning: boolean;
+  disabled: boolean;
+  onOpen: () => void;
+}) {
+  const [loaded] = createResource(
+    () => props.project.id,
+    (id) => content.loadCompletedProject(id).catch(() => null),
+  );
+  const fileCount = () => {
+    const l = loaded();
+    if (!l) return undefined;
+    return Object.keys(l.contents).length;
+  };
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={props.onOpen}
+        disabled={props.disabled}
+        class="flex w-full flex-col items-start gap-1 rounded border border-background-offset bg-background p-4 text-left transition enabled:hover:border-accent-primary enabled:hover:bg-background-offset disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <span class="text-sm font-medium">{props.project.title}</span>
+        <span class="text-xs text-foreground-subtle">
+          {props.project.blurb}
+        </span>
+        <Suspense
+          fallback={
+            <span class="text-[11px] text-foreground-muted">
+              {props.project.language}
+              <Show when={props.cloning}> · opening…</Show>
+            </span>
+          }
+        >
+          <span class="text-[11px] text-foreground-muted">
+            {props.project.language}
+            <Show when={fileCount() !== undefined}>
+              {" "}
+              · {fileCount()} file{fileCount() === 1 ? "" : "s"}
+            </Show>
+            <Show when={props.cloning}> · opening…</Show>
+          </span>
+        </Suspense>
+      </button>
+    </li>
   );
 }

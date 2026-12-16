@@ -1,13 +1,15 @@
 import { createFileRoute } from "@tanstack/solid-router";
+import { lazy, Suspense } from "solid-js";
+import { Dynamic } from "solid-js/web";
 import { MarkdownCopy } from "@week0/markdown/copy";
-// TODO(wave-6): migrate to content.loadStaticPage("privacy-policy", locale).
-import PrivacyPolicyBody from "../../../content/privacy_policy/body.en.mdx";
+import { content } from "@week0/content";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { pageHead } from "~/lib/page-head";
 import { webPageJsonLd } from "@week0/jsonld";
-import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
 import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
+
+const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 
 export const Route = createFileRoute("/privacy-policy")({
   head: () => {
@@ -36,6 +38,15 @@ export const Route = createFileRoute("/privacy-policy")({
 });
 
 function PrivacyPolicyPage() {
+  // Load the MDX body via Solid's `lazy()` so Suspense handles the
+  // dynamic import at both SSR and client hydration. Can't put the
+  // Component in the loader — seroval rejects function serialization
+  // between server and client.
+  const Body = lazy(() =>
+    content
+      .loadStaticPage("privacy-policy", getLocale())
+      .then((C) => ({ default: C })),
+  );
   return (
     <>
       <TopBar />
@@ -43,7 +54,9 @@ function PrivacyPolicyPage() {
         <div class="not-prose flex items-center justify-end gap-4">
           <MarkdownCopy markdownUrl="/privacy-policy.md" />
         </div>
-        <PrivacyPolicyBody />
+        <Suspense>
+          <Dynamic component={Body} />
+        </Suspense>
       </main>
       <Footer />
     </>

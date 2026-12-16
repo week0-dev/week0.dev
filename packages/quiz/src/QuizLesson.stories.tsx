@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
-import type { QuizQuestion } from "@week0/metadata/types";
+import type { QuizQuestion } from "@week0/content";
 import { QuizLesson } from "./QuizVariant";
 
 const QUESTIONS: readonly QuizQuestion[] = [

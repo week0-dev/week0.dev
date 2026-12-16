@@ -7,7 +7,7 @@ import {
 } from "~/server/lesson-started";
 import { loadPlacementPassedIds } from "~/server/placement";
 import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
-import { getContentIndex } from "~/lib/content";
+import { content } from "@week0/content";
 import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { Footer } from "~/components/Footer/Footer";
@@ -15,7 +15,8 @@ import { CourseDetail } from "~/components/CourseDetail/CourseDetail";
 import { unitJsonLd, breadcrumbsJsonLd, type Breadcrumb } from "@week0/jsonld";
 import { pageHead } from "~/lib/page-head";
 import { ensureOgServerFn } from "~/server/og";
-import { SITE_NAME } from "@week0/content";
+
+const { SITE_NAME } = content.site;
 
 const SearchSchema = v.object({});
 
@@ -26,9 +27,9 @@ export const Route = createFileRoute("/units/$unitSlug/")({
     const locale = getLocale();
     const origin = getUrlOrigin();
     const path = `/units/${params.unitSlug}`;
-    const unit = getContentIndex(locale).units.find(
-      (u) => u.slug === params.unitSlug,
-    );
+    const unit = content.index
+      .get(locale)
+      .units.find((u) => u.slug === params.unitSlug);
     if (!unit) return {};
     const canonicalUrl = `${origin}/${locale}${path}`;
     const description = unit.textDescription;
@@ -53,9 +54,9 @@ export const Route = createFileRoute("/units/$unitSlug/")({
   },
   loader: async ({ params }) => {
     // Kick off OG image generation in parallel with user/progress.
-    const unit = getContentIndex(getLocale()).units.find(
-      (u) => u.slug === params.unitSlug,
-    );
+    const unit = content.index
+      .get(getLocale())
+      .units.find((u) => u.slug === params.unitSlug);
     const ogPromise = unit
       ? ensureOgServerFn({
           data: {
@@ -96,9 +97,16 @@ export const Route = createFileRoute("/units/$unitSlug/")({
   component: CourseDetailPage,
 });
 
+type LoaderData = {
+  startedEntries: { lessonId: string; startedAt: number }[];
+  finishedEntries: { lessonId: string; finishedAt: number }[];
+  placementPassedIds: string[];
+};
+
 function CourseDetailPage() {
   const params = Route.useParams();
-  const loaderData = Route.useLoaderData();
+  const loaderData = Route.useLoaderData() as unknown as () =>
+    LoaderData | undefined;
   const progress = createMemo(() =>
     buildProgress(
       loaderData()?.startedEntries ?? [],
@@ -109,7 +117,11 @@ function CourseDetailPage() {
     () => new Set(loaderData()?.placementPassedIds ?? []),
   );
   const index = createMemo(() =>
-    applyStatuses(getContentIndex(getLocale()), progress(), placementPassed()),
+    applyStatuses(
+      content.index.get(getLocale()),
+      progress(),
+      placementPassed(),
+    ),
   );
   const unit = () => index().units.find((u) => u.slug === params().unitSlug);
 

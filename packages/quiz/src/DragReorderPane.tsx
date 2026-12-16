@@ -9,7 +9,7 @@ import {
   type CollisionDetector,
   type DragEvent as DndDragEvent,
 } from "@thisbeyond/solid-dnd";
-import type { DragReorderQuestion } from "@week0/metadata/types";
+import type { DragReorderQuestion } from "@week0/content";
 import { useQuiz } from "./quiz-store";
 
 export function DragReorderPane(props: { question: DragReorderQuestion }) {

@@ -1,13 +1,11 @@
-import type { IndexedCompletedProject } from "~/lib/content";
-import { getContentIndex } from "~/lib/content";
-import { content } from "@week0/content";
+import { content, type IndexedCompletedProject } from "@week0/content";
 import { baseLocale } from "~/paraglide/runtime";
 
 export function getCompletedProjects(): Record<
   string,
   IndexedCompletedProject
 > {
-  return getContentIndex(baseLocale).completedProjects;
+  return content.index.get(baseLocale).completedProjects;
 }
 
 export function getCompletedProject(
@@ -26,27 +24,11 @@ export type ResolvedCompletedProject = {
 };
 
 /**
- * Wave 4: completed-project file contents are no longer materialized on
- * the index — they load via `content.loadCompletedProject(id)`. This sync
- * wrapper stubs an empty file map; Wave 6 migrates call sites to the
- * async form below.
+ * Resolve a completed-project id to a file map + metadata. Async since
+ * Wave 6: `content.loadCompletedProject(id)` lazily hydrates the file
+ * contents through Vite chunks.
  */
-export function resolveCompletedProject(
-  id: string,
-): ResolvedCompletedProject | null {
-  const project = getCompletedProject(id);
-  if (!project) return null;
-  return {
-    id: project.id,
-    title: project.title,
-    blurb: project.blurb,
-    language: project.language,
-    activeFile: project.activeFile,
-    files: {},
-  };
-}
-
-export async function resolveCompletedProjectAsync(
+export async function resolveCompletedProject(
   id: string,
 ): Promise<ResolvedCompletedProject | null> {
   const project = getCompletedProject(id);

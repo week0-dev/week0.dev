@@ -7,7 +7,7 @@ import type {
   IndexedLesson,
   IndexedUnit,
   LessonStatus,
-} from "~/lib/content";
+} from "@week0/content";
 import { useShowContributing } from "@week0/db";
 import { useModal } from "@week0/ui";
 import { StatusIcon, statusLabel, type StatusLabels } from "@week0/ui";

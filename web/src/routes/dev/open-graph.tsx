@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { useSession } from "@week0/db";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { getContentIndex } from "~/lib/content";
+import { content } from "@week0/content";
 import { getLocale } from "~/paraglide/runtime";
 
 export const Route = createFileRoute("/dev/open-graph")({
@@ -19,7 +19,7 @@ type PageEntry = { path: string; label: string; group: string };
 function OpenGraphDev() {
   const session = useSession();
   const locale = () => getLocale();
-  const index = createMemo(() => getContentIndex(locale()));
+  const index = createMemo(() => content.index.get(locale()));
 
   const pages = createMemo<PageEntry[]>(() => {
     const out: PageEntry[] = [{ path: "/", label: "Homepage", group: "Site" }];

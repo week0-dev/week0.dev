@@ -4,7 +4,6 @@ import { CitationList, CitationsProvider } from "@week0/ui";
 import { content } from "@week0/content";
 import type { LessonKind } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
-import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 
 // Public, clean-markdown view of a lesson. Linked from /llms.txt and from
@@ -20,8 +19,8 @@ const handler = async ({
   params: { unitSlug: string; chapterSlug: string; lessonSlug: string };
 }) => {
   const locale = getLocale();
-  const hit = findLesson(
-    getContentIndex(locale),
+  const hit = content.findLesson(
+    content.index.get(locale),
     params.unitSlug,
     params.chapterSlug,
     params.lessonSlug,

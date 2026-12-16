@@ -1,6 +1,13 @@
-import { createResource, createSignal, For, onMount, Show } from "solid-js";
+import {
+  createResource,
+  createSignal,
+  For,
+  onMount,
+  Show,
+  Suspense,
+} from "solid-js";
 import { useNavigate } from "@tanstack/solid-router";
-import type { IndexedStarter } from "~/lib/content";
+import { content, type IndexedStarter } from "@week0/content";
 import { getStarters } from "~/lib/starters";
 import { localizeHref } from "~/paraglide/runtime";
 import { deleteUserProject, listUserProjects } from "~/server/projects";
@@ -105,22 +112,7 @@ export function StarterPicker(props: {
           <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <For each={starters}>
               {(s) => (
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => openStarter(s.id)}
-                    class="flex w-full flex-col items-start gap-1 rounded border border-background-offset bg-background p-4 text-left transition hover:border-accent-primary hover:bg-background-offset"
-                  >
-                    <span class="text-sm font-medium">{s.title}</span>
-                    <span class="text-xs text-foreground-subtle">
-                      {s.language} · {s.activeFile}
-                    </span>
-                    {/* TODO(wave-6): file count awaits content.loadStarter(id). */}
-                    <span class="text-[11px] text-foreground-muted">
-                      starter
-                    </span>
-                  </button>
-                </li>
+                <StarterCard starter={s} onOpen={() => openStarter(s.id)} />
               )}
             </For>
           </ul>
@@ -222,3 +214,45 @@ export function StarterPicker(props: {
 }
 
 export const DRAFT_STORAGE_PREFIX = DRAFT_PREFIX;
+
+function StarterCard(props: { starter: IndexedStarter; onOpen: () => void }) {
+  const [loaded] = createResource(
+    () => props.starter.id,
+    (id) => content.loadStarter(id).catch(() => null),
+  );
+  const fileCount = () => {
+    const l = loaded();
+    if (!l) return undefined;
+    return Object.keys(l.contents).length;
+  };
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={props.onOpen}
+        class="flex w-full flex-col items-start gap-1 rounded border border-background-offset bg-background p-4 text-left transition hover:border-accent-primary hover:bg-background-offset"
+      >
+        <span class="text-sm font-medium">{props.starter.title}</span>
+        <span class="text-xs text-foreground-subtle">
+          {props.starter.language} · {props.starter.activeFile}
+        </span>
+        <Suspense
+          fallback={
+            <span class="text-[11px] text-foreground-muted">starter</span>
+          }
+        >
+          <Show
+            when={fileCount() !== undefined}
+            fallback={
+              <span class="text-[11px] text-foreground-muted">starter</span>
+            }
+          >
+            <span class="text-[11px] text-foreground-muted">
+              {fileCount()} file{fileCount() === 1 ? "" : "s"}
+            </span>
+          </Show>
+        </Suspense>
+      </button>
+    </li>
+  );
+}

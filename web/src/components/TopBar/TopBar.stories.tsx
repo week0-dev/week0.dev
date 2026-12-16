@@ -8,7 +8,7 @@ import type {
   IndexedLesson,
   IndexedUnit,
   LessonStatus,
-} from "~/lib/content";
+} from "@week0/content";
 import {
   anonymousSession,
   signedInSession,
@@ -149,8 +149,7 @@ function lesson(
     difficulty: 1,
     importance: "essential",
     status,
-    Body: () => null,
-    markdown: "",
+    locales: ["en"],
   };
 }
 function chapter(
@@ -172,8 +171,15 @@ function unit(
     order,
     slug,
     title,
+    textDescription: title,
+    locales: ["en"],
     Blurb: () => <p>{title}</p>,
     chapters,
+    sections: [],
+    totals: {
+      lessonCount: chapters.reduce((n, c) => n + c.lessons.length, 0),
+      estMinutes: undefined,
+    },
   };
 }
 const unit1 = unit(1, "intro", "Intro", [
@@ -183,7 +189,11 @@ const unit1 = unit(1, "intro", "Intro", [
     lesson(3, "time-management", "Time Management"),
   ]),
 ]);
-const index: ContentIndex = { units: [unit1], starters: {} };
+const index: ContentIndex = {
+  units: [unit1],
+  starters: {},
+  completedProjects: {},
+};
 const crumbs = {
   index,
   unit: unit1,

@@ -7,7 +7,7 @@ import {
   type Accessor,
   type JSX,
 } from "solid-js";
-import type { QuizQuestion } from "@week0/metadata/types";
+import type { QuizQuestion } from "@week0/content";
 import type { QuizAnswer, QuizResult } from "@week0/db";
 
 export type QuizStatus = "in-progress" | "submitted";

@@ -67,7 +67,21 @@ export type RegistryInputs = {
   completedProjectModules: Record<string, CompletedProjectDef>;
   // Completed project file loaders: path → thunk producing the raw file text.
   completedProjectFileLoaders: Record<string, () => Promise<string>>;
+  // Static-page body loaders (faq / privacy-policy / terms-of-service):
+  // path → thunk producing the MDX default-exported Solid Component.
+  // Keys look like `.../content/<dir>/body.<locale>.mdx`. Optional —
+  // callers that don't register static pages pass an empty record.
+  staticPageLoaders?: Record<string, () => Promise<Component>>;
 };
+
+/** Public slug → on-disk directory name for static pages. */
+const STATIC_PAGE_DIRS: Record<string, string> = {
+  faq: "faq",
+  "privacy-policy": "privacy_policy",
+  "terms-of-service": "terms_of_service",
+};
+
+export type StaticPageSlug = keyof typeof STATIC_PAGE_DIRS | string;
 
 function parseLocaleFile(
   name: string,
@@ -304,8 +318,31 @@ function findLoaderKey(
   loaders: Record<string, unknown>,
   suffix: string,
 ): string | undefined {
+  // Suffix comes in slug-form (e.g. "/editor-tour/body.en.mdx") but the
+  // keys carry on-disk paths with order prefixes
+  // ("../units/01-intro-to-week0/01-orientation/01-editor-tour/body.en.mdx").
+  // Accept a match if the key ends with `<suffix>` directly OR with an
+  // order-prefixed form `-<suffix-tail>`. The suffix always starts with
+  // "/<slug>/..." so we build a regex-free predicate.
+  const slugAndTail = suffix.startsWith("/") ? suffix.slice(1) : suffix;
   for (const key of Object.keys(loaders)) {
     if (key.endsWith(suffix)) return key;
+    // Match order-prefixed segment: `.../NN-<slug>/body.<locale>.<ext>`.
+    // Walk the key's last-two segments and compare.
+    const lastSlashIdx = key.lastIndexOf("/");
+    if (lastSlashIdx < 0) continue;
+    const parentSlashIdx = key.lastIndexOf("/", lastSlashIdx - 1);
+    if (parentSlashIdx < 0) continue;
+    const dirAndFile = key.slice(parentSlashIdx + 1); // `<dir>/<file>`
+    const [dir, file] = dirAndFile.split("/");
+    const [, ...slugTailParts] = slugAndTail.split("/");
+    const expectedFile = slugTailParts.join("/");
+    const expectedSlug = slugAndTail.split("/")[0];
+    if (file !== expectedFile) continue;
+    // `dir` is either exactly the slug or `NN-<slug>`.
+    if (dir === expectedSlug) return key;
+    const prefixMatch = dir?.match(/^\d+-(.+)$/);
+    if (prefixMatch && prefixMatch[1] === expectedSlug) return key;
   }
   return undefined;
 }
@@ -485,6 +522,27 @@ export function createContentRegistry(opts: {
     return { ...project, contents };
   }
 
+  async function loadStaticPage(
+    slug: string,
+    locale: string,
+  ): Promise<Component> {
+    const loaders = opts.inputs.staticPageLoaders ?? {};
+    const dir = STATIC_PAGE_DIRS[slug] ?? slug;
+    const suffix = `/${dir}/body.${locale}.mdx`;
+    const key = findLoaderKey(loaders, suffix);
+    if (!key) {
+      const fallback = `/${dir}/body.${opts.baseLocale}.mdx`;
+      const fallbackKey = findLoaderKey(loaders, fallback);
+      if (!fallbackKey) {
+        throw new Error(
+          `content: no static-page loader for "${slug}" in ${locale} or ${opts.baseLocale}`,
+        );
+      }
+      return loaders[fallbackKey]!();
+    }
+    return loaders[key]!();
+  }
+
   return {
     getContentIndex,
     findLesson,
@@ -492,5 +550,6 @@ export function createContentRegistry(opts: {
     loadQuizQuestions,
     loadStarter,
     loadCompletedProject,
+    loadStaticPage,
   };
 }

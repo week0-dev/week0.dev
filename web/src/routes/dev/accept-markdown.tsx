@@ -9,7 +9,7 @@ import {
 } from "solid-js";
 import { useSession } from "@week0/db";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { getContentIndex } from "~/lib/content";
+import { content } from "@week0/content";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 
 export const Route = createFileRoute("/dev/accept-markdown")({
@@ -50,7 +50,7 @@ const SITE_PAGES: readonly PageEntry[] = [
 function AcceptMarkdownDev() {
   const session = useSession();
   const locale = () => getLocale();
-  const index = createMemo(() => getContentIndex(locale()));
+  const index = createMemo(() => content.index.get(locale()));
 
   const pages = createMemo<PageEntry[]>(() => {
     const out: PageEntry[] = [...SITE_PAGES];

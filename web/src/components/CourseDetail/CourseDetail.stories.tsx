@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { CourseDetail } from "./CourseDetail";
-import type { IndexedChapter, IndexedLesson, IndexedUnit } from "~/lib/content";
-import { getContentIndex } from "~/lib/content";
+import {
+  content,
+  type IndexedChapter,
+  type IndexedLesson,
+  type IndexedUnit,
+} from "@week0/content";
 import { baseLocale } from "~/paraglide/runtime";
 
-const contentIndex = getContentIndex(baseLocale);
+const contentIndex = content.index.get(baseLocale);
 
 const meta = {
   component: CourseDetail,

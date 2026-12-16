@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
-// TODO(wave-6): migrate to content.loadStaticPage("terms-of-service", locale).
-import TermsOfServiceBody from "../../../content/terms_of_service/body.en.mdx";
+import { content } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
+import { baseLocale } from "~/paraglide/runtime";
 
 const handler = async () => {
-  const markdown = await renderToMarkdown(() => <TermsOfServiceBody />, {
+  const Body = await content.loadStaticPage("terms-of-service", baseLocale);
+  const markdown = await renderToMarkdown(() => <Body />, {
     anchorComponent: Link,
     absolutizeHref,
   });

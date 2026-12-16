@@ -9,7 +9,9 @@ import {
   loadLessonsStarted,
 } from "~/server/lesson-started";
 import { loadPlacementPassedIds } from "~/server/placement";
-import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { content } from "@week0/content";
+
+const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 import { ensureOgServerFn } from "~/server/og";
 import { pageHead } from "~/lib/page-head";

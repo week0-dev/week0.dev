@@ -5,7 +5,7 @@ import type {
   IndexedLesson,
   IndexedUnit,
   LessonKind,
-} from "~/lib/content";
+} from "@week0/content";
 import { localizeHref } from "~/paraglide/runtime";
 import { createLessonRowContextMenu } from "~/components/LessonRowContextMenu/LessonRowContextMenu";
 

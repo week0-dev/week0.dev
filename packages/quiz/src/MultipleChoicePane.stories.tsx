@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { createJSXDecorator } from "storybook-solidjs-vite";
-import type { MultipleChoiceQuestion } from "@week0/metadata/types";
+import type { MultipleChoiceQuestion } from "@week0/content";
 import { MultipleChoicePane } from "./MultipleChoicePane";
 import { QuizProvider } from "./quiz-store";
 

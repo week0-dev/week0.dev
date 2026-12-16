@@ -3,7 +3,9 @@ import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { pageHead } from "~/lib/page-head";
 import { webPageJsonLd } from "@week0/jsonld";
-import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { content } from "@week0/content";
+
+const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 
 export const Route = createFileRoute("/ai-transparency")({

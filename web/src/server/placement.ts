@@ -11,7 +11,7 @@ import {
   type PlacementPassedInsert,
   type StoredPlacementAttempt,
 } from "@week0/db/data";
-import { getPlacementTest } from "@week0/metadata/placement-registry";
+import { content } from "@week0/content";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "placement" });
@@ -76,7 +76,7 @@ export const submitPlacementAttempt = createServerFn({ method: "POST" })
   .validator((data: unknown) => v.parse(SubmitSchema, data))
   .handler(async ({ data }): Promise<SubmitPlacementResponse> => {
     const user = await requireUser();
-    const test = getPlacementTest(data.placementTestId);
+    const test = content.placement.get(data.placementTestId);
     if (!test) {
       throw new Error(`placement: unknown test id "${data.placementTestId}"`);
     }
@@ -166,7 +166,7 @@ export const submitPlacementAttempt = createServerFn({ method: "POST" })
  *  runtime we fall back to the client's claim (defensive: closures
  *  survived the import graph, so we can call them). */
 function gradeAnswer(
-  question: import("@week0/metadata/types").QuizQuestion,
+  question: import("@week0/content").QuizQuestion,
   payload: unknown,
 ): boolean {
   switch (question.kind) {

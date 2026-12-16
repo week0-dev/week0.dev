@@ -7,16 +7,14 @@ import {
   Show,
 } from "solid-js";
 import { LessonArticlePane } from "@week0/editor";
-import { iterLessons } from "@week0/metadata/tree";
-import { content } from "@week0/content";
-import { getLocale } from "~/paraglide/runtime";
 import {
-  getContentIndex,
+  content,
   type IndexedChapter,
   type IndexedLesson,
   type IndexedNonQuizLesson,
   type IndexedUnit,
-} from "~/lib/content";
+} from "@week0/content";
+import { getLocale } from "~/paraglide/runtime";
 
 type LessonOption = {
   readonly key: string;
@@ -29,11 +27,11 @@ type LessonOption = {
 
 function flattenLessonOptions(locale: string): LessonOption[] {
   const out: LessonOption[] = [];
-  for (const { unit, chapter, lesson } of iterLessons<
+  for (const { unit, chapter, lesson } of content.iterLessons<
     IndexedLesson,
     IndexedChapter,
     IndexedUnit
-  >(getContentIndex(locale as never))) {
+  >(content.index.get(locale))) {
     if (lesson.kind === "quiz") continue;
     out.push({
       key: `${unit.slug}/${chapter.slug}/${lesson.slug}`,

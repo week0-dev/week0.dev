@@ -5,7 +5,9 @@
 // JSON-LD schema it uses) — no SEO plumbing.
 
 import type { OgCardProps } from "@week0/og";
-import { SITE_NAME } from "@week0/content";
+import { content } from "@week0/content";
+
+const { SITE_NAME } = content.site;
 import { buildAlternateLinks } from "./alternates";
 import { ogMetaTags, ogUrlFor } from "./og";
 import { getLocale, getUrlOrigin } from "~/paraglide/runtime";

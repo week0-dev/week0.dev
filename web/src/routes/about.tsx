@@ -5,7 +5,9 @@ import { TopBar } from "~/components/TopBar/TopBar";
 import { aboutJsonLd } from "@week0/jsonld";
 import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 import { pageHead } from "~/lib/page-head";
-import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { content } from "@week0/content";
+
+const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 import ccLicense from "../../../LICENSES/CC-BY-NC-SA-4.0.txt?raw";
 import mit0License from "../../../LICENSES/MIT-0.txt?raw";
 

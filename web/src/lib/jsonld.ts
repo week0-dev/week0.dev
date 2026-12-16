@@ -1,16 +1,13 @@
 import {
-  SITE_NAME,
-  SITE_DESCRIPTION,
-  SITE_LOGO_PATH,
-  DISCORD_URL,
-  GITHUB_URL,
+  content,
+  type IndexedUnit,
+  type IndexedChapter,
+  type IndexedLesson,
+  type LessonKind,
 } from "@week0/content";
-import type {
-  IndexedUnit,
-  IndexedChapter,
-  IndexedLesson,
-  LessonKind,
-} from "~/lib/content";
+
+const { SITE_NAME, SITE_DESCRIPTION, SITE_LOGO_PATH, DISCORD_URL, GITHUB_URL } =
+  content.site;
 
 type JsonLdObject = Record<string, unknown>;
 

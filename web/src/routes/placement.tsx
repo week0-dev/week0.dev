@@ -9,27 +9,19 @@ import {
   type DragEvent as DndDragEvent,
 } from "@thisbeyond/solid-dnd";
 import * as v from "valibot";
-import { findLesson } from "@week0/content";
 import {
-  LessonLinkContext,
-  type LessonLinkResolver,
+  content,
+  type CodeMarkdownQuestion,
+  type DragReorderQuestion,
   type LessonId,
-} from "@week0/metadata/lesson-link";
-import { PlacementQuestion } from "@week0/metadata/components/PlacementQuestion";
+  type LessonLinkResolver,
+  type MultipleChoiceQuestion,
+  type PlacementQuestionEntry,
+  type PlacementTestDef,
+  type QuizQuestion,
+} from "@week0/content";
 import { LessonLink } from "@week0/ui";
-import type {
-  CodeMarkdownQuestion,
-  DragReorderQuestion,
-  MultipleChoiceQuestion,
-  QuizQuestion,
-} from "@week0/metadata/types";
-import type {
-  PlacementQuestionEntry,
-  PlacementTestDef,
-} from "@week0/metadata/placement";
-import { getPlacementTest } from "@week0/metadata/placement-registry";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { getContentIndex } from "~/lib/content";
 import {
   loadPlacementState,
   submitPlacementAttempt,
@@ -40,7 +32,10 @@ import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 import { logger } from "~/lib/logger";
 import { pageHead } from "~/lib/page-head";
 import { webPageJsonLd } from "@week0/jsonld";
-import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+
+const { SITE_NAME, SITE_DESCRIPTION } = content.site;
+const PlacementQuestion = content.components.PlacementQuestion;
+const LessonLinkContext = content.contexts.LessonLink;
 
 const log = logger.child({ scope: "placement-route" });
 
@@ -95,14 +90,14 @@ function PlacementPage() {
   const loaderData = Route.useLoaderData();
 
   const test = createMemo((): PlacementTestDef | undefined =>
-    getPlacementTest(loaderData().testId),
+    content.placement.get(loaderData().testId),
   );
-  const index = createMemo(() => getContentIndex(getLocale()));
+  const index = createMemo(() => content.index.get(getLocale()));
   const resolver = createMemo<LessonLinkResolver>(() => ({
     resolve: (to: LessonId) => {
       const [u, c, l] = to.split("/");
       if (!u || !c || !l) return undefined;
-      const h = findLesson(index(), u, c, l);
+      const h = content.findLesson(index(), u, c, l);
       if (!h) return undefined;
       return {
         href: `/units/${u}/${c}/${l}`,
@@ -859,11 +854,11 @@ function DoneScreen(props: {
 }
 
 function PassedLesson(props: { id: LessonId }) {
-  const index = createMemo(() => getContentIndex(getLocale()));
+  const index = createMemo(() => content.index.get(getLocale()));
   const link = createMemo(() => {
     const [u, c, l] = props.id.split("/");
     if (!u || !c || !l) return undefined;
-    const h = findLesson(index(), u, c, l);
+    const h = content.findLesson(index(), u, c, l);
     if (!h) return undefined;
     return {
       href: `/units/${u}/${c}/${l}`,

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { getContentIndex } from "~/lib/content";
+import { content } from "@week0/content";
 import { baseLocale, locales } from "~/paraglide/runtime";
 import { buildAlternateLinks } from "~/lib/alternates";
 import { BUILD_TIME_ISO, CONTENT_LASTMOD } from "~/lastmod.generated";
@@ -76,7 +76,7 @@ function emitPage(
 function buildSitemapXml(origin: string): string {
   // Index lives in memory (eager glob) and its content doesn't vary by
   // locale structurally — pick the base locale so we iterate once.
-  const index = getContentIndex(baseLocale);
+  const index = content.index.get(baseLocale);
   const out: string[] = [];
   out.push(`<?xml version="1.0" encoding="UTF-8"?>`);
   out.push(

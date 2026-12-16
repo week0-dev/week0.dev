@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
-// TODO(wave-6): migrate to content.loadStaticPage("privacy-policy", locale).
-import PrivacyPolicyBody from "../../../content/privacy_policy/body.en.mdx";
+import { content } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
+import { baseLocale } from "~/paraglide/runtime";
 
 const handler = async () => {
-  const markdown = await renderToMarkdown(() => <PrivacyPolicyBody />, {
+  const Body = await content.loadStaticPage("privacy-policy", baseLocale);
+  const markdown = await renderToMarkdown(() => <Body />, {
     anchorComponent: Link,
     absolutizeHref,
   });

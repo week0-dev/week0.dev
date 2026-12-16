@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import {
   Match,
+  Suspense,
   Switch,
   createResource,
   ErrorBoundary,
   Show,
   createEffect,
+  lazy,
   onCleanup,
   type Component,
 } from "solid-js";
@@ -20,12 +22,6 @@ import {
 } from "~/server/lesson-started";
 import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
 import { useRouter } from "@tanstack/solid-router";
-import { CompletionContext } from "@week0/metadata/completion";
-import {
-  LessonLinkContext,
-  type LessonLinkResolver,
-  type LessonId,
-} from "@week0/metadata/lesson-link";
 import type { ProjectRecord } from "@week0/db";
 import {
   LessonArticlePane,
@@ -60,20 +56,16 @@ import { Footer } from "~/components/Footer/Footer";
 import { CloseIcon } from "@week0/icons/CloseIcon";
 import { MenuUnfoldIcon } from "@week0/icons/MenuUnfoldIcon";
 import {
-  findAdjacentLessons,
-  findNextMatchingLesson,
-  content as contentNs,
-  type QuizQuestion,
-} from "@week0/content";
-import {
-  findLesson,
-  getContentIndex,
-  type LessonStatus,
-  type IndexedUnit,
+  content,
   type IndexedChapter,
   type IndexedLesson,
-} from "~/lib/content";
-import { resolveStarter } from "~/lib/starters";
+  type IndexedUnit,
+  type LessonId,
+  type LessonLinkResolver,
+  type LessonStatus,
+  type QuizQuestion,
+} from "@week0/content";
+import { resolveStarter, type ResolvedStarter } from "~/lib/starters";
 import * as offlinePrefetch from "@week0/offline/prefetch";
 import { prefetchContext } from "~/offline/hooks";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
@@ -103,7 +95,10 @@ import {
 import { pageHead } from "~/lib/page-head";
 import { ogUrlFor } from "~/lib/og";
 import { ensureOgServerFn } from "~/server/og";
-import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+
+const { SITE_NAME, SITE_DESCRIPTION } = content.site;
+const CompletionContext = content.contexts.Completion;
+const LessonLinkContext = content.contexts.LessonLink;
 
 const SearchSchema = v.object({});
 
@@ -122,8 +117,8 @@ export const Route = createFileRoute(
     const locale = getLocale();
     const origin = getUrlOrigin();
 
-    const hit = findLesson(
-      getContentIndex(locale),
+    const hit = content.findLesson(
+      content.index.get(locale),
       params.unitSlug,
       params.chapterSlug,
       params.lessonSlug,
@@ -182,14 +177,22 @@ export const Route = createFileRoute(
   // Loader only re-runs when explicitly invalidated (by markLessonStarted /
   // markLessonFinished), not on every client-side mount.
   shouldReload: false,
-  loader: async ({ params }) => {
+  loader: async ({
+    params,
+  }): Promise<{
+    startedEntries: { lessonId: string; startedAt: number }[];
+    finishedEntries: { lessonId: string; finishedAt: number }[];
+    placementPassedIds: string[];
+    questions: readonly QuizQuestion[] | undefined;
+    starterSeed: ResolvedStarter | null;
+  }> => {
     // Kick off OG image generation in parallel with the user/progress
     // loads. On cold lessons this is ~200–500 ms (Satori render); on
     // warm ones ~20 ms (R2 head). Awaited so the social-crawler fetch
     // after the HTML streams never races a half-populated R2.
     const locale = getLocale();
-    const hit = findLesson(
-      getContentIndex(locale),
+    const hit = content.findLesson(
+      content.index.get(locale),
       params.unitSlug,
       params.chapterSlug,
       params.lessonSlug,
@@ -213,47 +216,43 @@ export const Route = createFileRoute(
         })
       : Promise.resolve({ url: undefined });
 
-    // Wave 4: lesson bodies / quiz questions are lazy on the registry.
-    // Load them here so the route component can render synchronously once
-    // the loader resolves. Wave 5 wires the IDB route in the SW so this
-    // fetch becomes an IDB read for returning offline visitors.
-    const bodyPromise =
-      hit && hit.lesson.kind !== "quiz"
-        ? contentNs.loadLessonBody(
-            hit.unit.slug,
-            hit.chapter.slug,
-            hit.lesson.slug,
-            locale,
-          )
-        : Promise.resolve(undefined);
+    // Quiz questions are serializable (JSON arrays) so they stay on the
+    // loader. Lesson bodies are MDX Components and seroval refuses to
+    // transmit functions, so the component loads them via Solid `lazy()`
+    // under a Suspense boundary — see LessonBodyLoader below.
     const questionsPromise =
       hit && hit.lesson.kind === "quiz"
-        ? contentNs.loadQuizQuestions(
+        ? content.loadQuizQuestions(
             hit.unit.slug,
             hit.chapter.slug,
             hit.lesson.slug,
             locale,
           )
         : Promise.resolve(undefined);
+    const starterId = hit
+      ? (hit.lesson as { starter?: string }).starter
+      : undefined;
+    const starterPromise: Promise<ResolvedStarter | null> = starterId
+      ? resolveStarter(starterId).catch(() => null)
+      : Promise.resolve(null);
 
     try {
-      const [started, finished, placement, Body, questions] = await Promise.all(
-        [
+      const [started, finished, placement, , questions, starterSeed] =
+        await Promise.all([
           loadLessonsStarted(),
           loadLessonsFinished(),
           loadPlacementPassedIds(),
           ogPromise.then(() => undefined),
-          bodyPromise,
           questionsPromise,
-        ],
-      );
+          starterPromise,
+        ]);
       // Fire-and-forget: now that the user is reading the lesson, pull
       // its assets (bundles, recording, body chunk) into IDB at high
       // priority. The in-flight dedup inside `@week0/offline/bundles`
       // joins any already-running background prefetch of the same
       // (kind, sha) so the user never waits twice.
       if (hit && !isServer) {
-        void contentNs
+        void content
           .lessonAssets(hit.lesson, locale)
           .then((assets) =>
             offlinePrefetch.prefetchLesson(
@@ -273,19 +272,16 @@ export const Route = createFileRoute(
           finishedAt: r.createdAt,
         })),
         placementPassedIds: placement.lessonIds,
-        // `Body` is undefined for quiz lessons (which carry `questions`
-        // instead). Components that reach for either should narrow on the
-        // lesson kind before dereferencing.
-        Body: Body as Component | undefined,
         questions: questions as readonly QuizQuestion[] | undefined,
+        starterSeed,
       };
     } catch {
       return {
         startedEntries: [] as { lessonId: string; startedAt: number }[],
         finishedEntries: [] as { lessonId: string; finishedAt: number }[],
         placementPassedIds: [] as string[],
-        Body: undefined as Component | undefined,
         questions: undefined as readonly QuizQuestion[] | undefined,
+        starterSeed: null as ResolvedStarter | null,
       };
     }
   },
@@ -294,10 +290,19 @@ export const Route = createFileRoute(
 
 const lessonLog = logger.child({ scope: "lesson-route" });
 
+type LoaderData = {
+  startedEntries: { lessonId: string; startedAt: number }[];
+  finishedEntries: { lessonId: string; finishedAt: number }[];
+  placementPassedIds: string[];
+  questions: readonly QuizQuestion[] | undefined;
+  starterSeed: ResolvedStarter | null;
+};
+
 function LessonPage() {
   const params = Route.useParams();
   const router = useRouter();
-  const loaderData = Route.useLoaderData();
+  const loaderData = Route.useLoaderData() as unknown as () =>
+    LoaderData | undefined;
   const session = useSession();
   const setOptimisticSession = useSessionMutable();
   const progress = createMemo(() =>
@@ -310,10 +315,14 @@ function LessonPage() {
     () => new Set(loaderData()?.placementPassedIds ?? []),
   );
   const index = createMemo(() =>
-    applyStatuses(getContentIndex(getLocale()), progress(), placementPassed()),
+    applyStatuses(
+      content.index.get(getLocale()),
+      progress(),
+      placementPassed(),
+    ),
   );
   const hit = () =>
-    findLesson(
+    content.findLesson(
       index(),
       params().unitSlug,
       params().chapterSlug,
@@ -346,7 +355,7 @@ function LessonPage() {
     };
   };
   const neighbors = () =>
-    findAdjacentLessons(
+    content.findAdjacentLessons(
       index(),
       params().unitSlug,
       params().chapterSlug,
@@ -370,7 +379,7 @@ function LessonPage() {
   const skipLink = () => {
     const next = neighbors().next;
     if (!next || next.lesson.importance === "essential") return undefined;
-    const hit = findNextMatchingLesson(
+    const hit = content.findNextMatchingLesson(
       index(),
       params().unitSlug,
       params().chapterSlug,
@@ -392,7 +401,7 @@ function LessonPage() {
   const skipUnreadLink = () => {
     const next = neighbors().next;
     if (!next || !isRead(next.lesson)) return undefined;
-    const hit = findNextMatchingLesson(
+    const hit = content.findNextMatchingLesson(
       index(),
       params().unitSlug,
       params().chapterSlug,
@@ -452,7 +461,7 @@ function LessonPage() {
     resolve: (to: LessonId) => {
       const [u, c, l] = to.split("/");
       if (!u || !c || !l) return undefined;
-      const h = findLesson(index(), u, c, l);
+      const h = content.findLesson(index(), u, c, l);
       if (!h) return undefined;
       return {
         href: `/units/${u}/${c}/${l}`,
@@ -470,6 +479,23 @@ function LessonPage() {
           `/api/content/md/${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}?for=copy`,
         )
       : undefined;
+
+  // The lesson body is an MDX Component — seroval can't ship it across
+  // the loader -> SSR -> client boundary, so we resolve it in the
+  // component via Solid `lazy()`. Memoized per (unitSlug, chapterSlug,
+  // lessonSlug, locale) so sibling navigation re-triggers the load.
+  const lessonBody = createMemo<Component>(() => {
+    const u = params().unitSlug;
+    const c = params().chapterSlug;
+    const l = params().lessonSlug;
+    const h = hit();
+    if (!h || h.lesson.kind === "quiz") return () => null;
+    return lazy(() =>
+      content
+        .loadLessonBody(u, c, l, getLocale())
+        .then((C) => ({ default: C })),
+    );
+  });
 
   return (
     <div class="grid h-dvh grid-rows-[auto_1fr]">
@@ -496,7 +522,7 @@ function LessonPage() {
                   >
                     <ReadingLessonView
                       title={hit()!.lesson.title}
-                      Body={(loaderData()?.Body ?? (() => null)) as Component}
+                      Body={lessonBody()}
                       markdownUrl={markdownUrl()}
                       prev={neighborLink(neighbors().prev)}
                       next={neighborLink(neighbors().next)}
@@ -548,7 +574,8 @@ function LessonPage() {
                         hit()!.lesson.kind as "code" | "console" | "practice"
                       }
                       lesson={hit()!.lesson}
-                      Body={(loaderData()?.Body ?? (() => null)) as Component}
+                      Body={lessonBody()}
+                      resolved={loaderData()?.starterSeed ?? null}
                       lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
                       markdownUrl={markdownUrl()}
                       prev={neighborLink(neighbors().prev)}
@@ -582,7 +609,8 @@ function LessonPage() {
                     <CodeLessonView
                       variant="simulate"
                       lesson={hit()!.lesson}
-                      Body={(loaderData()?.Body ?? (() => null)) as Component}
+                      Body={lessonBody()}
+                      resolved={loaderData()?.starterSeed ?? null}
                       lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
                       markdownUrl={markdownUrl()}
                       prev={neighborLink(neighbors().prev)}
@@ -601,7 +629,8 @@ function LessonPage() {
                   >
                     <WireLessonView
                       lesson={hit()!.lesson}
-                      Body={(loaderData()?.Body ?? (() => null)) as Component}
+                      Body={lessonBody()}
+                      resolved={loaderData()?.starterSeed ?? null}
                       lessonSlug={`${params().unitSlug}/${params().chapterSlug}/${params().lessonSlug}`}
                       prev={neighborLink(neighbors().prev)}
                       next={neighborLink(neighbors().next)}
@@ -616,7 +645,9 @@ function LessonPage() {
                   <QuizLessonView
                     lesson={
                       hit()!.lesson as Extract<
-                        NonNullable<ReturnType<typeof findLesson>>["lesson"],
+                        NonNullable<
+                          ReturnType<typeof content.findLesson>
+                        >["lesson"],
                         { kind: "quiz" }
                       >
                     }
@@ -647,7 +678,13 @@ function LessonPage() {
 }
 
 type NeighborLink =
-  | { href: string; title: string; essential: boolean; completed: boolean }
+  | {
+      href: string;
+      title: string;
+      importance: import("@week0/content").LessonImportance;
+      essential: boolean;
+      completed: boolean;
+    }
   | undefined;
 
 function CodeLessonView(props: {
@@ -659,8 +696,12 @@ function CodeLessonView(props: {
    * `createCodePracticeWorker`). `console` mounts the same worker as
    * `code`; the variant flag only partitions its persisted layout. */
   variant: "code" | "simulate" | "console" | "practice";
-  lesson: NonNullable<ReturnType<typeof findLesson>>["lesson"];
+  lesson: NonNullable<ReturnType<typeof content.findLesson>>["lesson"];
   Body: Component;
+  /** Starter resolved in the route loader (contents + metadata) or
+   * `null` when the lesson has no `starter:` field or resolution
+   * failed. */
+  resolved: ResolvedStarter | null;
   lessonSlug: string;
   markdownUrl: string | undefined;
   prev: NeighborLink;
@@ -684,7 +725,7 @@ function CodeLessonView(props: {
 
   const lesson = props.lesson;
   const starterId = (lesson as { starter?: string }).starter;
-  const resolved = starterId ? resolveStarter(starterId) : null;
+  const resolved = props.resolved;
   const bindingKey =
     (lesson as { project?: string }).project ?? props.lessonSlug;
   const completionCondition = (
@@ -986,8 +1027,9 @@ const BLANK_WIRE_CIRCUIT = JSON.stringify({
 });
 
 function WireLessonView(props: {
-  lesson: NonNullable<ReturnType<typeof findLesson>>["lesson"];
+  lesson: NonNullable<ReturnType<typeof content.findLesson>>["lesson"];
   Body: Component;
+  resolved: ResolvedStarter | null;
   lessonSlug: string;
   prev: NeighborLink;
   next: NeighborLink;
@@ -996,7 +1038,7 @@ function WireLessonView(props: {
 }) {
   const lesson = props.lesson;
   const starterId = (lesson as { starter?: string }).starter;
-  const resolved = starterId ? resolveStarter(starterId) : null;
+  const resolved = props.resolved;
   const bindingKey =
     (lesson as { project?: string }).project ?? props.lessonSlug;
 
@@ -1125,7 +1167,7 @@ function WireLessonView(props: {
 }
 
 type QuizLessonType = Extract<
-  NonNullable<ReturnType<typeof findLesson>>["lesson"],
+  NonNullable<ReturnType<typeof content.findLesson>>["lesson"],
   { kind: "quiz" }
 >;
 
@@ -1345,6 +1387,7 @@ function neighborLinkHelper(n?: {
   chapterSlug: string;
   lessonSlug: string;
   title: string;
+  importance: import("@week0/content").LessonImportance;
   essential: boolean;
   completed: boolean;
 }) {
@@ -1352,6 +1395,7 @@ function neighborLinkHelper(n?: {
     ? {
         href: `/units/${n.unitSlug}/${n.chapterSlug}/${n.lessonSlug}`,
         title: n.title,
+        importance: n.importance,
         essential: n.essential,
         completed: n.completed,
       }

@@ -11,10 +11,8 @@ import {
   requireUser,
   summarizeSession,
 } from "@week0/db/data";
-import { iterLessons } from "@week0/metadata/tree";
 import { content } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
-import { findLesson, getContentIndex } from "~/lib/content";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
 
 function buildCompactChapterIndex(
@@ -22,7 +20,7 @@ function buildCompactChapterIndex(
   unitSlug: string,
   chapterSlug: string,
 ): string {
-  const index = getContentIndex(locale as never);
+  const index = content.index.get(locale);
   const unit = index.units.find((u) => u.slug === unitSlug);
   const chapter = unit?.chapters.find((c) => c.slug === chapterSlug);
   if (!chapter) return "";
@@ -62,8 +60,8 @@ const handler = async ({
   params: { unitSlug: string; chapterSlug: string; lessonSlug: string };
 }) => {
   const locale = getLocale();
-  const hit = findLesson(
-    getContentIndex(locale),
+  const hit = content.findLesson(
+    content.index.get(locale),
     params.unitSlug,
     params.chapterSlug,
     params.lessonSlug,
@@ -105,8 +103,8 @@ const handler = async ({
   ]);
 
   const completedLessons: string[] = [];
-  for (const { lesson, unit, chapter } of iterLessons(
-    getContentIndex(locale),
+  for (const { lesson, unit, chapter } of content.iterLessons(
+    content.index.get(locale),
   )) {
     const id = `${unit.slug}/${chapter.slug}/${lesson.slug}`;
     if (finished.some((r) => r.lessonId === id)) {

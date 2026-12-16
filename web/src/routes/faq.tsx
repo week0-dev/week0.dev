@@ -1,16 +1,14 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { createMemo } from "solid-js";
+import { createMemo, lazy, Suspense } from "solid-js";
+import { Dynamic } from "solid-js/web";
 import { MarkdownCopy } from "@week0/markdown/copy";
-// TODO(wave-6): migrate to content.loadStaticPage("faq", locale).
-import FaqBody from "../../../content/faq/body.en.mdx";
 import {
-  LessonLinkContext,
+  content,
   type LessonId,
   type LessonLinkResolver,
-} from "@week0/metadata/lesson-link";
+} from "@week0/content";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { findLesson, getContentIndex } from "~/lib/content";
 import {
   getLocale,
   getUrlOrigin,
@@ -19,7 +17,8 @@ import {
 } from "~/paraglide/runtime";
 import { faqJsonLd } from "@week0/jsonld";
 import { pageHead } from "~/lib/page-head";
-import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+
+const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 
 export const Route = createFileRoute("/faq")({
   head: () =>
@@ -39,12 +38,19 @@ export const Route = createFileRoute("/faq")({
 });
 
 function FaqPage() {
-  const index = createMemo(() => getContentIndex(getLocale()));
+  // Load the MDX body via Solid's `lazy()` so Suspense handles the
+  // dynamic import at both SSR and client hydration. Can't put the
+  // Component in the loader — seroval rejects function serialization
+  // between server and client.
+  const Body = lazy(() =>
+    content.loadStaticPage("faq", getLocale()).then((C) => ({ default: C })),
+  );
+  const index = createMemo(() => content.index.get(getLocale()));
   const resolver = (): LessonLinkResolver => ({
     resolve: (to: LessonId) => {
       const [u, c, l] = to.split("/");
       if (!u || !c || !l) return undefined;
-      const hit = findLesson(index(), u, c, l);
+      const hit = content.findLesson(index(), u, c, l);
       if (!hit) return undefined;
       return {
         href: localizeHref(`/units/${u}/${c}/${l}`),
@@ -54,6 +60,7 @@ function FaqPage() {
       };
     },
   });
+  const LessonLinkCtx = content.contexts.LessonLink;
   return (
     <>
       <TopBar />
@@ -62,9 +69,11 @@ function FaqPage() {
           <h1 class="text-3xl font-semibold tracking-tight">FAQ</h1>
           <MarkdownCopy markdownUrl="/faq.md" />
         </div>
-        <LessonLinkContext.Provider value={resolver()}>
-          <FaqBody />
-        </LessonLinkContext.Provider>
+        <LessonLinkCtx.Provider value={resolver()}>
+          <Suspense>
+            <Dynamic component={Body} />
+          </Suspense>
+        </LessonLinkCtx.Provider>
       </main>
       <Footer />
     </>

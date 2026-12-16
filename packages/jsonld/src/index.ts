@@ -11,19 +11,21 @@ import type {
 import { FAQ_QUESTIONS } from "./faq.generated";
 export { webPageJsonLd } from "./web-page";
 import {
+  content,
+  type IndexedUnit,
+  type IndexedChapter,
+  type IndexedLesson,
+  type LessonKind,
+} from "@week0/content";
+
+const {
   SITE_NAME,
   SITE_TAGLINE,
   SITE_DESCRIPTION,
   SITE_LOGO_PATH,
   DISCORD_URL,
   GITHUB_URL,
-} from "@week0/content";
-import type {
-  IndexedUnit,
-  IndexedChapter,
-  IndexedLesson,
-  LessonKind,
-} from "@week0/content";
+} = content.site;
 
 function learningResourceType(kind: LessonKind): string {
   switch (kind) {

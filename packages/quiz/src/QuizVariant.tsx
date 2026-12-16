@@ -7,7 +7,7 @@ import {
   onMount,
   type JSX,
 } from "solid-js";
-import type { QuizQuestion } from "@week0/metadata/types";
+import type { QuizQuestion } from "@week0/content";
 import type { MonacoEditorProps } from "@week0/editor/code-editor";
 import { MarkdownCopy } from "@week0/markdown/copy";
 import { LessonNav, type LessonNavLink } from "@week0/editor";

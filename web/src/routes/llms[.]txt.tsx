@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
-import { SITE_NAME, SITE_DESCRIPTION } from "@week0/content";
+import { content } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
-import { getContentIndex } from "~/lib/content";
 import { getLocale } from "~/paraglide/runtime";
+
+const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 
 // Importance → one-line suffix appended to each lesson entry. Spec-wise
 // these go after the colon as "notes", so we fold the signal into the
@@ -27,7 +28,7 @@ function entryNote(
 }
 
 async function buildLlmsTxt(origin: string, locale: string): Promise<string> {
-  const index = getContentIndex(locale as never);
+  const index = content.index.get(locale);
   const lines: string[] = [];
 
   lines.push(`# ${SITE_NAME}`);

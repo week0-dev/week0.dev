@@ -36,13 +36,12 @@ import {
   type ReplayController,
 } from "@week0/editor";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { iterLessons } from "@week0/metadata/tree";
 import {
-  getContentIndex,
-  type IndexedLesson,
+  content,
   type IndexedChapter,
+  type IndexedLesson,
   type IndexedUnit,
-} from "~/lib/content";
+} from "@week0/content";
 import { resolveStarter, type ResolvedStarter } from "~/lib/starters";
 import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
 import {
@@ -200,6 +199,9 @@ type LessonEntry = {
   lessonTitle: string;
   unitTitle: string;
   chapterTitle: string;
+  unitSlug: string;
+  chapterSlug: string;
+  lessonSlug: string;
   /** Group key for `<optgroup>` so the picker clusters by chapter without
    * nesting (HTML doesn't allow nested optgroups). */
   groupLabel: string;
@@ -211,14 +213,15 @@ type LessonEntry = {
 type Mode = "code" | "reading" | "wire";
 
 function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
-  const index = getContentIndex(getLocale());
+  const locale = getLocale();
+  const index = content.index.get(locale);
   const lessons = (): LessonEntry[] => {
     const out: LessonEntry[] = [];
     // Explicit type parameters because iterLessons' nested
     // `L extends LessonLike, C extends ChapterLike<L>` constraints
     // can't infer `L` back from `ContentIndex` through the readonly
     // array chain — TS picks the bare-minimum LessonLike instead.
-    for (const { unit, chapter, lesson } of iterLessons<
+    for (const { unit, chapter, lesson } of content.iterLessons<
       IndexedLesson,
       IndexedChapter,
       IndexedUnit
@@ -226,16 +229,18 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
       // Quizzes aren't recordable — the student-facing UI is interactive,
       // not a timeline the author narrates.
       if (lesson.kind === "quiz") continue;
-      // Wave 4: lesson bodies no longer live on the index — attribute
-      // an empty stub here so this picker shell builds; Wave 6 will wire
-      // the body loader through `content.loadLessonBody()` when a lesson
-      // is selected.
+      // Wave 6: lesson bodies are loaded lazily through
+      // `content.loadLessonBody` when the user picks a lesson —
+      // keep a stub on the entry for consumers that still read it.
       const base = {
         lessonId: lesson.id,
         lessonTitle: lesson.title,
         unitTitle: unit.title,
         chapterTitle: chapter.title,
         groupLabel: `${unit.title} · ${chapter.title}`,
+        unitSlug: unit.slug,
+        chapterSlug: chapter.slug,
+        lessonSlug: lesson.slug,
         Body: (() => null) as Component,
       };
       if (lesson.kind === "reading") {
@@ -270,11 +275,27 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
   const chosenLesson = (): LessonEntry | undefined =>
     lessons().find((l) => l.lessonId === lessonChoice());
 
-  const chosenStarter = () => {
+  const [resolvedStarter, setResolvedStarter] =
+    createSignal<ResolvedStarter | null>(null);
+  createEffect(() => {
     const l = chosenLesson();
-    if (!l || !l.starterId) return null;
-    return resolveStarter(l.starterId);
-  };
+    if (!l || !l.starterId) {
+      setResolvedStarter(null);
+      return;
+    }
+    let cancelled = false;
+    void resolveStarter(l.starterId)
+      .then((r) => {
+        if (!cancelled) setResolvedStarter(r);
+      })
+      .catch(() => {
+        if (!cancelled) setResolvedStarter(null);
+      });
+    onCleanup(() => {
+      cancelled = true;
+    });
+  });
+  const chosenStarter = () => resolvedStarter();
 
   const codeLessonList = () => lessons().filter((l) => l.kind === "code");
   const readingLessonList = () => lessons().filter((l) => l.kind === "reading");
@@ -330,16 +351,27 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
     return l.kind === "code" && chosenStarter() !== null;
   };
 
-  const onContinue = () => {
+  const onContinue = async () => {
     const l = chosenLesson();
     if (!l) return;
+    let Body: Component | undefined;
+    try {
+      Body = await content.loadLessonBody(
+        l.unitSlug,
+        l.chapterSlug,
+        l.lessonSlug,
+        locale,
+      );
+    } catch {
+      Body = (() => null) as Component;
+    }
     if (mode() === "reading") {
       if (l.kind !== "reading") return;
       props.onContinue({
         kind: "reading",
         lessonId: l.lessonId,
         lessonTitle: l.lessonTitle,
-        lessonBody: l.Body,
+        lessonBody: Body,
       });
       return;
     }
@@ -352,7 +384,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
         starter: resolved,
         lessonId: l.lessonId,
         lessonTitle: l.lessonTitle,
-        lessonBody: l.Body,
+        lessonBody: Body,
       });
       return;
     }
@@ -364,7 +396,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
       starter: resolved,
       lessonId: l.lessonId,
       lessonTitle: l.lessonTitle,
-      lessonBody: l.Body,
+      lessonBody: Body,
     });
   };
 
@@ -465,7 +497,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
           <button
             type="button"
             disabled={!canContinue()}
-            onClick={onContinue}
+            onClick={() => void onContinue()}
             class="rounded bg-primary px-3 py-1.5 text-xs font-medium text-background disabled:opacity-50"
           >
             Continue →

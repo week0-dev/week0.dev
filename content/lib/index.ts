@@ -73,6 +73,13 @@ const completedProjectFileLoaders = import.meta.glob<string>(
   "../completed-projects/*/*/*.{java,md,json,txt}",
   { query: "?raw", import: "default" },
 );
+// Static pages (faq / privacy-policy / terms-of-service) live outside the
+// units tree. The registry's `loadStaticPage` helper looks these up by
+// slug → dir mapping.
+const staticPageLoaders = import.meta.glob<Component>(
+  "../{faq,privacy_policy,terms_of_service}/body.*.mdx",
+  { import: "default" },
+);
 
 const registry = createContentRegistry({
   baseLocale: BASE_LOCALE,
@@ -89,45 +96,12 @@ const registry = createContentRegistry({
     starterFileLoaders,
     completedProjectModules,
     completedProjectFileLoaders,
+    staticPageLoaders,
   },
 });
 
 export const content = createContent({ registry, baseLocale: BASE_LOCALE });
 export type Content = typeof content;
-
-// Pass-through runtime exports so legacy consumers of `@week0/content`
-// (bare import, pre-Wave-6) keep resolving the tree helpers, site
-// constants, and define helpers directly. Wave 6 migrates every call site
-// to the `content.*` namespace and deletes these re-exports.
-export {
-  findLesson,
-  iterLessons,
-  findAdjacentLessons,
-  findNextMatchingLesson,
-} from "@week0/metadata/tree";
-export {
-  SITE_NAME,
-  SITE_TAGLINE,
-  SITE_DESCRIPTION,
-  SITE_LOGO_PATH,
-  DISCORD_URL,
-  GITHUB_URL,
-} from "@week0/metadata/site";
-export {
-  defineChapter,
-  defineCompletedProject,
-  defineLesson,
-  defineQuestion,
-  defineSimulator,
-  defineSnippet,
-  defineStarter,
-  defineUnit,
-} from "@week0/metadata/define";
-export {
-  definePlacementEntry,
-  definePlacementTest,
-} from "@week0/metadata/placement";
-export { createContentRegistry } from "@week0/metadata/registry";
 
 // Pass-through types so `import type { … } from "@week0/content"` works.
 export type { LessonLocation } from "@week0/metadata/tree";

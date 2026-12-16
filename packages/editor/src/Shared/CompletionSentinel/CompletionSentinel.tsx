@@ -1,5 +1,5 @@
 import { onCleanup, onMount } from "solid-js";
-import { useCompletion } from "@week0/metadata/completion";
+import { content } from "@week0/content";
 
 /**
  * Fires `markFinished` on the surrounding `CompletionContext` as soon
@@ -11,7 +11,7 @@ import { useCompletion } from "@week0/metadata/completion";
  * fires later and the duplicate call is a no-op.
  */
 export function ImplicitCompletionSentinel() {
-  const completion = useCompletion();
+  const completion = content.hooks.useCompletion();
   let ref: HTMLDivElement | undefined;
   onMount(() => {
     if (!ref || !completion) return;

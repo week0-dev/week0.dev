@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { createJSXDecorator } from "storybook-solidjs-vite";
-import type { CodeMarkdownQuestion } from "@week0/metadata/types";
+import type { CodeMarkdownQuestion } from "@week0/content";
 import { CodeMarkdownPane } from "./CodeMarkdownPane";
 import { QuizProvider } from "./quiz-store";
 

@@ -1,14 +1,15 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
-// TODO(wave-6): migrate to content.loadStaticPage("faq", locale).
-import FaqBody from "../../../content/faq/body.en.mdx";
+import { content } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
+import { baseLocale } from "~/paraglide/runtime";
 
 // Plain-markdown view of the FAQ. Linked from /llms.txt and from the HTML
 // page's `<link rel="alternate" type="text/markdown">`. Also what the FAQ
 // page's "Copy Markdown" button fetches.
 const handler = async () => {
-  const markdown = await renderToMarkdown(() => <FaqBody />, {
+  const Body = await content.loadStaticPage("faq", baseLocale);
+  const markdown = await renderToMarkdown(() => <Body />, {
     anchorComponent: Link,
     absolutizeHref,
   });

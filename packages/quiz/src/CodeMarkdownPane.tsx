@@ -6,7 +6,7 @@ import {
   type Component,
 } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import type { CodeMarkdownQuestion } from "@week0/metadata/types";
+import type { CodeMarkdownQuestion } from "@week0/content";
 import type { MonacoEditorProps } from "@week0/editor/code-editor";
 import { useQuiz } from "./quiz-store";
 

@@ -11,7 +11,7 @@ import type {
   IndexedLesson,
   IndexedUnit,
   LessonStatus,
-} from "~/lib/content";
+} from "@week0/content";
 import {
   withEnvironment,
   withSession,
@@ -34,8 +34,7 @@ function lesson(
     difficulty: 1,
     importance: "essential",
     status,
-    Body: () => null,
-    markdown: "",
+    locales: ["en"],
   };
 }
 
@@ -67,8 +66,11 @@ function unit(
     order,
     slug,
     title,
+    textDescription: `${title} unit`,
+    locales: ["en"],
     Blurb: () => <p>{`${title} unit`}</p>,
     chapters,
+    sections: [],
     totals: { lessonCount, estMinutes: undefined },
   };
 }
@@ -120,6 +122,7 @@ const unit3 = unit(
 const index: ContentIndex = {
   units: [unit1, unit2, unit3],
   starters: {},
+  completedProjects: {},
 };
 
 const crumbs: BreadcrumbCrumbs = {
@@ -200,7 +203,11 @@ export const LongTitles: Story = {
         ),
       ],
     );
-    const longIndex: ContentIndex = { units: [longUnit], starters: {} };
+    const longIndex: ContentIndex = {
+      units: [longUnit],
+      starters: {},
+      completedProjects: {},
+    };
     return (
       <Shell>
         <BreadcrumbNav
@@ -275,6 +282,7 @@ export const AllDone: Story = {
     const doneIndex: ContentIndex = {
       units: [allDone(unit1), allDone(unit2)],
       starters: {},
+      completedProjects: {},
     };
     return (
       <Shell>

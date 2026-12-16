@@ -6,11 +6,12 @@
 // the PNG that URL's OG card would resolve to.
 
 import { createFileRoute } from "@tanstack/solid-router";
-import { SITE_DESCRIPTION } from "@week0/content";
+import { content } from "@week0/content";
 import { ogCacheKey, type OgCardProps } from "@week0/og";
-import { getContentIndex } from "~/lib/content";
 import { baseLocale } from "~/paraglide/runtime";
 import { getEnv } from "~/server/env";
+
+const { SITE_DESCRIPTION } = content.site;
 
 function stripLocale(path: string): string {
   const m = path.match(/^\/(?:en|pirate)(\/|$)/);
@@ -24,7 +25,7 @@ function propsForPath(path: string): OgCardProps | undefined {
   }
   const lessonMatch = clean.match(/^\/units\/([^/]+)\/([^/]+)\/([^/]+)\/?$/);
   const unitMatch = clean.match(/^\/units\/([^/]+)\/?$/);
-  const index = getContentIndex(baseLocale);
+  const index = content.index.get(baseLocale);
   if (lessonMatch) {
     const [, unitSlug, chapterSlug, lessonSlug] = lessonMatch;
     const unit = index.units.find((u) => u.slug === unitSlug);

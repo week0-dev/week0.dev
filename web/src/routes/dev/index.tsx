@@ -89,6 +89,18 @@ function DevIndex() {
               </Link>
             </li>
             <li>
+              <Link
+                to="/dev/model-viewer"
+                class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
+              >
+                <div class="font-medium">Model viewer</div>
+                <div class="text-sm text-foreground-muted">
+                  Three.js preview of the FreeCAD-exported glTF models under{" "}
+                  <code>models/generated/</code>.
+                </div>
+              </Link>
+            </li>
+            <li>
               <a
                 href="/robots.txt"
                 class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"

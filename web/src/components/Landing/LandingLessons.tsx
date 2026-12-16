@@ -9,7 +9,6 @@ import {
   StartLearningModal,
   type StartLearningColumn,
 } from "@week0/ui";
-import { iterLessons, type LessonLocation } from "@week0/metadata/tree";
 import { LazySleepingAnimation } from "~/components/Landing/LazySleepingAnimation";
 import { useShowContributing } from "@week0/db";
 import { useIsMobile } from "@week0/utils";
@@ -18,11 +17,12 @@ import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { useEnvironment } from "~/lib/environment-context";
 import {
-  getContentIndex,
+  content,
   type IndexedChapter,
   type IndexedLesson,
   type IndexedUnit,
-} from "~/lib/content";
+  type LessonLocation,
+} from "@week0/content";
 import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
 import { m } from "~/paraglide/messages";
 import { getLocale, localizeHref } from "~/paraglide/runtime";
@@ -50,7 +50,11 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
   );
 
   const index = createMemo(() =>
-    applyStatuses(getContentIndex(getLocale()), progress(), placementPassed()),
+    applyStatuses(
+      content.index.get(getLocale()),
+      progress(),
+      placementPassed(),
+    ),
   );
 
   const locationHref = (location: Location) =>
@@ -62,7 +66,7 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
     l.status === "done" || l.status === "placement-passed";
 
   const locations = createMemo<Location[]>(
-    () => [...iterLessons(index())] as Location[],
+    () => [...content.iterLessons(index())] as Location[],
   );
 
   const firstLocation = () => locations()[0];

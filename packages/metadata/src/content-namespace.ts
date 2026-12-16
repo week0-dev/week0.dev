@@ -1,6 +1,6 @@
 import type { BundleKind } from "@week0/kv/keys";
 import { bundlesForKind } from "./bundle-deps";
-import { CompletionContext } from "./completion";
+import { CompletionContext, useCompletion } from "./completion";
 import { Defer } from "./defer";
 import {
   defineChapter,
@@ -12,7 +12,7 @@ import {
   defineStarter,
   defineUnit,
 } from "./define";
-import { LessonLinkContext } from "./lesson-link";
+import { LessonLinkContext, useLessonLinkResolver } from "./lesson-link";
 import {
   definePlacementEntry,
   definePlacementTest,
@@ -41,7 +41,13 @@ import { LessonLink } from "./components/LessonLink/LessonLink";
 import { MarkCompletion } from "./components/MarkCompletion/MarkCompletion";
 import { PlacementQuestion } from "./components/PlacementQuestion/PlacementQuestion";
 import { YouTube } from "./components/YouTube/YouTube";
-import type { IndexedLesson } from "./indexed-types";
+import type {
+  ContentIndex,
+  IndexedChapter,
+  IndexedLesson,
+  IndexedUnit,
+} from "./indexed-types";
+import type { LessonLocation } from "./tree";
 import type { LessonDef } from "./types";
 
 /**
@@ -208,14 +214,55 @@ export function createContent(opts: {
     index: {
       get: (locale: string) => opts.registry.getContentIndex(locale),
     },
-    findLesson,
-    iterLessons,
-    findAdjacentLessons,
-    findNextMatchingLesson,
+    // Explicit ContentIndex-typed wrappers so consumers never see the
+    // generic `LessonLike` constraint leak out of inference. TS7's
+    // generic preservation through property access on inferred object
+    // types was too eager to pick the widest constraint; these
+    // concrete signatures keep IndexedLesson/IndexedChapter/IndexedUnit
+    // flowing at every call site.
+    findLesson: (
+      index: ContentIndex,
+      unitSlug: string,
+      chapterSlug: string,
+      lessonSlug: string,
+    ): LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson> | undefined =>
+      findLesson(index, unitSlug, chapterSlug, lessonSlug),
+    iterLessons: (
+      index: ContentIndex,
+    ): Generator<LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson>> =>
+      iterLessons(index),
+    findAdjacentLessons: (
+      index: ContentIndex,
+      unitSlug: string,
+      chapterSlug: string,
+      lessonSlug: string,
+    ): {
+      prev?: LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson>;
+      next?: LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson>;
+    } => findAdjacentLessons(index, unitSlug, chapterSlug, lessonSlug),
+    findNextMatchingLesson: (
+      index: ContentIndex,
+      unitSlug: string,
+      chapterSlug: string,
+      lessonSlug: string,
+      predicate: (lesson: IndexedLesson) => boolean,
+    ): LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson> | undefined =>
+      findNextMatchingLesson(
+        index,
+        unitSlug,
+        chapterSlug,
+        lessonSlug,
+        predicate,
+      ),
     loadLessonBody: opts.registry.loadLessonBody,
     loadQuizQuestions: opts.registry.loadQuizQuestions,
     loadStarter: opts.registry.loadStarter,
     loadCompletedProject: opts.registry.loadCompletedProject,
+    loadStaticPage: opts.registry.loadStaticPage,
+    hooks: {
+      useCompletion,
+      useLessonLinkResolver,
+    },
     lessonBundles: (lesson: LessonDef): readonly BundleKind[] =>
       lesson.bundles ?? bundlesForKind(lesson.kind),
     /**

@@ -6,7 +6,14 @@
 // new row. Everything else — vfs, starter persistence, toolbar, panes,
 // autosave indicator — is identical.
 
-import { createSignal, ErrorBoundary, onMount, Show, untrack } from "solid-js";
+import {
+  createResource,
+  createSignal,
+  ErrorBoundary,
+  onMount,
+  Show,
+  untrack,
+} from "solid-js";
 import type { ProjectRecord } from "@week0/db";
 import { EventDispatcher } from "@week0/events";
 import {
@@ -23,7 +30,7 @@ import {
   useTheme,
 } from "@week0/db";
 import { m } from "~/paraglide/messages";
-import { resolvePlaygroundSource } from "~/lib/starters";
+import { resolvePlaygroundSource, type ResolvedStarter } from "~/lib/starters";
 import { PlaygroundLessonPicker } from "~/components/PlaygroundLessonPicker";
 import {
   ProjectPersist,
@@ -93,7 +100,10 @@ export type PlaygroundShellProps = {
  *  hands off to the editor shell once both are ready. Callers (the
  *  java/simulate routes) only pass URL state + a worker factory. */
 export function PlaygroundShell(props: PlaygroundShellProps) {
-  const resolved = () => resolvePlaygroundSource(props.starterId);
+  const [resolved] = createResource(
+    () => props.starterId,
+    (id) => resolvePlaygroundSource(id),
+  );
   const { effectiveTheme, favoriteLight, favoriteDark } = useTheme();
   const monacoThemeName = () =>
     resolvePaletteId({
@@ -184,7 +194,7 @@ export function PlaygroundShell(props: PlaygroundShellProps) {
 function ShellInner(props: {
   variant: PlaygroundVariant;
   createWorker: () => Worker;
-  resolved: ReturnType<typeof resolvePlaygroundSource> & {};
+  resolved: ResolvedStarter;
   initialProjectId: string | null;
   initialSeed: SeededStarter;
   monacoThemeName: () => string;

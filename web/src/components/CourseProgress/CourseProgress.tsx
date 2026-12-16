@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { HoverCard } from "@week0/ui";
-import type { IndexedUnit } from "~/lib/content";
+import type { IndexedUnit } from "@week0/content";
 
 export type CourseProgressCounts = {
   done: number;
