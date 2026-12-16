@@ -1,12 +1,20 @@
+// Thin adapter over `@week0/offline/bundles`. The IDB plumbing moved
+// into the shared `@week0/offline` package (phase 03); this module
+// now owns only the glue that unpacks the raw tarball into a
+// `BundlePreopen` the execution layer expects.
+//
+// Callers keep the pre-wave-3 signature: `ensureBundle(name, { onProgress })`
+// returns a `BundlePreopen`.
+
+import { getBundle } from "@week0/offline/bundles";
+import type { FsNode } from "@week0/execution";
+import { buildPreopenTree, gunzip, parseTar } from "@week0/execution/bundle";
 import { logger } from "~/lib/logger";
-import { fetchBundleBytes, type FetchOptions } from "~/lib/bundles/fetch";
 import {
   RUNTIME_BUNDLE_SHAPES,
   readBundleSha,
   type BundleName,
 } from "~/lib/bundles/manifest";
-import type { FsNode } from "@week0/execution";
-import { buildPreopenTree, gunzip, parseTar } from "@week0/execution/bundle";
 
 export { RUNTIME_BUNDLE_SHAPES } from "~/lib/bundles/manifest";
 export type { BundleName } from "~/lib/bundles/manifest";
@@ -19,6 +27,15 @@ export type BundlePreopen = {
   tree: FsNode;
 };
 
+export type FetchOptions = {
+  onProgress?: (received: number, total: number | null) => void;
+  priority?: "low" | "high" | "auto";
+};
+
+// In-memory (per-session) cache of the unpacked preopen tree. The
+// underlying gzipped bytes live in IDB via `@week0/offline`; this map
+// just avoids re-running gunzip+parseTar across repeated ensureBundle
+// calls within the same page lifetime.
 const inflight = new Map<BundleName, Promise<BundlePreopen>>();
 const cached = new Map<BundleName, BundlePreopen>();
 
@@ -36,7 +53,10 @@ export function ensureBundle(
     const sha = readBundleSha(name);
     const t0 = performance.now();
     log.info({ name, sha }, "fetching bundle");
-    const compressed = await fetchBundleBytes(entry, sha, options);
+    const compressed = await getBundle(entry.kind, sha, {
+      onProgress: options?.onProgress,
+      priority: options?.priority,
+    });
     log.info(
       {
         name,

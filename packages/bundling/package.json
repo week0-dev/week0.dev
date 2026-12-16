@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@week0/kv": "workspace:*",
+    "@week0/offline": "workspace:*",
     "aws4fetch": "^1.0.20"
   },
   "devDependencies": {

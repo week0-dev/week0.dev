@@ -53,6 +53,7 @@
     "@week0/markdown": "workspace:*",
     "@week0/assets": "workspace:*",
     "@week0/metadata": "workspace:*",
+    "@week0/offline": "workspace:*",
     "@week0/og": "workspace:*",
     "@week0/practice-field": "workspace:*",
     "@week0/quiz": "workspace:*",
