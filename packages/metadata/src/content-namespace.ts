@@ -71,22 +71,25 @@ export type LessonAssets = {
 // shaped like this at `/lesson-manifest.json`. The plugin is the source
 // of truth for this shape; we re-declare it here (loosely) so the
 // metadata package doesn't have to depend on web/.
-type ManifestLesson = {
+// Exported so consumers (e.g. the OfflineModal) that need per-lesson
+// byte counts can traverse the manifest directly without re-deriving
+// the shape.
+export type ManifestLesson = {
   slug: string;
   bytes: number;
   chunks: readonly string[];
 };
-type ManifestChapter = {
+export type ManifestChapter = {
   slug: string;
   total: number;
   lessons: readonly ManifestLesson[];
 };
-type ManifestUnit = {
+export type ManifestUnit = {
   slug: string;
   total: number;
   chapters: readonly ManifestChapter[];
 };
-type RawLessonManifest = {
+export type RawLessonManifest = {
   version?: 1;
   units: readonly ManifestUnit[];
   total: number;
@@ -254,6 +257,16 @@ export function createContent(opts: {
         lessonSlug,
         predicate,
       ),
+    /**
+     * Load the Vite-plugin-emitted lesson manifest
+     * (`/lesson-manifest.json`). Returns an empty manifest in dev and
+     * on SSR — the plugin only runs in `apply: "build"`. Consumers that
+     * need per-lesson byte counts (e.g. the OfflineModal tree) traverse
+     * the returned shape directly; `lessonAssets`/`chapterAssets`/
+     * `unitAssets` share the same underlying fetch so there's no double
+     * network trip.
+     */
+    loadLessonManifest: (): Promise<RawLessonManifest> => loadManifest(),
     loadLessonBody: opts.registry.loadLessonBody,
     loadQuizQuestions: opts.registry.loadQuizQuestions,
     loadStarter: opts.registry.loadStarter,
@@ -456,3 +469,7 @@ export type { CompletionCtx } from "./completion";
 export type { PlacementQuestionEntry } from "./placement";
 export type { LessonId } from "./lesson-ids.generated";
 export type { LoadedStarter, LoadedCompletedProject } from "./registry";
+// Re-export manifest shapes alongside the rest of the content surface.
+// (They're also declared inline above and exported from this module;
+// these entries make the shapes reachable via the public
+// `@week0/content` subpath without a deep import.)
