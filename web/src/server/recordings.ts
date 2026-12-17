@@ -4,7 +4,7 @@ import { requireAdmin } from "@week0/db/data";
 import { storageContentTypeFor, type StorageExtension } from "@week0/replay";
 import { getEnv } from "./env";
 import { presignPublicDownload } from "./r2";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "recordings" });
 

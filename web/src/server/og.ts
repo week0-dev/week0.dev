@@ -5,7 +5,7 @@
 import { createServerFn } from "@tanstack/solid-start";
 import { ogCacheKey, type OgCardProps } from "@week0/og";
 import { getEnv } from "./env";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "og" });
 

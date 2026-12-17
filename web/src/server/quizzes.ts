@@ -8,7 +8,7 @@ import {
   type QuizResultRecord,
   type QuizResult,
 } from "@week0/db/data";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "quizzes" });
 

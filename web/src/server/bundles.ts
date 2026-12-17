@@ -15,7 +15,7 @@ import type {
 } from "@week0/bundling/dev-panel";
 import { getEnv } from "~/server/env";
 import { listBucketObjects } from "~/server/r2";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "admin-bundles" });
 

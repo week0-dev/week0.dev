@@ -8,7 +8,7 @@ import { siteMiddleware } from "./server/middleware";
 import { Register } from "@tanstack/solid-start";
 import { cleanupAnonymousUsers } from "./server/cleanup";
 import { purgeStaleOgImages } from "./server/og-purge";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "worker" });
 

@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, or } from "drizzle-orm";
 import { getDb } from "../client";
-import { logger } from "../log";
+import { logger } from "@week0/logging";
 import { lessonFinished } from "../schema";
 
 const log = logger.child({ scope: "lesson-finished" });

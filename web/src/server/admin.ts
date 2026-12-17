@@ -8,7 +8,7 @@ import {
   requireAdmin,
 } from "@week0/db/data";
 import type { AdminUserDetails, UsersPage, AdminStats } from "@week0/db";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "admin" });
 

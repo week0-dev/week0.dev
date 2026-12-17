@@ -4,7 +4,7 @@ import { anonymous } from "better-auth/plugins";
 import { getDb } from "./client";
 import { getDbEnv } from "./env";
 import { userConfig } from "./schema";
-import { logger } from "./log";
+import { logger } from "@week0/logging";
 import { migrateProjectsOwner } from "./data/projects";
 
 const log = logger.child({ scope: "auth" });

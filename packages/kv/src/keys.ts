@@ -3,6 +3,12 @@
 // client. Having a single source of truth for "which prefixes live in
 // our KV" makes collision audits trivial.
 
+/** Shared KV namespace ID. Lives in `web/wrangler.jsonc` under
+ *  `kv_namespaces[0].id`; mirrored here so the Node-side REST client
+ *  can reach KV without needing a committed secret. Same identifier
+ *  across dev/preview/prod - we channel-key inside one namespace. */
+export const KV_NAMESPACE_ID = "644df6cb7f4347c4b81ada39e859c635";
+
 export const CHANNELS = ["preview", "prod"] as const;
 export type Channel = (typeof CHANNELS)[number];
 

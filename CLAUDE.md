@@ -217,6 +217,30 @@ themes package — don't invent a one-off hex.
 See the top of `web/src/styles.css` for the full role list and the reasoning
 behind absent aliases (`red`/`blue`/`green` were removed as ambiguous).
 
+## Logging
+
+All logs go through `@week0/logging`. One pino instance, one config, one place
+to change transports and levels.
+
+- Import the singleton: `import { logger } from "@week0/logging"`.
+- Tag every module with a scope via `.child({ scope: "<name>" })` at the top of
+  the file; use the scoped logger from there. Scope names are the feature area,
+  not the file path (e.g. `"og"`, `"auth"`, `"bundles"`).
+- Don't import `pino` directly in app code, and don't add it to a package's
+  dependencies — only `@week0/logging` owns pino.
+- Don't `console.log`/`console.error` in server code. Use `logger.debug` for
+  diagnostics and `logger.info`/`.warn`/`.error` for anything a human will want
+  to grep. Browser-side `console.*` is fine for one-off dev ergonomics but
+  prefer the logger.
+- Prod clients are stubbed at `warn` — `trace`/`debug`/`info` calls are dropped
+  by pino before the record is built, so there's no DevTools noise for end
+  users. Dev stays at `debug` everywhere; server prod stays at `info` so Workers
+  logs keep that granularity. Write `info` calls freely on the server; on client
+  code assume anything below `warn` won't ship.
+- `pino-pretty` is a dev-only CLI piped into `pnpm dev` in `web/` (see
+  `web/package.json`). It consumes the logger's JSON output — don't invoke it at
+  library boundaries.
+
 ## Repo shape
 
 - pnpm workspace. `pnpm-workspace.yaml` lists `web`, `packages/*`, and
@@ -277,6 +301,11 @@ behind absent aliases (`red`/`blue`/`green` were removed as ambiguous).
   `wrangler d1 migrations apply` has to run against `web/wrangler.jsonc`. Edit
   schema in this package, then run `pnpm db:generate` + `pnpm db:migrate` from
   `web/`.
+- `packages/logging/`: `@week0/logging`. Pino-backed structured logger —
+  singleton `logger` + `child(bindings)` helper. Owns the only pino dependency
+  in the repo; picks `level` from (dev, browser, server) — browser prod is
+  stubbed at `warn`, server prod at `info`, dev at `debug`. Pretty-prints via
+  `browser.write` in the client. See the Logging section above for usage rules.
 - `web/`: TanStack **Solid** Start app on Cloudflare Workers (not React).
 
 ## First-run

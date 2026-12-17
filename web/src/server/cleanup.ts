@@ -2,7 +2,7 @@ import { and, eq, lt, sql } from "drizzle-orm";
 import { getDb, user } from "@week0/db/server";
 import { getEnvironment } from "@week0/utils/environment";
 import { getEnv } from "./env";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "cleanup" });
 

@@ -51,6 +51,7 @@
     "@week0/icons": "workspace:*",
     "@week0/jsonld": "workspace:*",
     "@week0/kv": "workspace:*",
+    "@week0/logging": "workspace:*",
     "@week0/markdown": "workspace:*",
     "@week0/assets": "workspace:*",
     "@week0/metadata": "workspace:*",
@@ -82,7 +83,6 @@
     "micromark-extension-gfm-tagfilter": "^2.0.0",
     "micromark-extension-gfm-task-list-item": "^2.1.0",
     "monaco-editor": "^0.57.0",
-    "pino": "^10.4.0",
     "prismjs": "^1.30.0",
     "solid-js": "^1.9.19",
     "valibot": "^1.5.0"

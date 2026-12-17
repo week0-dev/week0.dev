@@ -6,11 +6,14 @@
 // Deliberately minimal: put / get / list / delete. Reads credentials
 // from env (set by GitHub Actions) or `web/.dev.vars` (for local
 // `publish-*` runs). The same `.dev.vars` loader shape as R2 - see
-// `packages/bundling/src/r2.ts::readR2Credentials`.
+// `packages/bundling/src/r2.ts::readR2Credentials`. The namespace ID
+// is a committed constant in `./keys` (not a secret - it's a public
+// resource identifier already in `web/wrangler.jsonc`).
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { KV_NAMESPACE_ID } from "./keys";
 
 export type KvRestClient = {
   put(key: string, value: string): Promise<void>;
@@ -54,23 +57,26 @@ function readDotDevVars(): Record<string, string> {
  *  running `publish-*` locally without creds get told exactly what to
  *  add. */
 export function readKvRestCredentials(): KvRestCredentials {
+  // Namespace ID is a committed constant (see `./keys`) - env override
+  // is retained for anyone pointing the CLI at a different namespace
+  // (e.g. a scratch test one) but no secret needs to be configured in
+  // the common case.
+  const namespaceId = process.env.KV_NAMESPACE_ID ?? KV_NAMESPACE_ID;
+
   const fromEnv = {
     apiToken: process.env.CLOUDFLARE_API_TOKEN,
     accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
-    namespaceId: process.env.KV_NAMESPACE_ID,
   };
-  if (fromEnv.apiToken && fromEnv.accountId && fromEnv.namespaceId) {
-    return fromEnv as KvRestCredentials;
+  if (fromEnv.apiToken && fromEnv.accountId) {
+    return { ...fromEnv, namespaceId } as KvRestCredentials;
   }
 
   const vars = readDotDevVars();
   const apiToken = fromEnv.apiToken ?? vars.CLOUDFLARE_API_TOKEN;
   const accountId = fromEnv.accountId ?? vars.CLOUDFLARE_ACCOUNT_ID;
-  const namespaceId = fromEnv.namespaceId ?? vars.KV_NAMESPACE_ID;
   const missing: string[] = [];
   if (!apiToken) missing.push("CLOUDFLARE_API_TOKEN");
   if (!accountId) missing.push("CLOUDFLARE_ACCOUNT_ID");
-  if (!namespaceId) missing.push("KV_NAMESPACE_ID");
   if (missing.length > 0) {
     throw new Error(
       `KV REST credentials missing: ${missing.join(", ")}. ` +
@@ -80,7 +86,7 @@ export function readKvRestCredentials(): KvRestCredentials {
   return {
     apiToken: apiToken!,
     accountId: accountId!,
-    namespaceId: namespaceId!,
+    namespaceId,
   };
 }
 

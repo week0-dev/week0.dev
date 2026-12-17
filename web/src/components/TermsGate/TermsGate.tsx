@@ -5,7 +5,7 @@ import { useSession } from "@week0/db";
 import { showModal } from "@week0/ui";
 import { acceptTermsOfService, declineTermsOfService } from "~/server/session";
 import { localizeHref } from "~/paraglide/runtime";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "terms-gate" });
 

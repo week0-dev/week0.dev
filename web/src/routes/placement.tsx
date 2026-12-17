@@ -29,7 +29,7 @@ import {
   type SubmitPlacementResponse,
 } from "~/server/placement";
 import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 import { pageHead } from "~/lib/page-head";
 import { webPageJsonLd } from "@week0/jsonld";
 

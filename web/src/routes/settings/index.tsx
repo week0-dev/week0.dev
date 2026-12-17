@@ -37,7 +37,7 @@ import { showModal, closeModal } from "@week0/ui";
 import { DEFAULT_TAB_SIZE, useTheme } from "@week0/db";
 import { builtinThemes, FavoriteSlot, ThemePickerModal } from "@week0/themes";
 import { localizeHref } from "~/paraglide/runtime";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 import { m } from "~/paraglide/messages";
 import { getLocale, setLocale } from "~/paraglide/runtime";
 

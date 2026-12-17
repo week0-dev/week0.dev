@@ -17,7 +17,7 @@ import {
   updateCustomTheme,
 } from "@week0/db/data";
 import { PALETTE_ROLES } from "@week0/themes";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "custom-themes" });
 

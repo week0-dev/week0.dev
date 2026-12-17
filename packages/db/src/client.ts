@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/d1";
 import { getDbEnv } from "./env";
-import { logger } from "./log";
+import { logger } from "@week0/logging";
 import * as schema from "./schema";
 
 const log = logger.child({ scope: "db.client" });

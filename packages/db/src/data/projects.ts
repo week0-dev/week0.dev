@@ -1,7 +1,7 @@
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import type { SourceMap } from "@week0/vfs";
 import { getDb } from "../client";
-import { logger } from "../log";
+import { logger } from "@week0/logging";
 import { project } from "../schema";
 
 const log = logger.child({ scope: "projects" });

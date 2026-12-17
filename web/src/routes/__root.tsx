@@ -13,7 +13,7 @@ import { content } from "@week0/content";
 import { prefetchContext } from "~/offline/hooks";
 import { registerRecordingFetcher } from "~/offline/init";
 import { createServerFn } from "@tanstack/solid-start";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 import { EditorDataProvider, UserDataProvider, useTheme } from "@week0/db";
 import { getSession } from "~/server/session";
 import { ErrorPage } from "~/components/ErrorPage/ErrorPage";

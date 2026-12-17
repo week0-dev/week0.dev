@@ -15,7 +15,7 @@ import {
 import { useTheme } from "@week0/db";
 import { setFavoriteTheme, setThemeKind } from "~/server/session";
 // import { localizeHref } from "~/paraglide/runtime";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "AppThemePickerButton" });
 

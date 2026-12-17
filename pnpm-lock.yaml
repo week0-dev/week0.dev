@@ -199,6 +199,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@week0/logging':
+        specifier: workspace:*
+        version: link:../logging
       '@week0/vfs':
         specifier: workspace:*
         version: link:../vfs
@@ -208,9 +211,6 @@ importers:
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261114.1)(kysely@0.29.9)
-      pino:
-        specifier: ^10.4.0
-        version: 10.4.0
       valibot:
         specifier: ^1.5.0
         version: 1.5.0(typescript@7.0.2)
@@ -485,6 +485,19 @@ importers:
       typescript:
         specifier: ^5.6.0
         version: 5.9.3
+
+  packages/logging:
+    dependencies:
+      pino:
+        specifier: ^10.4.0
+        version: 10.4.0
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vite:
+        specifier: ^7.1.0
+        version: 7.3.8(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
 
   packages/logos:
     devDependencies:
@@ -999,6 +1012,9 @@ importers:
       '@week0/kv':
         specifier: workspace:*
         version: link:../packages/kv
+      '@week0/logging':
+        specifier: workspace:*
+        version: link:../packages/logging
       '@week0/markdown':
         specifier: workspace:*
         version: link:../packages/markdown
@@ -1086,9 +1102,6 @@ importers:
       monaco-editor:
         specifier: ^0.57.0
         version: 0.57.0
-      pino:
-        specifier: ^10.4.0
-        version: 10.4.0
       prismjs:
         specifier: ^1.30.0
         version: 1.30.0

@@ -38,7 +38,7 @@ import type {
 } from "@week0/content";
 import * as offlinePrefetch from "@week0/offline/prefetch";
 import { BUNDLE_METADATA, type BundleKind } from "@week0/kv/keys";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 import { getLocale } from "~/paraglide/runtime";
 import {
   createBundleStatus,

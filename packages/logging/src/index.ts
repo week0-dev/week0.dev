@@ -1,6 +1,13 @@
 import pino from "pino";
 
-const isDev = import.meta.env.DEV;
+const isDev = import.meta.env?.DEV ?? false;
+const isBrowser = typeof window !== "undefined";
+
+// Prod clients get `warn` — pino filters trace/debug/info before the
+// record is ever constructed, so DevTools stays quiet for end users
+// while real problems still surface. Server prod stays at `info` for
+// Workers logs; dev stays at `debug` everywhere.
+const level = isDev ? "debug" : isBrowser ? "warn" : "info";
 
 /**
  * Universal logger. Works in Node/workerd (server fns) and in the browser.
@@ -16,7 +23,7 @@ const isDev = import.meta.env.DEV;
  * `console.error`, not the generic `console.log` the default emits.
  */
 export const logger = pino({
-  level: isDev ? "debug" : "info",
+  level,
   base: { env: isDev ? "dev" : "prod" },
   browser: {
     asObject: true,
@@ -30,6 +37,10 @@ export const logger = pino({
     },
   },
 });
+
+export function child(bindings: Record<string, unknown>) {
+  return logger.child(bindings);
+}
 
 // `[scope] msg` as the summary string, then the full record as the
 // second argument so DevTools gives you the collapsible object inspector
@@ -46,8 +57,4 @@ function emit(
   const r = record as { scope?: string; msg?: string };
   const prefix = `${r.scope ? `[${r.scope}] ` : ""}${r.msg ?? ""}`;
   console[level](prefix, record);
-}
-
-export function child(bindings: Record<string, unknown>) {
-  return logger.child(bindings);
 }

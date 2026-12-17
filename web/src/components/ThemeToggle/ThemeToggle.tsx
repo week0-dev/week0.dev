@@ -11,7 +11,7 @@ import { LightModeIcon } from "@week0/icons/LightModeIcon";
 import { DarkModeIcon } from "@week0/icons/DarkModeIcon";
 import { useTheme } from "@week0/db";
 import { setThemeKind } from "~/server/session";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "ThemeToggle" });
 

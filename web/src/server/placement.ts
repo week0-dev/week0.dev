@@ -12,7 +12,7 @@ import {
   type StoredPlacementAttempt,
 } from "@week0/db/data";
 import { content } from "@week0/content";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "placement" });
 

@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { getAuth } from "../auth";
 import { getDb } from "../client";
 import { getDbEnv } from "../env";
-import { logger } from "../log";
+import { logger } from "@week0/logging";
 import { account, user as userTable, userConfig } from "../schema";
 
 // Every page load hits `requireUser`, so without this we'd

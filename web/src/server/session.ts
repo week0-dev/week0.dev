@@ -18,7 +18,7 @@ import {
   writeThemeKind,
 } from "@week0/db/data";
 import type { SessionSummary } from "@week0/db";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 import { anonymousDeletionAt } from "./cleanup";
 import { getEnv } from "./env";
 

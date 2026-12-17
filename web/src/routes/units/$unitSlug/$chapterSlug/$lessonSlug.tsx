@@ -84,7 +84,7 @@ import {
   useTheme,
 } from "@week0/db";
 import { setShowContributing } from "~/server/session";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 import { m } from "~/paraglide/messages";
 import { getLocale, getUrlOrigin, localizeHref } from "~/paraglide/runtime";
 import {

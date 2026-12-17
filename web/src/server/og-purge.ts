@@ -10,7 +10,7 @@
 
 import { getEnv } from "./env";
 import { kvFor } from "@week0/kv/worker";
-import { logger } from "~/lib/logger";
+import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "og-purge" });
 
