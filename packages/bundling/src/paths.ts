@@ -32,6 +32,19 @@ export function runtimeDistDir(): string {
   return join(pkgRoot(), "..", "webassembly", "runtime", "dist");
 }
 
+// The 3D-models package. generate.py (uv-managed) writes `.glb`
+// outputs to `packages/models/generated/`; both `upload-models` and
+// `stage-models` target that directory, so the generator and the
+// uploader never need an intermediate `dist/` staging step.
+export function modelsPkgRoot(): string {
+  // packages/bundling → packages/models
+  return join(pkgRoot(), "..", "models");
+}
+
+export function modelsGeneratedDir(): string {
+  return join(modelsPkgRoot(), "generated");
+}
+
 // Repo-root path to the `web/.cache/bundles/` directory that holds the
 // local cache + the `staged-manifest.json` Node tests read. Lives in
 // one place so both seeding and consuming code agree.

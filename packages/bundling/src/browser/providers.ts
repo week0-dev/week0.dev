@@ -100,3 +100,43 @@ export function createBrowserProviders(
       : undefined,
   };
 }
+
+// --- Models ---------------------------------------------------------
+//
+// Models aren't part of the execution `Providers` shape — they don't
+// share consumers with the Java pipeline — but they do share the
+// `/api/bundles/<kind>/<sha>/<file>` URL convention and the
+// SSR-injected `manifest` record. Keeping the resolver next to
+// `createBrowserProviders` keeps all "manifest sha → URL" knowledge
+// in one place; the web app's `~/lib/providers.ts` wraps this in a
+// thin adapter that reads sessionStorage.
+//
+// Future: grow a `fetch(filename): Promise<Blob>` arm that tunnels
+// through `@week0/offline/bundles.getBundleFile("models", sha, filename)`
+// and hands back a `URL.createObjectURL(blob)` so model-heavy pages
+// can bypass the SW roundtrip. For now, URL-only; the SW's generic
+// `/api/bundles/*` route already writes through IDB, so the browser
+// gets the same cache behavior for free.
+
+export type ModelResolver = {
+  /** Resolve the bundle URL for a named `.glb` under the active
+   *  models sha. The filename is NOT validated against a whitelist
+   *  here — the route handler does that; type-level narrowness lives
+   *  in `@week0/models` via `ModelFilename`. */
+  url: (filename: string) => string;
+};
+
+export type ModelResolverInputs = {
+  /** Resolved sha per bundle for the current channel. Same shape the
+   *  execution Providers factory consumes. */
+  manifest: Record<BundleKind, string>;
+};
+
+export function createModelResolver(
+  inputs: ModelResolverInputs,
+): ModelResolver {
+  const base = `/api/bundles/models/${inputs.manifest.models}`;
+  return {
+    url: (filename: string) => `${base}/${encodeURIComponent(filename)}`,
+  };
+}

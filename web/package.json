@@ -39,6 +39,7 @@
     "@tanstack/solid-virtual": "^3.13.53",
     "@thisbeyond/solid-dnd": "^0.7.5",
     "@week0/2d-visualizations": "workspace:*",
+    "@week0/3d-visualizations": "workspace:*",
     "@week0/animations": "workspace:*",
     "@week0/bundling": "workspace:*",
     "@week0/content": "workspace:*",

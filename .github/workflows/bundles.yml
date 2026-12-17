@@ -25,6 +25,7 @@ on:
     paths:
       - "packages/bundling/**"
       - "packages/kv/**"
+      - "packages/models/**"
       - "packages/webassembly/runtime/**"
       - "crates/runtime/**"
       - "crates/ristretto/**"
@@ -42,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bundle: [teavm, ristretto, jdk, wpilib, practice-field]
+        bundle: [teavm, ristretto, jdk, wpilib, practice-field, models]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -62,7 +63,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Setup JDK (Java-touching bundles)
-        if: matrix.bundle != 'ristretto'
+        if: matrix.bundle != 'ristretto' && matrix.bundle != 'models'
         # teavm-javac's build downloads its own OpenJDK 25 langtools for
         # the cross-compile, but Gradle itself still needs a Java 21+
         # runtime to execute. Same JDK powers allwpilib's Gradle build.
@@ -71,8 +72,22 @@ jobs:
           distribution: temurin
           java-version: "25"
 
+      - name: Install FreeCAD (models only)
+        if: matrix.bundle == 'models'
+        # Ubuntu's `freecad` meta-package pulls in `freecadcmd`, the
+        # headless CLI binary our `generate.py` shells out to. Picked
+        # over `freecad-python3` because the meta-package guarantees
+        # the Import/Part modules the subscript imports are on the
+        # bundled Python's path. ~800 MB install + ~2 min on a cold
+        # runner; acceptable given this shard runs only when
+        # packages/models/** changes.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y freecad
+          freecadcmd --version || true
+
       - name: Cache Gradle (Java-touching bundles)
-        if: matrix.bundle != 'ristretto'
+        if: matrix.bundle != 'ristretto' && matrix.bundle != 'models'
         uses: actions/cache@v4
         with:
           path: |

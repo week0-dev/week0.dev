@@ -49,16 +49,37 @@ const BUNDLE_FILES: Record<string, string> = {
   "bundle.tar.gz": "application/gzip",
 };
 
-function filesForKind(kind: BundleKind): Record<string, string> {
+// Models filenames aren't fixed — authors add FCStd sources freely and
+// `generate.py` writes an open-ended `.glb` set. Validation is by
+// extension only; the sha path segment is still the primary integrity
+// guarantee (bytes are content-addressed, so a bogus filename just
+// yields a 404 from R2).
+const MODELS_FILE_RE = /^[A-Za-z0-9._-]+\.glb$/;
+const MODELS_CONTENT_TYPE = "model/gltf-binary";
+
+function filesForKind(
+  kind: BundleKind,
+  file: string,
+): { contentType: string } | undefined {
   switch (kind) {
-    case "teavm":
-      return TEAVM_FILES;
-    case "ristretto":
-      return RISTRETTO_FILES;
+    case "teavm": {
+      const ct = TEAVM_FILES[file];
+      return ct ? { contentType: ct } : undefined;
+    }
+    case "ristretto": {
+      const ct = RISTRETTO_FILES[file];
+      return ct ? { contentType: ct } : undefined;
+    }
     case "jdk":
     case "wpilib":
-    case "practice-field":
-      return BUNDLE_FILES;
+    case "practice-field": {
+      const ct = BUNDLE_FILES[file];
+      return ct ? { contentType: ct } : undefined;
+    }
+    case "models":
+      return MODELS_FILE_RE.test(file)
+        ? { contentType: MODELS_CONTENT_TYPE }
+        : undefined;
   }
 }
 
@@ -73,11 +94,11 @@ const handler = async ({
   if (!SHA_RE.test(params.sha)) {
     return new Response("invalid sha", { status: 400 });
   }
-  const files = filesForKind(params.kind as BundleKind);
-  const contentType = files[params.file];
-  if (!contentType) {
+  const resolved = filesForKind(params.kind as BundleKind, params.file);
+  if (!resolved) {
     return new Response("unknown bundle file", { status: 404 });
   }
+  const { contentType } = resolved;
 
   const absKey = `${params.kind}/${params.sha}/${params.file}`;
 

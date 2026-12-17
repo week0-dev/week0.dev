@@ -22,15 +22,22 @@
 // under web/.wrangler/. Idempotent: miniflare overwrites existing keys.
 
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { stat } from "node:fs/promises";
-import { pkgRoot, runtimeDistDir, teavmStageDir } from "../paths.ts";
 import {
+  modelsGeneratedDir,
+  pkgRoot,
+  runtimeDistDir,
+  teavmStageDir,
+} from "../paths.ts";
+import {
+  MODEL_CONTENT_TYPE,
   R2_BUCKET,
   RUNTIME_WASM_CORES,
   TEAVM_FILES,
+  modelsKey,
   ristrettoKey,
   runtimeBundleKey,
   runtimeContentType,
@@ -190,6 +197,31 @@ export async function seedLocal(): Promise<void> {
       await putR2(key, file, "application/gzip");
       const info = await stat(file);
       console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
+    }
+
+    // models: every `.glb` in packages/models/generated/ under
+    // models/<sha>/<name>.glb. Mirrors ristretto's per-file layout.
+    const modelsDir = modelsGeneratedDir();
+    const modelsSha = manifest.models;
+    if (existsSync(modelsDir)) {
+      const glbs = readdirSync(modelsDir).filter((n) => n.endsWith(".glb"));
+      if (glbs.length === 0) {
+        console.warn(
+          `• models: ${modelsDir} has no .glb files — run \`pnpm --filter @week0/models build\``,
+        );
+      }
+      for (const name of glbs) {
+        const file = join(modelsDir, name);
+        const key = modelsKey(modelsSha, name);
+        console.log(`  put ${key}`);
+        await putR2(key, file, MODEL_CONTENT_TYPE);
+        const info = await stat(file);
+        console.log(`  ok (${(info.size / 1024).toFixed(1)} KiB staged)`);
+      }
+    } else {
+      console.warn(
+        `• models/${modelsSha}: ${modelsDir} missing — bundle-local didn't stage models`,
+      );
     }
   }
 

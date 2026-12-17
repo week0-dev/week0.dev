@@ -4,6 +4,7 @@
 // which shells out to `seed-local` here.
 import { buildClasslib } from "../src/commands/build-classlib.ts";
 import { buildJdk } from "../src/commands/build-jdk.ts";
+import { buildModels } from "../src/commands/build-models.ts";
 import { buildPracticeField } from "../src/commands/build-practice-field.ts";
 import { buildRistretto } from "../src/commands/build-ristretto.ts";
 import { buildTeavm } from "../src/commands/build-teavm.ts";
@@ -11,6 +12,7 @@ import { buildWpilib } from "../src/commands/build-wpilib.ts";
 import { promoteProd } from "../src/commands/promote-prod.ts";
 import {
   publishJdk,
+  publishModels,
   publishPracticeField,
   publishRistretto,
   publishTeavm,
@@ -18,9 +20,11 @@ import {
 } from "../src/commands/publish.ts";
 import { seedLocal } from "../src/commands/seed-local.ts";
 import { stageClasslib } from "../src/commands/stage-classlib.ts";
+import { stageModels } from "../src/commands/stage-models.ts";
 import { stageRistretto } from "../src/commands/stage-ristretto.ts";
 import { stageTeavm } from "../src/commands/stage-teavm.ts";
 import { uploadCompileClasslib } from "../src/commands/upload-compile-classlib.ts";
+import { uploadModels } from "../src/commands/upload-models.ts";
 import { uploadRistretto } from "../src/commands/upload-ristretto.ts";
 import { uploadRuntime } from "../src/commands/upload-runtime.ts";
 import { uploadTeavm } from "../src/commands/upload-teavm.ts";
@@ -54,11 +58,15 @@ const COMMANDS: Record<string, () => Promise<void>> = {
   "build-ristretto": buildRistretto,
   "upload-ristretto": uploadRistretto,
   "stage-ristretto": stageRistretto,
+  "build-models": buildModels,
+  "upload-models": uploadModels,
+  "stage-models": stageModels,
   "publish-teavm": publishTeavm,
   "publish-jdk": publishJdk,
   "publish-wpilib": publishWpilib,
   "publish-practice-field": publishPracticeField,
   "publish-ristretto": publishRistretto,
+  "publish-models": publishModels,
   "promote-prod": promoteProd,
   "seed-local": seedLocal,
 };

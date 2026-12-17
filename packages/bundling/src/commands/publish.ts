@@ -5,11 +5,13 @@
 // subcommands chain together for a given bundle.
 
 import { buildJdk } from "./build-jdk.ts";
+import { buildModels } from "./build-models.ts";
 import { buildPracticeField } from "./build-practice-field.ts";
 import { buildRistretto } from "./build-ristretto.ts";
 import { buildTeavm } from "./build-teavm.ts";
 import { buildWpilib } from "./build-wpilib.ts";
 import { uploadCompileClasslib } from "./upload-compile-classlib.ts";
+import { uploadModels } from "./upload-models.ts";
 import { uploadRistretto } from "./upload-ristretto.ts";
 import { uploadRuntime } from "./upload-runtime.ts";
 import { uploadTeavm } from "./upload-teavm.ts";
@@ -44,4 +46,9 @@ export async function publishRistretto(): Promise<void> {
   // No verify step anymore — the sha is content-derived from the
   // build output, so the upload's key is always correct.
   await uploadRistretto();
+}
+
+export async function publishModels(): Promise<void> {
+  await buildModels();
+  await uploadModels();
 }

@@ -1,24 +1,3 @@
-#!/usr/bin/env -S pnpm tsx
-// Full local-env bootstrap for `just dev`. After this runs:
-//   - packages/webassembly/teavm-compiler/dist/ has the four teavm files
-//   - packages/webassembly/runtime/dist/ has the ristretto cores + JS shim
-//   - web/.cache/bundles/<kind>-<sha>.tar.gz exists for jdk/wpilib/practice-field
-//   - miniflare R2 (web/.wrangler/state/v3/r2) has every file under its
-//     content-addressed key
-//   - miniflare KV (web/.wrangler/state/v3/kv) has
-//     `bundles:channels:preview:<kind>` = <sha> for every kind
-//   - web/.cache/bundles/staged-manifest.json has the sha map (Node tests
-//     read from here instead of the deleted `*_PIN` constants).
-//
-// Sources, in order of preference:
-//   - teavm + ristretto: on-disk builds if present
-//     (packages/webassembly/*/dist/), else HTTP pull from preview.week0.dev.
-//   - jdk / wpilib / practice-field: local tarballs from
-//     packages/bundling/dist/<kind>/current/bundle.tar.gz if present, else
-//     cached HTTP pull from preview.week0.dev.
-//
-// Zero Cloudflare API calls. Public HTTP + miniflare wrangler only.
-
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -58,6 +37,10 @@ function runtimeStageDir(): string {
   return join(repoRoot(), "packages", "webassembly", "runtime", "dist");
 }
 
+function modelsGeneratedDir(): string {
+  return join(repoRoot(), "packages", "models", "generated");
+}
+
 function bundlingBuildDir(kind: BundleKind): string {
   return join(repoRoot(), "packages", "bundling", "dist", kind, "current");
 }
@@ -76,7 +59,7 @@ const RUNTIME_WASM_CORES: readonly string[] = [
   "runtime.conditional-host-import-0.wasm",
 ];
 
-function section(msg: string): void {
+function logSection(msg: string): void {
   console.log(`\n\x1b[36m━━ ${msg}\x1b[0m`);
 }
 
@@ -84,7 +67,7 @@ function shortSha(buf: Buffer | Uint8Array): string {
   return createHash("sha256").update(buf).digest("hex").slice(0, SHA_LEN);
 }
 
-function shaOfDir(dir: string): string {
+function hashDirectorySha256(dir: string): string {
   const hasher = createHash("sha256");
   const files: string[] = [];
   const walk = (sub: string): void => {
@@ -95,13 +78,17 @@ function shaOfDir(dir: string): string {
       else if (ent.isFile()) files.push(rel);
     }
   };
+
   walk("");
+
   files.sort();
-  for (const rel of files) {
-    hasher.update(rel);
+
+  for (const relativePath of files) {
+    hasher.update(relativePath);
     hasher.update(Buffer.from([0]));
-    hasher.update(readFileSync(join(dir, rel)));
+    hasher.update(readFileSync(join(dir, relativePath)));
   }
+
   return hasher.digest("hex").slice(0, SHA_LEN);
 }
 
@@ -179,7 +166,7 @@ async function sourceRistretto(
   const stage = runtimeStageDir();
   const canary = join(stage, "runtime.core.wasm");
   if (existsSync(canary)) {
-    const sha = shaOfDir(stage);
+    const sha = hashDirectorySha256(stage);
     console.log(`  ristretto: using local build (sha ${sha})`);
     return sha;
   }
@@ -202,8 +189,48 @@ async function sourceRistretto(
   return previewSha;
 }
 
+async function sourceModels(previewSha: string | undefined): Promise<string> {
+  // Models are per-file under models/<sha>/<name>.glb, keyed by the
+  // whole generated-directory hash. Local build output is the
+  // preference; preview HTTP fallback only picks up .glb filenames we
+  // can derive from the preview manifest's listing endpoint — which we
+  // don't have, so fallback is limited to the known "Shared.glb"
+  // seed. The pre-seeded `Shared.glb` under packages/models/generated/
+  // is checked into the repo (via `.gitignore` carve-out — the author
+  // keeps a working copy alongside the FreeCAD sources), so first-time
+  // contributors who don't have FreeCAD installed can still boot.
+  const dir = modelsGeneratedDir();
+  const glbs = existsSync(dir)
+    ? readdirSync(dir).filter((n) => n.endsWith(".glb"))
+    : [];
+  if (glbs.length > 0) {
+    const sha = hashDirectorySha256(dir);
+    console.log(
+      `  models: using local build (sha ${sha}, ${glbs.length} file(s))`,
+    );
+    return sha;
+  }
+  if (!previewSha) {
+    throw new Error(
+      `models: no local build in ${dir} and preview manifest unavailable. ` +
+        `Run \`pnpm --filter @week0/models build\` (requires FreeCAD 1.0+ with freecadcmd on $PATH), ` +
+        `or stage the pre-seeded Shared.glb from the repo.`,
+    );
+  }
+  console.log(`  models: no local build — fetching preview sha ${previewSha}`);
+  ensureDir(dir);
+  // Fallback: fetch the canonical Shared.glb. If preview has more
+  // models, they won't be mirrored here — it's a seeding shortcut,
+  // not a mirror.
+  await httpPullBinary(
+    `${PREVIEW_ORIGIN}/api/bundles/models/${previewSha}/Shared.glb`,
+    join(dir, "Shared.glb"),
+  );
+  return previewSha;
+}
+
 async function sourceRuntimeBundle(
-  kind: Exclude<BundleKind, "teavm" | "ristretto">,
+  kind: Exclude<BundleKind, "teavm" | "ristretto" | "models">,
   previewSha: string | undefined,
 ): Promise<string> {
   const localBundle = join(bundlingBuildDir(kind), "bundle.tar.gz");
@@ -304,7 +331,7 @@ function runCli(args: readonly string[]): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  section("Fetching preview-channel manifest (soft dependency)");
+  logSection("Fetching preview-channel manifest (soft dependency)");
   const previewManifest = await fetchPreviewManifest();
   if (previewManifest) {
     console.log(
@@ -316,7 +343,7 @@ async function main(): Promise<void> {
     console.log(`  (preview unavailable — relying on local builds only)`);
   }
 
-  section("Sourcing bundles (local build first, preview HTTP fallback)");
+  logSection("Sourcing bundles (local build first, preview HTTP fallback)");
   const seedManifest: Record<BundleKind, string> = {} as Record<
     BundleKind,
     string
@@ -327,21 +354,23 @@ async function main(): Promise<void> {
       seedManifest.teavm = await sourceTeavm(previewSha);
     } else if (kind === "ristretto") {
       seedManifest.ristretto = await sourceRistretto(previewSha);
+    } else if (kind === "models") {
+      seedManifest.models = await sourceModels(previewSha);
     } else {
       seedManifest[kind] = await sourceRuntimeBundle(kind, previewSha);
     }
   }
 
-  section("Writing staged-manifest.json (for Node tests)");
+  logSection("Writing staged-manifest.json (for Node tests)");
   const manifestPath = join(webCacheDir(), "staged-manifest.json");
   ensureDir(webCacheDir());
   writeFileSync(manifestPath, JSON.stringify(seedManifest, null, 2) + "\n");
   console.log(`  → ${manifestPath}`);
 
-  section("Seeding miniflare R2 + KV via wrangler");
+  logSection("Seeding miniflare R2 + KV via wrangler");
   await runCli(["seed-local", "--manifest", manifestPath]);
 
-  section("✓ bundle-local complete");
+  logSection("✓ bundle-local complete");
   console.log(
     "  Open a Java lesson at http://localhost:5173 after \`just dev\`.",
   );

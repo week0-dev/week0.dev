@@ -1,0 +1,8 @@
+*.FCBak
+# generate.py writes `.glb` artifacts to generated/. We deliberately
+# allow the canonical `Shared.glb` through so contributors without
+# FreeCAD installed can still run `just bundle-local` and open
+# `/dev/model-viewer` out of a fresh clone. CI regenerates it on
+# every bundles.yml run via `pnpm --filter @week0/models build`.
+generated/*
+!generated/Shared.glb

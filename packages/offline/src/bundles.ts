@@ -42,12 +42,14 @@ const MIME_BY_EXT: Record<string, string> = {
 function mimeForFile(file: string, fallback: string): string {
   // Longest-suffix wins so "bundle.tar.gz" picks "tar.gz" over "gz".
   const exts = Object.keys(MIME_BY_EXT).sort((a, b) => b.length - a.length);
+
   for (const ext of exts) {
     if (file.endsWith(`.${ext}`)) {
       const v = MIME_BY_EXT[ext];
       if (v) return v;
     }
   }
+
   return fallback;
 }
 
@@ -166,7 +168,9 @@ export async function listBundles(): Promise<
   Array<{ kind: BundleKind; sha: string; file: string; sizeBytes: number }>
 > {
   if (typeof indexedDB === "undefined") return [];
+
   const rows = await withDb((txFor) => txFor("bundles", "readonly").list());
+
   return rows.map((r) => ({
     kind: r.kind,
     sha: r.sha,
@@ -183,9 +187,11 @@ export async function deleteBundle(
   sha: string,
 ): Promise<void> {
   if (typeof indexedDB === "undefined") return;
+
   await withDb(async (txFor) => {
     const tx = txFor("bundles", "readwrite");
     const rows = await tx.list();
+
     for (const r of rows) {
       if (r.kind === kind && r.sha === sha) {
         await tx.delete([r.kind, r.sha, r.file]);
@@ -196,6 +202,8 @@ export async function deleteBundle(
 
 export async function totalBundleBytes(): Promise<number> {
   if (typeof indexedDB === "undefined") return 0;
+
   const rows = await withDb((txFor) => txFor("bundles", "readonly").list());
+
   return rows.reduce((sum, r) => sum + r.sizeBytes, 0);
 }

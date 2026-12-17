@@ -5,7 +5,11 @@
 // read; the rest moved into bundling so the standalone profiler app
 // can reuse the same providers.
 
-import { createBrowserProviders } from "@week0/bundling/browser/providers";
+import {
+  createBrowserProviders,
+  createModelResolver,
+  type ModelResolver,
+} from "@week0/bundling/browser/providers";
 import type { BundleKind } from "@week0/kv/keys";
 import { ensureBundle } from "~/lib/bundles";
 import type { BundleName } from "~/lib/bundles";
@@ -60,3 +64,14 @@ export function createBrowserProvidersForWeb(
 // historically imported `createBrowserProviders` from this module. They
 // still can; the module now just delegates to the shared factory.
 export { createBrowserProvidersForWeb as createBrowserProviders };
+
+/** Thin adapter over `@week0/bundling`'s `createModelResolver` that
+ *  reads the models sha from the SSR-injected sessionStorage manifest.
+ *  URL-only for now — the SW's `/api/bundles/*` handler already
+ *  caches through IDB, so a plain `<img>`/`fetch(url)` gets offline
+ *  support for free. Callers who want IDB-first blob URLs can call
+ *  `getBundleFile("models", sha, filename)` from `@week0/offline`
+ *  directly. */
+export function createWebModelResolver(): ModelResolver {
+  return createModelResolver({ manifest: readManifest() });
+}

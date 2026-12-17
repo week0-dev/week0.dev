@@ -7,7 +7,7 @@ export const CHANNELS = ["preview", "prod"] as const;
 export type Channel = (typeof CHANNELS)[number];
 
 export type BundleKind =
-  "teavm" | "ristretto" | "jdk" | "wpilib" | "practice-field";
+  "teavm" | "ristretto" | "jdk" | "wpilib" | "practice-field" | "models";
 
 export const BUNDLE_KINDS: readonly BundleKind[] = [
   "teavm",
@@ -15,6 +15,7 @@ export const BUNDLE_KINDS: readonly BundleKind[] = [
   "jdk",
   "wpilib",
   "practice-field",
+  "models",
 ];
 
 // Every bundle carries a humanName + humanDescription so the admin
@@ -53,6 +54,11 @@ export const BUNDLE_METADATA: Record<BundleKind, BundleMetadata> = {
     humanName: "Practice field",
     humanDescription:
       "First-party Java façade whose native methods are implemented as ristretto intrinsics — the lesson's robot sandbox.",
+  },
+  models: {
+    humanName: "3D models",
+    humanDescription:
+      "glTF (.glb) exports from the FreeCAD sources under packages/models/, rendered by @week0/3d-visualizations in lessons and dev routes.",
   },
 };
 

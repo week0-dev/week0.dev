@@ -129,3 +129,18 @@ export function runtimeBundleKey(
 ): string {
   return `${kind}/${sha}/${filename}`;
 }
+
+// Models artifacts. Mirrors the teavm/ristretto per-file layout — each
+// `.glb` is uploaded individually to `models/<sha>/<filename>.glb`
+// where `<sha>` is the content hash of the full set of generated
+// `.glb` files under `packages/models/generated/`.
+//
+// Unlike teavm (fixed filename list), the models set grows as new
+// `*.FCStd` sources are added; `upload-models` enumerates the directory
+// at publish time.
+export const MODEL_CONTENT_TYPE = "model/gltf-binary";
+
+/** Content-addressed models key: `models/<sha>/<filename>`. */
+export function modelsKey(sha: string, filename: string): string {
+  return `models/${sha}/${filename}`;
+}

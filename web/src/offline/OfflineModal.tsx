@@ -65,6 +65,7 @@ type ManifestResponse = {
   jdk?: string;
   wpilib?: string;
   "practice-field"?: string;
+  models?: string;
   sizes?: Partial<Record<BundleKind, number>>;
 };
 

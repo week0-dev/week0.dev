@@ -41,6 +41,11 @@ This is a in development project for teaching FIRST programming
   uses for all of our java projects. JDK file is probed at
   `/usr/lib/jvm/java-25-openjdk`; override with `WPILIB_JDK_HOME` or
   `TEAVM_JDK_HOME`.
+- [FreeCAD](https://www.freecad.org/downloads.php) 1.0+ (only needed if you're
+  regenerating the 3D models under `models/` — the `freecadcmd` binary must be
+  on `$PATH`).
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (same caveat —
+  only needed for `models/generate.py`).
 
 ## Cloning
 
@@ -73,6 +78,24 @@ just seed-local-r2
 Both land the same tarballs into `web/.wrangler/state/v3/r2/` which get pulled
 by the local worker's r2 config. Re-run after bumping a pin in
 `packages/bundling/src/pins.ts`.
+
+### 3D models
+
+Hand-authored FreeCAD sources live under `packages/models/*.FCStd`. To
+regenerate the glTF (`.glb`) files consumed by the web runtime:
+
+```sh
+pnpm --filter @week0/models build                  # writes packages/models/generated/*.glb
+uv run packages/models/generate.py --clean         # wipe generated/ first
+```
+
+Meshes are deliberately coarse — tune with `--linear-deflection` /
+`--angular-deflection` if you need finer output.
+
+Models ship on the same KV-channeled R2 bundler as every other binary
+dependency. `just bundle-local` picks up local `packages/models/generated/`
+output, hashes it, and seeds miniflare R2 + KV under the `models` bundle kind.
+The browser pulls `.glb` bytes from `/api/bundles/models/<sha>/<filename>`.
 
 ## Building
 
@@ -112,9 +135,9 @@ in ways to support the migration.
 
 # Licensing
 
-week0.dev is open source. The platform code is MIT-0 — fork it, host it, embed
-it, sell it, no strings attached. Lesson content is CC BY-NC-SA 4.0, which keeps
-the curriculum free to share and adapt noncommercially with credit.
+week0.dev is open source. The platform code is MIT-0 you can fork it, host it,
+embed it, sell it, no strings attached. Lesson content is CC BY-NC-SA 4.0, which
+keeps the curriculum free to share and adapt noncommercially with credit.
 
 - **No license needed:** using the site with students (camps, teams, classes),
   or linking to any lesson.

@@ -30,6 +30,7 @@ let dbPromise: Promise<IDBDatabase> | null = null;
 
 export function openDb(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise;
+
   if (typeof indexedDB === "undefined") {
     // SSR / Node: no IDB available. Callers should guard with
     // `typeof indexedDB` before calling into the typed helpers.
@@ -37,6 +38,7 @@ export function openDb(): Promise<IDBDatabase> {
       new Error("indexedDB is not available in this environment"),
     );
   }
+
   dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = (event) => {
@@ -68,10 +70,12 @@ export function openDb(): Promise<IDBDatabase> {
     req.onblocked = () =>
       reject(new Error("indexedDB open blocked by another connection"));
   });
+
   // Reset on rejection so a transient failure doesn't poison the module.
   dbPromise.catch(() => {
     dbPromise = null;
   });
+
   return dbPromise;
 }
 

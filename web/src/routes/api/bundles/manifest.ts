@@ -29,6 +29,11 @@ import { getEnv } from "~/server/env";
 // Kept in sync with web/src/routes/api/bundles/$kind/$sha/$file.ts.
 // Summing HEADs across these files produces the per-kind byte total
 // shown in the DependenciesPanel.
+//
+// `models` is special — the set of `.glb` files isn't fixed; we
+// enumerate them from R2 at HEAD time via listPrefix. Represented here
+// as a sentinel empty array so the exhaustive Record keeps the
+// type-level check honest; `sumSizes` has a models-specific branch.
 const FILES_BY_KIND: Record<BundleKind, readonly string[]> = {
   teavm: [
     "compiler.wasm.gz",
@@ -45,6 +50,8 @@ const FILES_BY_KIND: Record<BundleKind, readonly string[]> = {
   jdk: ["bundle.tar.gz"],
   wpilib: ["bundle.tar.gz"],
   "practice-field": ["bundle.tar.gz"],
+  // Enumerated at HEAD time via `env.R2.list({ prefix })` — see sumSizes.
+  models: [],
 };
 
 async function sumSizes(
@@ -52,6 +59,19 @@ async function sumSizes(
   kind: BundleKind,
   sha: string,
 ): Promise<number | null> {
+  // Models: enumerate `.glb` objects under the sha prefix — the file
+  // list grows as the author adds `*.FCStd` sources, so a fixed
+  // whitelist would go stale.
+  if (kind === "models") {
+    try {
+      const listed = await r2.list({ prefix: `models/${sha}/` });
+      if (listed.objects.length === 0) return null;
+      return listed.objects.reduce((sum, obj) => sum + obj.size, 0);
+    } catch {
+      return null;
+    }
+  }
+
   let total = 0;
   for (const file of FILES_BY_KIND[kind]) {
     const key = `${kind}/${sha}/${file}`;
@@ -74,6 +94,7 @@ type ManifestResponse = {
   jdk: string;
   wpilib: string;
   "practice-field": string;
+  models: string;
   // Per-kind total byte counts. Keys may be absent when a HEAD lookup
   // failed; consumers must treat it as a partial record.
   sizes: Partial<Record<BundleKind, number>>;
