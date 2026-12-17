@@ -104,7 +104,7 @@ describe("ReplayEngine wireSink dispatch", () => {
   it("is a no-op when wireSink is absent", () => {
     const events = makeWireStream();
     const clock = new ManualClock();
-    // Just ensure no crash — engine still processes the file-sink path.
+    // Just ensure no crash - engine still processes the file-sink path.
     const engine = new ReplayEngine({
       events,
       sink: new NullFileSink(),

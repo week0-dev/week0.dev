@@ -1,21 +1,11 @@
-// Client-safe OG helpers.
-//
-// Anything here can run in the browser bundle — just sync URL
-// derivation and meta-tag shape builders. The actual Satori / resvg /
+// Web-side OG head() helper. Meta-tag shape builder that pulls in
+// paraglide-ish state (locale / SITE_NAME). URL derivation lives in
+// `@week0/og` as `ogImageUrl` - it's pure data-shaping and the og
+// package is the client-safe surface. The actual Satori / resvg /
 // font pipeline is server-only and lives in `~/server/og.ts`, which
-// imports `@week0/og/render`. Keep those two worlds separate: importing
-// from `@week0/og/render` anywhere a client route might reach it pulls
-// the full wasm + font bundle into the browser build.
-
-import { ogCacheKey, type OgCardProps } from "@week0/og";
-
-/** Pure sync URL derivation. Safe to call from `head()` and from the
- * `/dev/open-graph` preview page. */
-export function ogUrlFor(props: OgCardProps): string {
-  return "/" + ogCacheKey(props);
-}
-
-// --- head() helpers ------------------------------------------------------
+// imports `@week0/og/render`. Keep those two worlds separate:
+// importing from `@week0/og/render` anywhere a client route might
+// reach it pulls the full wasm + font bundle into the browser build.
 
 export type OgHeadMeta =
   | { readonly property: string; readonly content: string }

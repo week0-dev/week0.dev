@@ -106,7 +106,7 @@ const handler = async ({ request }: { request: Request }) => {
       status: 200,
       headers: {
         "Content-Type": "image/png",
-        // No caching — dev tool, always freshly fetched so repeated
+        // No caching - dev tool, always freshly fetched so repeated
         // generations show the latest render.
         "Cache-Control": "no-store, must-revalidate",
       },

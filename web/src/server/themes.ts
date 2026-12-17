@@ -4,7 +4,7 @@
 //   - Session summary → listCustomThemes (fed into the merged catalog)
 //
 // Palette shape validation uses the themes package's role list, so
-// renaming a role is a single edit over there — this server never
+// renaming a role is a single edit over there - this server never
 // hardcodes role names.
 
 import { createServerFn } from "@tanstack/solid-start";
@@ -22,7 +22,7 @@ import { logger } from "~/lib/logger";
 const log = logger.child({ scope: "custom-themes" });
 
 const HexSchema = v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/));
-// One schema entry per PaletteRole — generated at module load so a new
+// One schema entry per PaletteRole - generated at module load so a new
 // role just needs to appear in PALETTE_ROLES.
 const PaletteSchema = v.object(
   Object.fromEntries(PALETTE_ROLES.map((role) => [role, HexSchema])) as Record<

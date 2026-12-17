@@ -15,7 +15,7 @@ import { newUuid } from "./uuid.js";
 
 /**
  * All helpers are pure: `(circuit, ...args) => newCircuit`. No throws
- * on invalid input — the resulting circuit may fail `validateCircuit`
+ * on invalid input - the resulting circuit may fail `validateCircuit`
  * (that's the contract: mutate first, validate second). Direct writes
  * to the circuit outside these helpers are discouraged; use these so
  * element.connections and cable endpoints stay in sync.
@@ -105,7 +105,7 @@ function defaultFor(
 /**
  * Lowest positive integer not already used by any element of `kind`
  * on `circuit`. Scans `element.config[fieldId]` (default `"canId"`).
- * Starts from 1 — CAN ID 0 is often reserved as broadcast in FRC.
+ * Starts from 1 - CAN ID 0 is often reserved as broadcast in FRC.
  */
 export function nextAvailableCanId(
   circuit: Circuit,
@@ -180,7 +180,7 @@ export function moveElement(
 
 /**
  * Translate a cable endpoint by (dx, dy) and repair orthogonality of
- * the adjacent segment when possible. Pure — returns a new array.
+ * the adjacent segment when possible. Pure - returns a new array.
  */
 export function shiftCableEndpoint(
   waypoints: WorldPosition[],
@@ -201,7 +201,7 @@ export function shiftCableEndpoint(
   if (waypoints.length < 2) return next;
 
   if (waypoints.length >= 3) {
-    // Intermediate waypoint adjacent — shift on the perpendicular axis
+    // Intermediate waypoint adjacent - shift on the perpendicular axis
     // so the first segment stays orthogonal.
     const originalAdj = waypoints[adjIdx]!;
     if (originalEnd.y === originalAdj.y) {
@@ -209,7 +209,7 @@ export function shiftCableEndpoint(
     } else if (originalEnd.x === originalAdj.x) {
       next[adjIdx] = { x: originalAdj.x + dx, y: originalAdj.y };
     }
-    // else: original segment was diagonal already — don't repair.
+    // else: original segment was diagonal already - don't repair.
     return next;
   }
 
@@ -254,7 +254,7 @@ export interface ConnectCableResult {
  * swap happens, `waypoints` is reversed too.
  *
  * Doesn't guard against self-connections, bad kinds, non-orthogonal
- * segments, or mismatched endpoint anchors — `validateCircuit` catches
+ * segments, or mismatched endpoint anchors - `validateCircuit` catches
  * those. Does canonicalize waypoints (drop zero-length + collinear
  * segments).
  */
@@ -328,7 +328,7 @@ export function removeCable(circuit: Circuit, cableId: Uuid): Circuit {
 
 /**
  * Collapse zero-length and collinear segments. Preserves endpoints.
- * Non-orthogonal input is *not* repaired — `validateCircuit` surfaces it.
+ * Non-orthogonal input is *not* repaired - `validateCircuit` surfaces it.
  */
 export function canonicalizeWaypoints(
   waypoints: WorldPosition[],
@@ -368,7 +368,7 @@ export function canonicalEndpoints(a: PinId, b: PinId): CanonicalEndpoints {
   return { left: b, right: a, swapped: true };
 }
 
-/** World position of a pin on an instance — element center + pin offset. */
+/** World position of a pin on an instance - element center + pin offset. */
 export function pinWorldPosition(
   circuit: Circuit,
   registry: DeviceRegistry,
@@ -490,7 +490,7 @@ const LAYOUT_MASS: Record<HardwareKind, number> = {
  * Preferred same-kind similarity axis. `"x"` = elements of this kind
  * want to share an x-coordinate (vertical column); `"y"` = share a
  * y-coordinate (horizontal row); `"auto"` = pick whichever axis
- * they're already closer on (bistable — the previous default). MCs
+ * they're already closer on (bistable - the previous default). MCs
  * stack as a column; DC motors also as a column (which naturally
  * ends up beside the MC column via each pair's cable spring, giving
  * a grid layout where each MC sits horizontally aligned with its
@@ -507,8 +507,8 @@ const LAYOUT_SIMILARITY_AXIS: Record<HardwareKind, SimilarityAxis> = {
 
 /**
  * Per-kind multiplier on `LAYOUT_SIMILARITY_K`. MCs and DC motors get
- * a huge boost so their column alignment is effectively mandatory —
- * repeated units always share the same x — while other kinds keep
+ * a huge boost so their column alignment is effectively mandatory -
+ * repeated units always share the same x - while other kinds keep
  * the baseline soft pull.
  */
 const LAYOUT_SIMILARITY_STRENGTH: Record<HardwareKind, number> = {
@@ -522,7 +522,7 @@ const LAYOUT_SIMILARITY_STRENGTH: Record<HardwareKind, number> = {
 /**
  * Tunable parameters for `autoLayoutCircuit`. The per-kind maps
  * (`LAYOUT_MASS`, `LAYOUT_SIMILARITY_AXIS`, `LAYOUT_SIMILARITY_STRENGTH`)
- * are intentionally kept as module-level constants — they encode
+ * are intentionally kept as module-level constants - they encode
  * domain semantics (PDH is heavy, MCs want to be in a column) and
  * aren't the kind of thing to tweak per circuit.
  */
@@ -675,7 +675,7 @@ export function autoLayoutCircuit(
     const forces = new Map<Uuid, WorldPosition>();
     for (const node of nodes) forces.set(node.id, { x: 0, y: 0 });
 
-    // Cable springs — rest length 0, pull toward partner pin.
+    // Cable springs - rest length 0, pull toward partner pin.
     for (const edge of edges) {
       const aLocal = effectivePinLocal(
         edge.aPinLocal,
@@ -708,7 +708,7 @@ export function autoLayoutCircuit(
       addForce(forces, edge.b.id, -fx, -fy);
     }
 
-    // Pairwise terms — repulsion for all, similarity for same kind.
+    // Pairwise terms - repulsion for all, similarity for same kind.
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
         const a = nodes[i]!;
@@ -733,7 +733,7 @@ export function autoLayoutCircuit(
           // motors likewise form a column (ends up beside the MC
           // column because each pair's cable spring pulls them toward
           // the same y). Devices tagged "auto" pick the axis they're
-          // already closer on — bistable, like the original behavior.
+          // already closer on - bistable, like the original behavior.
           const prefer = LAYOUT_SIMILARITY_AXIS[a.element.kind];
           const axis: "x" | "y" =
             prefer === "x"
@@ -759,7 +759,7 @@ export function autoLayoutCircuit(
     }
 
     // Gravity: soft pull toward origin, applied last so it's just a
-    // bounding floor on runaway motion — doesn't fight springs or
+    // bounding floor on runaway motion - doesn't fight springs or
     // repulsion in the normal case.
     for (const node of nodes) {
       const f = forces.get(node.id)!;
@@ -779,7 +779,7 @@ export function autoLayoutCircuit(
     step *= p.cool;
   }
 
-  // Flip pass — greedy, 2 passes so a neighbor's flip can unlock a
+  // Flip pass - greedy, 2 passes so a neighbor's flip can unlock a
   // better local choice.
   const FLIP_OPTIONS: ReadonlyArray<[boolean, boolean]> = [
     [false, false],
@@ -824,7 +824,7 @@ export function autoLayoutCircuit(
           };
           cost += Math.abs(aw.x - bw.x) + Math.abs(aw.y - bw.y);
         }
-        // Prefer unflipped on ties — small epsilon bias.
+        // Prefer unflipped on ties - small epsilon bias.
         const bias = (fh ? 0.0001 : 0) + (fv ? 0.0001 : 0);
         if (cost + bias < bestCost) {
           bestCost = cost + bias;
@@ -942,7 +942,7 @@ function seedPositions(nodes: Array<{ id: Uuid; pos: WorldPosition }>): void {
 /**
  * Optimistically wire obvious same-class connections and semantic
  * bindings. Only touches pins that are completely unconnected on both
- * sides — never adds a second cable to a pin that's already in use.
+ * sides - never adds a second cable to a pin that's already in use.
  *
  * Rules applied, in order:
  *   1. battery.pos/neg → pdh.in+/-

@@ -1,4 +1,4 @@
-// Interactive stdin — Scanner echo. Verifies that the Rust `HostStdin`
+// Interactive stdin - Scanner echo. Verifies that the Rust `HostStdin`
 // bridge, the WIT `read-stdin` async host import, and the TS session's
 // stdin queue all cooperate end-to-end: the guest actually suspends
 // (JSPI) until the test pushes bytes, then resumes and prints them.
@@ -37,7 +37,7 @@ describe("interactive stdin", () => {
         // would arrive too late and the test would time out.
         session.pushStdin(new TextEncoder().encode("learnrobotics\n"));
       });
-      // Using single-byte System.in.read rather than java.util.Scanner —
+      // Using single-byte System.in.read rather than java.util.Scanner -
       // teavm's compile-time classlib is a stripped subset that omits
       // Scanner, but the ristretto runtime's JDK (used at execution)
       // does have Scanner for real lessons. This keeps the test

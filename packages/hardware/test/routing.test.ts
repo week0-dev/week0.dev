@@ -30,7 +30,7 @@ describe("routing", () => {
     const seed = basicDrivetrain();
     const routed = await routeCircuit(seed, DEVICES, wasmUrl);
 
-    // Same cables, same endpoints — only waypoints rewritten.
+    // Same cables, same endpoints - only waypoints rewritten.
     expect(Object.keys(routed.cables).sort()).toEqual(
       Object.keys(seed.cables).sort(),
     );
@@ -118,7 +118,7 @@ describe("routing", () => {
         const horizontal = s.a.y === s.b.y && t.a.y === t.b.y;
         const vertical = s.a.x === s.b.x && t.a.x === t.b.x;
         if (horizontal && s.a.y === t.a.y) {
-          // Same horizontal channel — compute overlap
+          // Same horizontal channel - compute overlap
           const [sMinX, sMaxX] = [
             Math.min(s.a.x, s.b.x),
             Math.max(s.a.x, s.b.x),

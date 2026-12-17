@@ -2,7 +2,7 @@
 
 import { createMemo, type Component, type JSX } from "solid-js";
 
-// Matches **bold**, *italic*, or `code`. Flat only — content between the
+// Matches **bold**, *italic*, or `code`. Flat only - content between the
 // markers cannot itself contain markers, so nesting is unsupported by design.
 const TOKEN = /(\*\*[^*]+\*\*)|(\*[^*]+\*)|(`[^`]+`)/g;
 

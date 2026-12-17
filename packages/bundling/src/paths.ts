@@ -53,7 +53,7 @@ export function webBundleCacheDir(): string {
 }
 
 /** Path to the Node-tests manifest. Rewritten by `bundle-local` + each
- *  `stage-*` command — never committed. */
+ *  `stage-*` command - never committed. */
 export function stagedManifestPath(): string {
   return join(webBundleCacheDir(), "staged-manifest.json");
 }

@@ -14,7 +14,7 @@ import type { SessionSummary, Theme, ThemeKind } from "../data/session";
 // mutations flip the UI synchronously and persist in the background, instead
 // of awaiting a server fn + `router.invalidate()` (which costs three
 // sequential D1 round-trips against the root `beforeLoad`). Overrides
-// self-clear once the base session catches up — see the `createEffect`
+// self-clear once the base session catches up - see the `createEffect`
 // reconcile below.
 type SessionPatch = Partial<NonNullable<SessionSummary>>;
 
@@ -32,7 +32,7 @@ type UserDataCtx = {
   favoriteDark: () => string | null;
   tabSize: () => number;
   showMarkdownCopy: () => boolean;
-  /** Raw stored value. NULL = never set (no explicit choice yet — the
+  /** Raw stored value. NULL = never set (no explicit choice yet - the
    *  TopBar prompts on first fullscreen). true = hide, false = show. */
   hideTopbarInFullscreen: () => boolean | null;
   /** Reveal lesson code regions fenced by // week0:startHide /
@@ -87,7 +87,7 @@ export function UserDataProvider(props: {
         changed = true;
       } else {
         // TS can't infer that `curr[key]` matches `next[key]`'s per-key type
-        // through the generic Partial index — the runtime value is correct.
+        // through the generic Partial index - the runtime value is correct.
         (next as Record<string, unknown>)[key] = curr[key];
       }
     }

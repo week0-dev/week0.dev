@@ -12,7 +12,7 @@ export type PracticeFieldProps = {
   class?: string;
   /** Optional live snapshot. When present, robot glyphs are drawn on
    *  top of the tile grid; the canvas re-rasterises on every change
-   *  (cheap — single-digit robot counts expected). When omitted,
+   *  (cheap - single-digit robot counts expected). When omitted,
    *  the component renders the bare tile grid, which is the right
    *  default for storybook and standalone use. */
   snapshot?: PracticeFieldSnapshot;
@@ -96,7 +96,7 @@ export function PracticeField(props: PracticeFieldProps): JSX.Element {
 
   // Track the snapshot's `tick` so Solid re-runs the effect on every
   // ingested event. Reading `.state.tick` keeps the dependency narrow
-  // — swapping config alone also rebumps via the enclosing snapshot
+  // - swapping config alone also rebumps via the enclosing snapshot
   // identity, so both paths repaint.
   createEffect(() => {
     void props.snapshot?.state.tick;
@@ -146,7 +146,7 @@ function drawRobot(
   ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
   ctx.stroke();
 
-  // Heading indicator — short line from center toward +x in local
+  // Heading indicator - short line from center toward +x in local
   // coords (post-rotate), making it obvious which way "forward" is.
   ctx.beginPath();
   ctx.moveTo(0, 0);

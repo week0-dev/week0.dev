@@ -8,7 +8,7 @@ test("offline modal opens with Units + Dependencies panes", async ({
   page,
 }) => {
   await page.goto("/en");
-  // Wait for hydration — the topbar button's onClick handler is wired
+  // Wait for hydration - the topbar button's onClick handler is wired
   // up by Solid during hydration, not during SSR, so a click fired
   // before hydration bounces off the plain markup.
   await page.waitForLoadState("networkidle");

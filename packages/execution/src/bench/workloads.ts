@@ -1,5 +1,5 @@
 // Canonical workload corpus. Sources inlined so this module has zero I/O
-// — callers in browser-mode vitest can import it without Vite needing to
+// - callers in browser-mode vitest can import it without Vite needing to
 // resolve the .java files from disk.
 
 import type { Workload } from "./harness";

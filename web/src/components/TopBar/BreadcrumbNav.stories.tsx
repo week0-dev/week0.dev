@@ -152,7 +152,7 @@ function Shell(props: { children: any }) {
         {props.children}
       </div>
       <div class="p-6 text-sm text-foreground-muted">
-        Lesson content here. Click the breadcrumb to open the mega-menu — it
+        Lesson content here. Click the breadcrumb to open the mega-menu - it
         lands over this region, not the top bar.
       </div>
     </ModalManagerProvider>
@@ -269,7 +269,7 @@ export const MobileHost: Story = {
   ),
 };
 
-/** All lessons marked done — verifies progress bars max out. */
+/** All lessons marked done - verifies progress bars max out. */
 export const AllDone: Story = {
   render: () => {
     const allDone = (u: IndexedUnit): IndexedUnit => ({

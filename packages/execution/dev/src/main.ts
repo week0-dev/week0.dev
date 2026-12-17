@@ -1,5 +1,5 @@
 // Thin UI driver. Spawns the shared execution worker and routes events
-// into the DOM. No wasm is touched on this thread — that's the point:
+// into the DOM. No wasm is touched on this thread - that's the point:
 // while the worker is pinned in runtime.run(), this thread keeps
 // painting, so System.out.println appears line-by-line and the
 // profile is clean of main-thread noise.
@@ -99,7 +99,7 @@ function renderTimings(): void {
     const cells = columns
       .map((r) => {
         const v = r.timings.get(phase);
-        if (v === undefined) return `<td class="num muted">—</td>`;
+        if (v === undefined) return `<td class="num muted">-</td>`;
         return `<td class="num">${v.toFixed(1)}</td>`;
       })
       .join("");
@@ -113,7 +113,7 @@ function renderTimings(): void {
       <tbody>${rows}</tbody>
     </table>
     <div class="hint" style="margin-top:6px">
-      performance.mark entries: <code>lr:exec:*</code> — see them in
+      performance.mark entries: <code>lr:exec:*</code> - see them in
       DevTools Performance → Markers. "Reset" drops the session so the
       next run is cold.
     </div>
@@ -266,7 +266,7 @@ function reset() {
   worker.postMessage({ type: "reset" } satisfies ExecutionRequest);
   sessionState = "cold";
   updateSessionInfo();
-  setStatus("reset — next run is cold", "idle");
+  setStatus("reset - next run is cold", "idle");
 }
 
 function stop() {

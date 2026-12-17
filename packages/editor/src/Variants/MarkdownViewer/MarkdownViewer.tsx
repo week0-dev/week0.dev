@@ -12,14 +12,14 @@ import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { markdownViewerLayout } from "./layout";
 
 /**
- * MarkdownViewer variant — article + markdown editor + live preview.
+ * MarkdownViewer variant - article + markdown editor + live preview.
  * No Run button, no toolchain, no compile pane. The lesson route picks
  * this variant when the starter's language is markdown; the student
  * edits a `.md` file and sees the rendered body in the preview panel.
  *
  * Must still mount inside a `<CodeRunnerProvider>` because the shared
  * `CodeEditorPane` reads `useCodeRunner()` for active-file + source +
- * setSource. The Java worker sits idle — nothing triggers a run.
+ * setSource. The Java worker sits idle - nothing triggers a run.
  */
 
 export type MarkdownViewerProps = {

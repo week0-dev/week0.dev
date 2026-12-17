@@ -4,17 +4,17 @@
 // seed). Used by CI's stage step.
 //
 // Also pulls the Corretto-derived compile-classlib fragment (keyed to
-// a JDK sha — passed via `--jdk-sha` / `JDK_SHA` / KV preview) and
+// a JDK sha - passed via `--jdk-sha` / `JDK_SHA` / KV preview) and
 // merges it into compile-classlib-teavm.bin so the single staged file
 // transparently covers both TeaVM's trimmed classlib and the
 // Scanner-grade Corretto stubs. We must gunzip both members,
-// concatenate the raw TLV, and re-gzip as a single member — Node +
+// concatenate the raw TLV, and re-gzip as a single member - Node +
 // browser DecompressionStream reject multi-member gzip
 // (ERR_TRAILING_JUNK_AFTER_STREAM_END), and TeaVM's internal reader
 // stops at the first member. Single-member output keeps everyone happy.
 //
 // Sha resolution for teavm itself is via
-// `resolveShaFromArgvEnvOrKv` — `--sha`, `TEAVM_SHA`, or the preview
+// `resolveShaFromArgvEnvOrKv` - `--sha`, `TEAVM_SHA`, or the preview
 // channel. Same for the companion JDK sha.
 import {
   mkdirSync,
@@ -84,7 +84,7 @@ export async function stageTeavm(): Promise<void> {
 
   // Merge the Corretto compile-classlib fragment. Needs the JDK sha
   // (the fragment lives under `jdk/<jdkSha>/classlib.bin.gz`).
-  // SKIP_CORRETTO_APPEND=1 leaves the staged teavm blob untouched —
+  // SKIP_CORRETTO_APPEND=1 leaves the staged teavm blob untouched -
   // used by the local `stage-classlib` flow when iterating on the
   // stripper, so a stale R2 Corretto blob doesn't contaminate the
   // local merge.
@@ -101,7 +101,7 @@ export async function stageTeavm(): Promise<void> {
     jdkSha = await resolveShaFromArgvEnvOrKv("jdk", "JDK_SHA");
   } catch (err) {
     console.warn(
-      `  Corretto append skipped — can't resolve JDK sha (${(err as Error).message}).`,
+      `  Corretto append skipped - can't resolve JDK sha (${(err as Error).message}).`,
     );
   }
 
@@ -125,7 +125,7 @@ export async function stageTeavm(): Promise<void> {
       );
     } catch (err) {
       console.warn(
-        `  ${COMPILE_CLASSLIB_FILENAME} not available at r2://${R2_BUCKET}/${correttoKey} — Scanner + related Corretto classes will fail to compile.\n    ${(err as Error).message}\n    (Run \`upload-compile-classlib\` to bootstrap.)`,
+        `  ${COMPILE_CLASSLIB_FILENAME} not available at r2://${R2_BUCKET}/${correttoKey} - Scanner + related Corretto classes will fail to compile.\n    ${(err as Error).message}\n    (Run \`upload-compile-classlib\` to bootstrap.)`,
       );
     }
   }

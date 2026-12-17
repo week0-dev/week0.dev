@@ -1,6 +1,6 @@
 {
   "name": "Gruvbox Dark Hard",
-  "description": "A variant of Gruvbox but higher contrast — Pavel Pertsev's palette on bg0_hard.",
+  "description": "Pavel Pertsev's retro pallete, but a little darker this time. This is one of my favorites.",
   "kind": "dark",
   "monacoBase": "vs-dark",
   "source": "community",

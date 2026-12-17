@@ -26,7 +26,7 @@ export type QuizStoreValue = {
   drafts: Accessor<Record<string, AnswerDraft | undefined>>;
   setDraft: (id: string, draft: AnswerDraft) => void;
   results: Accessor<readonly QuizAnswer[]>;
-  /** A question is locked once it has been graded correct — no more edits. */
+  /** A question is locked once it has been graded correct - no more edits. */
   isLocked: (id: string) => boolean;
   /** True once the question has been submitted at least once (used for hints). */
   hasAttempted: (id: string) => boolean;
@@ -74,7 +74,7 @@ export function QuizProvider(props: QuizProviderProps) {
       [indices[i], indices[j]] = [indices[j]!, indices[i]!];
     }
     // Guard against the (small) chance of landing on the identity
-    // permutation — would grade as "correct without doing anything."
+    // permutation - would grade as "correct without doing anything."
     if (length > 1 && indices.every((v, i) => v === i)) {
       [indices[0], indices[1]] = [indices[1]!, indices[0]!];
     }
@@ -99,7 +99,7 @@ export function QuizProvider(props: QuizProviderProps) {
       setDrafts((prev) => ({ ...prev, [id]: draft }));
       const existing = results();
       if (existing.some((a) => a.questionId === id)) {
-        // Had a prior (incorrect) grade — clear it so the UI reverts to the
+        // Had a prior (incorrect) grade - clear it so the UI reverts to the
         // pre-submit look. Hint stays visible via attemptedIds.
         setResults(existing.filter((a) => a.questionId !== id));
       }
@@ -145,7 +145,7 @@ export function QuizProvider(props: QuizProviderProps) {
         };
       }
       case "code-unit-test": {
-        // Stubbed — no runtime yet; mark incorrect so retakes keep showing it.
+        // Stubbed - no runtime yet; mark incorrect so retakes keep showing it.
         return { questionId: question.id, correct: false, payload: null };
       }
       case "code-markdown": {

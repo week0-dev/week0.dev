@@ -18,13 +18,13 @@ import {
 
 /**
  * Orthogonal connector routing via libavoid-js (WASM). Pure async
- * surface — no DOM, no Solid. The caller (web app or Storybook) is
+ * surface - no DOM, no Solid. The caller (web app or Storybook) is
  * responsible for supplying the .wasm asset URL on first load.
  *
  * Routing strategy: every wire leaves its pin with a fixed-length
  * straight stub perpendicular to the device edge (`STUB_LENGTH`), then
  * libavoid routes the rest between the stub endpoints. The stub is
- * static — not computed by libavoid — so wires always visibly originate
+ * static - not computed by libavoid - so wires always visibly originate
  * from the pin edge before any obstacle avoidance kicks in.
  */
 
@@ -40,7 +40,7 @@ export interface RoutingParams {
    */
   shapeBufferDistance: number;
   /**
-   * Minimum separation between parallel wires. One global value —
+   * Minimum separation between parallel wires. One global value -
    * libavoid doesn't expose per-connector nudging; pair bundling is
    * approximated via the router's "shared path" options, not by
    * running a separate router.
@@ -49,14 +49,14 @@ export interface RoutingParams {
   /**
    * Mandatory perpendicular stub coming out of each pin ("jutout").
    * When `forceDirection` is `true` this can be smaller than
-   * `shapeBufferDistance` — the direction constraint still forces
+   * `shapeBufferDistance` - the direction constraint still forces
    * libavoid to escape the owning device's buffer along the stub
    * axis. When `forceDirection` is `false`, keep stub > buffer or
    * libavoid will cut through the device body.
    */
   stubLength: number;
   /**
-   * "Auto-orient" — force libavoid to leave each stub endpoint in
+   * "Auto-orient" - force libavoid to leave each stub endpoint in
    * the direction perpendicular to the pin's device edge. `true`
    * gives clean perpendicular exits (and lets stub be short); `false`
    * uses `ConnDirAll` so libavoid picks any orthogonal direction at
@@ -95,7 +95,7 @@ export function avoidReady(): boolean {
  * waypoints are discarded. Returns a new Circuit; `elements` and cable
  * endpoints are unchanged, only `cables[*].waypoints` is rewritten.
  *
- * Single global nudging distance — libavoid doesn't expose
+ * Single global nudging distance - libavoid doesn't expose
  * per-connector tuning. Earlier revisions tried a two-router
  * pair/singleton split but the cross-router unawareness introduced
  * visual collisions that weren't worth the gain.
@@ -330,8 +330,8 @@ function resolveStub(
 }
 
 /**
- * If the first (or last) segment is diagonal — which happens when
- * libavoid applies a fractional nudge to a free-point endpoint — insert
+ * If the first (or last) segment is diagonal - which happens when
+ * libavoid applies a fractional nudge to a free-point endpoint - insert
  * one elbow to restore orthogonality, keeping the first segment on the
  * pin's side axis. This also guarantees the mandatory pin stub is a
  * clean straight segment.
@@ -386,7 +386,7 @@ function sideToConnDir(
   if (!forceDirection) return Avoid.ConnDirFlag.ConnDirAll;
   // Force libavoid to leave the stub endpoint perpendicular to the
   // device edge. Paired with a short stub (half the shape buffer),
-  // this is what actually escapes the owning device's buffer zone —
+  // this is what actually escapes the owning device's buffer zone -
   // the stub endpoint sits inside the buffer, so a free direction
   // would let libavoid route through the body. The direction flag
   // forces it to continue outward until it clears the buffer, then

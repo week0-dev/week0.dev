@@ -192,7 +192,7 @@ export function SimpleControls() {
           >
             <div style={{ "flex-shrink": 0 }}>{r.gate()}</div>
             <div style={{ "font-size": "13px", "line-height": "1.4" }}>
-              <strong>{r.name}</strong> — {r.blurb}
+              <strong>{r.name}</strong> - {r.blurb}
             </div>
           </div>
         ))}

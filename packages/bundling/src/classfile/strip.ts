@@ -287,7 +287,7 @@ export function stripClassfile(input: Uint8Array): Uint8Array {
   // to Java 21 and refuses to read classfile 66+. Since we emit
   // signature-only stubs (no Code, no bytecode-dependent attributes
   // beyond what teavm-javac already accepts), downgrading the header
-  // version keeps teavm-javac happy — it only parses pool entries and
+  // version keeps teavm-javac happy - it only parses pool entries and
   // attribute names, not bytecode semantics. Written at offset 4 (two
   // u16s: minor_version, major_version) over the bytes we just copied.
   out[4] = 0x00;

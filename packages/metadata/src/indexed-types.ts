@@ -17,7 +17,7 @@ export type IndexedLessonBase = {
   locales: readonly string[];
 };
 
-// Lesson bodies and quiz questions are lazy — one Vite chunk per
+// Lesson bodies and quiz questions are lazy - one Vite chunk per
 // `body.<locale>.mdx` / `body.<locale>.tsx` file, resolved through
 // `content.loadLessonBody()` / `content.loadQuizQuestions()`. The
 // indexed shape therefore only carries metadata (title, kind, slug,
@@ -44,7 +44,7 @@ export type IndexedUnit = Omit<UnitDef, "sections"> & {
    * page. Consumers that need plain markdown (e.g. `/llms.txt`) run this
    * through `renderToMarkdown` from `@week0/markdown`. */
   Blurb: Component;
-  /** Optional unit preview — rendered on the course detail page. Resolved
+  /** Optional unit preview - rendered on the course detail page. Resolved
    * from a sibling `preview.<locale>.mdx` next to `unit.<locale>.ts`.
    * Author populates however they like (prose, snippets, screenshots). */
   Preview?: Component;
@@ -63,7 +63,7 @@ export type IndexedUnit = Omit<UnitDef, "sections"> & {
 };
 
 // Starter file contents are loaded lazily via `content.loadStarter(id)`
-// — the indexed shape carries only the authored metadata (id, title,
+// - the indexed shape carries only the authored metadata (id, title,
 // language, activeFile). Call sites that need the raw files await the
 // loader.
 export type IndexedStarter = StarterDef;

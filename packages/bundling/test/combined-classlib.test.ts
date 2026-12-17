@@ -3,7 +3,7 @@
 // combined blob is a valid gzipped TLV stream and contains both
 // TeaVM-shipped classes and Corretto-only classes (Scanner).
 //
-// This test is skipped when stage-classlib hasn't been run yet — it's
+// This test is skipped when stage-classlib hasn't been run yet - it's
 // not part of the default test loop, just a safety net after rebuilds.
 
 import { describe, expect, it } from "vitest";
@@ -52,7 +52,7 @@ describe.skipIf(!existsSync(COMBINED_PATH))(
     });
 
     it("still contains at least one TeaVM-shipped entry", () => {
-      // java/lang/Object is in both — pick something TeaVM reliably ships
+      // java/lang/Object is in both - pick something TeaVM reliably ships
       // but Corretto doesn't carry under the same internal name. Scanner
       // alone proves Corretto; we also want to confirm TeaVM's member
       // didn't get clobbered.

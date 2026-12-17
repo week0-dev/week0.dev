@@ -19,7 +19,7 @@ const AudioExtensionSchema = v.picklist(["webm", "ogg", "mp4"]);
 type RecordingAsset = v.InferOutput<typeof RecordingAssetSchema>;
 
 // Keys are stored relative to the bucket root (not the ARTIFACT_KINDS
-// prefix — that only applies to the presigning helpers). We write
+// prefix - that only applies to the presigning helpers). We write
 // directly through the R2 binding, so we build the full key here.
 function keyFor(
   id: string,
@@ -127,7 +127,7 @@ function parseAudioExtension(metadataText: string | null): StorageExtension {
       return parsed.audioExtension;
     }
   } catch {
-    // ignore — fall through to default
+    // ignore - fall through to default
   }
   return "webm";
 }

@@ -113,7 +113,7 @@ export function startExecutionWorker(options: StartOptions): void {
         };
       })();
       initDataPromise.catch(() => {
-        // Fetch or compile failed — drop so a retry can rebuild.
+        // Fetch or compile failed - drop so a retry can rebuild.
         initDataPromise = undefined;
         providers = undefined;
       });
@@ -149,7 +149,7 @@ export function startExecutionWorker(options: StartOptions): void {
       w.addEventListener("error", onError);
     });
     // Install the long-lived message relay (installed AFTER the ready
-    // ping handler above resolves — ensures we don't double-handle the
+    // ping handler above resolves - ensures we don't double-handle the
     // init ping as a run event).
     ready.then(() => {
       w.addEventListener("message", (ev: MessageEvent<InnerFromInner>) => {
@@ -254,14 +254,14 @@ export function startExecutionWorker(options: StartOptions): void {
 
       if (req.type === "stdin" || req.type === "stdin-close") {
         // Forward straight through to the inner. Harmless if no run
-        // is in flight — the inner's session will drop it.
+        // is in flight - the inner's session will drop it.
         inner?.postMessage(req);
         return;
       }
 
       if (req.type === "compile") {
         // Compile-on-edit: fire-and-forget to the inner. If the inner
-        // isn't up yet, drop — the editor will debounce another
+        // isn't up yet, drop - the editor will debounce another
         // compile on the next keystroke anyway.
         if (!inner) {
           try {

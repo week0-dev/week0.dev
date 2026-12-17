@@ -98,7 +98,7 @@ export function mergeThemes(customs: readonly Theme[]): readonly Theme[] {
   return merged;
 }
 
-/** Internal diagnostic — used by tests to guarantee every role is present
+/** Internal diagnostic - used by tests to guarantee every role is present
  *  in every shipped theme. */
 export function missingRoles(theme: Theme): PaletteRole[] {
   const palette = theme.palette as Palette;

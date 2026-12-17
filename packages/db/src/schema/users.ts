@@ -43,7 +43,7 @@ export const session = sqliteTable(
 // Better Auth's per-provider OAuth storage. GitHub accounts live here with
 // providerId = "github"; access/refresh tokens are stored per row.
 // `accountId` is the provider's stable user ID (GitHub numeric id, Google
-// subject, etc.) — matched directly for admin identification so we don't
+// subject, etc.) - matched directly for admin identification so we don't
 // cache provider-local handles.
 export const account = sqliteTable(
   "account",
@@ -108,7 +108,7 @@ export const userConfig = sqliteTable("user_config", {
     mode: "boolean",
   }),
   // Reveal lesson code regions fenced by // week0:startHide /
-  // // week0:endHide. NULL = default (false — regions are hidden).
+  // // week0:endHide. NULL = default (false - regions are hidden).
   showHiddenCodeSections: integer("show_hidden_code_sections", {
     mode: "boolean",
   }),
@@ -120,7 +120,7 @@ export const userConfig = sqliteTable("user_config", {
   showContributing: integer("show_contributing", { mode: "boolean" }),
   // When the user accepted the Terms of Service + Privacy Policy. NULL
   // means they have not accepted yet; the sign-in flow renders a
-  // blocking modal until it's set. Anonymous accounts are exempt — the
+  // blocking modal until it's set. Anonymous accounts are exempt - the
   // gate only runs for non-anonymous users.
   termsAcceptedAt: integer("terms_accepted_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),

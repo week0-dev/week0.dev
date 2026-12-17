@@ -1,4 +1,4 @@
-// Theme metadata fields — name, kind, Monaco base. Required for save
+// Theme metadata fields - name, kind, Monaco base. Required for save
 // and shown at the top of the builder.
 
 import type { JSX } from "solid-js";

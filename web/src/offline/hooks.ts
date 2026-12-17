@@ -15,6 +15,7 @@ import { content } from "@week0/content";
 import * as offline from "@week0/offline";
 import type { LessonAssets, PrefetchCtx } from "@week0/offline/prefetch";
 import { getLocale } from "~/paraglide/runtime";
+import { getBundleProvider } from "~/lib/providers";
 import { PROGRESS_CHANNEL } from "./sw";
 import {
   createMemo,
@@ -23,18 +24,6 @@ import {
   onCleanup,
   type Accessor,
 } from "solid-js";
-
-function readSessionManifest(): Partial<Record<BundleKind, string>> {
-  if (typeof sessionStorage === "undefined") return {};
-  try {
-    const raw = sessionStorage.getItem("week0_bundles");
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as Partial<Record<BundleKind, string>>;
-    return parsed ?? {};
-  } catch {
-    return {};
-  }
-}
 
 function enumerateLessons(
   locale: string,
@@ -60,7 +49,7 @@ function enumerateLessons(
 export function prefetchContext(overrides?: Partial<PrefetchCtx>): PrefetchCtx {
   const locale = getLocale();
   return {
-    bundleManifest: readSessionManifest(),
+    getBundle: (kind, opts) => getBundleProvider().getBundle(kind, opts),
     assetsFor: async (lessonId, loc): Promise<LessonAssets | null> => {
       const index = content.index.get(loc);
       for (const unit of index.units) {
@@ -95,7 +84,7 @@ export function prefetchContext(overrides?: Partial<PrefetchCtx>): PrefetchCtx {
 
 const [offlineRev, setOfflineRev] = createSignal(0);
 
-/** Bump the status revision — call from imperative download callers
+/** Bump the status revision - call from imperative download callers
  *  after a successful prefetch step if you want an instant UI refresh
  *  without waiting on the SW's BroadcastChannel ping (which only fires
  *  for Workbox-cached routes). */
@@ -283,7 +272,7 @@ export function createLessonStatus(
   return createMemo<Tri>(() => {
     const a = assets();
     if (!a) return "none";
-    const manifest = readSessionManifest();
+    const manifest = getBundleProvider().manifestSync();
     const total = assetTotal(a);
     const cached = assetCached(a, snap(), manifest);
     return deriveStatus(cached, total);
@@ -300,7 +289,7 @@ export function createChapterStatus(
   return createMemo<Tri>(() => {
     const lessons = assets();
     if (lessons.length === 0) return "none";
-    const manifest = readSessionManifest();
+    const manifest = getBundleProvider().manifestSync();
     let total = 0;
     let cached = 0;
     for (const a of lessons) {
@@ -320,7 +309,7 @@ export function createUnitStatus(
   return createMemo<Tri>(() => {
     const lessons = assets();
     if (lessons.length === 0) return "none";
-    const manifest = readSessionManifest();
+    const manifest = getBundleProvider().manifestSync();
     let total = 0;
     let cached = 0;
     for (const a of lessons) {
@@ -336,7 +325,7 @@ export function createBundleStatus(
 ): Accessor<"missing" | "present"> {
   const snap = createIdbSnapshot();
   return createMemo<"missing" | "present">(() => {
-    const manifest = readSessionManifest();
+    const manifest = getBundleProvider().manifestSync();
     const sha = manifest[kind()];
     if (!sha) return "missing";
     return snap().bundleKeys.has(`${kind()}:${sha}`) ? "present" : "missing";
@@ -364,7 +353,7 @@ export function createUnitDownloadedStatus(
   return createMemo<UnitDownloadedStatus>(() => {
     const lessons = assets();
     if (lessons.length === 0) return { total: 0, cached: 0, state: "none" };
-    const manifest = readSessionManifest();
+    const manifest = getBundleProvider().manifestSync();
     let total = 0;
     let cached = 0;
     for (const a of lessons) {
@@ -380,7 +369,3 @@ export function createUnitDownloadedStatus(
     return { total, cached, state };
   });
 }
-
-// Re-exported so the DependenciesPanel can read the manifest directly
-// without duplicating the sessionStorage parsing logic.
-export { readSessionManifest };

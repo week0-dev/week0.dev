@@ -4,12 +4,11 @@
 // network render.
 //
 // `PrefetchCtx` is caller-supplied: the package stays side-effect-free
-// — no sessionStorage reads, no router references, no Paraglide. The
+// - no sessionStorage reads, no router references, no Paraglide. The
 // web-side `web/src/offline/hooks.ts::prefetchContext()` factory
 // assembles one for both the route loader and the root route.
 
 import type { BundleKind } from "@week0/kv/keys";
-import * as bundles from "./bundles";
 import * as recordings from "./recordings";
 import * as lessonBodies from "./lesson-bodies";
 import type { FetchThroughOpts } from "./fetch-through";
@@ -44,11 +43,19 @@ export type ProgressEvent = {
 
 export type ProgressFn = (event: ProgressEvent) => void;
 
+export type BundleFetcher = (
+  kind: BundleKind,
+  opts: {
+    priority?: FetchThroughOpts["priority"];
+    onProgress?: FetchThroughOpts["onProgress"];
+  },
+) => Promise<unknown>;
+
 export type PrefetchCtx = {
-  /** Current channel manifest. Caller (web/) reads this from
-   *  sessionStorage; the package stays side-effect-free. */
-  bundleManifest:
-    Record<BundleKind, string> | Partial<Record<BundleKind, string>>;
+  /** Injected bundle fetcher. In web/ this is a thin wrapper over
+   *  `bundleProvider.getBundle(kind, opts)` - keeps `@week0/offline`
+   *  free of a reverse dep on `@week0/bundling`. */
+  getBundle: BundleFetcher;
   /** Resolves a lesson → full asset descriptor. Injected so prefetch
    *  doesn't depend on `@week0/content` directly. Returning `null` is
    *  equivalent to "not found" and causes the lesson to be skipped. */
@@ -70,11 +77,9 @@ async function runLessonAssets(
   const tasks: Promise<void>[] = [];
 
   for (const kind of assets.bundles) {
-    const sha = ctx.bundleManifest[kind];
-    if (!sha) continue;
     tasks.push(
-      bundles
-        .getBundle(kind, sha, {
+      ctx
+        .getBundle(kind, {
           priority,
           onProgress: (received, total) =>
             ctx.onProgress?.({
@@ -101,7 +106,7 @@ async function runLessonAssets(
 
   // Only bother writing the lesson body row if the manifest resolved a
   // body chunk URL. In dev the manifest is absent so bodyChunkUrl is
-  // empty — we skip the IDB write and let the SW's default strategies
+  // empty - we skip the IDB write and let the SW's default strategies
   // handle the fetch.
   if (assets.bodyChunkUrl) {
     tasks.push(
@@ -239,13 +244,12 @@ export function startBackgroundBundlePrefetch(
       }
       if (!assets) continue;
       for (const kind of assets.bundles) {
-        const sha = ctx.bundleManifest[kind];
-        if (!sha) continue;
-        // Fire-and-forget: the in-flight map inside bundles.ts handles
-        // dedup; a subsequent high-priority call joins the same
-        // Promise.
-        void bundles
-          .getBundle(kind, sha, { priority: ctx.priority ?? "low" })
+        // Fire-and-forget. BundleProvider's internal lock + IDB-first
+        // path handles dedup across tabs AND within the tab - a later
+        // high-priority call joins the same lock holder (or finds the
+        // bytes already in IDB).
+        void ctx
+          .getBundle(kind, { priority: ctx.priority ?? "low" })
           .catch(() => void 0);
       }
     }

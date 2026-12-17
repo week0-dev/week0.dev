@@ -1,5 +1,5 @@
 // Binary light/dark quick toggle. Always writes an explicit themeKind
-// — "follow system" is the implicit never-touched state (themeKind ===
+// - "follow system" is the implicit never-touched state (themeKind ===
 // null) and is configurable in Settings, not here. Fully optimistic:
 // `setOptimisticSession` flips the context reactive synchronously
 // (icon + Monaco + everything else react immediately via

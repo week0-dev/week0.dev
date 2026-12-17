@@ -1,7 +1,7 @@
 // Decoder for class-level generic signatures (JVMS §4.7.9.1,
 // ClassSignature grammar). Narrow in scope: we only parse what appears
 // in the `Signature` attribute on a `ClassFile`, not method or field
-// signatures — those will be added in phase 3 alongside member
+// signatures - those will be added in phase 3 alongside member
 // autocomplete.
 //
 // Grammar (simplified, class-level only):
@@ -131,7 +131,7 @@ class Parser {
     args: TypeArg[];
   } {
     this.expect("L");
-    // Name: Identifier ('/' Identifier)* — read until '<' or ';' or '.'.
+    // Name: Identifier ('/' Identifier)* - read until '<' or ';' or '.'.
     const start = this.pos;
     while (
       this.input[this.pos] !== "<" &&
@@ -228,7 +228,7 @@ class Parser {
 }
 
 /** Parse a class-level generic signature. Returns `null` if the input
- *  doesn't parse — we don't want a malformed signature to crash the
+ *  doesn't parse - we don't want a malformed signature to crash the
  *  session. */
 export function decodeClassSignature(sig: string): SignatureDecoded | null {
   try {

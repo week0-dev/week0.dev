@@ -1,7 +1,7 @@
 import { split, stack, type PanelLayout } from "@week0/workbench";
 
 /**
- * MarkdownViewer layout — article on the left, editor in the middle,
+ * MarkdownViewer layout - article on the left, editor in the middle,
  * a live preview of the student's `.md` source on the right. No
  * console, no compile, no Run. Markdown lessons always ship an
  * article, so there's no article-less branch.

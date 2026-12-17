@@ -3,18 +3,18 @@ import { split, stack, type PanelLayout } from "@week0/workbench";
 /**
  * Two presets so the Java code runner gets a sensible default:
  *
- * - **Lesson** (`withArticle: true`): three columns across — article on the
+ * - **Lesson** (`withArticle: true`): three columns across - article on the
  *   left, editor in the middle, console on the right.
  *
  *     `H[ article?, files?, editor, console? ]`
  *
  * - **Playground** (`withArticle: false`): `H[ files?, V[editor, console?] ]`
- *   — the VS-Code "terminal under code" shape.
+ *   - the VS-Code "terminal under code" shape.
  *
  * `consoleTabs` is the registry's live set of console-tab ids. An empty set
  * drops the console stack entirely.
  *
- * The Replay tab is **not** declared here — `CodeWorkbenchShell` attaches it
+ * The Replay tab is **not** declared here - `CodeWorkbenchShell` attaches it
  * to the `editor` stack imperatively when `props.recording` is set so it
  * works regardless of what the persisted layout already contains.
  */
@@ -25,7 +25,7 @@ export type CodeRunnerLayoutOpts = {
    * `snippets` tabs so users can switch between the lesson body and the
    * reference snippets without leaving the sidebar. */
   readonly withSnippets: boolean;
-  /** Which console tabs the registry carries — first in the list is the
+  /** Which console tabs the registry carries - first in the list is the
    * default active tab. Empty = no console stack. */
   readonly consoleTabs: readonly string[];
   /** Narrow-viewport mode: collapse to a single tab stack with article

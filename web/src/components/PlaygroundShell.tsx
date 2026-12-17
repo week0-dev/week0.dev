@@ -1,10 +1,10 @@
 // Shared editor shell for the /playground/{java,simulate} subroutes.
-// Lifted out of routes/playground.tsx so the two leaf routes are thin —
+// Lifted out of routes/playground.tsx so the two leaf routes are thin -
 // they differ only in which outer worker factory they spawn (the lean
 // code-runner for java, the WPILib-bearing code-sim worker for simulate)
 // and which route they navigate back to after ProjectPersist creates a
-// new row. Everything else — vfs, starter persistence, toolbar, panes,
-// autosave indicator — is identical.
+// new row. Everything else - vfs, starter persistence, toolbar, panes,
+// autosave indicator - is identical.
 
 import {
   createResource,
@@ -113,7 +113,7 @@ export function PlaygroundShell(props: PlaygroundShellProps) {
     });
   const tabSize = useTabSize();
 
-  // Snapshot URL state at mount — later URL rewrites (ProjectPersist's
+  // Snapshot URL state at mount - later URL rewrites (ProjectPersist's
   // create redirect) must not remount the workbench.
   const initialProjectId = untrack(() => props.projectId);
   const [serverProject, setServerProject] = createSignal<ProjectRecord | null>(

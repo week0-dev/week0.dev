@@ -1,4 +1,4 @@
-// Card props drive the card template AND the cache key — any field
+// Card props drive the card template AND the cache key - any field
 // visible on the rendered image must be present here, and any field
 // added here must be stirred into the hash in `cache-key.ts`. Adding a
 // field without touching both files leaves stale cached images around.
@@ -11,7 +11,7 @@ export type LessonCardProps = {
   title: string;
   /** One-sentence description (lesson.conceptSummary || chapter.description). */
   description: string;
-  /** Unit + chapter slugs. Not drawn on the card — folded into the
+  /** Unit + chapter slugs. Not drawn on the card - folded into the
    *  cache key so two lessons with the same title/description but
    *  different URLs get distinct images. */
   unitSlug: string;
@@ -26,7 +26,7 @@ export type UnitCardProps = {
   kind: "unit";
   title: string;
   description: string;
-  /** Lessons in the unit — used for the "N lessons" subhead. */
+  /** Lessons in the unit - used for the "N lessons" subhead. */
   lessonCount: number;
 };
 

@@ -7,7 +7,7 @@ import { stripOrderPrefix } from "@week0/metadata/naming";
 // chunk(s), any chunks the body deferred via dynamic import, and the starter /
 // completed-project file chunks the lesson's starter references.
 //
-// Body / starter / completed-project chunks are keyed off their module id —
+// Body / starter / completed-project chunks are keyed off their module id -
 // Vite emits one chunk per lazy `import.meta.glob` entry once the content
 // globs flip to `{ eager: false }`. Deferred chunks (bodies that `lazy()`
 // something inside `<Defer>`) are attributed to the owning lesson by reverse
@@ -15,7 +15,7 @@ import { stripOrderPrefix } from "@week0/metadata/naming";
 // static or dynamic import graph that isn't itself a different body's chunk,
 // we credit the body's lesson.
 //
-// We measure the `.en.mdx` variant as the canonical baseline — per-locale
+// We measure the `.en.mdx` variant as the canonical baseline - per-locale
 // chunk sizes differ slightly but are the same order of magnitude, and
 // users only load one locale.
 
@@ -27,7 +27,7 @@ const LESSON_BODY_RE =
 // Starter files live at content/starters/<kind>/<dir>/<file>; the `<kind>/<dir>`
 // pair maps 1:1 to a StarterDef id via the sibling starter.ts. We can't
 // know the StarterDef id from Rollup's chunk metadata alone, so this pass
-// only tracks the chunk's directory — Wave 5's runtime assets layer
+// only tracks the chunk's directory - Wave 5's runtime assets layer
 // correlates that back to the owning lesson via meta.
 const STARTER_FILE_RE =
   /\/content\/starters\/([^/]+)\/([^/]+)\/([^/?]+)(?:\?|$)/;
@@ -85,7 +85,7 @@ export function lessonManifest(): Plugin {
 
       // Pass 2: for each body chunk, walk its static + dynamic import graph
       // and attribute reachable non-body chunks to the same lesson. Lesson
-      // body chunks never cross-pollinate — a chunk reached from body A
+      // body chunks never cross-pollinate - a chunk reached from body A
       // that itself is body B stays with B.
       const lessonChunks = new Map<LessonKey, Set<string>>();
       const seenGlobal = new Set<string>(); // chunks already owned

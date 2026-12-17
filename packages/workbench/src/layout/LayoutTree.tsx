@@ -285,7 +285,7 @@ function TreeRow(props: {
           <div class="pointer-events-none absolute left-0 right-0 bottom-0 h-0.5 bg-accent-primary" />
         </Show>
         <button
-          // @ts-expect-error — solid-dnd directive
+          // @ts-expect-error - solid-dnd directive
           use:draggable
           type="button"
           data-dragging={draggable.isActiveDraggable}
@@ -299,7 +299,7 @@ function TreeRow(props: {
           <span class="truncate">{props.label}</span>
           <Show when={props.suffix}>
             <span class="truncate text-foreground-subtle">
-              — {props.suffix}
+              - {props.suffix}
             </span>
           </Show>
         </button>

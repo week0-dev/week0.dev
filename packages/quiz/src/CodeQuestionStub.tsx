@@ -6,7 +6,7 @@ export function CodeQuestionStub(props: { question: CodeUnitTestQuestion }) {
   const quiz = useQuiz();
 
   // Register a draft so the submit button can still be enabled when this is
-  // the only kind of question in the quiz — it's always graded incorrect for
+  // the only kind of question in the quiz - it's always graded incorrect for
   // now, so retakes will keep showing it.
   createEffect(() => {
     quiz.setDraft(props.question.id, {

@@ -6,7 +6,7 @@ export type JavaLogoProps = {
   title?: string;
 };
 
-// Steaming coffee cup — same outline Ant Design uses for its "Java"
+// Steaming coffee cup - same outline Ant Design uses for its "Java"
 // mark, inlined so this package doesn't take on an icon-set dependency
 // just for the playground tile.
 export function JavaLogo(props: JavaLogoProps): JSX.Element {

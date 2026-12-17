@@ -212,7 +212,7 @@ describe("parseClassfileMetadata", () => {
       }),
     );
     expect(iface?.kind).toBe("interface");
-    // Interfaces are implicitly abstract — don't duplicate the keyword.
+    // Interfaces are implicitly abstract - don't duplicate the keyword.
     expect(iface?.modifiers).toEqual(["public"]);
 
     const anno = parseClassfileMetadata(
@@ -309,7 +309,7 @@ describe("extractClasslibEntries", () => {
         }),
       },
     ]);
-    // Sanity — blob is well-formed from walker's POV.
+    // Sanity - blob is well-formed from walker's POV.
     expect([...walkClasslibTlv(blob)].map((e) => e.internalName)).toEqual([
       "x/A",
       "x/B",

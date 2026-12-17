@@ -1,4 +1,4 @@
-// Table: url_index — url → (lessonId, locale, category, mime).
+// Table: url_index - url → (lessonId, locale, category, mime).
 //
 // Thin wrapper around the url_index object store. Writes are mirrored
 // from lesson-bodies.ts on every lesson row write (in the same

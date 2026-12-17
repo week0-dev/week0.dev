@@ -1,7 +1,7 @@
 /**
  * @license Apache-2.0
- * SVG artwork from Material Design Icons — https://github.com/google/material-design-icons
- * Vendored via solid-icons — https://github.com/x64Bits/solid-icons
+ * SVG artwork from Material Design Icons - https://github.com/google/material-design-icons
+ * Vendored via solid-icons - https://github.com/x64Bits/solid-icons
  *
  * Copyright 2014 Google LLC. Licensed under the Apache License, Version 2.0.
  */

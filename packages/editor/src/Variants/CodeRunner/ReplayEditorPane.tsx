@@ -15,7 +15,7 @@ export type ReplayEditorPaneProps = {
   events: readonly ReplayEvent[];
   /** Pre-built controller, owned by the surrounding shell. The pane
    *  contributes its Monaco as a FileSink on mount and clears it on
-   *  unmount — the controller stays live even when the replay tab
+   *  unmount - the controller stays live even when the replay tab
    *  isn't active. */
   controller: ReplayController;
   monacoTheme: () => string;

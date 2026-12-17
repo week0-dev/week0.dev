@@ -14,7 +14,7 @@ function buildEntry(name: string, contentLen: number): Uint8Array {
   view.setUint16(0, nameBytes.length, false);
   buf.set(nameBytes, 2);
   view.setUint32(2 + nameBytes.length, contentLen, false);
-  // leave the content zeroed — walker doesn't inspect it
+  // leave the content zeroed - walker doesn't inspect it
   return buf;
 }
 
@@ -47,7 +47,7 @@ describe("extractClasslibNames", () => {
     expect(extractClasslibNames(new Uint8Array(0))).toEqual([]);
   });
 
-  it("concatenated blobs decode as a flat list — the Bundle primitive", () => {
+  it("concatenated blobs decode as a flat list - the Bundle primitive", () => {
     const a = concat(buildEntry("a/A.class", 10), buildEntry("a/B.class", 5));
     const b = concat(buildEntry("b/C.class", 0));
     const combined = concat(a, b);

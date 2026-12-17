@@ -10,7 +10,7 @@ import type {
 } from "./types.js";
 
 /**
- * Structured validation output. Pure data — no UI, no formatting, no
+ * Structured validation output. Pure data - no UI, no formatting, no
  * i18n. Consumers decide how to render.
  *
  * `severity: "error"` = structural violation. The circuit is malformed

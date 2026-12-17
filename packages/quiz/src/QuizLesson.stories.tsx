@@ -7,7 +7,7 @@ const QUESTIONS: readonly QuizQuestion[] = [
     id: "integer-division",
     kind: "multiple-choice",
     prompt: <>What does Java's integer division of 7 / 2 evaluate to?</>,
-    choices: [<>3.5</>, <>3</>, <>4</>, <>Error — division is a floating op</>],
+    choices: [<>3.5</>, <>3</>, <>4</>, <>Error - division is a floating op</>],
     answer: 1,
     hint: (
       <>

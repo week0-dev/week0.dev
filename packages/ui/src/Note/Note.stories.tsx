@@ -19,7 +19,7 @@ export const Normal: Story = {
   args: {
     variant: "normal",
     children:
-      "Plain note with no header or color accent — use for asides that don't need attention.",
+      "Plain note with no header or color accent - use for asides that don't need attention.",
   },
 };
 

@@ -18,7 +18,7 @@
  * below maps each role to a `--color-*` entry, which Tailwind v4 turns
  * into utilities (`bg-foo`, `text-foo`, `border-foo`). Short chrome
  * aliases (primary, background, background-offset, foreground-muted,
- * foreground-subtle) stay — they're descriptive, not misleading.
+ * foreground-subtle) stay - they're descriptive, not misleading.
  *
  * `red`/`blue`/`green` aliases are intentionally absent. They were
  * ambiguous (e.g. `text-green` historically pointed at
@@ -40,14 +40,14 @@
     "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 
-  /* Chrome aliases — used across already-written components. */
+  /* Chrome aliases - used across already-written components. */
   --color-primary: var(--palette-app-foreground);
   --color-background: var(--palette-app-background);
   --color-background-offset: var(--palette-app-backgroundOffset);
   --color-foreground-muted: var(--palette-app-foregroundMuted);
   --color-foreground-subtle: var(--palette-app-foregroundSubtle);
 
-  /* Role-named utilities — explicit semantic names.
+  /* Role-named utilities - explicit semantic names.
    * Role dots become dashes, matching the CSS-var form. */
   --color-app-background: var(--palette-app-background);
   --color-app-backgroundOffset: var(--palette-app-backgroundOffset);
@@ -82,7 +82,7 @@
 }
 
 /**
- * Baseline palette fallback — when no `[data-palette]` is applied yet
+ * Baseline palette fallback - when no `[data-palette]` is applied yet
  * (SSR, Storybook without the decorator, tests), these values keep the
  * first paint sane. `applyPalette` overrides with concrete palette
  * values the moment the session loads on the client.
@@ -139,8 +139,8 @@
     color: var(--color-primary);
     /* Nuclear structural guarantee: the viewport is the hard width
      * boundary. Any descendant that tries to grow past it gets
-     * clipped. This covers every layout bug a panel could introduce —
-     * workbench, lesson chrome, modal, anything — without relying on
+     * clipped. This covers every layout bug a panel could introduce -
+     * workbench, lesson chrome, modal, anything - without relying on
      * every ancestor to have `min-w-0 + overflow-hidden` correctly. */
     max-width: 100vw;
     overflow-x: hidden;
@@ -163,7 +163,7 @@
 /* Replay panes render a virtual caret via a Monaco content widget so
  * the real cursor doesn't get dragged around on every `cursor` event.
  * The user's own cursor (click-to-position in the readOnly editor)
- * stays visible via the default Monaco cursor layer — the two render
+ * stays visible via the default Monaco cursor layer - the two render
  * side-by-side in different colors so the student can tell their
  * cursor apart from the recorder's. */
 .replay-cursor-marker {
@@ -186,7 +186,7 @@
 /* Anser (ANSI → HTML) emits class-tagged spans when invoked with
  * `use_classes: true`. Map its class names to palette roles so output
  * colors track the active theme instead of baking in anser's hex
- * defaults. 256/truecolor sequences fall back to anser's inline style —
+ * defaults. 256/truecolor sequences fall back to anser's inline style -
  * rare, user-asked-for-literal. */
 .ansi-black-fg,
 .ansi-bright-black-fg {

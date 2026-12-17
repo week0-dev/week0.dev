@@ -4,7 +4,7 @@
 // `production` at `env.production`.
 //
 // The "Alpha" word users see in the TopBar badge is a product-version
-// label, not an environment identifier — it comes from the paraglide
+// label, not an environment identifier - it comes from the paraglide
 // message `env_badge_production`, so renaming the env here doesn't
 // change what's on screen.
 

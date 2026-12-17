@@ -4,7 +4,7 @@ test.describe("teavm playground compile", () => {
   test("compiles hello-world and runs under ristretto", async ({
     page,
   }, testInfo) => {
-    // Cold path pays the wasm instantiation + SDK fetch + JDK download —
+    // Cold path pays the wasm instantiation + SDK fetch + JDK download -
     // give it room. Subsequent runs are seconds.
     test.setTimeout(240_000);
 
@@ -24,7 +24,7 @@ test.describe("teavm playground compile", () => {
     await expect(runButton).toBeVisible({ timeout: 60_000 });
 
     // Prefetch is kicked off on mount. Wait for the JDK bundle to land
-    // before clicking Run — the button auto-disables while bundleState is
+    // before clicking Run - the button auto-disables while bundleState is
     // "fetching" (isBusy() true), and we want the click to actually fire
     // a run, not sit on a disabled button.
     await expect(runButton).toBeEnabled({ timeout: 180_000 });

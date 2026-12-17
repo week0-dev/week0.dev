@@ -1,6 +1,6 @@
 // hreflang `<link rel="alternate">` descriptors for per-page emission
 // via `head().links`. Same data model the sitemap emits as `xhtml:link`
-// entries — kept here so lesson/unit routes don't reinvent the URL
+// entries - kept here so lesson/unit routes don't reinvent the URL
 // shape or x-default rule.
 
 import { baseLocale } from "~/paraglide/runtime";
@@ -15,7 +15,7 @@ export type AlternateLink = {
  * page path across the locales it's actually translated into. Emits an
  * `x-default` entry pointing at `baseLocale` when it's available, else
  * the first provided locale. If `locales` is empty, nothing is emitted
- * (including no `x-default`) — Google ignores an `x-default` that
+ * (including no `x-default`) - Google ignores an `x-default` that
  * resolves to a 404. */
 export function buildAlternateLinks(args: {
   origin: string;

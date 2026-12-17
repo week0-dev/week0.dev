@@ -6,7 +6,7 @@ import { test, expect } from "@playwright/test";
  *   2. Edit the active file.
  *   3. Debounced save should create a project row and rewrite the URL to
  *      include `project=<id>`.
- *   4. Reload — anonymous session cookie should carry the identity across,
+ *   4. Reload - anonymous session cookie should carry the identity across,
  *      the route should re-hydrate from the server row, and the edited
  *      content should still be visible in the Monaco model.
  *

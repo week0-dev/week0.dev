@@ -37,7 +37,7 @@ export type WorkbenchProps = {
   /**
    * Called when the built-in Layout tab's "Reset" button is clicked.
    * Typically wired to the same callable the consumer passes to
-   * `createPersistedLayout`'s seeder — i.e. the default layout tree.
+   * `createPersistedLayout`'s seeder - i.e. the default layout tree.
    * When absent, the Reset button renders disabled.
    */
   readonly rebuildLayout?: () => PanelLayout;
@@ -46,7 +46,7 @@ export type WorkbenchProps = {
 export function Workbench(props: WorkbenchProps) {
   const [activeDrop, setActiveDrop] = createSignal<ActiveDrop | null>(null);
 
-  // Extension registry — panels registered imperatively at runtime via
+  // Extension registry - panels registered imperatively at runtime via
   // `registerPanel`. Merged on top of the static prop registry at read
   // time, with static entries winning on id collision so persisted
   // layouts stay deterministic.
@@ -139,7 +139,7 @@ export function Workbench(props: WorkbenchProps) {
   const pickDefaultStack = (layout: PanelLayout): string | undefined => {
     const stackIds = collectStackIds(layout);
     if (stackIds.length === 0) return undefined;
-    // Find the first stack with a non-empty active tab — that's where
+    // Find the first stack with a non-empty active tab - that's where
     // the user is currently looking.
     const activeCarrier = findActiveStackId(layout);
     return activeCarrier ?? stackIds[0];
@@ -147,7 +147,7 @@ export function Workbench(props: WorkbenchProps) {
 
   const openPanel = (id: string, options?: OpenPanelOptions): void => {
     if (options?.entry) registerPanel(id, options.entry);
-    // Already in the layout — focus instead of duplicating.
+    // Already in the layout - focus instead of duplicating.
     const existingStack = findStackContainingTab(props.layout, id);
     if (existingStack) {
       console.log("[Workbench] openPanel refocus", {
@@ -239,7 +239,7 @@ export function Workbench(props: WorkbenchProps) {
         <DragOverlay>
           {(active) => {
             const data = (active?.data ?? {}) as Record<string, unknown>;
-            // Tree-node drag — synthesise a label from the node kind.
+            // Tree-node drag - synthesise a label from the node kind.
             if (data.kind === "tree-node") {
               let label = "";
               if (data.nodeKind === "tab" && typeof data.tabId === "string") {
@@ -298,7 +298,7 @@ function applyTreeDrop(
     if (!tabId) return layout;
 
     if (drop.position === "into") {
-      // Only valid when target is a stack — append the tab at the end.
+      // Only valid when target is a stack - append the tab at the end.
       const stack = findStackById(layout, drop.targetId);
       if (!stack) return layout;
       return moveTabToStack(layout, tabId, stack.id, stack.tabs.length);
@@ -319,7 +319,7 @@ function applyTreeDrop(
     if (!sourceId) return layout;
 
     if (drop.position === "into") {
-      // Only valid when target is a split — append as last child.
+      // Only valid when target is a split - append as last child.
       const target = findNodeById(layout, drop.targetId);
       if (!target || target.kind !== "split") return layout;
       return moveNode(layout, sourceId, target.id, target.children.length);
@@ -338,7 +338,7 @@ function applyTreeDrop(
 function findActiveStackId(layout: PanelLayout): string | undefined {
   // Walks the tree and returns the id of the first stack whose
   // `active` tab is non-empty. The "current active stack" from a user
-  // perspective isn't tracked explicitly — we approximate as "the
+  // perspective isn't tracked explicitly - we approximate as "the
   // first stack that still shows a tab". Works fine for the common
   // single-split layouts and degrades to arbitrary choice otherwise.
   if (layout.kind === "stack") {

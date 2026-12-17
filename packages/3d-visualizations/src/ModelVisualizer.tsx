@@ -63,7 +63,7 @@ export function ModelVisualizer(props: ModelVisualizerProps): JSX.Element {
       props.src,
       (gltf) => {
         // Apply per-part colors (or a neutral default) by node name. Each FreeCAD
-        // body ends up as one named group — descendants share its material.
+        // body ends up as one named group - descendants share its material.
         const palette = props.partColors ?? {};
         const defaultColor = 0x9ca3af;
         gltf.scene.traverse((o) => {

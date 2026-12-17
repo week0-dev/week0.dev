@@ -22,7 +22,7 @@ const startHandler = createStartHandler(defaultStreamHandler);
 // Top-level try/catch: TanStack's route-level errorComponent catches most
 // render-time throws, but a loader rejecting synchronously or the
 // hydration script itself blowing up can escape. Logging here gives a
-// last-chance hook — the client just sees the generic "route match"
+// last-chance hook - the client just sees the generic "route match"
 // warning, but the Worker gets a structured entry with the URL.
 const fetch: RequestHandler<Register> = async (
   request,

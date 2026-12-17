@@ -4,11 +4,11 @@
 //   [u16 name_len][name_bytes][u32 content_len][class_bytes] × N
 //   gzip(the whole thing)
 //
-// The TLV format is TeaVM's own compile classlib layout — concatenating
+// The TLV format is TeaVM's own compile classlib layout - concatenating
 // two valid blobs yields a valid blob, so this output composes with
 // `compile-classlib-teavm.bin` to extend teavm-javac's classpath.
 //
-// Not reusable yet by anything other than the JDK — later phases add a
+// Not reusable yet by anything other than the JDK - later phases add a
 // CLI entry that plumbs this to arbitrary jmod/jar inputs.
 
 import { spawnSync } from "node:child_process";
@@ -32,7 +32,7 @@ export type BuildClasslibInput = {
 };
 
 // unzip exits 1 when it processes an archive with a non-fatal warning
-// — jmods trigger this due to the 4-byte "JM\x01\x00" prefix before the
+// - jmods trigger this due to the 4-byte "JM\x01\x00" prefix before the
 // ZIP magic. Treat 0 and 1 as success.
 const UNZIP_OK = (status: number | null) => status === 0 || status === 1;
 

@@ -14,7 +14,7 @@ export type SplitProps = {
  * pointerup commits the final values through context.
  *
  * Children are laid out with `flex-shrink: 0 flex-basis: 0 flex-grow:
- * pct` — with shrink disabled and basis zero, each child's final size
+ * pct` - with shrink disabled and basis zero, each child's final size
  * is exactly `(grow / sum) × available_px`. Content inside a panel is
  * free to render whatever intrinsic size it wants; the child wrapper's
  * `overflow-hidden min-w-0 min-h-0` clips it there, so no
@@ -57,7 +57,7 @@ export function Split(props: SplitProps) {
 
   const renderSizes = () => liveSizes() ?? props.node.sizes;
 
-  // Keep `<For>` keyed on stable ids — identity-only tree edits (tab
+  // Keep `<For>` keyed on stable ids - identity-only tree edits (tab
   // switches in a descendant) don't cause children to unmount/remount.
   const childIds = createMemo(() => props.node.children.map((c) => c.id), [], {
     equals: (a, b) => a.length === b.length && a.every((v, i) => v === b[i]),

@@ -9,7 +9,7 @@ export type TopBarShellProps = {
   variant?: TopBarVariant;
   /** Main row contents (left group + right group). */
   children: JSX.Element;
-  /** Optional second row shown below the main row — used for a mobile
+  /** Optional second row shown below the main row - used for a mobile
    * breadcrumb or nav strip. Rendered inside the same `<header>` so a `border-t`
    * on it reads as an internal divider, not the shell's bottom edge. */
   mobileRow?: JSX.Element;

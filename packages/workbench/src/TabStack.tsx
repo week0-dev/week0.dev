@@ -179,7 +179,7 @@ export function TabStack(props: TabStackProps) {
         </For>
         <Show
           when={ctx.registry()[props.node.active]?.headerActions}
-          // See PanelContent for the `keyed` rationale — swapping active
+          // See PanelContent for the `keyed` rationale - swapping active
           // tab to another registered entry doesn't flip truthy state, so
           // non-keyed Show would freeze the first-rendered actions in DOM.
           keyed

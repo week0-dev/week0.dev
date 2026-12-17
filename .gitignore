@@ -3,7 +3,7 @@ node_modules/
 .DS_Store
 *.log
 
-# Transpiled wasm packages — rebuilt from crates/ on CI.
+# Transpiled wasm packages - rebuilt from crates/ on CI.
 webassembly/*/dist/
 
 # Gradle output from the teavm-javac submodule.
@@ -24,7 +24,7 @@ packages/bundling/work
 # Codegen output from content/scripts/gen-lesson-ids.mjs.
 content/lib/lesson-ids.generated.ts
 
-# Storybook static builds — rebuilt via `pnpm build-storybook` per package.
+# Storybook static builds - rebuilt via `pnpm build-storybook` per package.
 storybook-static/
 
 # Large audio fixture for the ReplayControls story. The `.events.jsonl` sibling

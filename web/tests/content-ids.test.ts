@@ -32,7 +32,7 @@ describe("lesson ids", () => {
       const parts = path.split("/");
       const file = parts.at(-1)!;
       const parsed = parseLessonFilename(file);
-      // Only check the base locale — translations deliberately reuse ids.
+      // Only check the base locale - translations deliberately reuse ids.
       if (!parsed || parsed.locale !== BASE_LOCALE) continue;
       const id = extractLessonId(contents);
       expect(id, `no defineLesson({ id }) found in ${path}`).toBeDefined();

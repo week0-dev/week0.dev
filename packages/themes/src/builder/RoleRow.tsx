@@ -1,9 +1,9 @@
-// One editable row in the theme builder — role label on the left, a
+// One editable row in the theme builder - role label on the left, a
 // small square swatch, a hex input, and (collapsible) the Google color
 // picker from the vendored solid-color subset.
 //
 // Hex input validates `#RRGGBB` / `#RGB`. Paste replaces, Enter commits.
-// The Google picker's `onChange` fires on every drag — we debounce in
+// The Google picker's `onChange` fires on every drag - we debounce in
 // the parent so apply-palette runs don't spam on each mousemove.
 
 import { createMemo, createSignal, Show, type JSX } from "solid-js";

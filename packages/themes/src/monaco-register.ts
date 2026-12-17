@@ -29,10 +29,10 @@ const DEFAULT_PALETTE_ID: Record<"light" | "dark", string> = {
 export function defaultPaletteIdForKind(kind: "light" | "dark"): string {
   const preferred = DEFAULT_PALETTE_ID[kind];
   if (findBuiltinTheme(preferred)) return preferred;
-  // Preferred default missing (e.g. JSON renamed) — pick any theme of
+  // Preferred default missing (e.g. JSON renamed) - pick any theme of
   // the right kind so SSR doesn't crash.
   const match = builtinThemes().find((t) => t.meta.kind === kind);
-  return match?.meta.id ?? builtinThemes()[0].meta.id;
+  return match?.meta.id ?? builtinThemes()[0]!.meta.id;
 }
 
 /**

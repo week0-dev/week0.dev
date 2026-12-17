@@ -46,10 +46,10 @@ import { createReplayPaneLifecycle } from "./replay-pane-lifecycle";
  *
  * Variant hooks (what the shell doesn't know about):
  *
- * - `extraPanels` — tabs beyond the built-ins. Keyed by tab id.
- * - `toolbarCenterExtras` — slot between Format and the right-hand
+ * - `extraPanels` - tabs beyond the built-ins. Keyed by tab id.
+ * - `toolbarCenterExtras` - slot between Format and the right-hand
  *   toolbar for variant-specific buttons (Run, sim controls, etc.)
- * - `activeTabHint` — reactive signal that, when non-null, nudges
+ * - `activeTabHint` - reactive signal that, when non-null, nudges
  *   workbench focus to that tab id. CodeRunner wires this to
  *   `store.activeConsoleTab()` so new log/diagnostic/deps events
  *   auto-promote their tab.
@@ -151,7 +151,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
   // mounts.
   let replayAudioEl: HTMLAudioElement | undefined;
 
-  // Client-only mount gate — SSR'd Run buttons with dead onClick cause
+  // Client-only mount gate - SSR'd Run buttons with dead onClick cause
   // e2e clicks that land before hydration to silently no-op.
   const [mounted, setMounted] = createSignal(false);
   onMount(() => setMounted(true));
@@ -217,7 +217,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
         // element ref callback fires and the host builds, Solid swaps
         // the fallback for the live editor without re-mounting the
         // whole tab. An imperative `if (!c) return fallback` reads the
-        // signal once at call time and freezes the branch — the tab
+        // signal once at call time and freezes the branch - the tab
         // was stuck on "Loading editor…" even after the host arrived.
         content: () => (
           <Show
@@ -260,7 +260,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
   );
 
   // Replay pane shows up only after the student presses play, and
-  // reappears cleanly after a "Reset layout" — see the shared hook
+  // reappears cleanly after a "Reset layout" - see the shared hook
   // for the full rationale.
   const replayPane = createReplayPaneLifecycle({
     controller: replayController,
@@ -329,7 +329,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
 
   // Markdown-only files auto-swap the output tab's body to a live preview
   // of the source. This belongs here because it ties the built-in
-  // `editor` + `output` pair together — but since `output` is a
+  // `editor` + `output` pair together - but since `output` is a
   // variant-provided panel, we don't know about it in the shell. The
   // variant handles its own markdown preview inside its output panel if
   // it wants it; shell exposes `mode()` and `MarkdownPreview` for reuse.

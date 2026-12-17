@@ -6,7 +6,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./bench": "./src/bench/index.ts",
-    "./bundle": "./src/core/bundle/index.ts",
     "./classlib": "./src/core/classlib/index.ts",
     "./worker": "./src/worker/outer.ts",
     "./spawn-inner": "./src/worker/spawn.ts"
@@ -20,6 +19,7 @@
   "dependencies": {
     "@bytecodealliance/preview2-shim": "^0.31.1",
     "@week0/bundling": "workspace:*",
+    "@week0/kv": "workspace:*",
     "@week0/runtime": "workspace:*",
     "@week0/teavm-compiler": "workspace:*",
     "@week0/vfs": "workspace:*"

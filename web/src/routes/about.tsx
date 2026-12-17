@@ -12,8 +12,8 @@ import ccLicense from "../../../LICENSES/CC-BY-NC-SA-4.0.txt?raw";
 import mit0License from "../../../LICENSES/MIT-0.txt?raw";
 
 const licenseFiles: Array<{ title: string; body: string }> = [
-  { title: "Lesson content — CC BY-NC-SA 4.0", body: ccLicense },
-  { title: "Starter code and platform — MIT-0", body: mit0License },
+  { title: "Lesson content - CC BY-NC-SA 4.0", body: ccLicense },
+  { title: "Starter code and platform - MIT-0", body: mit0License },
 ];
 
 export const Route = createFileRoute("/about")({
@@ -21,8 +21,8 @@ export const Route = createFileRoute("/about")({
     pageHead({
       path: "/about",
       locales,
-      title: `About — ${SITE_NAME}`,
-      description: `About ${SITE_NAME} — a free, open-source robotics programming course for FIRST students.`,
+      title: `About - ${SITE_NAME}`,
+      description: `About ${SITE_NAME} - a free, open-source robotics programming course for FIRST students.`,
       ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: `About ${SITE_NAME}`,
       jsonld: aboutJsonLd({ origin: getUrlOrigin(), locale: getLocale() }),
@@ -167,7 +167,7 @@ function About() {
           <h2 class="text-xl font-semibold tracking-tight">Licensing</h2>
           <p class="text-foreground-muted">
             week0.dev is open source. The platform code is{" "}
-            <span class="font-medium text-primary">MIT-0</span> — fork it, host
+            <span class="font-medium text-primary">MIT-0</span> - fork it, host
             it, embed it, sell it, no strings attached. Lesson content is{" "}
             <span class="font-medium text-primary">CC BY-NC-SA 4.0</span>, which
             keeps the curriculum free to share and adapt noncommercially with

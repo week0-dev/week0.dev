@@ -83,7 +83,7 @@ pre[class*="language-"] {
 
 /* Java `@Override`, Python `@decorator`. Prism aliases `annotation` to
    `punctuation` so the DOM class list is `token annotation punctuation`
-   — this rule comes after `.token.punctuation` on purpose so it wins
+   - this rule comes after `.token.punctuation` on purpose so it wins
    at equal specificity. */
 .token.annotation,
 .token.decorator {

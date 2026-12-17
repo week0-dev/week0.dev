@@ -3,7 +3,7 @@
 // fetches this and concatenates it onto the teavm-provided
 // compile-classlib-teavm.bin.
 //
-// Assumes `build-jdk` has already run — it extracts
+// Assumes `build-jdk` has already run - it extracts
 // `work/jdk/current/extracted/jmods/java.base.jmod` and also writes
 // `dist/jdk/current/bundle.tar.gz`, which we use to compute the shared
 // JDK sha the bundle.tar.gz lives under.
@@ -42,7 +42,7 @@ export async function uploadCompileClasslib(): Promise<void> {
     );
     if (!existsSync(jmodPath)) {
       throw new Error(
-        `upload-compile-classlib: ${jmodPath} missing — run \`build-jdk\` first to extract Corretto.`,
+        `upload-compile-classlib: ${jmodPath} missing - run \`build-jdk\` first to extract Corretto.`,
       );
     }
     console.log(`Building Corretto classlib fragment for JDK sha ${jdkSha}`);

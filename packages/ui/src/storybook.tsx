@@ -9,7 +9,7 @@ import {
 // TanStack `Link` and `useNavigate` both call `useRouter()` at render, so
 // stories that mount a component importing them (NavCard, LessonNav,
 // ReadingLesson, …) throw in Storybook without a router context. This
-// decorator spins up a minimal in-memory router and provides its context —
+// decorator spins up a minimal in-memory router and provides its context -
 // no route matching, just enough for `useRouter()` to resolve.
 
 const rootRoute = createRootRoute();

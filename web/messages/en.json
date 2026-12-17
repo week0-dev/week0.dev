@@ -74,7 +74,7 @@
   "playground_loading_editor": "Loading editor…",
   "playground_enter_editor": "Enter code editor",
   "playground_classfile_label": "classfile (first 64 bytes, hex):",
-  "playground_idle_hint": "Click Run to compile. Today the Rust side returns \"compile not yet implemented\" — this page proves the component loads and the export is reachable.",
+  "playground_idle_hint": "Click Run to compile. Today the Rust side returns \"compile not yet implemented\" - this page proves the component loads and the export is reachable.",
   "error_back_home": "Back to home",
   "error_reload": "Reload",
   "error_technical_details": "Technical details",

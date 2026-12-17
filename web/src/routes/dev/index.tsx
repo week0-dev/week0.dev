@@ -33,6 +33,31 @@ function DevIndex() {
           <ul class="space-y-3">
             <li>
               <Link
+                to="/dev/bundles"
+                class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
+              >
+                <div class="font-medium">Bundles</div>
+                <div class="text-sm text-foreground-muted">
+                  Every bundle kind with current KV channel shas and the R2
+                  objects backing them (local miniflare + remote Cloudflare).
+                </div>
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/dev/cache"
+                class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
+              >
+                <div class="font-medium">Local cache</div>
+                <div class="text-sm text-foreground-muted">
+                  Browser-side view of <code>@week0/offline</code>'s four
+                  IndexedDB tables: bundles, recordings, lesson bodies, URL
+                  index.
+                </div>
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/units/contributing/authoring/our-mdx-variant"
                 class="block rounded border border-background-offset px-4 py-3 hover:bg-background-offset"
               >

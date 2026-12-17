@@ -1,7 +1,7 @@
 // End-to-end pipeline tests, Node mode.
 //
 // The core execution package is runtime-agnostic (no DOM, no Worker
-// types) — tests exercise it from Node by reading teavm/ristretto bytes
+// types) - tests exercise it from Node by reading teavm/ristretto bytes
 // off disk via @week0/execution/node/fixtures/providers and the JDK
 // tarball from <repo>/web/.cache/bundles/ (same cache `just
 // seed-local-r2` populates).
@@ -9,7 +9,7 @@
 // Why aliases: preview2-shim's exports map wins the "node" condition
 // before "browser" in Node runtime, so vitest's `resolve.conditions`
 // can't flip it. We alias `@bytecodealliance/preview2-shim/*` directly
-// to the browser variant on disk — same bytes the production Web
+// to the browser variant on disk - same bytes the production Web
 // Worker gets.
 //
 //   pnpm --filter @week0/execution test:pipeline
@@ -35,7 +35,7 @@ export default defineConfig({
       // Alias the package root to the browser barrel. Its exports
       // (cli, clocks, filesystem, io, …) are internal relative
       // imports, so this one alias pins every subpath the shim uses
-      // internally — including the WASI resource types that must be
+      // internally - including the WASI resource types that must be
       // consistent between filesystem + io + cli (otherwise
       // `Resource error: Not a valid "InputStream" resource`).
       {
@@ -67,7 +67,7 @@ export default defineConfig({
     testTimeout: 180_000,
     hookTimeout: 180_000,
     // Force the shim through Vite's module graph so our `resolve.alias`
-    // applies to node_modules imports too — otherwise Node's native
+    // applies to node_modules imports too - otherwise Node's native
     // resolver would pick the "node" condition in the shim's exports
     // map and ignore the alias.
     server: {

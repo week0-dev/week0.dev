@@ -7,11 +7,11 @@
 //
 // Wave 5 added two new routes that terminate in IDB (via `@week0/offline`)
 // instead of a Workbox cache:
-//   - `/api/bundles/<kind>/<sha>/<file>` — reads through
+//   - `/api/bundles/<kind>/<sha>/<file>` - reads through
 //     `offline.bundles.getBundleFile()`. The old Workbox `bundles`
 //     CacheFirst rule is gone; bundle bytes live in exactly one place
 //     now.
-//   - Lesson-body script chunks — a point lookup against
+//   - Lesson-body script chunks - a point lookup against
 //     `offline.lessonBodies.findByUrl()`; misses fall through to the
 //     existing `StaleWhileRevalidate` route.
 
@@ -34,7 +34,7 @@ declare const self: ServiceWorkerGlobalScope & {
 export const PROGRESS_CHANNEL = "offline-progress";
 
 // Tiny structured logger. Full pino doesn't belong inside the SW
-// (no `global`, no bundling savings) — prefix + console.log is enough
+// (no `global`, no bundling savings) - prefix + console.log is enough
 // for Application → Service Workers in DevTools.
 function swLog(level: "debug" | "info" | "warn", msg: string, data?: object) {
   // eslint-disable-next-line no-console
@@ -62,12 +62,12 @@ const broadcast: WorkboxPlugin = {
 //    stays lean.
 precacheAndRoute(self.__WB_MANIFEST ?? []);
 
-// 2. `/api/bundles/<kind>/<sha>/<file>` — IDB-first. Registered before
+// 2. `/api/bundles/<kind>/<sha>/<file>` - IDB-first. Registered before
 //    the lesson-chunk + SWR routes so Workbox never matches a bundle
 //    URL with another strategy.
 //
 //    `getBundleFile()` checks IDB; on miss it fetches from the network
-//    (that fetch bypasses this SW handler for its own request — standard
+//    (that fetch bypasses this SW handler for its own request - standard
 //    behavior, no loop) and writes the row through.
 const BUNDLE_URL_RE = /^\/api\/bundles\/([^/]+)\/([a-f0-9]{8,64})\/(.+)$/;
 registerRoute(
@@ -98,7 +98,7 @@ registerRoute(
   },
 );
 
-// 3. Lesson-body script chunks — IDB point-lookup first, falls through
+// 3. Lesson-body script chunks - IDB point-lookup first, falls through
 //    to the SWR route below if the URL isn't in `url_index`.
 registerRoute(
   ({ url, request }) =>
@@ -119,7 +119,7 @@ registerRoute(
       // fall through
     }
     // Fall through to SWR for non-lesson scripts (Monaco, compiler
-    // adapter, prism, themes — everything the lazy content glob and
+    // adapter, prism, themes - everything the lazy content glob and
     // Monaco's lazy loader pull in as the user navigates).
     return new StaleWhileRevalidate({
       cacheName: "lesson-assets",
@@ -184,7 +184,7 @@ registerRoute(
   }),
 );
 
-// 8. Navigation (HTML). NetworkFirst because the app SSRs session data —
+// 8. Navigation (HTML). NetworkFirst because the app SSRs session data -
 //    we want fresh output when online. Offline falls back to whatever
 //    was cached from a prior visit, so a previously-visited lesson still
 //    loads its route JSON HTML shell.

@@ -29,7 +29,7 @@ export async function stageModels(): Promise<void> {
   const objects = await listObjects({ aws, bucket: R2_BUCKET, prefix });
   if (objects.length === 0) {
     throw new Error(
-      `stage-models: no objects at r2://${R2_BUCKET}/${prefix} — publish-models hasn't landed this sha.`,
+      `stage-models: no objects at r2://${R2_BUCKET}/${prefix} - publish-models hasn't landed this sha.`,
     );
   }
 

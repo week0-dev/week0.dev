@@ -46,7 +46,7 @@ export interface PinConfiguration {
    * `PinKind` palette entry. Use for pins where visual colour is a
    * real-world convention (CAN H green, CAN L yellow, battery leads)
    * rather than adding a new `PinKind`. Must be a value from
-   * `caricatures/palette.ts` — no inline hex literals in device files.
+   * `caricatures/palette.ts` - no inline hex literals in device files.
    */
   color?: string;
   /** Offset from the element's center, in world units. */
@@ -87,7 +87,7 @@ export interface DeviceConfiguration {
   /**
    * Short human description of the device, surfaced in the palette so
    * new users know what each component actually does. One or two
-   * sentences max — not pedagogy, just a label-extension.
+   * sentences max - not pedagogy, just a label-extension.
    */
   description?: string;
   /**
@@ -149,7 +149,7 @@ export interface HardwareElement {
 export interface Cable {
   /**
    * Canonical ordering: `left.element` lex-sorts <= `right.element`,
-   * tie-broken by pin id. Not spatial — a cable can run top-to-bottom.
+   * tie-broken by pin id. Not spatial - a cable can run top-to-bottom.
    * Keeps `toJSON` byte-deterministic.
    */
   left: PinId;

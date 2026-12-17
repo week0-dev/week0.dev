@@ -25,7 +25,7 @@ export function cropEvents(
   // Replay [0, tStart) against starter to get mid-state.
   const sink = new PlainFileSink();
   sink.replaceAllFiles(starterFiles, starterActiveFile);
-  // Apply init first (the recording's init may differ from starter — it wins).
+  // Apply init first (the recording's init may differ from starter - it wins).
   applyEventToSink(sink, first);
   for (let i = 1; i < events.length; i++) {
     const e = events[i];

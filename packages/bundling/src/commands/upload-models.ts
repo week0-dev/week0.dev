@@ -18,7 +18,7 @@ export async function uploadModels(): Promise<void> {
   const dir = modelsGeneratedDir();
   if (!existsSync(dir)) {
     throw new Error(
-      `upload-models: ${dir} missing — run \`build-models\` (or \`pnpm --filter @week0/models build\`) first.`,
+      `upload-models: ${dir} missing - run \`build-models\` (or \`pnpm --filter @week0/models build\`) first.`,
     );
   }
 
@@ -27,7 +27,7 @@ export async function uploadModels(): Promise<void> {
     .sort();
   if (glbs.length === 0) {
     throw new Error(
-      `upload-models: no *.glb files in ${dir} — nothing to upload.`,
+      `upload-models: no *.glb files in ${dir} - nothing to upload.`,
     );
   }
 

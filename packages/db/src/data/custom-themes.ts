@@ -1,5 +1,5 @@
 // Custom-theme CRUD. Palette is stored as a JSON string (`palette_json`)
-// — Drizzle doesn't expose JSON columns natively on SQLite, and the
+// - Drizzle doesn't expose JSON columns natively on SQLite, and the
 // themes package validates on read. Each row is scoped to one user via
 // the FK + index on `user_id`.
 

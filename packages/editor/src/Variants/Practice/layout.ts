@@ -1,7 +1,7 @@
 import { split, stack, type PanelLayout } from "@week0/workbench";
 
 /**
- * Practice layout — article + editor + console + a `field` panel on
+ * Practice layout - article + editor + console + a `field` panel on
  * the right. Practice lessons always ship an article, so there's no
  * article-less branch.
  *

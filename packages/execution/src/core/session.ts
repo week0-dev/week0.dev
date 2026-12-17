@@ -33,7 +33,7 @@ import type {
 } from "./types";
 
 import { classifyRunFailure } from "./classify";
-import { gunzip } from "./bundle/tar";
+import { gunzip } from "@week0/bundling";
 import { extractClasslibNames } from "./classlib/names";
 import { extractClasslibEntries } from "./classlib/entries";
 
@@ -42,7 +42,7 @@ export type Session = {
   /** Compile-only: runs teavm on `input.files` and returns diagnostics
    *  + emitted classfiles. Does not invoke ristretto. Returns
    *  `{ ok: false, skipped: true }` if the session is busy with a
-   *  concurrent run or compile — the caller is expected to send
+   *  concurrent run or compile - the caller is expected to send
    *  another compile on the next debounced edit. */
   compile(input: PipelineInput, hooks?: PipelineHooks): Promise<CompileResult>;
   /** Discard the session. Instances become unusable after this. */
@@ -50,7 +50,7 @@ export type Session = {
   /**
    * The wasm linear memory used by the ristretto instance, captured
    * from the core module's `memory` export at instantiate time.
-   * `undefined` if the memory export wasn't reachable — in practice
+   * `undefined` if the memory export wasn't reachable - in practice
    * always present for our ristretto build; defensive against jco
    * output changes.
    */
@@ -60,7 +60,7 @@ export type Session = {
    * `read-stdin` host call if one is suspended under JSPI.
    */
   pushStdin(bytes: Uint8Array): void;
-  /** Mark stdin as closed — the next `read-stdin` resolves to empty (EOF). */
+  /** Mark stdin as closed - the next `read-stdin` resolves to empty (EOF). */
   closeStdin(): void;
   /**
    * Called by the runtime the first time the guest reads stdin this run.
@@ -73,7 +73,7 @@ export type CreateSessionOptions = {
   providers: Providers;
   /**
    * Fires during init for jdk-fetch, teavm-* and ristretto-* phases.
-   * Does NOT fire again on per-run calls — pass per-run hooks to
+   * Does NOT fire again on per-run calls - pass per-run hooks to
    * `session.run` for compile + vm-run timings.
    */
   hooks?: PipelineHooks;
@@ -124,7 +124,7 @@ export async function createSession(
   const { providers, hooks: initHooks } = opts;
 
   // Fetch everything we can in parallel. `libraryPreopens` is optional
-  // — a plain-Java session has no extra bundles; a WPILib session returns
+  // - a plain-Java session has no extra bundles; a WPILib session returns
   // one. Timed under the jdk-fetch phase since it's structurally the same
   // work (fetch tarball, gunzip, parse tar, build FsNode tree) and lives
   // on the same critical path.
@@ -140,7 +140,7 @@ export async function createSession(
   // Kick off the classlib walk BEFORE teavm instantiate so the editor
   // can populate autocomplete while the slow wasm instantiate runs in
   // parallel. Fire-and-forget: we don't block the rest of init on it.
-  // We gunzip a second time (teavm's setSdk also gunzips internally) —
+  // We gunzip a second time (teavm's setSdk also gunzips internally) -
   // cheap compared to wasm instantiate, avoids reaching into teavm's
   // internals.
   if (initHooks?.onClasslibNames || initHooks?.onClasslibEntries) {
@@ -156,14 +156,14 @@ export async function createSession(
           initHooks.onClasslibEntries(extractClasslibEntries(unpacked));
         }
       } catch {
-        // Non-fatal — autocomplete just stays empty for the session.
+        // Non-fatal - autocomplete just stays empty for the session.
       }
     })();
   }
 
   // Pre-extract library jar bytes from each library preopen's tree
   // for teavm-javac. The classpath paths look like
-  // `/bundles/wpilib/wpilibj.jar` — strip the mountPath prefix to walk
+  // `/bundles/wpilib/wpilibj.jar` - strip the mountPath prefix to walk
   // the subtree, then descend by path segment to the leaf `source` node.
   const libraryJars: Uint8Array[] = [];
   for (const lib of libraries) {
@@ -198,7 +198,7 @@ export async function createSession(
 
   // Boot teavm once. The compiler object is stateful (addSourceFile
   // accumulates), but clearSourceFiles / clearInputClassFiles / clearOutputFiles
-  // resets it between runs — the existing pipeline already called those.
+  // resets it between runs - the existing pipeline already called those.
   const compiler = (await withTiming(
     initHooks,
     "teavm-instantiate",
@@ -305,7 +305,7 @@ export async function createSession(
   // awaiting pickup by the guest's suspended `read-stdin`. When the
   // guest asks and the queue is empty, we park a pending resolver;
   // the next push (or `closeStdin`) fulfills it. One pending resolver
-  // at a time — ristretto's wasm is single-threaded.
+  // at a time - ristretto's wasm is single-threaded.
   let stdinQueue: Uint8Array[] = [];
   let stdinPending: ((bytes: Uint8Array) => void) | null = null;
   let stdinClosed = false;
@@ -314,7 +314,7 @@ export async function createSession(
   const resetStdin = (): void => {
     stdinQueue = [];
     // If a pending read is left over from a prior run (shouldn't
-    // normally happen — JSPI cancels on trap, dispose clears the
+    // normally happen - JSPI cancels on trap, dispose clears the
     // instance), resolve it to EOF so we don't leak the promise.
     stdinPending?.(new Uint8Array(0));
     stdinPending = null;
@@ -337,7 +337,7 @@ export async function createSession(
   };
 
   // Most recent trap the ristretto wasm instance raised. jco calls
-  // `onTrap` with the WebAssembly.RuntimeError — grabbing it here lets
+  // `onTrap` with the WebAssembly.RuntimeError - grabbing it here lets
   // us attach the trap to the run-stage error even when the caller's
   // `runtime.run()` throws a generic "instance trapped" that drops the
   // original.
@@ -368,7 +368,7 @@ export async function createSession(
         {
           ...shim.getImportObject(),
           "learnrobotics:runtime/host": {
-            // Tracing / panic text — line-split + strip JSON before
+            // Tracing / panic text - line-split + strip JSON before
             // treating as stdout. The old WASI path wrote these here
             // too; keep the filter so pino diagnostics don't pollute
             // program output.
@@ -376,8 +376,8 @@ export async function createSession(
             // User program stdout written directly from
             // `java.io.FileOutputStream.writeBytes` via the
             // ConfigurationBuilder::stdout writer in the component.
-            // Chunks arrive as the PrintStream flushes — typically
-            // one chunk per println — so run them through the same
+            // Chunks arrive as the PrintStream flushes - typically
+            // one chunk per println - so run them through the same
             // line splitter the WASI path used.
             stdout: (chunk: string) => {
               writeUserBytes(chunk);
@@ -390,7 +390,7 @@ export async function createSession(
               stdinRequestedFired = true;
               onStdinRequestedCb?.();
             },
-            // Async host import — jco's `asyncImports` build flag
+            // Async host import - jco's `asyncImports` build flag
             // threads the Promise through JSPI so the guest suspends
             // until it resolves. Returning an empty Uint8Array signals
             // EOF, which the Rust `HostStdin::read` turns into
@@ -420,7 +420,7 @@ export async function createSession(
           // Typed channel events emitted by the practice-field Rust
           // intrinsics. Each function here is one channel; the body
           // is a trivial forward to the per-run hook. No drawing,
-          // no state — this file runs in a worker.
+          // no state - this file runs in a worker.
           "learnrobotics:runtime/practice-field": {
             robotSpawned: (id: number, kind: number, x: number, y: number) => {
               currentChannelEvent({
@@ -453,7 +453,7 @@ export async function createSession(
   initHooks?.onTiming?.({ phase: "ristretto-cores-fetch", ms: coresMs });
 
   let disposed = false;
-  // Shared mutex between `run` and `compile` — both drive the same
+  // Shared mutex between `run` and `compile` - both drive the same
   // teavm compiler object, which is stateful across its
   // clear/add/compile/listOutputFiles API. Overlapping calls would
   // trash the compiler's input set mid-walk.
@@ -487,7 +487,7 @@ export async function createSession(
         compiler.clearOutputFiles();
         // clearInputClassFiles drops jars added via addJarFile too, so
         // library classpath has to be re-pushed every compile. These are
-        // the same `libraryJars` captured at session init — the bytes
+        // the same `libraryJars` captured at session init - the bytes
         // are stable across runs.
         for (const jar of libraryJars) {
           compiler.addJarFile(
@@ -578,7 +578,7 @@ export async function createSession(
         }
 
         hooks?.onPhase?.("running");
-        // Fresh stdin state for this run — drop leftover bytes and
+        // Fresh stdin state for this run - drop leftover bytes and
         // the one-shot `stdin-requested` flag from any prior run.
         resetStdin();
         const stdoutLines: string[] = [];
@@ -654,7 +654,7 @@ export async function createSession(
     },
     pushStdin(bytes) {
       if (bytes.byteLength === 0) return;
-      // Copy — the inbound Uint8Array may be a view over a buffer the
+      // Copy - the inbound Uint8Array may be a view over a buffer the
       // caller will reuse (postMessage transfer notwithstanding, main
       // → inner worker is a copy today).
       const copy = new Uint8Array(bytes);

@@ -40,7 +40,7 @@ test.describe("Monaco editor accessibility", () => {
       .first();
     await expect(monacoTextarea).toBeAttached({ timeout: 120_000 });
 
-    // Focus the hidden skip button and then Tab — focus must leave the
+    // Focus the hidden skip button and then Tab - focus must leave the
     // Monaco subtree entirely (Monaco's tabIndex is -1 by construction).
     const enterButton = page.getByRole("button", { name: "Enter code editor" });
     await enterButton.focus();

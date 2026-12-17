@@ -17,7 +17,7 @@ import { CompilePane } from "../CodeRunner/panes/CompilePane";
 import { practiceLayout } from "./layout";
 
 /**
- * Practice variant — same shell as CodeRunner with an extra `field`
+ * Practice variant - same shell as CodeRunner with an extra `field`
  * panel rendering the practice field. No wire-up to the running
  * program yet; the field is a static panel placeholder.
  *

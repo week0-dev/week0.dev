@@ -5,7 +5,7 @@ describe("basicDrivetrain", () => {
   it("produces a circuit with no validation issues at all", () => {
     const circuit = basicDrivetrain();
     const issues = validateCircuit(circuit, DEVICES);
-    // Includes PIN_KIND_MISMATCH warnings — fixture intentionally wires
+    // Includes PIN_KIND_MISMATCH warnings - fixture intentionally wires
     // power pins to ground pins on battery/PDH (that's how batteries work)
     // and power-to-power elsewhere, so some mismatch warnings are OK.
     // Assert no *errors*.

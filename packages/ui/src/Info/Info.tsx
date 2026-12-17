@@ -8,7 +8,7 @@ export function Info(props: {
   /**
    * `"superscript"` (default) smushes the icon to 0.5em with a baseline
    * nudge so it sits inside prose like a footnote marker. `"inline"` keeps
-   * the icon at the surrounding text's font size — use when the trigger
+   * the icon at the surrounding text's font size - use when the trigger
    * stands on its own (legend hint, toolbar, etc.).
    */
   size?: "superscript" | "inline";

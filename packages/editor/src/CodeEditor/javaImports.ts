@@ -1,7 +1,7 @@
 // Pure helpers for Java auto-import + completion filtering. Kept
 // Monaco-free so the whole combined behavior is node-testable without
 // a browser. `buildAutoImportEdit` returns a bare `{ range, text }`
-// shape — the caller maps it into Monaco's `ISingleEditOperation`.
+// shape - the caller maps it into Monaco's `ISingleEditOperation`.
 
 export type ImportInsertion = {
   /** 1-indexed line where the new import line should land. */

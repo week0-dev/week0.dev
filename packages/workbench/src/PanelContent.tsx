@@ -18,7 +18,7 @@ export function PanelContent(props: { readonly tabId: string }) {
   // `contain: inline-size` is the belt to that suspenders: `overflow-
   // hidden` only clips paint, but the browser still evaluates the
   // child's intrinsic inline size and lets a flex parent honor it.
-  // Inline-size containment severs that upward influence entirely —
+  // Inline-size containment severs that upward influence entirely -
   // whatever the panel renders, its inline size is determined by this
   // wrapper's own `w-full`, not by anything inside it.
   return (

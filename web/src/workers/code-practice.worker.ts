@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// CodePractice worker — same shape as `code-runner.worker.ts` but with
+// CodePractice worker - same shape as `code-runner.worker.ts` but with
 // the first-party `practice-field` bundle on the compile + runtime
 // classpath. Lives in its own file (not a flag on code-runner) so plain
 // CodeRunner lessons stay lean: they don't pay the practice-field fetch

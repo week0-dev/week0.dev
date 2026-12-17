@@ -31,7 +31,7 @@ export function CompletedProjectsPicker() {
           files: { ...loaded.contents },
         },
       });
-      // Completed-reference opens into the lean Java editor — none of
+      // Completed-reference opens into the lean Java editor - none of
       // the completed-projects corpus uses WPILib, so the sim worker's
       // extra bundle fetch would be wasted here.
       navigate({

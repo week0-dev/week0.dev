@@ -61,8 +61,8 @@ export function AdvancedControls() {
             state.setM((Number(e.currentTarget.value) & 1) as Bit)
           }
         >
-          <option value={0}>0 — Arithmetic</option>
-          <option value={1}>1 — Logic</option>
+          <option value={0}>0 - Arithmetic</option>
+          <option value={1}>1 - Logic</option>
         </select>
       </label>
 

@@ -66,7 +66,7 @@ if (firstH2 === -1) {
 }
 const body = src.slice(firstH2 + 1);
 
-// Split on `## ` at a line start — `###` subsections stay inside the answer.
+// Split on `## ` at a line start - `###` subsections stay inside the answer.
 const chunks = body.split(/\n(?=## [^#])/);
 
 function stripMdxToText(md: string): string {
@@ -82,10 +82,10 @@ function stripMdxToText(md: string): string {
       return title ? ` the "${title}" lesson ` : " the linked lesson ";
     },
   );
-  // JSX pairs — keep inner text, pad with spaces so inline tags don't
+  // JSX pairs - keep inner text, pad with spaces so inline tags don't
   // collide with surrounding words.
   t = t.replace(/<([A-Z]\w*)\b[^>]*>([\s\S]*?)<\/\1>/g, " $2 ");
-  // Self-closing JSX — drop entirely.
+  // Self-closing JSX - drop entirely.
   t = t.replace(/<[A-Z]\w*\b[^>]*\/>/g, " ");
   // Markdown links → just the text.
   t = t.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");

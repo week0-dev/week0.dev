@@ -5,7 +5,7 @@ import { content } from "@week0/content";
  * Fires `markFinished` on the surrounding `CompletionContext` as soon
  * as this element scrolls into view. Drop it at the bottom of any
  * lesson article so authors don't have to sprinkle explicit
- * `<MarkCompletion>` markers — `markFinished` is idempotent at the
+ * `<MarkCompletion>` markers - `markFinished` is idempotent at the
  * route layer (sessionStorage guard in `fireMarkFinished`), so an
  * explicit component earlier in the body still works; this one just
  * fires later and the duplicate call is a no-op.

@@ -23,7 +23,7 @@ export type BundleKeyArgs = {
 };
 
 /** Build a bundle key. `prefix` lets a kind opt out of the default
- *  `<kind>/` namespace — teavm's existing objects live at `teavm/<pin>/...`
+ *  `<kind>/` namespace - teavm's existing objects live at `teavm/<pin>/...`
  *  (no `bundles/` prefix), while new kinds use `bundles/<kind>/<pin>/...`.
  */
 export function bundleKey({

@@ -1,11 +1,11 @@
 // Node-side REST client for the Cloudflare KV API. The bundling CLI
 // uses this to write `bundles:channels:preview:<kind>` after a
-// successful R2 upload — CI runs don't have a Worker binding, so the
+// successful R2 upload - CI runs don't have a Worker binding, so the
 // write-through has to go through the public API.
 //
 // Deliberately minimal: put / get / list / delete. Reads credentials
 // from env (set by GitHub Actions) or `web/.dev.vars` (for local
-// `publish-*` runs). The same `.dev.vars` loader shape as R2 — see
+// `publish-*` runs). The same `.dev.vars` loader shape as R2 - see
 // `packages/bundling/src/r2.ts::readR2Credentials`.
 
 import { existsSync, readFileSync } from "node:fs";
@@ -50,7 +50,7 @@ function readDotDevVars(): Record<string, string> {
 }
 
 /** Load Cloudflare KV REST credentials from env or `web/.dev.vars`.
- *  Throws with a pointed error message if anything's missing — callers
+ *  Throws with a pointed error message if anything's missing - callers
  *  running `publish-*` locally without creds get told exactly what to
  *  add. */
 export function readKvRestCredentials(): KvRestCredentials {

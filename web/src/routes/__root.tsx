@@ -71,7 +71,7 @@ const fetchEnvironment = createServerFn({ method: "GET" }).handler(
 // Resolve the bundle manifest for the active channel at SSR time. The
 // result is embedded as an inline `<script>` on the initial HTML so
 // sessionStorage has `week0_bundles` populated before any client
-// module runs — subsequent fetches construct content-addressed URLs
+// module runs - subsequent fetches construct content-addressed URLs
 // inline (`/api/bundles/<kind>/<sha>/<file>`) without an extra round
 // trip.
 //
@@ -89,7 +89,7 @@ const fetchBundleManifest = createServerFn({ method: "GET" }).handler(
       return JSON.stringify(manifest);
     } catch {
       // Don't block page SSR if KV is unseeded (common on first local
-      // run before `just bundle-local`) — the client can retry via
+      // run before `just bundle-local`) - the client can retry via
       // /api/bundles/manifest and the error surfaces next to the
       // actual missing-dep site.
       return undefined;
@@ -100,7 +100,7 @@ const fetchBundleManifest = createServerFn({ method: "GET" }).handler(
 const rootLog = logger.child({ scope: "route" });
 
 // Render-time error reporter. Called from errorComponent on every route
-// that bubbles up to __root — TanStack's generic "Error in route match:
+// that bubbles up to __root - TanStack's generic "Error in route match:
 // __root__" warning is deliberately vague about *where* it blew up, and
 // we want the actual stack + the route id/pathname in logs, not just on
 // the fallback page.
@@ -184,7 +184,7 @@ export const Route = createRootRoute({
   errorComponent: (props) => {
     const err = props.error as unknown;
     // Log first, then render. useMatch() gives us the match that
-    // bubbled to __root — its `fullPath` and `params` narrow down
+    // bubbled to __root - its `fullPath` and `params` narrow down
     // which route crashed much better than the generic warning.
     let routeId: string | undefined;
     let pathname: string | undefined;
@@ -198,7 +198,7 @@ export const Route = createRootRoute({
       params = match()?.params as Record<string, unknown> | undefined;
       search = match()?.search as Record<string, unknown> | undefined;
     } catch {
-      /* best-effort — if we're outside router context, skip */
+      /* best-effort - if we're outside router context, skip */
     }
     reportRouteError({
       error: err,
@@ -299,7 +299,7 @@ function RootDocument() {
             explicitly. */}
         <script innerHTML="window.Prism={manual:true};" />
         {/* Prime sessionStorage with the bundle manifest before any
-            client module loads — `~/lib/providers` reads it inline when
+            client module loads - `~/lib/providers` reads it inline when
             constructing /api/bundles/<kind>/<sha>/<file> URLs. The
             embedded JSON is pure JSON.stringify of a Record<string,
             string> of short hex shas, so it's safe to inline. */}

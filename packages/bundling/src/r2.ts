@@ -1,13 +1,13 @@
 // Shared R2 helpers for the Node-side bundle scripts. The Workers runtime
 // has its own cred source (`cloudflare:workers` env) and keeps its own
-// `awsClient()` in web/src/server/r2.ts — the two can't collapse because
+// `awsClient()` in web/src/server/r2.ts - the two can't collapse because
 // the dev-vars loader uses node:fs.
 
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AwsClient } from "aws4fetch";
-import { R2_BUCKET, r2Endpoint } from "./key.ts";
+import { R2_BUCKET, r2Endpoint } from "./key";
 
 export type R2Credentials = {
   accessKeyId: string;
@@ -153,7 +153,7 @@ export type R2Object = {
 };
 
 /** ListObjectsV2 under a prefix. Returns `[{ key, size, lastModified, etag }]`.
- *  Pagination is followed until exhausted — the bundle namespace is small. */
+ *  Pagination is followed until exhausted - the bundle namespace is small. */
 export async function listObjects({
   aws,
   bucket = R2_BUCKET,

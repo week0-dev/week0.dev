@@ -59,8 +59,8 @@ export type VNode = any;
 
 // ── createEffect 兼容 ───────────────────────────────────────────
 // write-back 模式：需要读取一个值并把结果写回 signal。
-// 1.x: createEffect(fn) — 单函数，effect 内可写 signal
-// 2.x: createEffect(compute, effect) — 两阶段，只有 effect 阶段可写
+// 1.x: createEffect(fn) - 单函数，effect 内可写 signal
+// 2.x: createEffect(compute, effect) - 两阶段，只有 effect 阶段可写
 
 export function createEffectWrite<T>(
   compute: () => T,
@@ -76,6 +76,6 @@ export function createEffectWrite<T>(
 }
 
 // ── 透传 ──────────────────────────────────────────────────────
-// 注意：不要 re-export onMount —— solid-js 2.x 已移除该 API，
+// 注意：不要 re-export onMount -- solid-js 2.x 已移除该 API，
 // 对不存在的具名导出做 re-export 会在 2.x 下直接抛错。
 export { createMemo, onCleanup, createSignal } from "solid-js";

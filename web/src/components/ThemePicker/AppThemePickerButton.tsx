@@ -1,5 +1,5 @@
 // Paintbrush-icon picker. Choosing a theme ALWAYS sets it as the
-// favorite for its kind AND flips themeKind to match — so picking a
+// favorite for its kind AND flips themeKind to match - so picking a
 // dark theme while in light mode naturally switches to dark. No "apply
 // one-off" override; the system state is just `themeKind` + the two
 // favorites.

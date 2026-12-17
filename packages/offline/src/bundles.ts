@@ -1,13 +1,13 @@
-// Table: bundles — content-addressed binary blobs keyed by (kind, sha, file).
+// Table: bundles - content-addressed binary blobs keyed by (kind, sha, file).
 //
 // Replaces web/src/lib/bundles/cache.ts + fetch.ts. IDB first; network
 // fetch on miss; write-through on success. In-flight dedup via a
 // module-scoped Map so two concurrent callers share one fetch.
 //
-// Callable from main-thread and Service Worker contexts — both see the
+// Callable from main-thread and Service Worker contexts - both see the
 // same IDB origin, and db.ts opens indexedDB the same way either way.
 // When the SW handler calls getBundleFile() on its own request, its
-// internal fetch() bypasses the SW (standard behavior — prevents loops).
+// internal fetch() bypasses the SW (standard behavior - prevents loops).
 
 import type { BundleKind } from "@week0/kv/keys";
 import { withDb } from "./db";
@@ -29,7 +29,7 @@ export function bundleUrl(kind: BundleKind, sha: string, file: string): string {
   return `/api/bundles/${encodeURIComponent(kind)}/${encodeURIComponent(sha)}/${encodeURIComponent(file)}`;
 }
 
-// Hard-coded mime map — small enough to live inline. If the set grows
+// Hard-coded mime map - small enough to live inline. If the set grows
 // past ~10 entries, factor into @week0/kv/keys alongside BUNDLE_METADATA.
 const MIME_BY_EXT: Record<string, string> = {
   wasm: "application/wasm",
@@ -59,7 +59,7 @@ function keyFor(kind: BundleKind, sha: string, file: string): InflightKey {
 }
 
 // Module-scoped dedup. A "low" caller already in flight blocks a
-// "high" caller from reissuing — the in-flight fetch keeps going at
+// "high" caller from reissuing - the in-flight fetch keeps going at
 // its original priority and the "high" caller joins the same Promise.
 // The subsequent IDB read is cheap so the delta is small; revisit if
 // traces show it mattering.
@@ -143,7 +143,7 @@ export async function getBundleFile(
   }
   const p = fetchAndStore(kind, sha, file, opts);
   inflight.set(k, p);
-  // Drop on both resolution and rejection — a rejected entry would
+  // Drop on both resolution and rejection - a rejected entry would
   // poison the dedup map on transient network errors.
   p.finally(() => {
     if (inflight.get(k) === p) inflight.delete(k);

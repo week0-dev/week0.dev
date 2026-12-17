@@ -9,5 +9,5 @@ export const meta = defineLesson({
   importance: "essential",
   starter: "practice-starter",
   conceptSummary:
-    "Placeholder final project — use everything from this unit to get Gus out.",
+    "Placeholder final project - use everything from this unit to get Gus out.",
 });

@@ -10,7 +10,7 @@ import { user } from "./users";
 /**
  * One row per placement test attempt. `result` is a JSON-encoded
  * PlacementAttemptResult (shape in data/placement.ts). The placement
- * flow is intentionally not sharing the `quiz_result` table — the
+ * flow is intentionally not sharing the `quiz_result` table - the
  * attempt record carries per-question answers *and* which covers[]
  * lessons were marked, so it's a self-contained artifact for showing
  * history to the learner.
@@ -34,7 +34,7 @@ export const placementAttempt = sqliteTable(
 
 /**
  * Materialized set of lessons the user has placed out of. One row per
- * (user, lesson) — unique index enforces that a lesson can only be
+ * (user, lesson) - unique index enforces that a lesson can only be
  * placement-passed once; later attempts against the same question are
  * ignored at the data layer.
  */

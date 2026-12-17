@@ -25,10 +25,10 @@ export const Route = createFileRoute("/faq")({
     pageHead({
       path: "/faq",
       locales,
-      title: `FAQ — ${SITE_NAME}`,
+      title: `FAQ - ${SITE_NAME}`,
       description: `Frequently asked questions about ${SITE_NAME}.`,
       ogCard: { kind: "home", description: SITE_DESCRIPTION },
-      ogImageAlt: `FAQ — ${SITE_NAME}`,
+      ogImageAlt: `FAQ - ${SITE_NAME}`,
       jsonld: faqJsonLd({ origin: getUrlOrigin(), locale: getLocale() }),
       extraLinks: [
         { rel: "alternate", type: "text/markdown", href: "/faq.md" },
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/faq")({
 function FaqPage() {
   // Load the MDX body via Solid's `lazy()` so Suspense handles the
   // dynamic import at both SSR and client hydration. Can't put the
-  // Component in the loader — seroval rejects function serialization
+  // Component in the loader - seroval rejects function serialization
   // between server and client.
   const Body = lazy(() =>
     content.loadStaticPage("faq", getLocale()).then((C) => ({ default: C })),

@@ -7,7 +7,7 @@
 //
 // Also writes a canonical set into /web/public consumed by VitePWA + the HTML head.
 //
-// Colors are read from web/src/styles.css — the Tailwind @theme block is the
+// Colors are read from web/src/styles.css - the Tailwind @theme block is the
 // single source of truth. We only need the light/dark primary pair.
 
 import { execFileSync } from "node:child_process";
@@ -143,7 +143,7 @@ try {
   );
   run("magick", [...faviconSources, join(outDir, "favicon.ico")]);
 
-  // Maskable PWA icon — padded 320×320 canvas so content lives in inner 80%.
+  // Maskable PWA icon - padded 320×320 canvas so content lives in inner 80%.
   const maskableSvgPath = join(tmp, `${square.slug}-maskable-light.svg`);
   writeFileSync(
     maskableSvgPath,
@@ -165,7 +165,7 @@ try {
     maskablePng,
   ]);
 
-  // Theme-aware SVG favicon — same source, but a @media rule flips color
+  // Theme-aware SVG favicon - same source, but a @media rule flips color
   // based on prefers-color-scheme. Favicons load as <img>, so this is the
   // only way to get OS-theme reactivity for the browser chrome icon.
   const themedFavicon = squareSrc.replace(

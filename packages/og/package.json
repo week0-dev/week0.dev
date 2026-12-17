@@ -15,6 +15,7 @@
     "@week0/assets": "workspace:*",
     "@week0/content": "workspace:*",
     "@week0/markdown": "workspace:*",
+    "@week0/utils": "workspace:*",
     "@resvg/resvg-wasm": "^2.6.2",
     "satori": "^0.12.1"
   },

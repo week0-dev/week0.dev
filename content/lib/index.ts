@@ -20,7 +20,7 @@ const envBaseLocale =
     : "en";
 export const BASE_LOCALE = envBaseLocale;
 
-// Eager — metadata always ships with the bundle. The content index must
+// Eager - metadata always ships with the bundle. The content index must
 // be synchronously enumerable for routing, sitemaps, OG previews, and
 // nav rendering.
 const unitModules = import.meta.glob<UnitDef>("../units/*/unit.*.ts", {
@@ -56,7 +56,7 @@ const completedProjectModules = import.meta.glob<CompletedProjectDef>(
   { eager: true, import: "default" },
 );
 
-// Lazy — one Vite chunk per file; only pulled when loader is called.
+// Lazy - one Vite chunk per file; only pulled when loader is called.
 const lessonBodyLoaders = import.meta.glob<Component>(
   "../units/*/*/*/body.*.mdx",
   { import: "default" },

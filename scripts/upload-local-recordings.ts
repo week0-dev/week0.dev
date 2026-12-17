@@ -7,12 +7,12 @@
  * metadata.json through the `env.R2` binding (= local miniflare in
  * dev) but returns a presigned remote-R2 URL for audio.webm. If you
  * recorded a lesson while running `just dev`, all three assets live
- * only in local miniflare — events + metadata load fine, audio 404s
+ * only in local miniflare - events + metadata load fine, audio 404s
  * on `r2.cloudflarestorage.com`. This script walks the miniflare
  * sqlite index, finds every object under `recordings/`, and PUTs each
  * one to real R2 so the audio URL resolves.
  *
- * Uses the same auth path as `packages/bundling` — `aws4fetch` +
+ * Uses the same auth path as `packages/bundling` - `aws4fetch` +
  * `web/.dev.vars` R2 creds. No `wrangler login` required.
  *
  * Idempotency: unconditional PUT. Re-running overwrites remote objects
@@ -35,7 +35,7 @@ import { R2_BUCKET } from "../packages/bundling/src/key.ts";
 const PREFIX = "recordings/";
 
 // --- Logging helpers ------------------------------------------------
-// ANSI escapes work whether stdout is a TTY or redirected — downstream
+// ANSI escapes work whether stdout is a TTY or redirected - downstream
 // consumers can strip with `sed 's/\x1b\[[0-9;]*m//g'`.
 const C = {
   cyan: "\x1b[36m",
@@ -139,7 +139,7 @@ async function main(): Promise<void> {
 
   const sqliteCheck = spawnSync("sqlite3", ["--version"], { encoding: "utf8" });
   if (sqliteCheck.status !== 0) {
-    log.err("sqlite3 not in PATH — install it and rerun.");
+    log.err("sqlite3 not in PATH - install it and rerun.");
     process.exit(1);
   }
   log.info(`sqlite3: ${sqliteCheck.stdout.split(" ")[0]?.trim()}`);
@@ -199,7 +199,7 @@ async function main(): Promise<void> {
   const rows = listLocalObjects(indexPath);
   if (rows.length === 0) {
     log.warn(
-      `no local objects matched prefix "${PREFIX}" — nothing to upload.`,
+      `no local objects matched prefix "${PREFIX}" - nothing to upload.`,
     );
     return;
   }
@@ -235,22 +235,22 @@ async function main(): Promise<void> {
     log.info(`blob path   : ${blobPath}`);
 
     if (!existsSync(blobPath)) {
-      log.err("missing blob on disk — skipping");
+      log.err("missing blob on disk - skipping");
       failCount++;
       continue;
     }
 
-    // Size sanity — warn but still upload; a mismatch means the sqlite
+    // Size sanity - warn but still upload; a mismatch means the sqlite
     // index got out of sync with the blobs directory but the blob is
     // probably still the right bytes.
     const stat = statSync(blobPath);
     if (stat.size !== row.size) {
       log.warn(
-        `size mismatch (sqlite says ${row.size}, file is ${stat.size}) — uploading file size`,
+        `size mismatch (sqlite says ${row.size}, file is ${stat.size}) - uploading file size`,
       );
     }
 
-    // Raw bytes — the recorder now stamps the WebM Duration header at
+    // Raw bytes - the recorder now stamps the WebM Duration header at
     // stop() time (see web/src/routes/dev/record.tsx::startAudioRig),
     // so audio.webm blobs arrive at R2 already seekable. No post-hoc
     // fix-webm-duration pass here.
@@ -291,12 +291,12 @@ async function main(): Promise<void> {
   console.log(`  elapsed          : ${elapsed}s`);
 
   if (failCount > 0) {
-    log.err("some uploads failed — see per-object logs above.");
+    log.err("some uploads failed - see per-object logs above.");
     process.exit(1);
   }
 
   console.log(
-    `\n${C.green}✓ done${C.reset} — remote R2 now has every local recording asset.`,
+    `\n${C.green}✓ done${C.reset} - remote R2 now has every local recording asset.`,
   );
 }
 

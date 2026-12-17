@@ -1,5 +1,5 @@
 // Per-session symbol store. Indexes Java class names from two
-// sources — classlib (bundle-provided, seeded at session init) and
+// sources - classlib (bundle-provided, seeded at session init) and
 // user source (compiled by the student).
 //
 // Shape is deliberately narrow for v1: class-name-level only. Member
@@ -37,7 +37,7 @@ export type ClassEntry = {
   readonly signatureRaw?: string;
   /** For user-source entries: the extends-clause text, source-form
    *  (e.g. `ArrayList<String>`). Preferred by the renderer over
-   *  `superInternal` when present — carries generics the classfile
+   *  `superInternal` when present - carries generics the classfile
    *  path has to decode from `signatureRaw`. */
   readonly extendsSource?: string;
   /** For user-source entries: each implements-clause element, source-
@@ -82,11 +82,11 @@ export type SymbolStore = {
   /** Merge in user-compiled class names. Replaces the prior "user"
    *  set wholesale (each successful compile is the latest truth).
    *  Callers that have richer data from a source parse should call
-   *  `setUserClassEntries` instead — this method exists for the
+   *  `setUserClassEntries` instead - this method exists for the
    *  compile-event path which carries names only. */
   setUserClassNames(internalNames: readonly string[]): void;
   /** Merge in parsed user-source entries with full metadata. Shares
-   *  the same "user" layer as `setUserClassNames` — latest write
+   *  the same "user" layer as `setUserClassNames` - latest write
    *  wins. Preferred over `setUserClassNames` when the caller has
    *  parsed source (richer typedef rendering). */
   setUserClassEntries(entries: readonly UserClassMetadata[]): void;
@@ -97,7 +97,7 @@ export type SymbolStore = {
   /** Imports declared in `path`. Reactive: subscribes to the signal
    *  that `setFileImports` updates. */
   importsForFile(path: string): readonly string[];
-  /** Called on session reset — drops the user set, keeps classlib. */
+  /** Called on session reset - drops the user set, keeps classlib. */
   clearUserClasses(): void;
 };
 
@@ -156,7 +156,7 @@ export function createSymbolStore(opts?: {
   const rebuild = () => {
     const combined: ClassEntry[] = [];
     for (const e of classlib.values()) combined.push(e);
-    // User classes override classlib on FQCN collisions — the student's
+    // User classes override classlib on FQCN collisions - the student's
     // own code wins. Rare in practice.
     const classlibFqcns = new Set(combined.map((c) => c.fqcn));
     for (const e of user.values()) {
@@ -196,7 +196,7 @@ export function createSymbolStore(opts?: {
       for (const meta of entries) {
         const existing = classlib.get(meta.internalName);
         if (!existing) {
-          // Metadata arriving before names — accept it anyway so the
+          // Metadata arriving before names - accept it anyway so the
           // ordering guarantee isn't load-bearing.
           classlib.set(
             meta.internalName,

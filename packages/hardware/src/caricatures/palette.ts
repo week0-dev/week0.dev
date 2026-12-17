@@ -7,7 +7,7 @@ import type {
 } from "../types.js";
 
 // Hardware builder palette. Every value is a `var(--palette-*)`
-// reference into the global theme — the same CSS custom properties
+// reference into the global theme - the same CSS custom properties
 // that `@week0/themes` writes under `[data-palette="…"]` and
 // that `web/src/styles.css` exposes via Tailwind role utilities. No
 // raw hex literals here (or anywhere in the hardware package). Add a
@@ -38,13 +38,13 @@ export const PIN_KIND_COLOUR: Record<PinKind, string> = {
   signal: "var(--palette-accent-primary)",
 };
 
-// Pin-colour overrides for the H/L convention on CAN wires — green for
-// CAN H, yellow for CAN L — kept distinct from the `can` kind default
+// Pin-colour overrides for the H/L convention on CAN wires - green for
+// CAN H, yellow for CAN L - kept distinct from the `can` kind default
 // so the two wires in a pair stay telegraphically different.
 export const CAN_H_COLOUR = "var(--palette-diagnostic-successForeground)";
 export const CAN_L_COLOUR = "var(--palette-diagnostic-warningForeground)";
 
-// PWM signal line — foreground colour so it reads as a "live wire" on
+// PWM signal line - foreground colour so it reads as a "live wire" on
 // either theme (bright on dark, dark on light).
 export const PWM_COLOUR = "var(--palette-app-foreground)";
 
@@ -53,7 +53,7 @@ export const PIN_LABEL_FILL = "var(--palette-app-foregroundMuted)";
 // Chrome colour tokens for the builder shell (palette/canvas/buttons/
 // menus/banners). Same palette as the SVG scene, grouped so the editor
 // files don't duplicate `var(--palette-…)` strings. All values resolve
-// to explicit palette roles — no `color-mix()` or alpha blends.
+// to explicit palette roles - no `color-mix()` or alpha blends.
 export const CHROME = {
   surface: "var(--palette-app-background)",
   surfaceOffset: "var(--palette-app-backgroundOffset)",

@@ -4,7 +4,7 @@ import { NavCard, type LessonImportance } from "@week0/ui";
 export type LessonNavLink = {
   href: string;
   title: string;
-  /** The target lesson's `importance` — rendered as a badge on the card. */
+  /** The target lesson's `importance` - rendered as a badge on the card. */
   importance: LessonImportance;
   /** Whether the target lesson is marked `importance: "essential"`. Drives
    * the "skip to next essential" affordance below the next card. */
@@ -18,7 +18,7 @@ export type LessonNavProps = {
   prev?: LessonNavLink;
   next?: LessonNavLink;
   /** Link to the nearest future essential lesson. Only rendered when the
-   * direct `next` exists and is non-essential — otherwise there's nothing
+   * direct `next` exists and is non-essential - otherwise there's nothing
    * to skip past. */
   skip?: LessonNavLink;
   /** Link to the nearest future unread (incomplete) lesson. Only rendered

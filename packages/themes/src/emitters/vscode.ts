@@ -9,7 +9,7 @@
 // Round-trip property: `importFromThemeJson(JSON.parse(exportToVscodeJson(t)))`
 // recovers every editor/interactive/diagnostic role (since those are
 // 1:1 in both directions). The `app.*` chrome roles don't round-trip
-// perfectly — they get fanned out to standard VS Code UI keys that the
+// perfectly - they get fanned out to standard VS Code UI keys that the
 // importer doesn't read back, so a re-import rebuilds them via its
 // `editor.*` fallback chain. That's fine for the export use case (ship
 // to VS Code) but means "export then import" is lossy for chrome.

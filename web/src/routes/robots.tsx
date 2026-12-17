@@ -285,7 +285,7 @@ const GUS_PUSHER_FIELDS: ConfigField<GusConfig>[] = [
 function RobotsPage() {
   const [robot, setRobot] = createSignal<RobotName>("kip");
 
-  // Shared state — persists when switching robots.
+  // Shared state - persists when switching robots.
   const [drive, setDrive] = createSignal<RobotDrive>(driveVariants.fixed);
   const [face, setFace] = createSignal<RobotFace>(faceVariants.satisfied);
   const [effects, setEffects] = createSignal<readonly RobotEffect[]>([]);

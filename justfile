@@ -5,16 +5,16 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 #   bundle-local  → scripts/bundle-local.ts   (seed miniflare R2 + KV)
 #   dev           → scripts/dev.ts            (pnpm --filter week0-web dev :5173)
 #
-# Everything else — publishing, staging, promoting channels — lives as
+# Everything else - publishing, staging, promoting channels - lives as
 # a subcommand of `pnpm tsx packages/bundling/bin/cli.ts <sub>`. The
 # justfile is deliberately thin so new workflows add a TS script, not
 # another bash recipe.
 #
-# `format` / `check-format` stay exactly as they were — they're the
+# `format` / `check-format` stay exactly as they were - they're the
 # husky pre-commit target and the local format command; both have
 # baked-in muscle memory.
 
-default: codegen
+default: codegen bundle-local
 
 codegen:
     @pnpm tsx scripts/codegen.ts
@@ -26,7 +26,7 @@ dev:
     @pnpm tsx scripts/dev.ts
 
 # Format Rust (cargo fmt), JS/TS/etc (prettier), and Java (spotless via gradle)
-# — scoped to files changed vs HEAD plus untracked. Formatters are only invoked
+# - scoped to files changed vs HEAD plus untracked. Formatters are only invoked
 # when their file type is actually in the change set; the big win is skipping
 # Gradle's 5-15s JVM startup entirely when no Java changed.
 format:

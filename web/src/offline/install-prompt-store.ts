@@ -17,7 +17,7 @@ const [installed, setInstalled] = createSignal(false);
 let registered = false;
 
 // Called once from app bootstrap (e.g. __root.tsx). Captures the
-// beforeinstallprompt event — Chrome/Edge/Android only fire this once
+// beforeinstallprompt event - Chrome/Edge/Android only fire this once
 // per visit and only if PWA install criteria are met, so we have to
 // stash it for the OfflineModal to fire later.
 export function registerInstallPromptListeners(): void {

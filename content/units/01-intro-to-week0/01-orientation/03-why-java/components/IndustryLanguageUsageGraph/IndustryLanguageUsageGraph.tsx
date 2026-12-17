@@ -190,7 +190,7 @@ export function IndustryLanguageUsageGraph(): JSX.Element {
     const c = colors();
     if (!chart) return;
     const next = buildConfig(id, n, c);
-    // Mutate in place — Chart.js keeps internal references to the data and
+    // Mutate in place - Chart.js keeps internal references to the data and
     // options objects created at construction time, so wholesale reassignment
     // (chart.data = next.data) leaves the live chart pointing at the stale
     // ones. Replace array contents and merge option fields instead.

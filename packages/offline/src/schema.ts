@@ -1,5 +1,5 @@
 // Typed IndexedDB schema for `@week0/offline`. One `week0` database,
-// four object stores. Treat these like SQL tables — table name + column
+// four object stores. Treat these like SQL tables - table name + column
 // types + primary key, versioned via DB_VERSION. Bump DB_VERSION and
 // add an onupgradeneeded branch in db.ts when the schema changes.
 
@@ -16,10 +16,10 @@ export const TABLES = [
 ] as const;
 export type TableName = (typeof TABLES)[number];
 
-// Primary keys per table — exported so the Tx<K> helper can constrain
+// Primary keys per table - exported so the Tx<K> helper can constrain
 // `get` / `delete` signatures. `bundles` keys on the (kind, sha, file)
 // tuple; `lesson_bodies` on the (lessonId, locale) tuple via keyPath
-// composite — see db.ts onupgradeneeded.
+// composite - see db.ts onupgradeneeded.
 
 export type BundlePrimaryKey = [BundleKind, string, string];
 export type RecordingPrimaryKey = string;
@@ -37,13 +37,13 @@ export type BundleRow = {
 };
 
 export type RecordingRow = {
-  // sha256 hex of the upload — see @week0/db recording schema.
+  // sha256 hex of the upload - see @week0/db recording schema.
   id: string;
   audioExt: "webm" | "mp4" | "ogg";
   audioBytes: Uint8Array;
   // JSONL event stream, inline as text (small vs. the audio payload).
   eventsText: string;
-  // Optional metadata.json text — present for post-migration recordings.
+  // Optional metadata.json text - present for post-migration recordings.
   metadataText: string | null;
   storedAt: number;
   sizeBytes: number;

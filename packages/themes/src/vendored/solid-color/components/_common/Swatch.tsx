@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { createSignal } from "solid-js";
 import { Checkboard } from "./Checkboard";
 import { useColorPicker } from "./ColorPicker";

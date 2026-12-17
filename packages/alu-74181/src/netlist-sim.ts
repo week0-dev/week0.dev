@@ -37,7 +37,7 @@ const bit = (v: number, i: number): Bit => ((v >> i) & 1) as Bit;
  * Iterates to a fixed point (handles arbitrary gate orderings within the
  * limits of the datasheet's acyclic gate graph).
  *
- * Returns `nets` — a Map keyed by the netlist's net-id; wires whose net isn't
+ * Returns `nets` - a Map keyed by the netlist's net-id; wires whose net isn't
  * resolvable (orphan inputs, floating segments) are simply absent, and the
  * component paints those with the "low" colour.
  */

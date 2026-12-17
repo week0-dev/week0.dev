@@ -28,7 +28,7 @@ import { mdRaw } from "./vite-plugins/md-raw";
 
 // Hand-picked GFM subset: tables, strikethrough, task lists, footnotes.
 // Explicitly omits `gfm-autolink-literal`, which would turn any bare URL
-// in prose into a clickable link — undesirable for lesson text where
+// in prose into a clickable link - undesirable for lesson text where
 // URLs often appear as examples, not navigation targets. If you want
 // autolinks back later, add `gfmAutolinkLiteral()` to the micromark list
 // and `gfmAutolinkLiteralFromMarkdown`/`-ToMarkdown` to the mdast lists.
@@ -120,7 +120,7 @@ function rehypeHeadingIds() {
 }
 
 export default defineConfig({
-  // BetterAuth is configured against http://localhost:5173 — pin the dev
+  // BetterAuth is configured against http://localhost:5173 - pin the dev
   // server so cookies/redirects work. If 5173 is taken, fail fast rather
   // than silently drift to 5174 and break login.
   server: {
@@ -176,7 +176,7 @@ export default defineConfig({
     VitePWA({
       // injectManifest mode: we own the SW source (src/offline/sw.ts) and
       // use Workbox's own strategies/routing/expiration modules there.
-      // Precache is intentionally narrow — static icons + manifest only —
+      // Precache is intentionally narrow - static icons + manifest only -
       // so the install doesn't pull 10s of MB of lesson/Monaco/wasm up
       // front. Everything else streams into runtime caches on demand.
       strategies: "injectManifest",

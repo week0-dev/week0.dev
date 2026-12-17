@@ -1,12 +1,6 @@
 {
+  "extends": "../ts-config/base.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
     "types": ["vitest/globals"]
   },
   "include": ["src", "test"]

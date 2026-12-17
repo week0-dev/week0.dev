@@ -44,7 +44,7 @@ function loadLegacyDrafts(): LegacyDraft[] {
 export type StarterPickerView = "starters" | "projects" | "all";
 
 /** Where a chosen starter/project opens into. The playground has two
- *  sibling editor routes — `/playground/java` (lean) and
+ *  sibling editor routes - `/playground/java` (lean) and
  *  `/playground/simulate` (WPILib). Caller decides which; the picker
  *  stays agnostic. */
 export type StarterTargetRoute = "/playground/java" | "/playground/simulate";
@@ -86,7 +86,7 @@ export function StarterPicker(props: {
     try {
       await deleteUserProject({ data: { id } });
     } catch {
-      /* ignore — refetch will reconcile */
+      /* ignore - refetch will reconcile */
     }
     void refetchProjects();
   };

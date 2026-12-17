@@ -9,7 +9,7 @@ import {
 
 /**
  * Fetch an audio url, decode it, and expose peak samples (0..1) for a
- * waveform preview. `targetBins` is the number of output samples — the
+ * waveform preview. `targetBins` is the number of output samples - the
  * waveform is re-downsampled on canvas resize so it stays sharp.
  *
  * Returns `null` while decoding or on failure; the timeline still
@@ -64,7 +64,7 @@ export function useWaveform(
         currentBuffer = buffer;
         resample(targetBins());
       } catch {
-        // Silent — timeline renders without waveform band.
+        // Silent - timeline renders without waveform band.
       } finally {
         if (ctx.state !== "closed") {
           void ctx.close().catch(() => {});

@@ -47,7 +47,7 @@ export function buildMonacoTheme(theme: Theme): IStandaloneThemeData {
       { token: "entity.name.type", foreground: stripHash(p["token.type"]) },
       { token: "variable", foreground: stripHash(p["token.variable"]) },
       { token: "operator", foreground: stripHash(p["token.operator"]) },
-      // Fallback for untyped tokens — Monaco applies editor.foreground
+      // Fallback for untyped tokens - Monaco applies editor.foreground
       // when a token has no rule, but being explicit avoids a flash.
       { token: "", foreground: stripHash(p["editor.foreground"]) },
     ],

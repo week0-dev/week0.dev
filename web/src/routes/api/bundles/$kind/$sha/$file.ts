@@ -1,6 +1,6 @@
 // Content-addressed bundle delivery. One route, five kinds (teavm /
 // ristretto / jdk / wpilib / practice-field), no KV reads on the hot
-// path — the `<sha>` segment is the content hash and by construction
+// path - the `<sha>` segment is the content hash and by construction
 // the response bytes are immutable, so we can slap
 // `Cache-Control: public, max-age=31536000, immutable` on everything.
 //
@@ -49,7 +49,7 @@ const BUNDLE_FILES: Record<string, string> = {
   "bundle.tar.gz": "application/gzip",
 };
 
-// Models filenames aren't fixed — authors add FCStd sources freely and
+// Models filenames aren't fixed - authors add FCStd sources freely and
 // `generate.py` writes an open-ended `.glb` set. Validation is by
 // extension only; the sha path segment is still the primary integrity
 // guarantee (bytes are content-addressed, so a bogus filename just
@@ -106,7 +106,7 @@ const handler = async ({
     const object = await getEnv().R2.get(absKey);
     if (!object) {
       return new Response(
-        `${absKey} not in local R2 — run \`just bundle-local\``,
+        `${absKey} not in local R2 - run \`just bundle-local\``,
         { status: 404 },
       );
     }

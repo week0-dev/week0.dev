@@ -97,7 +97,7 @@ export type RawLessonManifest = {
 
 const EMPTY_MANIFEST: RawLessonManifest = { version: 1, units: [], total: 0 };
 
-// Module-scoped singleton — the manifest is immutable per build, so one
+// Module-scoped singleton - the manifest is immutable per build, so one
 // fetch per page lifetime is enough. In dev the manifest is absent
 // (the Vite plugin only runs in `apply: "build"`) so the promise
 // resolves to `EMPTY_MANIFEST` and `lessonAssets()` returns the
@@ -168,7 +168,7 @@ function buildAssets(
   // Body chunk URL comes from the first entry in the manifest chunk list
   // (if present). The remaining entries are attributed-deferred chunks:
   // dynamic imports reachable from the body. The plugin doesn't yet
-  // break these out explicitly — deferred, starter, and asset URLs will
+  // break these out explicitly - deferred, starter, and asset URLs will
   // fill in as the plugin surface grows; until then, `chunks[0]` is the
   // body and the rest are deferred. starterChunkUrls + assetUrls are
   // left empty in this wave.
@@ -198,7 +198,7 @@ function toAbsolute(chunk: string): string {
  * Factory that assembles the `content.*` namespace consumers will import
  * from `@week0/content` once phase 02 wires it in. Takes a registry built
  * from `createContentRegistry()` + a base locale and returns a frozen
- * surface — site constants, index access, define helpers, components,
+ * surface - site constants, index access, define helpers, components,
  * contexts, and the async `load*` helpers.
  */
 export function createContent(opts: {
@@ -260,7 +260,7 @@ export function createContent(opts: {
     /**
      * Load the Vite-plugin-emitted lesson manifest
      * (`/lesson-manifest.json`). Returns an empty manifest in dev and
-     * on SSR — the plugin only runs in `apply: "build"`. Consumers that
+     * on SSR - the plugin only runs in `apply: "build"`. Consumers that
      * need per-lesson byte counts (e.g. the OfflineModal tree) traverse
      * the returned shape directly; `lessonAssets`/`chapterAssets`/
      * `unitAssets` share the same underlying fetch so there's no double
@@ -281,7 +281,7 @@ export function createContent(opts: {
     /**
      * Resolve a lesson's full asset descriptor for prefetch. In dev
      * (manifest absent) returns a graceful fallback carrying only the
-     * bundles + recording id — the SW's default strategies handle body
+     * bundles + recording id - the SW's default strategies handle body
      * chunks fine in dev.
      */
     lessonAssets: async (

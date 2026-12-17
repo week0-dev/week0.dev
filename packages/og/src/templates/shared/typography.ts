@@ -3,8 +3,8 @@
 // beneath the kicker on lesson cards ("Unit title · Chapter title"),
 // and the big hero title.
 
-import { el, type SatoriNode } from "../satori-node";
-import { COLORS, FONT_FAMILIES, TYPE } from "../theme";
+import { el, type SatoriNode } from "../../satori-node";
+import { COLORS, FONT_FAMILIES, TYPE } from "../../theme";
 
 export function kicker(text: string): SatoriNode {
   return el(

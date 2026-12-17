@@ -6,11 +6,11 @@
 //   - The OfflineModal's DependenciesPanel reads `sizes` to render
 //     per-kind byte counts without a client-side HEAD walk.
 //
-// Response is cached one minute — long enough that cold worker boots
+// Response is cached one minute - long enough that cold worker boots
 // in the same minute share the read, short enough that `promote-prod`
 // propagates within a minute.
 //
-// The channel comes from `env.BUNDLE_CHANNEL` (set in wrangler.jsonc —
+// The channel comes from `env.BUNDLE_CHANNEL` (set in wrangler.jsonc -
 // dev/preview = "preview", production = "prod").
 //
 // `sizes`: total bytes per bundle kind, summed across every file the
@@ -18,7 +18,7 @@
 // `env.R2.head(key)` (cheap metadata-only request). Any kind whose
 // files we can't HEAD (fresh preview channel entry, missing object,
 // transient error) is omitted from `sizes` rather than crashing the
-// whole response — consumers already degrade to "— MB" placeholders
+// whole response - consumers already degrade to "- MB" placeholders
 // when a size is absent.
 
 import { createFileRoute } from "@tanstack/solid-router";
@@ -30,7 +30,7 @@ import { getEnv } from "~/server/env";
 // Summing HEADs across these files produces the per-kind byte total
 // shown in the DependenciesPanel.
 //
-// `models` is special — the set of `.glb` files isn't fixed; we
+// `models` is special - the set of `.glb` files isn't fixed; we
 // enumerate them from R2 at HEAD time via listPrefix. Represented here
 // as a sentinel empty array so the exhaustive Record keeps the
 // type-level check honest; `sumSizes` has a models-specific branch.
@@ -50,7 +50,7 @@ const FILES_BY_KIND: Record<BundleKind, readonly string[]> = {
   jdk: ["bundle.tar.gz"],
   wpilib: ["bundle.tar.gz"],
   "practice-field": ["bundle.tar.gz"],
-  // Enumerated at HEAD time via `env.R2.list({ prefix })` — see sumSizes.
+  // Enumerated at HEAD time via `env.R2.list({ prefix })` - see sumSizes.
   models: [],
 };
 
@@ -59,7 +59,7 @@ async function sumSizes(
   kind: BundleKind,
   sha: string,
 ): Promise<number | null> {
-  // Models: enumerate `.glb` objects under the sha prefix — the file
+  // Models: enumerate `.glb` objects under the sha prefix - the file
   // list grows as the author adds `*.FCStd` sources, so a fixed
   // whitelist would go stale.
   if (kind === "models") {

@@ -1,6 +1,6 @@
 /** Wire-variant snapshot. Fires once per user-initiated circuit edit
  *  during capture; on replay, the sink is called with `circuit` and
- *  replaces the canvas state verbatim — no auto-routing, no
+ *  replaces the canvas state verbatim - no auto-routing, no
  *  recomputation. Kept as a string (produced by the hardware package's
  *  `toJSON(circuit)`) so this schema has no runtime dependency on the
  *  hardware types. */

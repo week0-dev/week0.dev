@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 // Covers the pre-auth login UI and the GitHub OAuth kickoff. Intentionally
-// does not drive the full OAuth round-trip — that would require a test
+// does not drive the full OAuth round-trip - that would require a test
 // GitHub account and flake endlessly. Instead the test asserts Better Auth
 // hands us a github.com authorize URL, which proves the server-side wiring
 // (clientId, baseURL / trustedOrigins, provider config) is intact.
@@ -21,7 +21,7 @@ test("anonymous user sees the GitHub sign-in button and info tooltip", async ({
 });
 
 test("sign-in POST returns a github.com authorize URL", async ({ request }) => {
-  // Hit Better Auth directly via APIRequestContext — a browser-driven click
+  // Hit Better Auth directly via APIRequestContext - a browser-driven click
   // triggers a navigation that invalidates the response body, so inspecting
   // JSON from the UI path is racy. The server endpoint is what we care
   // about anyway: it proves client_id + redirect_uri + trustedOrigins are
@@ -44,7 +44,7 @@ test("sign-in POST returns a github.com authorize URL", async ({ request }) => {
   expect(authorize.searchParams.get("redirect_uri") ?? "").toContain(
     "localhost:5173",
   );
-  // We don't want the `user:email` scope — see packages/db/src/auth.ts.
+  // We don't want the `user:email` scope - see packages/db/src/auth.ts.
   // If this flips back on, we're silently requesting access to the user's
   // email address again, which the GitHub OAuth consent screen highlights
   // to users and which we no longer persist anyway.

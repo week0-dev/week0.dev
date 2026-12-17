@@ -48,7 +48,7 @@ function learningResourceType(kind: LessonKind): string {
 
 // WebSite + Organization describe the brand; WebApplication claims the
 // browser-IDE surface that every route sits inside. `inLanguage: "en"` on
-// WebSite reflects the site's primary authoring language — per-page entities
+// WebSite reflects the site's primary authoring language - per-page entities
 // below carry their own request locale.
 export function siteJsonLd(origin: string): Graph {
   return {
@@ -123,7 +123,7 @@ export function aboutJsonLd(args: {
     "@type": "AboutPage",
     "@id": `${url}#page`,
     name: `About ${SITE_NAME}`,
-    description: `About ${SITE_NAME} — ${SITE_TAGLINE}`,
+    description: `About ${SITE_NAME} - ${SITE_TAGLINE}`,
     url,
     inLanguage: locale,
     isPartOf: { "@id": `${origin}#website` },

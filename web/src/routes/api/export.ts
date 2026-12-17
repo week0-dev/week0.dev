@@ -15,7 +15,7 @@ import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "export" });
 
-const README = `week0.dev — account export
+const README = `week0.dev - account export
 ===================================
 
 This archive is a dump of every row of your data the site stores. Nothing

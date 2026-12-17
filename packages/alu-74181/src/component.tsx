@@ -66,7 +66,7 @@ export function ALU74181(props: ALU74181Props = {}) {
 
   const [layout, setLayout] = createSignal<PanelLayout>(buildLayout(false));
 
-  // Rebuild only when orientation actually crosses — preserves user-adjusted
+  // Rebuild only when orientation actually crosses - preserves user-adjusted
   // sizes and tab focus inside a single orientation.
   const effectiveLayout = createMemo<PanelLayout>(() => {
     const target = narrow();

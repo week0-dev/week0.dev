@@ -191,13 +191,13 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
 
       // Mirror Monaco's `tabFocusMode` out to the caller.
       //
-      // We don't own the toggle — Monaco's built-in
+      // We don't own the toggle - Monaco's built-in
       // `editor.action.toggleTabFocusMode` command (bound to Ctrl+M) owns
       // it, and it stores state in a global singleton that `getOption`
       // can't always read back. We observe instead: `ed.onKeyDown` fires
       // on Ctrl+M (editor-focus scoped, so this only toggles when Monaco
       // would also toggle) and we flip our own mirror. Monaco's built-in
-      // command still runs — we don't call `preventDefault`.
+      // command still runs - we don't call `preventDefault`.
       let currentTabFocusMode = ed.getOption(
         m.editor.EditorOption.tabFocusMode,
       );
@@ -266,10 +266,10 @@ export function MonacoEditor(inputProps: MonacoEditorProps) {
       //
       // Only clamp when the user was explicitly navigating (reason =
       // Explicit, 3). Monaco emits cursor-state events with other
-      // reasons during its own post-edit bookkeeping — notably
+      // reasons during its own post-edit bookkeeping - notably
       // RecoverFromMarkers after a model change and NotSet from the
       // line-mapping-changed callback our own setHiddenAreas triggers
-      // — and `lastHiddenRanges` is stale during that bookkeeping
+      // - and `lastHiddenRanges` is stale during that bookkeeping
       // (not updated until my onDidChangeModelContent handler runs),
       // so clamping on those events would rubber-band an Enter at the
       // visible-to-hidden boundary back onto the old visible line.

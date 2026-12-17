@@ -1,6 +1,6 @@
 // Main-thread store that reduces a stream of `PracticeFieldEvent`s
 // into a `PracticeFieldSnapshot`. Headless: knows nothing about the
-// execution worker — the caller subscribes to worker events, filters
+// execution worker - the caller subscribes to worker events, filters
 // on `subsystem === "practice-field"`, and calls `ingest`.
 
 import { createSignal, type Accessor } from "solid-js";
@@ -24,7 +24,7 @@ export type PracticeFieldStore = {
     handler: (event: Extract<PracticeFieldEvent, { kind: K }>) => void,
   ): () => void;
   /** Clear the field back to the initial snapshot. Called by the
-   *  lesson/variant when a fresh run begins — the Rust side does the
+   *  lesson/variant when a fresh run begins - the Rust side does the
    *  same at its end of the pipe. */
   reset(nextConfig?: PracticeFieldConfig): void;
 };
@@ -51,7 +51,7 @@ export function createPracticeFieldStore(
       // Fan-out to per-kind listeners after the signal has updated so
       // listeners see consistent `snapshot()` values if they read it.
       // The `as never` narrows the handler's event type back to the
-      // one we dispatched on — safe because the switch keyed on
+      // one we dispatched on - safe because the switch keyed on
       // `event.kind`.
       for (const handler of handlers[event.kind]) {
         (handler as (e: PracticeFieldEvent) => void)(event);

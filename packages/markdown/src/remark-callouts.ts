@@ -13,7 +13,7 @@ import { visit } from "unist-util-visit";
 // inner content (headings, lists, emphasis) natively.
 const SENTINEL = /^week0:([a-z]+)[\t ]*(?:\r?\n|$)/;
 
-// Callout values the plugin accepts. Kept narrow on purpose — unknown
+// Callout values the plugin accepts. Kept narrow on purpose - unknown
 // kinds pass through as plain blockquotes rather than silently rendering
 // the default Callout styling.
 const KINDS = new Set(["note", "warn", "tip", "opinion", "important"]);

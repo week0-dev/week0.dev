@@ -8,5 +8,5 @@ export const meta = defineLesson({
   difficulty: 1,
   importance: "niche",
   conceptSummary:
-    "Why this course teaches Java without a physical robot first — building fundamentals before robot-specific concepts, and avoiding the two-hour-a-week bottleneck most teams hit.",
+    "Why this course teaches Java without a physical robot first - building fundamentals before robot-specific concepts, and avoiding the two-hour-a-week bottleneck most teams hit.",
 });

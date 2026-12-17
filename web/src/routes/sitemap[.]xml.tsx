@@ -4,7 +4,7 @@ import { baseLocale, locales } from "~/paraglide/runtime";
 import { buildAlternateLinks } from "~/lib/alternates";
 import { BUILD_TIME_ISO, CONTENT_LASTMOD } from "~/lastmod.generated";
 
-// Pages whose text comes through Paraglide messages — these have full
+// Pages whose text comes through Paraglide messages - these have full
 // coverage in every locale `web/messages/<locale>.json` ships. They
 // render in every locale of `locales` unconditionally. New marketing
 // pages belong here; routes behind a locale-gated content tree
@@ -75,7 +75,7 @@ function emitPage(
 
 function buildSitemapXml(origin: string): string {
   // Index lives in memory (eager glob) and its content doesn't vary by
-  // locale structurally — pick the base locale so we iterate once.
+  // locale structurally - pick the base locale so we iterate once.
   const index = content.index.get(baseLocale);
   const out: string[] = [];
   out.push(`<?xml version="1.0" encoding="UTF-8"?>`);

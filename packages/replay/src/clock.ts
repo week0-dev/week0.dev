@@ -12,7 +12,7 @@ type Disposer = () => void;
  *     header. Browsers see `audio.duration === Infinity` and silently
  *     drop `audio.currentTime` assignments made before the file loads.
  *   - Audio element stalls on buffering, loses seeks on readyState
- *     transitions, and `timeupdate` fires at ~4 Hz — too stuttery for
+ *     transitions, and `timeupdate` fires at ~4 Hz - too stuttery for
  *     a scrubber.
  *
  * The clock is a plain Solid signal that advances via
@@ -50,7 +50,7 @@ export function createReplayClock(opts: CreateReplayClockOptions): ReplayClock {
 
   const setPosition = (ms: number) => {
     const total = opts.totalDurationMs();
-    // If duration hasn't resolved yet (0), don't clamp to 0 — let the
+    // If duration hasn't resolved yet (0), don't clamp to 0 - let the
     // position advance; we clamp when a real duration is available.
     const clamped =
       total > 0 ? Math.max(0, Math.min(ms, total)) : Math.max(0, ms);

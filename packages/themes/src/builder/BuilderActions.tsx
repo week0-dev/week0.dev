@@ -1,4 +1,4 @@
-// Save / Export / Revert / Load from JSON controls. Fully controlled —
+// Save / Export / Revert / Load from JSON controls. Fully controlled -
 // the builder itself holds workingPalette state; these buttons invoke
 // callbacks the route wires to server fns.
 
@@ -26,7 +26,7 @@ export function BuilderActions(props: BuilderActionsProps): JSX.Element {
       const parsed = JSON.parse(text);
       props.onLoadJson(parsed);
     } catch {
-      // Silent on bad JSON — a toast would be nicer but is a route-level
+      // Silent on bad JSON - a toast would be nicer but is a route-level
       // concern. Shape errors surface once the builder tries to apply.
     }
     input.value = "";

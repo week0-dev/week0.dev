@@ -228,7 +228,7 @@ export function SeekBar(props: SeekBarProps) {
           }}
         </For>
       </svg>
-      {/* Playhead — rendered as a DOM element so it stays a true circle
+      {/* Playhead - rendered as a DOM element so it stays a true circle
        *  regardless of the SVG's non-uniform aspect ratio. */}
       <div
         aria-hidden="true"

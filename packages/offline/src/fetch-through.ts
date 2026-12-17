@@ -12,7 +12,7 @@ export type FetchThroughOpts = {
   // Passed through to fetch(); modern browsers respect it at the
   // network layer.
   priority?: "low" | "high" | "auto";
-  // Caller-owned abort — the in-flight dedup map in bundles.ts /
+  // Caller-owned abort - the in-flight dedup map in bundles.ts /
   // lesson-bodies.ts drops references on abort, so a reissue can
   // start cleanly.
   signal?: AbortSignal;

@@ -67,7 +67,7 @@ export function simulate(inputs: Inputs): Outputs {
   sig.nb2 = nB[2];
   sig.nb3 = nB[3];
 
-  // Per-bit propagate / generate — exposed gate-by-gate so each intermediate
+  // Per-bit propagate / generate - exposed gate-by-gate so each intermediate
   // output has a named signal that an SVG wire can map to.
   const P: Bit[] = [0, 0, 0, 0] as Bit[];
   const G: Bit[] = [0, 0, 0, 0] as Bit[];
@@ -114,7 +114,7 @@ export function simulate(inputs: Inputs): Outputs {
   sig.c3 = C[3];
   sig.c4 = C[4];
 
-  // Group P and G (CLA) — expose partial products.
+  // Group P and G (CLA) - expose partial products.
   const p01 = AND(P[0], P[1]);
   const p23 = AND(P[2], P[3]);
   sig.p01 = p01;

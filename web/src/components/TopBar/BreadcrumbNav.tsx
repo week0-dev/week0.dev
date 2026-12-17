@@ -65,7 +65,7 @@ export function BreadcrumbPanel(props: {
   onNavigate: () => void;
 }) {
   // Active column selections tracked by slug so they survive loader
-  // invalidations — resolving to the fresh IndexedUnit / IndexedChapter
+  // invalidations - resolving to the fresh IndexedUnit / IndexedChapter
   // from `props.crumbs.index` each read is what lets the right-click
   // "mark completed / not started" actions repaint the row's status badge
   // without closing the modal first.
@@ -192,7 +192,7 @@ function ColumnRow(props: {
   /** Unprefixed in-app path for client-side nav via `<Link>`. */
   to?: string;
   /** Locale-prefixed absolute path used by the right-click context menu
-   * (new tab, copy link) — those branches need the real URL. */
+   * (new tab, copy link) - those branches need the real URL. */
   href?: string;
   lessonId?: string;
   onSelect: () => void;

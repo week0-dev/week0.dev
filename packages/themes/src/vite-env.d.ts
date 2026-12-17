@@ -1,4 +1,4 @@
-// Minimal Vite ambient types we actually use — avoids a `vite/client`
+// Minimal Vite ambient types we actually use - avoids a `vite/client`
 // dependency just for the glob typing on a workspace package that isn't
 // consuming Vite directly.
 

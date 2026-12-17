@@ -1,4 +1,4 @@
-// Table: recordings — audio bytes + JSONL events per recording id.
+// Table: recordings - audio bytes + JSONL events per recording id.
 //
 // Single safe entrypoint: `getRecording(id)` returns the reconstructed
 // Recording object regardless of whether it came from IDB or a fresh
@@ -6,7 +6,7 @@
 // that pass `recording.audioUrl` into `<audio>` keep working unchanged.
 //
 // Server-fn plumbing: `@week0/offline` can't import TanStack Start's
-// createServerFn without pulling it into a leaf package — instead the
+// createServerFn without pulling it into a leaf package - instead the
 // caller registers a fetcher via `setRecordingFetcher()` at app boot.
 // The caller owns the server-fn wiring.
 
@@ -25,7 +25,7 @@ export type Recording = {
 };
 
 // Shape the app-side server fn is adapted into. Keeps the inline
-// `eventsText` form (per phase 03 spec's simpler alternative) — only
+// `eventsText` form (per phase 03 spec's simpler alternative) - only
 // the big audio payload is presigned.
 export type PresignedRecording = {
   audioUrl: string;
@@ -60,7 +60,7 @@ function mimeFor(ext: RecordingRow["audioExt"]): string {
 function toRecording(row: RecordingRow): Recording {
   // Slice to a fresh ArrayBuffer because lib.dom.d.ts's Blob ctor
   // insists on `ArrayBufferView<ArrayBuffer>` (not SharedArrayBuffer).
-  // Typed-array `buffer` is `ArrayBufferLike`, which is wider — so we
+  // Typed-array `buffer` is `ArrayBufferLike`, which is wider - so we
   // copy the view's byte range into a known-ArrayBuffer slice.
   const buf = row.audioBytes.slice().buffer;
   const audioBlob = new Blob([buf], { type: mimeFor(row.audioExt) });

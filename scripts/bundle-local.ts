@@ -13,7 +13,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Import from relative path — scripts/ isn't a workspace package, so
+// Import from relative path - scripts/ isn't a workspace package, so
 // pnpm's `@week0/kv` symlink is only visible from workspace members.
 import { BUNDLE_KINDS, type BundleKind } from "../packages/kv/src/keys";
 
@@ -149,7 +149,7 @@ async function sourceTeavm(previewSha: string | undefined): Promise<string> {
         `Run \`pnpm tsx packages/bundling/bin/cli.ts build-teavm\` first, or wait for preview to deploy the new routes.`,
     );
   }
-  console.log(`  teavm: no local build — fetching preview sha ${previewSha}`);
+  console.log(`  teavm: no local build - fetching preview sha ${previewSha}`);
   ensureDir(stage);
   for (const name of TEAVM_FILES) {
     await httpPullBinary(
@@ -177,7 +177,7 @@ async function sourceRistretto(
     );
   }
   console.log(
-    `  ristretto: no local build — fetching preview sha ${previewSha}`,
+    `  ristretto: no local build - fetching preview sha ${previewSha}`,
   );
   ensureDir(stage);
   for (const name of RUNTIME_WASM_CORES) {
@@ -193,10 +193,10 @@ async function sourceModels(previewSha: string | undefined): Promise<string> {
   // Models are per-file under models/<sha>/<name>.glb, keyed by the
   // whole generated-directory hash. Local build output is the
   // preference; preview HTTP fallback only picks up .glb filenames we
-  // can derive from the preview manifest's listing endpoint — which we
+  // can derive from the preview manifest's listing endpoint - which we
   // don't have, so fallback is limited to the known "Shared.glb"
   // seed. The pre-seeded `Shared.glb` under packages/models/generated/
-  // is checked into the repo (via `.gitignore` carve-out — the author
+  // is checked into the repo (via `.gitignore` carve-out - the author
   // keeps a working copy alongside the FreeCAD sources), so first-time
   // contributors who don't have FreeCAD installed can still boot.
   const dir = modelsGeneratedDir();
@@ -217,10 +217,10 @@ async function sourceModels(previewSha: string | undefined): Promise<string> {
         `or stage the pre-seeded Shared.glb from the repo.`,
     );
   }
-  console.log(`  models: no local build — fetching preview sha ${previewSha}`);
+  console.log(`  models: no local build - fetching preview sha ${previewSha}`);
   ensureDir(dir);
   // Fallback: fetch the canonical Shared.glb. If preview has more
-  // models, they won't be mirrored here — it's a seeding shortcut,
+  // models, they won't be mirrored here - it's a seeding shortcut,
   // not a mirror.
   await httpPullBinary(
     `${PREVIEW_ORIGIN}/api/bundles/models/${previewSha}/Shared.glb`,
@@ -239,10 +239,10 @@ async function sourceRuntimeBundle(
 
   // Preference order:
   //   1. Local build at packages/bundling/dist/<kind>/current/bundle.tar.gz
-  //      — freshest, authoritative.
+  //      - freshest, authoritative.
   //   2. Preview-channel sha, already cached (<kind>-<previewSha>.tar.gz).
   //   3. Any existing <kind>-*.tar.gz in the cache dir (covers legacy
-  //      pin-named tarballs from before the sha migration — we compute
+  //      pin-named tarballs from before the sha migration - we compute
   //      the content hash and reuse).
   //   4. HTTP pull from preview.
 
@@ -340,7 +340,7 @@ async function main(): Promise<void> {
         .join(" ")}`,
     );
   } else {
-    console.log(`  (preview unavailable — relying on local builds only)`);
+    console.log(`  (preview unavailable - relying on local builds only)`);
   }
 
   logSection("Sourcing bundles (local build first, preview HTTP fallback)");

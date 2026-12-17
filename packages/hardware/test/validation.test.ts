@@ -245,7 +245,7 @@ describe("validateCircuit", () => {
     let c = createCircuit();
     ({ circuit: c } = placeElement(c, "battery", { x: 0, y: 0 }, g));
     ({ circuit: c } = placeElement(c, "pdh", { x: 300, y: 0 }, g));
-    // Connect battery.pos (power) to pdh.in- (ground) — same gauge world,
+    // Connect battery.pos (power) to pdh.in- (ground) - same gauge world,
     // different kinds.
     ({ circuit: c } = connectCable(
       c,

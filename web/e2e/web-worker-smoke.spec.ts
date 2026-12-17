@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("web worker drives compile — phase transitions + real javac diagnostic", async ({
+test("web worker drives compile - phase transitions + real javac diagnostic", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -29,7 +29,7 @@ test("web worker drives compile — phase transitions + real javac diagnostic", 
 
   await runButton.click();
 
-  // Must transition to "compiling" — if the worker failed to spawn or
+  // Must transition to "compiling" - if the worker failed to spawn or
   // import, we'd stay "idle" or go straight to an error with no phase
   // change.
   await expect(runButton).toHaveAttribute("data-phase", "compiling", {

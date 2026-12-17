@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// CodeSim worker — same shape as `code-runner.worker.ts` but with
+// CodeSim worker - same shape as `code-runner.worker.ts` but with
 // WPILib on the compile + runtime classpath. Lives in its own file (not
 // a flag on code-runner) so the plain-Java CodeRunner variant stays
 // lean: it never pays the ~1.3 MB WPILib bundle fetch or the ~120 ms
@@ -27,7 +27,7 @@ startExecutionWorker({
 
 // Re-export the worker protocol under the old module paths so consumers
 // (editor, UI) don't have to chase an import move. Matches
-// code-runner.worker.ts exactly — same protocol, different provider mix.
+// code-runner.worker.ts exactly - same protocol, different provider mix.
 export type {
   ExecutionEvent as RunEvent,
   ExecutionRequest as RunRequest,

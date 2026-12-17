@@ -24,7 +24,7 @@ function parseArgvSha(): string | undefined {
  *  - `envVar` in env (per-kind, e.g. `RISTRETTO_SHA`)
  *  - KV preview channel via REST (requires API creds).
  *
- *  The `channel` arg defaults to "preview" — CI's stage paths always
+ *  The `channel` arg defaults to "preview" - CI's stage paths always
  *  stage the preview channel; promote-prod handles prod separately.
  */
 export async function resolveShaFromArgvEnvOrKv(

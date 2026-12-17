@@ -1,42 +1,13 @@
 // Server-only OG glue. Imports `@week0/og/render` which pulls in
-// Satori, resvg wasm, and the font bundle — never let a client route
+// Satori, resvg wasm, and the font bundle - never let a client route
 // reach any of this directly.
 
 import { createServerFn } from "@tanstack/solid-start";
-import * as v from "valibot";
 import { ogCacheKey, type OgCardProps } from "@week0/og";
 import { getEnv } from "./env";
 import { logger } from "~/lib/logger";
 
 const log = logger.child({ scope: "og" });
-
-const LessonPropsSchema = v.object({
-  kind: v.literal("lesson"),
-  title: v.string(),
-  description: v.string(),
-  unitSlug: v.string(),
-  chapterSlug: v.string(),
-  unitTitle: v.string(),
-  chapterTitle: v.string(),
-});
-
-const UnitPropsSchema = v.object({
-  kind: v.literal("unit"),
-  title: v.string(),
-  description: v.string(),
-  lessonCount: v.number(),
-});
-
-const HomePropsSchema = v.object({
-  kind: v.literal("home"),
-  description: v.string(),
-});
-
-const PropsSchema = v.union([
-  LessonPropsSchema,
-  UnitPropsSchema,
-  HomePropsSchema,
-]);
 
 type OgEnv = { readonly R2: R2Bucket };
 
@@ -73,16 +44,16 @@ async function ensureOg(props: OgCardProps, env: OgEnv): Promise<string> {
 }
 
 /** Ensure the OG image for `props` exists in R2; return its URL.
- *  Never throws — a Satori or R2 failure resolves to
+ *  Never throws - a Satori or R2 failure resolves to
  *  `{url: undefined, error: <message>}` so lesson pages don't 500 but
  *  dev tooling can still surface what went wrong. Pino's default
  *  serializer flattens bare Error objects to `{}`, so we extract
  *  message + stack explicitly. */
 export const ensureOgServerFn = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => v.parse(PropsSchema, data))
+  .validator((data: OgCardProps) => data)
   .handler(async ({ data }): Promise<{ url?: string; error?: string }> => {
     try {
-      const url = await ensureOg(data as OgCardProps, getEnv());
+      const url = await ensureOg(data, getEnv());
       return { url };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

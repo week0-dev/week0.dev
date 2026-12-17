@@ -1,5 +1,5 @@
 // App-boot init for `@week0/offline`. Called once from the root route's
-// `onMount` — wires the recording fetcher to the TanStack server fn
+// `onMount` - wires the recording fetcher to the TanStack server fn
 // and (separately) kicks off background bundle prefetch.
 //
 // The offline package itself can't import `createServerFn` without

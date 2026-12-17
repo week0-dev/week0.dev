@@ -3,7 +3,7 @@
 // Runs on debounced editor edits so autocomplete + hover reflect
 // classes the student has typed but not yet successfully compiled.
 // Tree-sitter's error recovery means half-typed source still produces
-// a tree — nodes it couldn't parse become ERROR nodes, which we skip.
+// a tree - nodes it couldn't parse become ERROR nodes, which we skip.
 //
 // The parser initializes once per CodeRunnerProvider (async). Until it
 // resolves, user classes come from the `"compiled"` event's class-name
@@ -36,7 +36,7 @@ export type UserClassEntry = {
 let parserPromise: Promise<Parser> | undefined;
 
 /** Lazy, one-shot init. Subsequent callers share the same Parser
- *  instance — tree-sitter parsing is single-threaded but fast enough
+ *  instance - tree-sitter parsing is single-threaded but fast enough
  *  that we don't need a pool. */
 export function initUserParser(): Promise<Parser> {
   if (!parserPromise) {
@@ -98,7 +98,7 @@ function extractModifiers(modifiersNode: Node | null): string[] {
 
 /** Return the text of the Javadoc-style comment immediately above `node`,
  *  if any, with the leading `/**`, trailing `*\/`, and per-line `*`
- *  markers stripped — plus trimmed to the first paragraph. */
+ *  markers stripped - plus trimmed to the first paragraph. */
 function extractJavadoc(node: Node): string | undefined {
   // The CST's preceding sibling (including anonymous) can be a
   // `block_comment`. We walk up to the parent and look at the
@@ -125,7 +125,7 @@ function extractJavadoc(node: Node): string | undefined {
 }
 
 /** Internal names of top-level types declared in a program, plus
- *  their metadata. Nested types are skipped in v1 — member
+ *  their metadata. Nested types are skipped in v1 - member
  *  completion will fold them in. */
 function walkProgram(
   root: Node,
@@ -218,7 +218,7 @@ export type UserSymbols = {
 };
 
 /** Parse every `.java` file in `files` and return user classes + each
- *  file's imports. Safe to call on every debounced edit — parsing one
+ *  file's imports. Safe to call on every debounced edit - parsing one
  *  20KB file is sub-millisecond. */
 export async function extractUserSymbols(
   files: Record<string, string>,

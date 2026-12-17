@@ -13,7 +13,7 @@ export interface RenderToMarkdownOptions {
   // absolute hrefs and keeps TanStack client-side routing.
   anchorComponent?: Component<MdxAnchorProps>;
   // Rewrite every anchor and image href/src before they land in markdown
-  // — catches raw `<a>` tags that bypass the MDX components map (e.g.
+  // - catches raw `<a>` tags that bypass the MDX components map (e.g.
   // custom components that render Solid `<a>` directly).
   absolutizeHref?: (href: string | null) => string | null;
 }
@@ -35,5 +35,6 @@ export async function renderToMarkdown(
       </MdxAnchorOverrideContext.Provider>
     </MarkdownRenderContext.Provider>
   ));
+
   return htmlToMarkdown(html, { absolutizeHref: options?.absolutizeHref });
 }

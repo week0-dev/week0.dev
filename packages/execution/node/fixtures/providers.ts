@@ -2,7 +2,7 @@
 //
 // Reads teavm + ristretto wasm bytes from their workspace packages
 // (via createRequire.resolve) and the JDK tarball from an on-disk
-// cache. Targeted at vitest in Node mode and the standalone CLI —
+// cache. Targeted at vitest in Node mode and the standalone CLI -
 // mirrors the browser worker's Providers contract so compileAndRun /
 // createSession behave identically.
 //
@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 
 import type { Preopen, Providers } from "@week0/execution";
-import { buildPreopenTree, gunzip, parseTar } from "@week0/execution/bundle";
+import { buildPreopenTree, gunzip, parseTar } from "@week0/bundling";
 import type { BundleKind } from "@week0/kv/keys";
 import { CORES } from "@week0/runtime/cores.js";
 
@@ -90,7 +90,7 @@ export type NodeProvidersOptions = {
   withPracticeField?: boolean;
 };
 
-/** Build a lazy Providers set — fetchers are called by createSession /
+/** Build a lazy Providers set - fetchers are called by createSession /
  *  compileAndRun on demand. Each fetcher memoises internally via the
  *  lazy promise pattern, so repeated calls reuse the same bytes. */
 export function createNodeProviders(

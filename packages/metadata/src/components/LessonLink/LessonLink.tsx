@@ -4,7 +4,7 @@ import { useLessonLinkResolver, type LessonId } from "../../lesson-link";
 /**
  * Cross-reference another lesson from within authored content. The `to`
  * prop is a `"unitSlug/chapterSlug/lessonSlug"` identifier typed against
- * the content tree's codegen'd `LessonId` union — unknown lessons fail
+ * the content tree's codegen'd `LessonId` union - unknown lessons fail
  * typecheck. At render, pulls title + href from the LessonLinkContext
  * mounted by the lesson route.
  */

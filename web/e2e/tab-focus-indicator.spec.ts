@@ -21,7 +21,7 @@ test.describe("Ctrl+M tab-focus-mode indicator", () => {
 
     await expect(indicator).toBeVisible({ timeout: 10_000 });
 
-    // Monaco's built-in tab-focus-mode toggle must still fire — the
+    // Monaco's built-in tab-focus-mode toggle must still fire - the
     // indicator alone is just UI; what actually changes is Tab's effect
     // inside Monaco. Pressing Tab now should move focus out of the
     // editor rather than insert a tab character. A previous attempt

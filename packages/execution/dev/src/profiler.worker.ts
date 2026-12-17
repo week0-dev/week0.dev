@@ -13,7 +13,7 @@ import { CORES as coresManifest } from "@week0/runtime/cores.js";
 
 // The JDK sha is resolved by fetching the staged-manifest.json endpoint
 // (served by the dev Vite plugin from web/.cache/bundles/staged-manifest.json).
-// Replaces the previous `JDK_PIN` import — content-addressed layout means
+// Replaces the previous `JDK_PIN` import - content-addressed layout means
 // shas live in the staged manifest, not a committed constant.
 import { startExecutionWorker } from "@week0/execution/worker";
 import { createInnerWorker } from "@week0/execution/spawn-inner";
@@ -28,7 +28,7 @@ const coreUrls: Record<string, string> = {
 for (const name of coresManifest as readonly string[]) {
   if (!(name in coreUrls)) {
     throw new Error(
-      `@week0/runtime emits "${name}" but packages/execution/dev/src/profiler.worker.ts has no ?url import for it — add one.`,
+      `@week0/runtime emits "${name}" but packages/execution/dev/src/profiler.worker.ts has no ?url import for it - add one.`,
     );
   }
 }
@@ -51,7 +51,7 @@ async function fetchAndGunzip(url: string, label: string): Promise<Uint8Array> {
 
 startExecutionWorker({
   makeProviders: (post) => ({
-    // compiler.wasm is gzipped on disk — decompress before handing to
+    // compiler.wasm is gzipped on disk - decompress before handing to
     // loadTeavm(). The SDK classlib stays gzipped; TeaVM's setSdk()
     // decompresses it internally. Same split as web/src/lib/providers.ts.
     teavmWasm: () => fetchAndGunzip(teavmWasmUrl, "teavm wasm"),
@@ -63,21 +63,21 @@ startExecutionWorker({
       return WebAssembly.compileStreaming(fetch(url));
     },
     jdkPreopen: async () => {
-      // Dev app's Vite middleware streams the tarball — we emit a
+      // Dev app's Vite middleware streams the tarball - we emit a
       // single "started" progress event so the UI can show a spinner
       // during the ~1 s gunzip + parse, then another when it's done.
       post({ type: "deps-progress", received: 0, total: null });
       const manifestRes = await fetch("/__fixtures__/staged-manifest.json");
       if (!manifestRes.ok) {
         throw new Error(
-          `staged manifest fetch failed: ${manifestRes.status} — run \`just bundle-local\` to populate web/.cache/bundles/staged-manifest.json first.`,
+          `staged manifest fetch failed: ${manifestRes.status} - run \`just bundle-local\` to populate web/.cache/bundles/staged-manifest.json first.`,
         );
       }
       const manifest = (await manifestRes.json()) as { jdk?: string };
       const jdkSha = manifest.jdk;
       if (!jdkSha) {
         throw new Error(
-          "staged manifest missing jdk sha — run `just bundle-local`.",
+          "staged manifest missing jdk sha - run `just bundle-local`.",
         );
       }
       const compressed = await fetchBytes(

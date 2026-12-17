@@ -1,6 +1,6 @@
 // Integration test for the registered Java completion provider.
 // Captures the provider object via a stub monaco and exercises
-// provideCompletionItems directly — covers the combined "anticipated
+// provideCompletionItems directly - covers the combined "anticipated
 // imports + already-imported + java.lang + user classes" filter plus
 // the auto-import additionalTextEdits emission.
 

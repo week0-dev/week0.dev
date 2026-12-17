@@ -113,7 +113,7 @@ export const WithContextMenu: Story = {
     const getActions = (node: TreeNode): FileTreeAction[] => {
       const push = (msg: string) =>
         setLog((prev) =>
-          [`${new Date().toLocaleTimeString()} — ${msg}`, ...prev].slice(0, 5),
+          [`${new Date().toLocaleTimeString()} - ${msg}`, ...prev].slice(0, 5),
         );
       const actions: FileTreeAction[] = [];
       if (node.isDirectory) {

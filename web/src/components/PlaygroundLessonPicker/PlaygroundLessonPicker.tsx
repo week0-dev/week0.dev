@@ -79,7 +79,7 @@ export function PlaygroundLessonPicker(props: PlaygroundLessonPickerProps) {
     try {
       localStorage.setItem(props.storageKey, key);
     } catch {
-      // quota / private mode — drop silently
+      // quota / private mode - drop silently
     }
   };
 

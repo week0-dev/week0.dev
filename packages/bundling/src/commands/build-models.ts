@@ -6,7 +6,7 @@
 // `upload-models` then enumerates `packages/models/generated/*.glb`,
 // content-hashes the set, and uploads each file individually to
 // `models/<sha>/<filename>`. There's no intermediate `dist/` staging
-// step like teavm has — the generator writes exactly where the
+// step like teavm has - the generator writes exactly where the
 // uploader reads, so skip the extra copy.
 //
 // Requires `freecadcmd` (FreeCAD 1.0+) on $PATH. On a workstation
@@ -24,7 +24,7 @@ export async function buildModels(): Promise<void> {
   const pkgDir = modelsPkgRoot();
   if (!existsSync(pkgDir)) {
     throw new Error(
-      `build-models: ${pkgDir} missing — @week0/models isn't on disk.`,
+      `build-models: ${pkgDir} missing - @week0/models isn't on disk.`,
     );
   }
   console.log(`[build-models] starting (pnpm --filter @week0/models build)`);
@@ -33,7 +33,7 @@ export async function buildModels(): Promise<void> {
   const outDir = modelsGeneratedDir();
   if (!existsSync(outDir)) {
     throw new Error(
-      `build-models: ${outDir} not created — generate.py didn't produce any .glb files.`,
+      `build-models: ${outDir} not created - generate.py didn't produce any .glb files.`,
     );
   }
   const glbs = readdirSync(outDir).filter((n) => n.endsWith(".glb"));
@@ -47,7 +47,7 @@ export async function buildModels(): Promise<void> {
     console.log(`  ${name}  (${(size / 1024).toFixed(1)} KB)`);
   }
   console.log(
-    `[build-models] done in ${((Date.now() - t0) / 1000).toFixed(1)}s — ${glbs.length} file(s) in ${outDir}`,
+    `[build-models] done in ${((Date.now() - t0) / 1000).toFixed(1)}s - ${glbs.length} file(s) in ${outDir}`,
   );
 }
 

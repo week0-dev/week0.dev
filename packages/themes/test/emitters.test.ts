@@ -1,4 +1,4 @@
-// Emitters are pure — snapshot their output on a stable palette to
+// Emitters are pure - snapshot their output on a stable palette to
 // catch regressions cheaply.
 
 import { describe, it, expect } from "vitest";

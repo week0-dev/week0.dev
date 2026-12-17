@@ -237,7 +237,7 @@ export const deleteOwnAccount = createServerFn({ method: "POST" }).handler(
 
 // Terms of Service + Privacy Policy acceptance. Anonymous users are
 // exempt (the client never shows the gate for them), but we don't reject
-// the call either — it's cheap and makes the fn safe to invoke from any
+// the call either - it's cheap and makes the fn safe to invoke from any
 // session state.
 export const acceptTermsOfService = createServerFn({ method: "POST" }).handler(
   async () => {
@@ -250,7 +250,7 @@ export const acceptTermsOfService = createServerFn({ method: "POST" }).handler(
 
 // Decline is destructive: the user has told us they won't agree to the
 // terms, so we can't continue holding their row. We only act if terms
-// are still unaccepted — if two tabs raced and another one accepted, we
+// are still unaccepted - if two tabs raced and another one accepted, we
 // no-op rather than trash the account. After the delete, the browser's
 // stale session cookie is harmless; the next request runs through
 // `requireUser` which creates a fresh anonymous session.

@@ -17,7 +17,7 @@
 //      (WPILib's "create robot" entry point, extends OpModeRobot).
 //      Expected current behavior is UnsatisfiedLinkError at the first
 //      `System.loadLibrary("wpi*jni")` from a WPILib class's static
-//      initializer — until wpilib-sim phase 1 bridges HAL natives
+//      initializer - until wpilib-sim phase 1 bridges HAL natives
 //      (or the ristretto-side intrinsic-library allowlist is extended).
 //      The test asserts this as the current contract: success means
 //      the bundle loaded and classload got far enough to hit the
@@ -51,7 +51,7 @@ function wpilibBundlePath(): string {
   const here = dirname(fileURLToPath(import.meta.url));
   // packages/execution/node/tests/wpilib → repo root (5 up) →
   // packages/bundling. Content-addressed storage means the sha is
-  // only known after the build — the Node fixtures layer always
+  // only known after the build - the Node fixtures layer always
   // reads from `dist/wpilib/current/`.
   return resolve(
     here,
@@ -169,7 +169,7 @@ describe.skipIf(!bundleExists)("wpilib pipeline (tier B: runtime)", () => {
           "Main.java": `
 class Main {
   public static void main(String[] args) {
-    // lerp(a, b, t) = a + (b - a) * t — pure arithmetic, no JNI.
+    // lerp(a, b, t) = a + (b - a) * t - pure arithmetic, no JNI.
     double mid = org.wpilib.math.util.MathUtil.lerp(0.0, 10.0, 0.5);
     System.out.println("mid=" + mid);
     double low = org.wpilib.math.util.MathUtil.lerp(0.0, 10.0, 0.0);
@@ -258,7 +258,7 @@ public class Robot extends OpModeRobot {
         expect(result.ok).toBe(false);
         if (result.ok) return;
 
-        // Should be stage="run" — if it's "compile" we have a compile
+        // Should be stage="run" - if it's "compile" we have a compile
         // classlib problem (missing wpilib stubs).
         expect(result.stage).toBe("run");
         if (result.stage !== "run") return;
@@ -267,18 +267,18 @@ public class Robot extends OpModeRobot {
         // Current observed failure shape: ristretto's verifier rejects
         // some WPILib bytecode as a `VerifyError` when classes get
         // resolved during static init. This is the documented handoff
-        // boundary to wpilib-sim phase 1 — the HAL intrinsic bridge
+        // boundary to wpilib-sim phase 1 - the HAL intrinsic bridge
         // will route around whatever verifier rule is failing (likely
         // native-method-related bytecode in a JNIWrapper static block).
         //
         // Alternative valid shapes:
-        //   UnsatisfiedLinkError / ExceptionInInitializerError — would
+        //   UnsatisfiedLinkError / ExceptionInInitializerError - would
         //     appear if ristretto's intrinsic allowlist were extended
         //     to recognize wpiHaljni/wpimathjni/wpiutiljni.
         //
         // Any of these proves classload reached WPILib code. What
         // matters is that compile succeeded and ristretto classloaded
-        // the bundle — not that we hit a specific exception type.
+        // the bundle - not that we hit a specific exception type.
         expect(message).toMatch(
           /VerifyError|UnsatisfiedLinkError|ExceptionInInitializerError|dynamic native libraries are not supported/i,
         );

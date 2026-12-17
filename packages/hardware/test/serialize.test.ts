@@ -58,7 +58,7 @@ describe("serialize", () => {
 
     const g2 = idGen("x");
     let b = createCircuit();
-    // Insert in reverse order — same ids reused via same prefix.
+    // Insert in reverse order - same ids reused via same prefix.
     const pdh = placeElement(b, "pdh", { x: 300, y: 0 }, () => "x-1");
     const bat = placeElement(
       pdh.circuit,
@@ -120,7 +120,7 @@ describe("serialize", () => {
     const g = idGen("f");
     let c = createCircuit();
     ({ circuit: c } = placeElement(c, "pdh", { x: 0, y: 0 }, g));
-    // Set flipH + a config value directly — placeElement defaults
+    // Set flipH + a config value directly - placeElement defaults
     // don't exercise these fields.
     c = {
       ...c,

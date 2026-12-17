@@ -7,7 +7,7 @@ export type MdxAnchorProps = {
 
 // Set by the app to override the default `a` component used by MDX.
 // Lets `web/` inject a Link that emits absolute hrefs and keeps TanStack
-// client-side routing — without `@week0/markdown` having to depend on
+// client-side routing - without `@week0/markdown` having to depend on
 // paraglide or TanStack Router.
 export const MdxAnchorOverrideContext = createContext<
   Component<MdxAnchorProps> | undefined

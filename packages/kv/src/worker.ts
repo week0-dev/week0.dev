@@ -1,5 +1,5 @@
 // Worker-side typed wrappers around the shared KV namespace. Call sites
-// never touch `env.week0_kv` directly — they go through `kvFor(kv)`,
+// never touch `env.week0_kv` directly - they go through `kvFor(kv)`,
 // which exposes feature-scoped wrappers that each stake out a prefix.
 // Adding a new KV feature adds a new wrapper and a new field on
 // `kvFor`'s return type.
@@ -13,7 +13,7 @@ import {
 } from "./keys";
 
 // Mirrors the old `ACCESS_TTL_SECONDS` floor from
-// web/src/lib/kv/og-meta.ts — 90 days, auto-expiry so entries
+// web/src/lib/kv/og-meta.ts - 90 days, auto-expiry so entries
 // disappear even if the cron never runs.
 const OG_ACCESS_TTL_SECONDS = 60 * 60 * 24 * 90;
 
@@ -25,7 +25,7 @@ export class BundlesKv {
   }
 
   /** Read every bundle kind's current sha for a channel. Any missing
-   *  kind throws — `BUNDLE_METADATA` is exhaustive, so an unset sha
+   *  kind throws - `BUNDLE_METADATA` is exhaustive, so an unset sha
    *  means the publish pipeline hasn't landed that kind yet, which is
    *  a loud error in prod and only acceptable locally after a fresh
    *  `just bundle-local`. */
@@ -35,7 +35,7 @@ export class BundlesKv {
         const sha = await this.getSha(channel, kind);
         if (!sha) {
           throw new Error(
-            `BundlesKv.getManifest: no sha for ${bundleChannelKey(channel, kind)} — publish pipeline hasn't written this kind yet.`,
+            `BundlesKv.getManifest: no sha for ${bundleChannelKey(channel, kind)} - publish pipeline hasn't written this kind yet.`,
           );
         }
         return [kind, sha] as const;
@@ -64,7 +64,7 @@ export class BundlesKv {
 
   /** Copy every kind's sha from one channel to another. Used by
    *  `promote-prod`. Missing source kinds are skipped (consistent with
-   *  `getManifestOrNull` — promotion of a partial preview is fine). */
+   *  `getManifestOrNull` - promotion of a partial preview is fine). */
   async promoteAll(from: Channel, to: Channel): Promise<void> {
     for (const kind of BUNDLE_KINDS) {
       const sha = await this.getSha(from, kind);
@@ -77,7 +77,7 @@ export class OgMetaKv {
   constructor(private readonly kv: KVNamespace) {}
 
   /** Record that `cacheKey` was served now. Returns a Promise so the
-   *  caller can choose to await (safer) or `ctx.waitUntil` (faster) —
+   *  caller can choose to await (safer) or `ctx.waitUntil` (faster) -
    *  TanStack Start route handlers don't surface the Worker ctx, so
    *  most callers end up awaiting. */
   recordAccess(cacheKey: string): Promise<void> {
@@ -127,7 +127,7 @@ export type KvScope = {
   readonly ogMeta: OgMetaKv;
 };
 
-/** Factory. Takes the raw `KVNamespace` — the package deliberately has
+/** Factory. Takes the raw `KVNamespace` - the package deliberately has
  *  no business knowing the binding name. Call sites go
  *  `kvFor(env.week0_kv)`. */
 export function kvFor(kv: KVNamespace): KvScope {

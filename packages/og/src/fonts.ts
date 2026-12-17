@@ -4,7 +4,7 @@
 // Font assets come in as base64 data URLs via the `?week0-binary` Vite
 // loader (defined in web/vite-plugins/binary-inline.ts). Data URLs
 // are fetchable identically from the browser, Node, and Cloudflare
-// Workers — no `/@fs/` path shenanigans and no origin dependency.
+// Workers - no `/@fs/` path shenanigans and no origin dependency.
 
 import plexRegularUrl from "@ibm/plex-sans/fonts/complete/woff/IBMPlexSans-Regular.woff?week0-binary";
 import plexSemiBoldUrl from "@ibm/plex-sans/fonts/complete/woff/IBMPlexSans-SemiBold.woff?week0-binary";
@@ -37,7 +37,7 @@ const SPECS: readonly FontSpec[] = [
 let fontsPromise: Promise<readonly FontData[]> | undefined;
 
 /** Load every font exactly once per isolate. Throws loud if any fetch
- * fails or returns an empty buffer — silent empty buffers was the root
+ * fails or returns an empty buffer - silent empty buffers was the root
  * cause of the 404 bug. */
 export function loadOgFonts(): Promise<readonly FontData[]> {
   if (!fontsPromise) {

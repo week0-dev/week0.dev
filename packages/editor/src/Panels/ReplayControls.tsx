@@ -23,7 +23,7 @@ export type ReplayControlsProps = {
   events?: readonly { t: number; type: string }[];
   /** Toggle the replay pane in the host layout. When provided, a toggle
    *  button renders to the left of play. Its icon swaps based on
-   *  `isOpen()` — close-X when the pane is open, a layout glyph when
+   *  `isOpen()` - close-X when the pane is open, a layout glyph when
    *  it's closed. */
   onToggle?: () => void;
   /** Current open/closed state of the pane. Typically the `isOpen`
@@ -41,7 +41,7 @@ function formatMs(ms: number): string {
   return `${mm.toString().padStart(2, "0")}:${ss.toString().padStart(2, "0")}`;
 }
 
-/** Tiny inline spinner — SVG circle with an animated arc. Palette-tracking
+/** Tiny inline spinner - SVG circle with an animated arc. Palette-tracking
  *  via `stroke-current`. */
 function Spinner(props: { class?: string }) {
   return (
@@ -76,7 +76,7 @@ export function ReplayControls(props: ReplayControlsProps) {
   const isLoading = () => state().kind === "loading";
   const isAutoPaused = () => state().kind === "auto-paused";
 
-  // Pop up a modal whenever the adapter surfaces an error — the controls
+  // Pop up a modal whenever the adapter surfaces an error - the controls
   // otherwise just appear frozen (seek early-returns while status is
   // `error`). Track the last dismissed message so the modal re-opens
   // only for a *new* error, not for the one the user already dismissed.
@@ -134,7 +134,7 @@ export function ReplayControls(props: ReplayControlsProps) {
     try {
       window.localStorage.setItem(AUTO_PAUSE_HINT_KEY, "1");
     } catch {
-      // private mode / quota — ignore
+      // private mode / quota - ignore
     }
   };
 
@@ -152,7 +152,7 @@ export function ReplayControls(props: ReplayControlsProps) {
 
   // Intercept Ctrl/Cmd+M so the browser's "mute tab" shortcut mutes
   // only our replay audio, not the whole page. Only engages when a
-  // controller is bound (`enabled()`) — lessons without a recording
+  // controller is bound (`enabled()`) - lessons without a recording
   // keep browser defaults.
   onMount(() => {
     const onKeyDown = (e: KeyboardEvent) => {

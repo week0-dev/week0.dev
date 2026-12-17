@@ -18,7 +18,7 @@ describe("decodeClassSignature", () => {
     if (!d) return;
     expect(d.typeParameters).toHaveLength(1);
     expect(d.typeParameters[0].name).toBe("E");
-    // java.lang.Object bound is implicit — kept on the raw type, dropped
+    // java.lang.Object bound is implicit - kept on the raw type, dropped
     // only at render time.
     expect(d.typeParameters[0].bounds).toHaveLength(1);
     expect(d.superclass?.kind).toBe("class");

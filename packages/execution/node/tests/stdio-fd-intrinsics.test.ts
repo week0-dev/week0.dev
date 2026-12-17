@@ -1,7 +1,7 @@
 // Regression tests for the three ristretto intrinsics that must treat
 // standard-stream file descriptors (stdin=0, stdout=1, stderr=2) as a
 // valid-but-unmapped slot in `file_handles`. Standard streams don't
-// live in the handle table — stdin bytes flow through `vm.stdin()` and
+// live in the handle table - stdin bytes flow through `vm.stdin()` and
 // stdout/stderr writes through `vm.stdout()`/`vm.stderr()`, both of
 // which `ConfigurationBuilder` installs ahead of VM boot.
 //
@@ -37,7 +37,7 @@ beforeAll(async () => {
 }, TEST_TIMEOUT_MS);
 
 // ---------------------------------------------------------------------
-// Scenario 1 — FileDescriptor.sync0()V on stdout (fd=1) + stderr (fd=2)
+// Scenario 1 - FileDescriptor.sync0()V on stdout (fd=1) + stderr (fd=2)
 // ---------------------------------------------------------------------
 // `FileOutputStream.getFD().sync()` lands on the `sync0` intrinsic.
 // For file-backed descriptors it fsyncs; for stdout/stderr it must be
@@ -65,7 +65,7 @@ class Main {
 `;
 
 // ---------------------------------------------------------------------
-// Scenario 2 — FileInputStream.isRegularFile0(FileDescriptor)Z on stdin
+// Scenario 2 - FileInputStream.isRegularFile0(FileDescriptor)Z on stdin
 // ---------------------------------------------------------------------
 // JDK 23+ `FileChannel.size()` probes `isRegularFile0` before the
 // length computation. Wrapping `FileDescriptor.in` in a FIS and
@@ -82,7 +82,7 @@ class Main {
         FileInputStream in = new FileInputStream(FileDescriptor.in);
         try {
             long size = in.getChannel().size();
-            // If we got here, stdin reported a size — surprising but not fatal.
+            // If we got here, stdin reported a size - surprising but not fatal.
             System.out.println("channel size on stdin: " + size);
         } catch (Throwable t) {
             // Any exception here is acceptable EXCEPT "File handle not found".
@@ -94,15 +94,15 @@ class Main {
 `;
 
 // ---------------------------------------------------------------------
-// Scenario 3 — FileInputStream.skip0(J)J on stdin (fd=0)
+// Scenario 3 - FileInputStream.skip0(J)J on stdin (fd=0)
 // ---------------------------------------------------------------------
 // `System.in.skip(n)` delegates to `skip0` for a cold stream (no bytes
-// buffered). With the fallback this returns 0L — the Java contract
+// buffered). With the fallback this returns 0L - the Java contract
 // explicitly permits a smaller-than-requested return, and 0 is correct
 // for non-seekable stdin. Without the fallback it throws
 // `IOException: File handle not found: 0`.
 //
-// No stdin is pushed for this scenario — the fallback short-circuits
+// No stdin is pushed for this scenario - the fallback short-circuits
 // before anything tries to read.
 const SKIP0_SRC = `class Main {
     public static void main(String[] args) throws Exception {

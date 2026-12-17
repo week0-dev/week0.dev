@@ -1,11 +1,11 @@
 // Live preview of the working palette. Shows a chrome strip, a
-// diagnostic row, and — the proof of modularity — a tiny Monaco editor
+// diagnostic row, and - the proof of modularity - a tiny Monaco editor
 // instance seeded with Java code and re-themed on every palette change.
 //
 // Monaco is lazy-loaded: SSR skips it entirely; the client mounts via
 // a dynamic import after the pane renders, so first paint doesn't stall
 // on Monaco's bundle. If the module fails to load, the preview still
-// renders the chrome strip and diagnostic chips — the Java editor is
+// renders the chrome strip and diagnostic chips - the Java editor is
 // nice-to-have, not critical to the builder loop.
 
 import {
@@ -19,7 +19,7 @@ import type { Palette } from "../types";
 import { buildMonacoTheme } from "../emitters/monaco";
 import type { MetaFieldsValue } from "./MetaFields";
 
-const JAVA_SAMPLE = `// Live preview — adjust any role on the right and the colors
+const JAVA_SAMPLE = `// Live preview - adjust any role on the right and the colors
 // update here in real time.
 public class Greeter {
     private String name;
@@ -166,7 +166,7 @@ export function BuilderPreview(props: BuilderPreviewProps): JSX.Element {
           class="text-xs"
           style={{ color: p()["diagnostic.warningForeground"] }}
         >
-          Editor preview unavailable — chrome preview still updates below.
+          Editor preview unavailable - chrome preview still updates below.
         </p>
       </Show>
 

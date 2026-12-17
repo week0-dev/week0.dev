@@ -9,11 +9,11 @@ Lesson bodies live at `content/units/<NN>-<unit>/<NN>-<chapter>/<NN>-<lesson>/bo
 and are compiled by `@mdx-js/rollup` in `web/vite.config.ts`. The relevant
 plugins, in order:
 
-- `remarkGfmNoAutolinks` — a hand-picked GFM subset: tables, strikethrough,
+- `remarkGfmNoAutolinks` - a hand-picked GFM subset: tables, strikethrough,
   task lists, footnotes. Bare URLs in prose are deliberately _not_ turned
   into links (URLs often appear as examples, not navigation targets).
-- `remarkCallouts` — the blockquote-based callout syntax described below.
-- `rehypeHeadingIds` — assigns kebab-case `id` attributes to every heading
+- `remarkCallouts` - the blockquote-based callout syntax described below.
+- `rehypeHeadingIds` - assigns kebab-case `id` attributes to every heading
   (`h1`–`h6`). Duplicate slugs within a document get a `-2`, `-3`, … suffix
   so anchors stay unique.
 
@@ -35,15 +35,15 @@ Callouts use a blockquote whose first line is a `week0:<kind>` sentinel.
 > disagree.
 ```
 
-Everything after the sentinel is normal markdown — headings, lists,
-emphasis, links — because remark parses the inside of a blockquote as a
+Everything after the sentinel is normal markdown - headings, lists,
+emphasis, links - because remark parses the inside of a blockquote as a
 block context. Available kinds:
 
-- `note` — blue left border, no label.
-- `tip` — green left border, no label.
-- `warn` — red left border, no label.
-- `opinion` — hinted left border with an inline **Opinion:** label.
-- `important` — yellow left border, tinted yellow background, with a
+- `note` - blue left border, no label.
+- `tip` - green left border, no label.
+- `warn` - red left border, no label.
+- `opinion` - hinted left border with an inline **Opinion:** label.
+- `important` - yellow left border, tinted yellow background, with a
   warning-icon **Important** header.
 
 Unknown kinds pass through as plain blockquotes rather than silently
@@ -53,10 +53,10 @@ rendering default Callout styling, so typos surface quickly.
 
 Three edits in `packages/markdown`:
 
-1. `src/remark-callouts.ts` — extend the `KINDS` set.
-2. `src/mdx/Callout.tsx` — add the string to `CalloutKind`, give it a
+1. `src/remark-callouts.ts` - extend the `KINDS` set.
+2. `src/mdx/Callout.tsx` - add the string to `CalloutKind`, give it a
    `borderClass`, and (optionally) an entry in `label`.
-3. Nothing else — the provider already resolves `<Callout>` by name.
+3. Nothing else - the provider already resolves `<Callout>` by name.
 
 ## Author components
 
@@ -122,7 +122,7 @@ Every lesson has a parallel URL at `<lesson>.md`, served by
 SSR-renders the compiled `Body` component inside a
 `MarkdownRenderContext.Provider`, then runs the HTML through a HTMLRewriter
 in `@week0/markdown`'s `htmlToMarkdown`. The single entrypoint is
-`renderToMarkdown(() => <Body />)` from `@week0/markdown` — all five
+`renderToMarkdown(() => <Body />)` from `@week0/markdown` - all five
 `.md`/`llms.txt` call sites go through it.
 
 If you're authoring a component that embeds heavy interactive UI (an
@@ -132,7 +132,7 @@ markdown projection, check `useIsMarkdownRender()` from
 interactive widget. The HTMLRewriter-based converter only knows how to
 emit markdown for the HTML tags our pipeline produces (headings,
 paragraphs, inline formatting, links, lists, blockquotes, images, inline
-and fenced code) — anything else is best rendered as its own prose
+and fenced code) - anything else is best rendered as its own prose
 paragraph in the `.md` form.
 
 ## `/llms.txt`
@@ -158,7 +158,7 @@ content/units/
 ```
 
 The `NN-` prefix controls display order within its parent. The `.en.` is
-the locale — add `blurb.pirate.mdx`, `meta.pirate.ts`, etc. for additional
+the locale - add `blurb.pirate.mdx`, `meta.pirate.ts`, etc. for additional
 locales. Missing locales fall through to the base (`en`).
 
 ## Hidden units

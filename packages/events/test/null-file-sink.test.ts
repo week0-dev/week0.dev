@@ -27,7 +27,7 @@ describe("NullFileSink + highlight catch-up semantics", () => {
       onHighlightClear: (e) => clears.push({ t: e.t }),
     });
 
-    // Covers highlight@100 + clear@200 — the clear wins, no highlight fires.
+    // Covers highlight@100 + clear@200 - the clear wins, no highlight fires.
     clock.set(250);
     expect(highlights).toEqual([]);
     expect(clears).toEqual([{ t: 200 }]);
@@ -57,7 +57,7 @@ describe("NullFileSink + highlight catch-up semantics", () => {
       clock,
       onHighlight: (e) => highlights.push({ target: e.target }),
     });
-    // Audio has run past 1100 — the highlight should not fire.
+    // Audio has run past 1100 - the highlight should not fire.
     clock.set(2000);
     expect(highlights).toEqual([]);
   });
@@ -65,9 +65,9 @@ describe("NullFileSink + highlight catch-up semantics", () => {
   it("fires the latest highlight with its remaining duration on catch-up", () => {
     const events: ReplayEvent[] = [
       { t: 0, type: "init", files: {}, activeFile: "" },
-      // Active 1000..11000 (10s highlight) — would be overridden by the next
+      // Active 1000..11000 (10s highlight) - would be overridden by the next
       { t: 1000, type: "highlight", target: "mdx:early", durationMs: 10000 },
-      // Active 5000..15000 — the one that should actually show
+      // Active 5000..15000 - the one that should actually show
       { t: 5000, type: "highlight", target: "mdx:late", durationMs: 10000 },
     ];
     const fires: { target: string; durationMs: number | undefined }[] = [];
@@ -79,7 +79,7 @@ describe("NullFileSink + highlight catch-up semantics", () => {
       onHighlight: (e) =>
         fires.push({ target: e.target, durationMs: e.durationMs }),
     });
-    // rAF "catches up" to 8000 — the late highlight has 7000 ms left.
+    // rAF "catches up" to 8000 - the late highlight has 7000 ms left.
     clock.set(8000);
     expect(fires).toHaveLength(1);
     expect(fires[0].target).toEqual("mdx:late");

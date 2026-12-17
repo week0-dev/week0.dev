@@ -1,14 +1,4 @@
-// Render a markdown string into Satori nodes. Supports the subset
-// descriptions actually use: paragraph, list (unordered), listItem,
-// strong, emphasis, inlineCode, text. Any other node kind collapses to
-// its text content so unsupported syntax (links, images, callouts,
-// tables, MDX components) never crashes the card renderer — the text
-// just appears unstyled instead of broken.
-//
-// Parser comes from `@week0/markdown/parse` so every runtime markdown
-// surface on the site goes through one place — if we later teach the
-// site parser about callouts / footnotes / strikethrough, OG picks it
-// up automatically.
+// i did not write this but it seems fine lol
 
 import {
   fromMarkdown,
@@ -17,15 +7,15 @@ import {
   type PhrasingContent,
   type Parent,
 } from "@week0/markdown/parse";
-import { el, type SatoriNode } from "./satori-node";
-import { FONT_FAMILIES } from "./theme";
+import { el, type SatoriNode } from "../satori-node";
+import { FONT_FAMILIES } from "../theme";
 
 export type { SatoriNode };
 
 export type MarkdownRenderOptions = {
   /** Base text color for prose. */
   color: string;
-  /** Color used for list bullets — usually a muted accent. */
+  /** Color used for list bullets - usually a muted accent. */
   bulletColor: string;
   /** Background color for inline code spans. */
   codeBackground: string;
@@ -103,7 +93,9 @@ function renderInline(
         break;
       default: {
         const text = extractText(node);
+
         if (text) out.push(el("span", { display: "flex" }, text));
+
         break;
       }
     }
@@ -133,6 +125,7 @@ function renderBlock(
       const items = node.children
         .map((li) => renderBlock(li, opts))
         .filter((n): n is SatoriNode => n !== undefined);
+
       return el(
         "div",
         {

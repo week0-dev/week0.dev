@@ -1,9 +1,3 @@
-// @week0/vfs — the single virtual filesystem shape the project
-// agrees on. Monaco, the code-runner store, the TeaVM compiler adapter,
-// the replay sink, and the project persistence layer should all speak
-// this interface (or a snapshot of it) instead of inventing their own
-// Record<string, string> shapes.
-
 export type SourceMap = Record<string, string>;
 
 export type VFSEvent =

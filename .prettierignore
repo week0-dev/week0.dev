@@ -10,7 +10,7 @@ web/project.inlang/cache
 pnpm-lock.yaml
 # TanStack Router codegen output.
 web/src/routeTree.gen.ts
-# Lesson bodies — MDX + inline JSX authored by hand. Prettier rewrites
+# Lesson bodies - MDX + inline JSX authored by hand. Prettier rewrites
 # `*foo*` to `_foo_` and splits multi-line JSX tags across blank lines,
 # which MDX3's parser treats as syntax errors inside blockquotes.
 content/units/**/body.*.mdx

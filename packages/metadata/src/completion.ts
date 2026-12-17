@@ -2,7 +2,7 @@ import { createContext, useContext } from "solid-js";
 
 export type CompletionCtx = {
   /** Called when the lesson has met its completion criteria. Safe to call
-   * repeatedly — the server dedups per (user, lesson). */
+   * repeatedly - the server dedups per (user, lesson). */
   markFinished: () => void;
 };
 

@@ -9,7 +9,7 @@
 // from GitHub via the submodule's `jdk.revision` pin + compile them
 // into a bootstrap tooling jar (~1 minute cold, cached afterwards);
 // (2) use that bootstrap to produce the WASM compiler + classlib bins
-// (~1 minute). Tests are skipped — they require a browser runner
+// (~1 minute). Tests are skipped - they require a browser runner
 // (BrowserRunner → Chrome ProcessBuilder) which isn't needed for
 // just producing the artifacts.
 
@@ -30,12 +30,12 @@ import { gzipSync } from "node:zlib";
 const BUILD_DIR_NAME = "current";
 import { pkgRoot, teavmStageDir } from "../paths.ts";
 
-// `gzip`      — wasm comes out of Gradle raw; we compress it at stage time
+// `gzip`      - wasm comes out of Gradle raw; we compress it at stage time
 //               so the browser downloads ~1.6 MB instead of 4.9 MB.
-// `rename-gz` — the two classlib `.bin` blobs are already single-member gzip
+// `rename-gz` - the two classlib `.bin` blobs are already single-member gzip
 //               (Gradle emits them that way for TeaVM's `setSdk()`); we just
 //               give the filename an honest `.gz` suffix. No byte changes.
-// `copy`      — straight file copy (the JS runtime harness).
+// `copy`      - straight file copy (the JS runtime harness).
 type Transform = "gzip" | "rename-gz" | "copy";
 
 const ARTIFACTS: readonly {
@@ -131,7 +131,7 @@ function assertSubmoduleReady(): void {
 
 function runGradle(tasks: readonly string[]): Promise<void> {
   // -x test skips the browser-runner test task (needs Chrome).
-  // --no-daemon keeps Gradle's lifecycle stateless — good hygiene in
+  // --no-daemon keeps Gradle's lifecycle stateless - good hygiene in
   // a build that downloads 100MB of langtools on first run.
   const args = [...tasks, "-x", "test", "--no-daemon"];
   const env = { ...process.env };
@@ -142,7 +142,7 @@ function runGradle(tasks: readonly string[]): Promise<void> {
     console.log(`  JAVA_HOME = ${jdkHome}`);
   } else if (!env.JAVA_HOME) {
     console.log(
-      "  warning: no JAVA_HOME set and no JDK 25 found at known paths — Gradle may reject ambient Java 26+.",
+      "  warning: no JAVA_HOME set and no JDK 25 found at known paths - Gradle may reject ambient Java 26+.",
     );
   } else {
     console.log(`  JAVA_HOME = ${env.JAVA_HOME}  (ambient)`);
@@ -177,7 +177,7 @@ export async function buildTeavm(): Promise<void> {
   console.log(
     `[build-teavm] Gradle: :compiler:build  (in ${teavmJavacRoot()})`,
   );
-  // Skip the `build` meta-task's test dependency — ask for exactly
+  // Skip the `build` meta-task's test dependency - ask for exactly
   // the artifact-producing tasks. Gradle resolves the DAG from
   // generate+compile dependencies.
   await runGradle([
@@ -193,13 +193,13 @@ export async function buildTeavm(): Promise<void> {
 
   // Stage into packages/bundling/dist/teavm/current/ (for upload-teavm).
   // upload-teavm reads the files, computes the sha, and keys R2 under
-  // `teavm/<sha>/<file>` — the sha-named directory lives only in R2.
+  // `teavm/<sha>/<file>` - the sha-named directory lives only in R2.
   const distDir = join(pkgRoot(), "dist", "teavm", BUILD_DIR_NAME);
   rmSync(distDir, { recursive: true, force: true });
   mkdirSync(distDir, { recursive: true });
 
   // And into packages/webassembly/teavm-compiler/dist/ (for local dev
-  // + tests — this is the path the app imports artifacts from via
+  // + tests - this is the path the app imports artifacts from via
   // `@week0/teavm-compiler/<file>`).
   const stageDir = teavmStageDir();
   mkdirSync(stageDir, { recursive: true });
@@ -211,7 +211,7 @@ export async function buildTeavm(): Promise<void> {
       // with a less obvious ENOENT. If this fires the Gradle task graph
       // changed upstream and ARTIFACTS needs updating.
       throw new Error(
-        `expected teavm-javac artifact missing: ${src} — upstream build layout may have changed`,
+        `expected teavm-javac artifact missing: ${src} - upstream build layout may have changed`,
       );
     }
     const distPath = join(distDir, dstName);
@@ -238,6 +238,6 @@ export async function buildTeavm(): Promise<void> {
   }
 
   console.log(
-    `[build-teavm] done in ${((Date.now() - t0) / 1000).toFixed(1)}s — staged to ${stageDir} and ${distDir}`,
+    `[build-teavm] done in ${((Date.now() - t0) / 1000).toFixed(1)}s - staged to ${stageDir} and ${distDir}`,
   );
 }

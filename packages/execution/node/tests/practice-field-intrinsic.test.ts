@@ -1,6 +1,6 @@
 // End-to-end regression for the `dev.week0.practice.Robot.probe()I`
-// intrinsic. Proves that `ConfigurationBuilder::intrinsic(...)` — the
-// hook we added to our ristretto fork — reaches dispatch correctly:
+// intrinsic. Proves that `ConfigurationBuilder::intrinsic(...)` - the
+// hook we added to our ristretto fork - reaches dispatch correctly:
 //
 //   Java calls `Robot.probe()`  (declared `static native int probe()`)
 //   → ristretto resolves the signature "dev/week0/practice/Robot.probe()I"
@@ -46,7 +46,7 @@ describe("practice-field intrinsic", () => {
   it(
     "Robot.probe() dispatches to the Rust intrinsic and returns 42",
     async () => {
-      // Robot.java is NOT passed as source — it comes from the
+      // Robot.java is NOT passed as source - it comes from the
       // practice-field bundle on the classpath, exactly as it will in
       // the browser PracticeVariant via createCodePracticeWorker.
       const result = await compileAndRun(

@@ -18,7 +18,7 @@ export type StackNode = {
 };
 
 export type PanelEntry = {
-  /** String or thunk — thunk form lets a tab's label track reactive state
+  /** String or thunk - thunk form lets a tab's label track reactive state
    * (e.g. the editor tab following `store.activeFile()`). Both shapes are
    * read at render time, so either way updates land without a remount. */
   readonly title: string | (() => string);
@@ -26,7 +26,7 @@ export type PanelEntry = {
   readonly icon?: () => JSX.Element;
   /** Rendered right-aligned in the tab bar of whichever stack currently
    * holds this tab, only while this tab is active. Use for status chrome
-   * tied to the tab's content — save indicator for the editor, filter
+   * tied to the tab's content - save indicator for the editor, filter
    * toggles for the output pane, etc. Follows the tab across drags. */
   readonly headerActions?: () => JSX.Element;
 };

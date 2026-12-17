@@ -15,7 +15,7 @@ export interface SwerveSleepOptions {
   awakeAngles?: SwerveSleepAngles;
   /** Seconds to settle back into the sleep stance when going asleep. */
   sleepDuration?: number;
-  /** Seconds to snap the wheels to the awake stance. Keep short — this is a "snap". */
+  /** Seconds to snap the wheels to the awake stance. Keep short - this is a "snap". */
   wakeDuration?: number;
   /** Seconds between bottom-right wiggles while asleep. */
   wiggleInterval?: number;

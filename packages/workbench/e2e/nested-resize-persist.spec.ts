@@ -13,7 +13,7 @@ test("createPersistedLayout round-trips through localStorage on reload", async (
   await page.reload();
   await page.waitForSelector('[data-testid="wb-root"]');
 
-  // Directly rewrite the persisted layout — exercises the roundtrip without
+  // Directly rewrite the persisted layout - exercises the roundtrip without
   // depending on cross-library pointer semantics. Solid-resizable-panels'
   // drag path is covered in its own test suite; here we just want proof
   // that createPersistedLayout writes to localStorage and rehydrates.

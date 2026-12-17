@@ -64,7 +64,7 @@ export function FileTree(props: FileTreeProps) {
 
   // `<For>` reconciles by reference. `flattenVisible` returns fresh wrapper
   // objects every call, so without this cache every expand/collapse would
-  // dispose + re-create every row — which races solid-dnd's draggable/
+  // dispose + re-create every row - which races solid-dnd's draggable/
   // droppable registry on the same ids and spams "Cannot remove nonexistent
   // …" warnings. Caching wrappers keyed by `node.key` keeps object identity
   // stable for unchanged rows.

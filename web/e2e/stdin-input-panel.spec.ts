@@ -26,7 +26,7 @@ test.describe("stdin → Input panel", () => {
 
     // Replace editor contents with a program that reads stdin and echoes.
     // One-byte-at-a-time avoids BufferedReader multi-read behavior, which
-    // isn't what we're testing here — we care about the UI wiring.
+    // isn't what we're testing here - we care about the UI wiring.
     const editor = page.locator(".monaco-editor").first();
     await editor.click();
     await page.keyboard.press("Control+A");
@@ -47,7 +47,7 @@ test.describe("stdin → Input panel", () => {
     await runButton.click();
 
     try {
-      // Input panel appears on first stdin read — this is the whole
+      // Input panel appears on first stdin read - this is the whole
       // point of the feature.
       const stdinInput = page.getByTestId("playground-stdin-input");
       await expect(stdinInput).toBeVisible({ timeout: 150_000 });

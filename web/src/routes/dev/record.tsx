@@ -51,10 +51,7 @@ import {
 import { useTabSize, useTheme } from "@week0/db";
 import { getLocale } from "~/paraglide/runtime";
 import { uploadRecordingAsset } from "~/server/recordings";
-// ts-ebml pulls in a Node-flavored transitive graph (`buffer`,
-// `events`, `int64-buffer`, `ebml`, `matroska-schema`) that we don't
-// want in the Workers SSR bundle. It's only called from the recorder's
-// `stop()` client-side, so we `await import` at the use site.
+import { Decoder, Reader, tools } from "ts-ebml";
 import { chooseRecorderCodec, type RecorderCodec } from "@week0/replay";
 
 export const Route = createFileRoute("/dev/record")({
@@ -78,7 +75,7 @@ type RecorderSession =
       starter: ResolvedStarter;
       lessonId?: string;
       lessonTitle?: string;
-      /** MDX article body — rendered in Capture so the author can read along
+      /** MDX article body - rendered in Capture so the author can read along
        * while recording. Undefined when the author records against a starter
        * without picking a lesson. */
       lessonBody?: Component;
@@ -220,17 +217,17 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
     // Explicit type parameters because iterLessons' nested
     // `L extends LessonLike, C extends ChapterLike<L>` constraints
     // can't infer `L` back from `ContentIndex` through the readonly
-    // array chain — TS picks the bare-minimum LessonLike instead.
+    // array chain - TS picks the bare-minimum LessonLike instead.
     for (const { unit, chapter, lesson } of content.iterLessons<
       IndexedLesson,
       IndexedChapter,
       IndexedUnit
     >(index)) {
-      // Quizzes aren't recordable — the student-facing UI is interactive,
+      // Quizzes aren't recordable - the student-facing UI is interactive,
       // not a timeline the author narrates.
       if (lesson.kind === "quiz") continue;
       // Wave 6: lesson bodies are loaded lazily through
-      // `content.loadLessonBody` when the user picks a lesson —
+      // `content.loadLessonBody` when the user picks a lesson -
       // keep a stub on the entry for consumers that still read it.
       const base = {
         lessonId: lesson.id,
@@ -255,7 +252,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
               : undefined,
         });
       } else {
-        // code, sim, simulate — all share the code-recording surface.
+        // code, sim, simulate - all share the code-recording surface.
         out.push({
           ...base,
           kind: "code",
@@ -459,7 +456,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
               value={lessonChoice()}
               onChange={(e) => setLessonChoice(e.currentTarget.value)}
             >
-              <option value="">— pick one —</option>
+              <option value="">- pick one -</option>
               {renderGroupedOptions(codeLessonList())}
             </select>
           </label>
@@ -473,7 +470,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
               value={lessonChoice()}
               onChange={(e) => setLessonChoice(e.currentTarget.value)}
             >
-              <option value="">— pick one —</option>
+              <option value="">- pick one -</option>
               {renderGroupedOptions(readingLessonList())}
             </select>
           </label>
@@ -487,7 +484,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
               value={lessonChoice()}
               onChange={(e) => setLessonChoice(e.currentTarget.value)}
             >
-              <option value="">— pick one —</option>
+              <option value="">- pick one -</option>
               {renderGroupedOptions(wireLessonList())}
             </select>
           </label>
@@ -801,7 +798,7 @@ function CaptureReadingStage(props: {
 /**
  * Wire-lesson capture: audio + article highlights + circuit snapshots +
  * camera. Every user-initiated circuit edit emits one `wire:set-circuit`
- * event (full serialized circuit — no delta ops, no auto-routing on
+ * event (full serialized circuit - no delta ops, no auto-routing on
  * replay); every pan/zoom emits a `wire:set-view` event carrying a
  * world-space viewBox rect. Camera events are debounced so a smooth pan
  * doesn't dump 60 events/second.
@@ -827,7 +824,7 @@ function CaptureWireStage(props: {
   const starter = props.session.starter;
 
   // Camera events can fire at ~60 Hz during a smooth pan. Debounce to
-  // the trailing edge over a 200 ms window — the author's eye can't
+  // the trailing edge over a 200 ms window - the author's eye can't
   // distinguish sub-200ms camera moves on playback and we save ~98%
   // of events during a continuous pan gesture.
   const CAMERA_DEBOUNCE_MS = 200;
@@ -1047,14 +1044,14 @@ function EditStage(props: {
   const [controller, setController] = createSignal<ReplayController | null>(
     null,
   );
-  /** Current playback position — the source of truth is the ReplayController
+  /** Current playback position - the source of truth is the ReplayController
    * once mounted. Author inserts land at the playhead via this accessor. */
   const scrubMs = () => controller()?.currentMs() ?? 0;
   const [tStart, setTStart] = createSignal(0);
   const [tEnd, setTEnd] = createSignal(props.audio?.durationMs ?? 0);
 
   // Blob URL is stable across event edits (same audio). The preview
-  // re-mounts when the events-array identity changes — that resets audio
+  // re-mounts when the events-array identity changes - that resets audio
   // playback, which is fine for a dev tool.
   const audioUrl = props.audio ? URL.createObjectURL(props.audio.blob) : null;
   onCleanup(() => {
@@ -1062,7 +1059,7 @@ function EditStage(props: {
   });
 
   // Duration-of-truth is the recorded audio length, not the last event.
-  // The author may go silent for the final stretch — no events there,
+  // The author may go silent for the final stretch - no events there,
   // but the audio continues.
   const duration = () => props.audio?.durationMs ?? 0;
 
@@ -1208,13 +1205,13 @@ function EditStage(props: {
 
   return (
     <div class="grid h-full min-h-0 grid-rows-[1fr_auto]">
-      {/* Row 1: live preview — same split-playback UI the student sees */}
+      {/* Row 1: live preview - same split-playback UI the student sees */}
       <div class="min-h-0">
         <Show
           when={audioUrl}
           fallback={
             <div class="flex h-full items-center justify-center text-xs text-foreground-muted">
-              No audio recorded — nothing to preview.
+              No audio recorded - nothing to preview.
             </div>
           }
         >
@@ -1524,7 +1521,7 @@ export type AudioRecording = {
   codec: RecorderCodec;
   /** Recorded length in ms, measured against the shared AudioContext
    *  clock between MediaRecorder `start` and `stop`. This is the source
-   *  of truth for the recording's duration — event timestamps only go
+   *  of truth for the recording's duration - event timestamps only go
    *  up to the last event, which may be well before recording stopped. */
   durationMs: number;
 };
@@ -1638,13 +1635,12 @@ async function startAudioRig(
  *    `durationMs` matches units directly. If MediaRecorder ever
  *    changes its default we'd need to rescale.
  *  - `reader.metadataSize` is the byte offset where the first cluster
- *    begins — slicing from there yields the body unchanged.
+ *    begins - slicing from there yields the body unchanged.
  *  - The whole blob has to fit in memory for the decode pass. Fine
  *    for audio-only (typ. 10-30 MB per lesson); if we ever record
  *    video, revisit with a streaming decoder.
  */
 async function makeWebmSeekable(blob: Blob, durationMs: number): Promise<Blob> {
-  const { Decoder, Reader, tools } = await import("ts-ebml");
   const buf = await blob.arrayBuffer();
   const decoder = new Decoder();
   const reader = new Reader();

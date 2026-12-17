@@ -19,7 +19,7 @@ test("non-admin visitor sees the forbidden message", async ({ page }) => {
 test("admin/users accepts an optional ?q= search param", async ({ page }) => {
   // The Valibot search schema rejects unknown types (number, bool); a string
   // query must round-trip into the URL without the route erroring. We only
-  // confirm the page still renders — the gate still swallows the content.
+  // confirm the page still renders - the gate still swallows the content.
   await page.goto("/en/admin/users?q=kennan");
   await expect(page).toHaveURL(/\/admin\/users\?q=kennan$/);
   await expect(
@@ -33,7 +33,7 @@ test("listUsersPage server fn refuses non-admin callers", async ({
   // createServerFn exposes a POST endpoint at /_serverFn/<id>. Instead of
   // relying on the generated id we invoke it the same way the client does:
   // Solid Start translates a `createServerFn({ method: "GET" })` call into
-  // a POST to `/_serverFn?_serverFnId=...`. Simplest robust check — hit the
+  // a POST to `/_serverFn?_serverFnId=...`. Simplest robust check - hit the
   // page's own fetch for the listing and expect it to error or 401/403.
   const res = await request.post(
     "http://localhost:5173/api/auth/sign-in/anonymous",

@@ -243,7 +243,7 @@ export function normalizeLayout(layout: PanelLayout): PanelLayout {
   });
 
   if (flat.length === 0) {
-    // Entire split collapsed — surface an empty stack as a signal to caller.
+    // Entire split collapsed - surface an empty stack as a signal to caller.
     return stack([""]);
   }
   if (flat.length === 1) {
@@ -322,7 +322,7 @@ export function collectStackIds(layout: PanelLayout): string[] {
 
 /**
  * Return the node (split or stack) with the given id, or null. Unlike
- * `findStackById`, this matches splits too — needed by the Layout tab's
+ * `findStackById`, this matches splits too - needed by the Layout tab's
  * tree view so it can resolve drop targets that are splits.
  */
 export function findNodeById(
@@ -382,7 +382,7 @@ function containsId(node: PanelLayout, id: string): boolean {
  * Move a split-or-stack subtree so it becomes the `targetIndex`th child
  * of the split identified by `targetParentId`. Returns the same
  * reference on a no-op (same slot) or illegal move (root, cycle, bad
- * target). Sizes are re-balanced to even — the Layout tab is a coarse
+ * target). Sizes are re-balanced to even - the Layout tab is a coarse
  * tool, and preserving pre-move proportions across reparents would
  * mis-attribute space; the resizer can fine-tune afterward.
  */

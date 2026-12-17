@@ -3,13 +3,13 @@
 // image's `release` + `lib/modules` as bundle.tar.gz.
 //
 // Modules kept:
-//   java.base       — Object, String, collections, streams, IO, threads.
+//   java.base       - Object, String, collections, streams, IO, threads.
 //                     Covers ~every lesson's standard library use.
-//   jdk.zipfs       — zip FS provider; needed by ristretto to read the
+//   jdk.zipfs       - zip FS provider; needed by ristretto to read the
 //                     jimage format the bootstrap classloader uses.
 //
 // If a lesson ever uses `javax.sql.*`, `java.net.http.*`, etc., add the
-// module here and re-publish — the new module set produces a new sha,
+// module here and re-publish - the new module set produces a new sha,
 // which propagates to KV preview automatically. jlink will fail loudly
 // if a required module is missing, which beats a confusing
 // NoClassDefFoundError inside ristretto.
@@ -66,7 +66,7 @@ export async function buildJdk(): Promise<void> {
   const jlinkStat = statSync(jlinkBin);
   if (!jlinkStat.isFile()) {
     throw new Error(
-      `jlink not found at ${jlinkBin} — is Corretto layout as expected?`,
+      `jlink not found at ${jlinkBin} - is Corretto layout as expected?`,
     );
   }
 

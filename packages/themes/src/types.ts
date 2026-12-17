@@ -1,4 +1,4 @@
-// Palette roles — named semantic slots every surface in the app draws
+// Palette roles - named semantic slots every surface in the app draws
 // from. Downstream code imports role names (`editor.background`), never
 // raw hex. Add a role by appending it here, giving every palette JSON
 // a value for it, and surfacing a Tailwind `--color-*` alias in the
@@ -9,7 +9,7 @@
 // `--palette-editor-background`) so they're valid identifiers.
 
 export type PaletteRole =
-  // Chrome — app-level, outside the editor rectangle.
+  // Chrome - app-level, outside the editor rectangle.
   | "app.background"
   | "app.backgroundOffset"
   | "app.foreground"
@@ -18,20 +18,20 @@ export type PaletteRole =
   | "app.border"
   | "accent.primary"
   | "accent.danger"
-  // Interactive states — hover/active/focus/disabled for UI chrome.
+  // Interactive states - hover/active/focus/disabled for UI chrome.
   // Standard VS Code color-theme keys (list.*, focusBorder,
   // disabledForeground) so export round-trips cleanly.
   | "interactive.hoverBackground"
   | "interactive.activeBackground"
   | "interactive.focusBorder"
   | "interactive.disabledForeground"
-  // Editor surface — inside Monaco.
+  // Editor surface - inside Monaco.
   | "editor.background"
   | "editor.foreground"
   | "editor.selectionBackground"
   | "editor.lineHighlight"
   | "editor.cursorColor"
-  // Editor chrome — gutter, indent guides, bracket match, find, scrollbar.
+  // Editor chrome - gutter, indent guides, bracket match, find, scrollbar.
   // Monaco falls back to its own vs/vs-dark defaults if we don't carry
   // these, so themed editors look mismatched without them.
   | "editor.lineNumberForeground"
@@ -46,17 +46,17 @@ export type PaletteRole =
   | "editor.scrollbarSliderBackground"
   | "editor.scrollbarSliderHoverBackground"
   | "editor.scrollbarSliderActiveBackground"
-  // Diagnostics — shared between the Problems panel chip and Monaco's
+  // Diagnostics - shared between the Problems panel chip and Monaco's
   // inline underline color.
   | "diagnostic.errorForeground"
   | "diagnostic.warningForeground"
   | "diagnostic.infoForeground"
   | "diagnostic.hintForeground"
-  // Success — paints completion / correct-answer surfaces (lesson done
+  // Success - paints completion / correct-answer surfaces (lesson done
   // badges, quiz "correct" chips, progress bar done fill). Separate from
   // `infoForeground` because most popular themes use blue for info.
   | "diagnostic.successForeground"
-  // Syntax tokens — shared between Monaco theme rules and Prism in
+  // Syntax tokens - shared between Monaco theme rules and Prism in
   // prose. Names match TextMate scope conventions where we could.
   | "token.keyword"
   | "token.string"
@@ -127,7 +127,7 @@ export type ThemeMeta = {
   /** Display name shown in the picker. */
   name: string;
   /** One-line tagline shown in the picker, above the code preview.
-   *  Freeform — authors describe the theme ("Made by GitHub", "The
+   *  Freeform - authors describe the theme ("Made by GitHub", "The
    *  default theme for week0.dev", etc.). Optional; swatches hide
    *  the slot when absent. */
   description?: string;

@@ -7,6 +7,7 @@ import {
   Show,
   Suspense,
 } from "solid-js";
+import { isServer } from "solid-js/web";
 import { useSession } from "@week0/db";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { content } from "@week0/content";
@@ -19,12 +20,12 @@ export const Route = createFileRoute("/dev/accept-markdown")({
 // Thin probe: pick a route, issue `fetch(path, { Accept: 'text/markdown' })`
 // against the running server, and render the response. Rows that negotiate
 // (root, lessons, faq/privacy/terms) come back as markdown; everything else
-// shows whatever the route serves without a markdown sibling — usually 406
+// shows whatever the route serves without a markdown sibling - usually 406
 // from TanStack's own content negotiation.
 
 type PageEntry = { path: string; label: string; group: string };
 
-// Mirrors the sitemap's PARAGLIDE_PAGES list — kept inline rather than
+// Mirrors the sitemap's PARAGLIDE_PAGES list - kept inline rather than
 // shared, since the dev panel's purpose is to make the negotiation surface
 // easy to eyeball without coupling to the sitemap route.
 const SITE_PAGES: readonly PageEntry[] = [
@@ -60,7 +61,7 @@ function AcceptMarkdownDev() {
           out.push({
             path: `/units/${unit.slug}/${chapter.slug}/${lesson.slug}`,
             label: `${unit.title} › ${chapter.title} › ${lesson.title}`,
-            group: `Lessons — ${unit.title}`,
+            group: `Lessons - ${unit.title}`,
           });
         }
       }
@@ -159,7 +160,13 @@ async function probeMarkdown(path: string): Promise<ProbeResult> {
 }
 
 function Probe(props: { path: string }) {
-  const [result] = createResource(() => props.path, probeMarkdown);
+  // Nullish source skips the fetcher: probing from inside the Worker
+  // hits fetch() with a relative URL and throws `Invalid URL`, which
+  // cascades to a `router.stores` null-deref in RootDocument.
+  const [result] = createResource(
+    () => (isServer ? null : props.path),
+    probeMarkdown,
+  );
 
   return (
     <div class="space-y-3">

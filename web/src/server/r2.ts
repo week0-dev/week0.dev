@@ -150,7 +150,7 @@ export async function presignUpload<K extends ArtifactKind>(options: {
 
 // Public downloads: long TTL, cached per-isolate. Call this for artifacts
 // anyone can read (course assets, wasm bundles, lesson media). Not a security
-// boundary — the URL still carries a signature — but if a public URL leaks,
+// boundary - the URL still carries a signature - but if a public URL leaks,
 // nothing worse happens than the object being public, which it already is.
 export async function presignPublicDownload(
   kind: PublicArtifactKind,

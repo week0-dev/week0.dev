@@ -40,7 +40,7 @@ export function Users() {
   async function loadPage(pageIndex: number, opts?: { reset?: boolean }) {
     if (inflight.has(pageIndex)) return;
     const start = pageIndex * PAGE_SIZE;
-    // Read reactive state without tracking — callers run inside effects and
+    // Read reactive state without tracking - callers run inside effects and
     // we don't want fetches to re-register the effect on every state write.
     const known = untrack(total);
     const q = untrack(activeQuery);
@@ -249,7 +249,7 @@ export function Users() {
                                 <span class="truncate">{row().name}</span>
                               </div>
                               <div class="truncate px-6 text-foreground-muted">
-                                {row().email ?? "—"}
+                                {row().email ?? "-"}
                               </div>
                               <div class="px-6">
                                 {row().isAnonymous
@@ -382,9 +382,9 @@ function UserDetails(props: { userId: string }) {
                 k="User ID"
                 v={<code class="font-mono text-xs">{d().id}</code>}
               />
-              <KV k="Name" v={d().name || "—"} />
+              <KV k="Name" v={d().name || "-"} />
               <Show when={!d().isAnonymous}>
-                <KV k="Email" v={d().email ?? "—"} />
+                <KV k="Email" v={d().email ?? "-"} />
                 <KV k="Email verified" v={d().emailVerified ? "yes" : "no"} />
               </Show>
               <KV k="Created" v={new Date(d().createdAt).toLocaleString()} />
@@ -450,8 +450,8 @@ function UserDetails(props: { userId: string }) {
                       </div>
                     </Show>
                     <KV k="Theme mode" v={c().themeKind ?? "dark (default)"} />
-                    <KV k="Favorite light" v={c().favoriteLightTheme ?? "—"} />
-                    <KV k="Favorite dark" v={c().favoriteDarkTheme ?? "—"} />
+                    <KV k="Favorite light" v={c().favoriteLightTheme ?? "-"} />
+                    <KV k="Favorite dark" v={c().favoriteDarkTheme ?? "-"} />
                     <KV
                       k="Reading prompt"
                       v={c().systemPrompt ? "custom" : "default"}
@@ -472,7 +472,7 @@ function UserDetails(props: { userId: string }) {
                 v={
                   d().sessions.lastSeen
                     ? new Date(d().sessions.lastSeen!).toLocaleString()
-                    : "—"
+                    : "-"
                 }
               />
               <Show

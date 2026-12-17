@@ -19,9 +19,9 @@ export type ReplayEngineOptions = {
   sink: FileSink;
   clock: Clock;
   /** Optional recording dispatcher that must be paused while the engine
-   * applies events — prevents bind-recorder from re-capturing replayed edits. */
+   * applies events - prevents bind-recorder from re-capturing replayed edits. */
   recordingDispatcher?: Pick<EventDispatcher, "pause" | "resume" | "isPaused">;
-  /** Optional overlay hook — fires on highlight events as the engine seeks. */
+  /** Optional overlay hook - fires on highlight events as the engine seeks. */
   onHighlight?: (event: Extract<ReplayEvent, { type: "highlight" }>) => void;
   /** Fires on highlight-clear events. */
   onHighlightClear?: (
@@ -30,7 +30,7 @@ export type ReplayEngineOptions = {
   /** Optional sink for wire-variant replays. When provided, every seek
    *  looks up the latest `wire:set-circuit` and `wire:set-view` events
    *  with `t <= clock.now()` and calls the matching sink method (only
-   *  when the result differs from the previous tick's — no spam on the
+   *  when the result differs from the previous tick's - no spam on the
    *  60 Hz clock). */
   wireSink?: WireSink;
   snapshotOptions?: BuildSnapshotsOptions;
@@ -64,7 +64,7 @@ export class ReplayEngine {
   private pauseReason: PauseReason | null = null;
   /** True during a `swapSink` catch-up seek. Lets the seek loop skip
    *  the `triggerAutoPause` side effect for `auto-pause` events the
-   *  engine has already advanced past — if the student clicked
+   *  engine has already advanced past - if the student clicked
    *  Continue and the ReplayEditorPane later unmounts + remounts, the
    *  re-seek would otherwise re-trigger the auto-pause state. */
   private silentCatchUp = false;
@@ -195,7 +195,7 @@ export class ReplayEngine {
         }
       }
       if (plan.applyRange) {
-        // Defer highlights so only the last one in a catch-up range fires —
+        // Defer highlights so only the last one in a catch-up range fires -
         // earlier ones would be overwritten by it on screen anyway. Filter
         // out any whose active window has already elapsed by the time we
         // flush, and adjust the fired duration to the remaining window so
@@ -258,7 +258,7 @@ export class ReplayEngine {
     });
     // Wire-sink dispatch is a pure state lookup: find the latest event
     // of each kind with `t <= targetMs` and push to the sink if it's a
-    // new one (identity-compared). No snapshot tape to replay — snapshots
+    // new one (identity-compared). No snapshot tape to replay - snapshots
     // ARE the events. No auto-routing or auto-placement runs on the
     // student side.
     if (this.wireSink) {
@@ -285,7 +285,7 @@ export class ReplayEngine {
   }
 
   /** Clear an auto-pause and continue. Host is responsible for resuming the
-   * clock separately — the engine only clears the pause flag and
+   * clock separately - the engine only clears the pause flag and
    * acknowledges forward motion from the current index. */
   resume(): void {
     this.paused = false;
@@ -318,7 +318,7 @@ export class ReplayEngine {
    * new sink catches up to current state in one synchronous pass.
    *
    * Callers must own flushing any UI state tied to the old sink before
-   * swapping — this method only rewires the engine side.
+   * swapping - this method only rewires the engine side.
    */
   swapSink(newSink: FileSink): void {
     this.sink = newSink;

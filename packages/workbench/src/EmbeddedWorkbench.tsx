@@ -8,7 +8,7 @@ import { Workbench, type WorkbenchProps } from "./Workbench";
  * bubble up through a width-chain that degrades to content-based
  * sizing above.
  *
- * For a full-page shell, use `<FullWidthWorkbench>` instead — it
+ * For a full-page shell, use `<FullWidthWorkbench>` instead - it
  * pegs to the viewport for you.
  */
 export function EmbeddedWorkbench(props: WorkbenchProps) {

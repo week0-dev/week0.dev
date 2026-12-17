@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Top-level block is the LOCAL DEV config picked up by `pnpm dev`
   // (miniflare). `wrangler deploy` with no --env is intentionally not
-  // wired — deploy scripts pass `--env preview` or `--env production`.
+  // wired - deploy scripts pass `--env preview` or `--env production`.
   "name": "learnrobotics-dev",
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat"],

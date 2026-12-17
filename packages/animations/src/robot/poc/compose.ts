@@ -58,7 +58,7 @@ export function sequence(
               ) => gsap.core.Timeline | gsap.core.Tween;
             }
           ).create(resolvedOpts, controls);
-          master.add(child); // ">" position default — append after previous
+          master.add(child); // ">" position default - append after previous
         }
         return master;
       },

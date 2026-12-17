@@ -69,7 +69,7 @@ export type RegistryInputs = {
   completedProjectFileLoaders: Record<string, () => Promise<string>>;
   // Static-page body loaders (faq / privacy-policy / terms-of-service):
   // path → thunk producing the MDX default-exported Solid Component.
-  // Keys look like `.../content/<dir>/body.<locale>.mdx`. Optional —
+  // Keys look like `.../content/<dir>/body.<locale>.mdx`. Optional -
   // callers that don't register static pages pass an empty record.
   staticPageLoaders?: Record<string, () => Promise<Component>>;
 };
@@ -304,7 +304,7 @@ function buildIndex(
         if (chapterSlugs.has(s.beforeChapter)) valid.push(s);
         else
           console.warn(
-            `content: unit "${u.slug}" has section "${s.title}" anchored to "${s.beforeChapter}", which is not a chapter slug in this unit — section dropped`,
+            `content: unit "${u.slug}" has section "${s.title}" anchored to "${s.beforeChapter}", which is not a chapter slug in this unit - section dropped`,
           );
       }
       u.sections = valid;
@@ -376,7 +376,7 @@ function buildCompletedProjectDirIndex(
 }
 
 /**
- * Loaded starter shape — metadata plus the resolved file contents.
+ * Loaded starter shape - metadata plus the resolved file contents.
  * Produced by `loadStarter(id)` which awaits every `?raw` loader keyed
  * under the starter's directory.
  */
@@ -393,7 +393,7 @@ export type LoadedCompletedProject = IndexedCompletedProject & {
  * owns the glob resolution; this module only knows how to join the pieces.
  *
  * `getContentIndex(locale)` is memoized per locale. The async `load*`
- * helpers always hit the loader records — phase 04 replaces those thunks
+ * helpers always hit the loader records - phase 04 replaces those thunks
  * with IDB-aware ones.
  */
 export function createContentRegistry(opts: {

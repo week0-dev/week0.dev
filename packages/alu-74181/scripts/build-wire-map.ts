@@ -1,7 +1,7 @@
 // Reads the Wikimedia schematic.svg, identifies every wire path and every
 // connection dot, groups them into electrical nets via shared-vertex
 // connectivity, then seeds each labeled pin's net with its canonical signal
-// name. Writes src/wires.json — a map from SVG element id to signal name.
+// name. Writes src/wires.json - a map from SVG element id to signal name.
 //
 // This is a build-time script. The component imports wires.json at module
 // load and binds reactive fill/stroke to every element with a known net.
@@ -287,10 +287,10 @@ function union(a: string, b: string) {
   if (ra !== rb) parent.set(ra, rb);
 }
 
-// Union every vertex of every path. Wires and dots both participate — that's
+// Union every vertex of every path. Wires and dots both participate - that's
 // how a dot "glues" two meeting wires together. Gate-body paths (filled black
 // shapes) are intentionally excluded so that signals don't propagate THROUGH
-// gates — which is exactly what we want electrically.
+// gates - which is exactly what we want electrically.
 const WIRE_OR_DOT = (p: SvgPath) => p.fill === "none" || p.isDot;
 
 // Pass 1: unify all vertices within a single path (every path is one net).

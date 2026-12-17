@@ -11,10 +11,10 @@ test.describe("mobile browser-chrome-aware height", () => {
     const page = await ctx.newPage();
     await page.goto("/en/units/tank-drive/programming/binding-motors-in-code");
 
-    // Root container of the lesson route — the <div> directly under <body>'s
+    // Root container of the lesson route - the <div> directly under <body>'s
     // first content node. Grab the computed height and compare to the
     // visible viewport height. In Playwright the viewport is fixed (no
-    // browser chrome), so h-dvh and h-vh resolve to the same number —
+    // browser chrome), so h-dvh and h-vh resolve to the same number -
     // but the computed CSS value should literally be `100dvh` or its
     // resolved pixel value. We assert the computed inline style resolves
     // to the viewport height (no overflow).

@@ -5,7 +5,7 @@ export type StartLearningOption = {
   label: JSX.Element;
   /** Unprefixed in-app path. The router basepath prepends the locale. */
   href: string;
-  // Optional breadcrumb — when all three are present we render a
+  // Optional breadcrumb - when all three are present we render a
   // `unit › chapter › lesson` row below the label so users can see where
   // the option sends them. Spans (not a nested anchor) because the card
   // itself is a <Link> and `<a>` can't nest.
@@ -41,7 +41,7 @@ export function StartLearningModal(props: StartLearningModalProps) {
                 <Show
                   when={col.options.length > 0}
                   fallback={
-                    <p class="text-xs italic text-foreground-subtle">—</p>
+                    <p class="text-xs italic text-foreground-subtle">-</p>
                   }
                 >
                   <For each={col.options}>

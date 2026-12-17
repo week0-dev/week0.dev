@@ -1,5 +1,5 @@
 // Standalone Vite dev server for profiling the Java compile/run pipeline
-// in a real browser. Deliberately NOT part of the web app — no SSR,
+// in a real browser. Deliberately NOT part of the web app - no SSR,
 // no router, no paraglide, no auth. Open http://localhost:5174, paste
 // Java, hit Run, read per-phase timings. For a wasm sampling profile:
 // Firefox DevTools → Performance → start recording → Run.
@@ -27,12 +27,12 @@ function jdkFixturePlugin(): Plugin {
         if (!req.url) return next();
         // Expose the staged manifest so the profiler worker can look up
         // the current JDK sha. Mirrors web/.cache/bundles/staged-manifest.json
-        // one-to-one — just a disk read.
+        // one-to-one - just a disk read.
         if (req.url === manifestPath) {
           const filePath = path.join(CACHE_DIR, "staged-manifest.json");
           if (!existsSync(filePath)) {
             res.statusCode = 404;
-            res.end(`${filePath} missing — run \`just bundle-local\` first.`);
+            res.end(`${filePath} missing - run \`just bundle-local\` first.`);
             return;
           }
           const bytes = await readFile(filePath);

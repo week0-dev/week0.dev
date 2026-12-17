@@ -35,7 +35,7 @@ function labeled(
   );
 }
 
-/** All three columns populated — the "user has worked around" case. */
+/** All three columns populated - the "user has worked around" case. */
 export const AllColumnsPopulated: Story = {
   render: () => (
     <div class={WRAPPER_CLASS}>
@@ -107,7 +107,7 @@ export const AllColumnsPopulated: Story = {
 };
 
 /** First incomplete already is essential, so the dedupe'd essential row is
- * hidden — only one option under Fill in gaps. */
+ * hidden - only one option under Fill in gaps. */
 export const EssentialDeduped: Story = {
   render: () => (
     <div class={WRAPPER_CLASS}>
@@ -159,7 +159,7 @@ export const EssentialDeduped: Story = {
   ),
 };
 
-/** User has completed every lesson — only "Review" is actionable. */
+/** User has completed every lesson - only "Review" is actionable. */
 export const EverythingComplete: Story = {
   render: () => (
     <div class={WRAPPER_CLASS}>

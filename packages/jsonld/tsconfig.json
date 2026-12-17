@@ -1,12 +1,6 @@
 {
+  "extends": "../ts-config/solid.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
     "types": ["vite/client"]
   },
   "include": ["src"]

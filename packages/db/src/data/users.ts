@@ -5,7 +5,7 @@ import { account, session, user, userConfig } from "../schema";
 export type AdminUser = {
   id: string;
   name: string;
-  // null for anonymous users — Better Auth generates a placeholder email to
+  // null for anonymous users - Better Auth generates a placeholder email to
   // satisfy its NOT NULL constraint, but it isn't a real address so we strip
   // it at the API boundary.
   email: string | null;

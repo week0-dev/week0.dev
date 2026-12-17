@@ -140,7 +140,7 @@ export async function seedLocal(): Promise<void> {
   for (const kind of BUNDLE_KINDS) {
     if (!manifest[kind]) {
       throw new Error(
-        `seed-local: manifest missing sha for ${kind} — refuse to seed partial state.`,
+        `seed-local: manifest missing sha for ${kind} - refuse to seed partial state.`,
       );
     }
   }
@@ -153,7 +153,7 @@ export async function seedLocal(): Promise<void> {
       const file = join(teavmDist, name);
       if (!existsSync(file)) {
         console.warn(
-          `• teavm/${name}: not found at ${file} — stage-teavm or build-teavm didn't produce it`,
+          `• teavm/${name}: not found at ${file} - stage-teavm or build-teavm didn't produce it`,
         );
         continue;
       }
@@ -171,7 +171,7 @@ export async function seedLocal(): Promise<void> {
       const file = join(runtimeDist, name);
       if (!existsSync(file)) {
         console.warn(
-          `• ristretto/${name}: not found at ${file} — build-ristretto or stage-ristretto didn't produce it`,
+          `• ristretto/${name}: not found at ${file} - build-ristretto or stage-ristretto didn't produce it`,
         );
         continue;
       }
@@ -188,7 +188,7 @@ export async function seedLocal(): Promise<void> {
       const file = join(cacheDir(), `${kind}-${sha}.tar.gz`);
       if (!existsSync(file)) {
         console.warn(
-          `• ${kind}/${sha}: not found at ${file} — bundle-local didn't stage it`,
+          `• ${kind}/${sha}: not found at ${file} - bundle-local didn't stage it`,
         );
         continue;
       }
@@ -207,7 +207,7 @@ export async function seedLocal(): Promise<void> {
       const glbs = readdirSync(modelsDir).filter((n) => n.endsWith(".glb"));
       if (glbs.length === 0) {
         console.warn(
-          `• models: ${modelsDir} has no .glb files — run \`pnpm --filter @week0/models build\``,
+          `• models: ${modelsDir} has no .glb files - run \`pnpm --filter @week0/models build\``,
         );
       }
       for (const name of glbs) {
@@ -220,7 +220,7 @@ export async function seedLocal(): Promise<void> {
       }
     } else {
       console.warn(
-        `• models/${modelsSha}: ${modelsDir} missing — bundle-local didn't stage models`,
+        `• models/${modelsSha}: ${modelsDir} missing - bundle-local didn't stage models`,
       );
     }
   }

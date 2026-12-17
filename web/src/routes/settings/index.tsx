@@ -362,7 +362,7 @@ type SystemPromptSectionProps = {
 function SystemPromptSection(props: SystemPromptSectionProps) {
   // Textarea pre-fills with the saved override if present, otherwise the
   // default. Whether we're "using custom" is determined by the saved value,
-  // not the textarea contents — editing without saving doesn't flip the pill.
+  // not the textarea contents - editing without saving doesn't flip the pill.
   const isCustom = () => props.saved() !== null;
   const [draft, setDraft] = createSignal(props.saved() ?? props.defaultText);
   const [pending, setPending] = createSignal(false);
@@ -377,7 +377,7 @@ function SystemPromptSection(props: SystemPromptSectionProps) {
     ),
   );
   // Solid's `value` prop on <textarea> serializes to an HTML attribute,
-  // which browsers ignore — the initial content has to be the child text.
+  // which browsers ignore - the initial content has to be the child text.
   // Render draft as a child for SSR/hydration, and mirror draft → .value via
   // a ref for programmatic updates (e.g. the Reset button) so user typing
   // doesn't desync.
@@ -504,7 +504,7 @@ function TabSizeSection(props: {
   function saveCustom() {
     const parsed = Number.parseInt(customDraft(), 10);
     if (!Number.isInteger(parsed) || parsed < 1 || parsed > 64) return;
-    // Round-trip through the default — storing 4 as 4 (not NULL) is fine;
+    // Round-trip through the default - storing 4 as 4 (not NULL) is fine;
     // user can click the "4" preset to go back to the default.
     pick(parsed);
   }
@@ -723,8 +723,8 @@ function ContributingDocsSection(props: {
     <section id="contributing-docs" class="scroll-mt-20">
       <h2 class="text-xl font-medium mb-3">Show contributing documentation</h2>
       <p class="mb-3 text-sm text-foreground-muted">
-        Reveal the Contributing unit — authoring conventions, our MDX variant,
-        component guidelines — in the lesson nav and landing page. Flipped on
+        Reveal the Contributing unit - authoring conventions, our MDX variant,
+        component guidelines - in the lesson nav and landing page. Flipped on
         automatically when you open a contributing lesson by direct link.
       </p>
       <button

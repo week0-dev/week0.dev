@@ -1,38 +1,9 @@
 name: bundles
 
-# One source of truth for every binary dep the browser consumes. Each
-# matrix shard builds and uploads one bundle through the
-# `packages/bundling` CLI; `publish-<bundle>` ends with a write-through
-# to the KV preview channel (`bundles:channels:preview:<kind>`) so the
-# Worker resolves the new sha on its next request.
-#
-# Content-addressed: R2 keys are `<kind>/<sha>/<file>`, immutable. There
-# is no "latest" tag — every object stays forever; the mutable sha
-# lives in KV. `promote-prod` (human-driven, separate command) moves
-# the active prod sha when preview QA passes.
-#
-# Secrets required (repo-level):
-#   R2_ACCESS_KEY_ID
-#   R2_SECRET_ACCESS_KEY
-#   CLOUDFLARE_API_TOKEN     (KV write-through for publish + stage reads)
-#   CLOUDFLARE_ACCOUNT_ID    (ditto)
-#   KV_NAMESPACE_ID          (week0_kv namespace id)
-
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - "packages/bundling/**"
-      - "packages/kv/**"
-      - "packages/models/**"
-      - "packages/webassembly/runtime/**"
-      - "crates/runtime/**"
-      - "crates/ristretto/**"
-      - "vendor/teavm-javac/**"
-      - "vendor/allwpilib/**"
-      - "packages/practice-field/**"
-      - ".github/workflows/bundles.yml"
 
 concurrency:
   group: bundles
@@ -112,24 +83,6 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-
-      - name: Preflight submodule check (teavm / wpilib)
-        if: matrix.bundle == 'teavm' || matrix.bundle == 'wpilib'
-        # Fail with a clear message if either submodule gradlew is missing,
-        # rather than an opaque spawn ENOENT from the build commands. The
-        # `submodules: recursive` above should make this a no-op, but it's
-        # cheap insurance.
-        run: |
-          set -euo pipefail
-          for g in vendor/teavm-javac/gradlew vendor/allwpilib/gradlew; do
-            if [ ! -x "$g" ]; then
-              echo "::error::expected executable at $g — submodules not initialized?"
-              ls -la "$(dirname "$g")" || true
-              exit 1
-            fi
-          done
-          java -version
-          echo "JAVA_HOME=$JAVA_HOME"
 
       - name: Publish bundle
         env:

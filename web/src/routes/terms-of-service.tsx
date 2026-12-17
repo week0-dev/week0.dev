@@ -13,7 +13,7 @@ const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 
 export const Route = createFileRoute("/terms-of-service")({
   head: () => {
-    const title = `Terms of Service — ${SITE_NAME}`;
+    const title = `Terms of Service - ${SITE_NAME}`;
     const description = `The terms you agree to when using ${SITE_NAME}.`;
     return pageHead({
       path: "/terms-of-service",
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/terms-of-service")({
 function TermsOfServicePage() {
   // Load the MDX body via Solid's `lazy()` so Suspense handles the
   // dynamic import at both SSR and client hydration. Can't put the
-  // Component in the loader — seroval rejects function serialization
+  // Component in the loader - seroval rejects function serialization
   // between server and client.
   const Body = lazy(() =>
     content

@@ -38,7 +38,7 @@ export function writeStagedManifest(manifest: StagedManifest): void {
   writeFileSync(path, JSON.stringify(manifest, null, 2) + "\n");
 }
 
-/** Merge new kinds into whatever's on disk — stage-* commands call
+/** Merge new kinds into whatever's on disk - stage-* commands call
  *  this instead of clobbering the whole file so a `just bundle-local`
  *  that only re-stages one kind doesn't wipe the others. */
 export function writeStagedManifestEntry(

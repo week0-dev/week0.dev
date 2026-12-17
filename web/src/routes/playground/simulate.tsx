@@ -24,7 +24,7 @@ const SearchSchema = v.object({
 export const Route = createFileRoute("/playground/simulate")({
   validateSearch: (search) => v.parse(SearchSchema, search),
   head: () => {
-    const title = `WPILib Simulator — ${SITE_NAME}`;
+    const title = `WPILib Simulator - ${SITE_NAME}`;
     const description = `Compile Java against WPILib and run it against a browser-based robot simulator. Test autos without a robot.`;
     return pageHead({
       path: "/playground/simulate",

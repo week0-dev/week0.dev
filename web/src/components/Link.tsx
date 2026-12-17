@@ -17,7 +17,7 @@ export function absolutizeHref<T extends string | null | undefined>(
 //   client-side routing, preload-on-intent, and active styling stay wired.
 //   Rendered `href` is absolutized afterward.
 // - `href`: authored-link mode (MDX `[text](/foo)`, direct `<a>` escape
-//   hatches). Renders a plain anchor with an absolute href. No TanStack —
+//   hatches). Renders a plain anchor with an absolute href. No TanStack -
 //   authored hrefs may already contain the locale basepath (e.g.
 //   `/en/settings`) which TanStack's output rewrite would double-prefix.
 //   Browsers follow the absolute URL, which the server handles correctly.

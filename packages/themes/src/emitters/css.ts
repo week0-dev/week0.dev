@@ -34,7 +34,7 @@ export function buildCatalogStylesheet(themes: readonly Theme[]): string {
  *  track the right mode.
  *
  *  Emitted at build time so the two learnrobotics palettes stay in sync
- *  with their JSONs — see `packages/themes/src/vite/base-layer-plugin.ts`
+ *  with their JSONs - see `packages/themes/src/vite/base-layer-plugin.ts`
  *  (or wherever the consumer calls this). */
 export function buildBaseLayer(light: Theme, dark: Theme): string {
   return [

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 // End-to-end exercise of the quiz variant. Uses the seeded Hello Java
-// checkpoint — one MC, one MC, one drag-to-reorder, one code-unit-test
+// checkpoint - one MC, one MC, one drag-to-reorder, one code-unit-test
 // stub. Drag + stub auto-populate drafts on mount; both MC questions
 // need a click before Submit enables.
 
@@ -38,7 +38,7 @@ test("quiz renders seeded questions, enables submit after answering, and persist
   await expect(page.getByText(/of 4 correct/).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Retake" })).toBeVisible();
 
-  // Reload — if any question was answered correctly, it should be
+  // Reload - if any question was answered correctly, it should be
   // filtered out on the retake, leaving fewer than 4 visible.
   await page.reload();
   await expect(

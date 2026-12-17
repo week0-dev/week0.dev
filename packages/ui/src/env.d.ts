@@ -1,5 +1,5 @@
 // Ambient declarations for bundler-handled side-effect imports used by
-// components here. Keep these narrow — this is not a substitute for
+// components here. Keep these narrow - this is not a substitute for
 // `vite/client` in consumers.
 
 declare module "*.css";

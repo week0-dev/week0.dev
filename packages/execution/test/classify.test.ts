@@ -44,7 +44,7 @@ describe("classifyRunFailure", () => {
 
   it("returns wasm-trap for a real WebAssembly.RuntimeError without an OOM shape", () => {
     // Can't construct a real one cleanly in all envs; the classifier
-    // checks via instanceof — mimic that.
+    // checks via instanceof - mimic that.
     const Runtime = WebAssembly.RuntimeError;
     const err = new Runtime("div by zero");
     expect(classifyRunFailure(err, undefined)).toBe("wasm-trap");

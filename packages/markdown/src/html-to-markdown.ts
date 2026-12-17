@@ -1,13 +1,13 @@
 // HTML → Markdown converter built on workerd's native `HTMLRewriter`.
 // Replaces the previous turndown-based path, which crashed the SSR bundle
 // at module init because turndown's `createHTMLParser` fallback calls
-// `require('@xmldom/xmldom')` — `require` doesn't exist in a Workers ESM
+// `require('@xmldom/xmldom')` - `require` doesn't exist in a Workers ESM
 // context. HTMLRewriter is a workerd global, zero deps, zero shims.
 //
 // Scope: handles every HTML tag our MDX pipeline currently emits
 // (headings, paragraphs, inline formatting, links, lists, blockquotes,
 // images, inline + fenced code). Prism-highlighted `<span class="token">`
-// wrappers are no-ops — we just emit their text content.
+// wrappers are no-ops - we just emit their text content.
 
 type ListFrame = { kind: "ol" | "ul"; index: number };
 
@@ -163,6 +163,7 @@ function wrap(push: (s: string) => void, open: string, close: string) {
   return {
     element(el: Element) {
       push(open);
+
       el.onEndTag(() => push(close));
     },
   };

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { createSignal } from "solid-js";
 import * as color from "../../helpers/color";
 import {

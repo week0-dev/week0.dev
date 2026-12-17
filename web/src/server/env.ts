@@ -6,7 +6,7 @@ export type Bindings = {
   R2: R2Bucket;
   ASSETS: Fetcher;
   /** Shared KV namespace. Access goes through `kvFor(env.week0_kv)`
-   *  from `@week0/kv/worker` — don't touch `week0_kv` directly. */
+   *  from `@week0/kv/worker` - don't touch `week0_kv` directly. */
   week0_kv: KVNamespace;
   /** Which bundle channel this Worker serves. Set in wrangler.jsonc:
    *  dev/preview → "preview", production → "prod". */

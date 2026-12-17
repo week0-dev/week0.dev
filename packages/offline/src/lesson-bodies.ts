@@ -1,4 +1,4 @@
-// Table: lesson_bodies — one row per (lessonId, locale) packing body +
+// Table: lesson_bodies - one row per (lessonId, locale) packing body +
 // deferred chunks + binary assets. Secondary store `url_index` is
 // written in the same atomic transaction so the SW fetch handler can
 // point-lookup URLs without scanning every lesson row.
@@ -22,11 +22,11 @@ export type EnsureLessonOpts = {
 };
 
 // Fetch every URL in `urls` concurrently and pack them into one
-// lesson_bodies row keyed by (lessonId, locale). Idempotent — a
+// lesson_bodies row keyed by (lessonId, locale). Idempotent - a
 // second call overwrites the row and refreshes the url_index entries.
 //
 // Wave 5's prefetcher is the primary caller. The service worker
-// doesn't call this directly — it only reads.
+// doesn't call this directly - it only reads.
 export async function ensureLessonCached(
   lessonId: string,
   locale: string,
@@ -79,7 +79,7 @@ export async function ensureLessonCached(
   };
 
   // Atomic write of the row + every url_index entry. If any put
-  // fails the whole transaction aborts — no partial state.
+  // fails the whole transaction aborts - no partial state.
   await withMultiTx(
     ["lesson_bodies", "url_index"],
     "readwrite",
@@ -114,7 +114,7 @@ export async function ensureLessonCached(
           // Deferred chunks are JS modules served by Vite. We don't
           // store the per-chunk mime (the response header gave us one
           // but fetchThrough dropped it when it returned just bytes
-          // in the deferred pair). Hard-code application/javascript —
+          // in the deferred pair). Hard-code application/javascript -
           // the SW handler uses this to synthesize a Response.
           mime: "application/javascript",
         });

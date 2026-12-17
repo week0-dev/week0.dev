@@ -11,17 +11,20 @@
     "./recordings": "./src/recordings.ts",
     "./lesson-bodies": "./src/lesson-bodies.ts",
     "./url-index": "./src/url-index.ts",
-    "./prefetch": "./src/prefetch.ts"
+    "./prefetch": "./src/prefetch.ts",
+    "./dev-panel": "./src/dev-panel/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@week0/kv": "workspace:*"
+    "@week0/kv": "workspace:*",
+    "solid-js": "^1.9.0"
   },
   "devDependencies": {
     "@week0/kv": "workspace:*",
     "@types/node": "^22.0.0",
+    "solid-js": "^1.9.19",
     "typescript": "^5.6.0"
   }
 }

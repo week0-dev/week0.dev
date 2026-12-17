@@ -44,7 +44,7 @@ export const doubleVariable = defineSnippet({
 export const floatVariable = defineSnippet({
   title: "Float variable",
   description:
-    "A smaller decimal number. You rarely need this over double — it's here for completeness.",
+    "A smaller decimal number. You rarely need this over double - it's here for completeness.",
   language: "java",
   group: "Variables & math",
   body: ["float ratio = 0.5f; // f suffix for float literals"],

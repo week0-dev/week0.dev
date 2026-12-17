@@ -53,7 +53,7 @@ function TermsGateBody() {
       const res = await acceptTermsOfService();
       log.info({ res }, "terms accepted");
       // The reload refetches every loader; no separate router.invalidate()
-      // needed — it would just duplicate work.
+      // needed - it would just duplicate work.
       window.location.reload();
     } catch (err) {
       log.error({ err }, "acceptTermsOfService failed");

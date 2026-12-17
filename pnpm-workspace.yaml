@@ -8,7 +8,7 @@ packages:
 catalog:
   solid-icons: "github:KennanHunter/solid-icons#main"
 
-# Deduplicate playwright across workspaces — web pins ^1.65.1 but
+# Deduplicate playwright across workspaces - web pins ^1.65.1 but
 # workbench/editor/themes pull 1.65.2 through @vitest/browser-playwright
 # + @axe-core/playwright. Running web's e2e with two @playwright/test
 # installs active trips "Playwright Test did not expect test() to be

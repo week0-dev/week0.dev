@@ -1,4 +1,4 @@
-// Sample fixture — an example Java (FRC-style) robot program layout.
+// Sample fixture - an example Java (FRC-style) robot program layout.
 export const directoryListing: string[] = [
   "README.md",
   "build.gradle",

@@ -23,7 +23,7 @@ export type HintProps = {
 };
 
 /** One-shot attention hint anchored to a trigger element. Reacts to
- *  `when()` — fires the first time the predicate is true after mount.
+ *  `when()` - fires the first time the predicate is true after mount.
  *  Backed by tippy.js so it flips/shifts to stay in-viewport. */
 export function Hint(props: HintProps) {
   const [el, setEl] = createSignal<HTMLElement>();

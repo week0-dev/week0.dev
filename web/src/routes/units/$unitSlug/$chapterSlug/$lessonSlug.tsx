@@ -93,7 +93,7 @@ import {
   type Breadcrumb,
 } from "@week0/jsonld";
 import { pageHead } from "~/lib/page-head";
-import { ogUrlFor } from "~/lib/og";
+import { ogImageUrl, type LessonCardProps } from "@week0/og";
 import { ensureOgServerFn } from "~/server/og";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
@@ -101,6 +101,28 @@ const CompletionContext = content.contexts.Completion;
 const LessonLinkContext = content.contexts.LessonLink;
 
 const SearchSchema = v.object({});
+
+// Shared between head() and loader() so the `ogCacheKey` they derive is
+// identical - any field drift would send the social crawler to a different
+// R2 object than the one the loader primes.
+function lessonOgCard(hit: {
+  unit: IndexedUnit;
+  chapter: IndexedChapter;
+  lesson: IndexedLesson;
+}): LessonCardProps {
+  return {
+    kind: "lesson",
+    title: hit.lesson.title,
+    description:
+      hit.lesson.conceptSummary?.trim() ||
+      hit.chapter.description ||
+      SITE_DESCRIPTION,
+    unitSlug: hit.unit.slug,
+    chapterSlug: hit.chapter.slug,
+    unitTitle: hit.unit.title,
+    chapterTitle: hit.chapter.title,
+  };
+}
 
 export const Route = createFileRoute(
   "/units/$unitSlug/$chapterSlug/$lessonSlug",
@@ -125,34 +147,26 @@ export const Route = createFileRoute(
     ) as
       | { unit: IndexedUnit; chapter: IndexedChapter; lesson: IndexedLesson }
       | undefined;
+
     // head() runs before the loader decides whether this lesson exists.
-    // A bad slug still gets a `.md` alternate hint but no SEO payload —
+    // A bad slug still gets a `.md` alternate hint but no SEO payload -
     // the 404 handler takes over for the actual response.
     if (!hit) return { links: [mdAlternate] };
     const { unit, chapter, lesson } = hit;
     const canonicalUrl = `${origin}/${locale}${path}`;
-    const description =
-      lesson.conceptSummary?.trim() || chapter.description || SITE_DESCRIPTION;
+    const ogCard = lessonOgCard(hit);
+
     const crumbs: Breadcrumb[] = [
       { name: "Home", url: `${origin}/${locale}/` },
       { name: unit.title, url: `${origin}/${locale}/units/${unit.slug}` },
       { name: lesson.title, url: canonicalUrl },
     ];
-    const ogCard = {
-      kind: "lesson" as const,
-      title: lesson.title,
-      description,
-      unitSlug: unit.slug,
-      chapterSlug: chapter.slug,
-      unitTitle: unit.title,
-      chapterTitle: chapter.title,
-    };
-    const ogImageUrl = `${origin}${ogUrlFor(ogCard)}`;
+
     return pageHead({
       path,
       locales: lesson.locales,
       title: `${lesson.title} — ${SITE_NAME}`,
-      description,
+      description: ogCard.description,
       ogCard,
       ogImageAlt: `${lesson.title} — ${SITE_NAME}`,
       ogType: "article",
@@ -168,7 +182,7 @@ export const Route = createFileRoute(
           lesson,
           origin,
           locale,
-          imageUrl: ogImageUrl,
+          imageUrl: ogImageUrl(origin, ogCard),
         }),
         breadcrumbsJsonLd(crumbs),
       ],
@@ -200,26 +214,13 @@ export const Route = createFileRoute(
       | { unit: IndexedUnit; chapter: IndexedChapter; lesson: IndexedLesson }
       | undefined;
     const ogPromise = hit
-      ? ensureOgServerFn({
-          data: {
-            kind: "lesson" as const,
-            title: hit.lesson.title,
-            description:
-              hit.lesson.conceptSummary?.trim() ||
-              hit.chapter.description ||
-              SITE_DESCRIPTION,
-            unitSlug: hit.unit.slug,
-            chapterSlug: hit.chapter.slug,
-            unitTitle: hit.unit.title,
-            chapterTitle: hit.chapter.title,
-          },
-        })
+      ? ensureOgServerFn({ data: lessonOgCard(hit) })
       : Promise.resolve({ url: undefined });
 
     // Quiz questions are serializable (JSON arrays) so they stay on the
     // loader. Lesson bodies are MDX Components and seroval refuses to
     // transmit functions, so the component loads them via Solid `lazy()`
-    // under a Suspense boundary — see LessonBodyLoader below.
+    // under a Suspense boundary - see LessonBodyLoader below.
     const questionsPromise =
       hit && hit.lesson.kind === "quiz"
         ? content.loadQuizQuestions(
@@ -374,7 +375,7 @@ function LessonPage() {
         }
       : undefined;
   // Skip-to-next-essential: only compute when the immediate next exists
-  // and is itself non-essential — otherwise LessonNav has nothing to skip
+  // and is itself non-essential - otherwise LessonNav has nothing to skip
   // past. Returns undefined when there's no later essential lesson.
   const skipLink = () => {
     const next = neighbors().next;
@@ -429,7 +430,7 @@ function LessonPage() {
     // re-reading the loader would cost ~5 extra D1 statements for a row we
     // just wrote. The UI reads this lesson as "in progress" via the
     // sessionStorage key for the current tab, and a cold reload will pick
-    // up the server-side state. Other tabs stay stale until they reload —
+    // up the server-side state. Other tabs stay stale until they reload -
     // acceptable staleness for progress pings.
     void markLessonStarted({ data: { lessonId } }).catch(() => {
       sessionStorage.removeItem(key);
@@ -437,7 +438,7 @@ function LessonPage() {
   });
 
   // Background bundle prefetch is kicked off by `__root.tsx`'s
-  // `onMount` — walking forward from the current lesson at low
+  // `onMount` - walking forward from the current lesson at low
   // priority. The route loader's high-priority `prefetchLesson` call
   // (above) handles the active lesson's assets; no per-route mount
   // prefetch is needed here.
@@ -480,7 +481,7 @@ function LessonPage() {
         )
       : undefined;
 
-  // The lesson body is an MDX Component — seroval can't ship it across
+  // The lesson body is an MDX Component - seroval can't ship it across
   // the loader -> SSR -> client boundary, so we resolve it in the
   // component via Solid `lazy()`. Memoized per (unitSlug, chapterSlug,
   // lessonSlug, locale) so sibling navigation re-triggers the load.

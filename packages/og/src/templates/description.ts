@@ -3,7 +3,7 @@
 // bullet tint, code background) so call sites only pick the font size.
 
 import { el, type SatoriNode } from "../satori-node";
-import { renderMarkdownNodes } from "../markdown-to-satori";
+import { renderMarkdownNodes } from "../markdown/markdown-to-satori";
 import { COLORS, SPACING, TYPE } from "../theme";
 
 export function description(
@@ -18,6 +18,7 @@ export function description(
     lineHeight: TYPE.bodyLineHeight,
     blockGap: SPACING.markdownBlockGap,
   });
+
   return el(
     "div",
     {

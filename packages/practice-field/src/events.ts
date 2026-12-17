@@ -27,7 +27,7 @@ export type PracticeFieldEvent =
 
 /** Convert an ordinal from the Rust side (matches
  *  `dev.week0.practice.RobotType`) into our string type. Out-of-range
- *  ordinals fall back to the first type — Java has no way to recover
+ *  ordinals fall back to the first type - Java has no way to recover
  *  from that, and producing a snapshot that renders beats dropping
  *  the event silently. */
 export function robotTypeFromOrdinal(ordinal: number): RobotType {

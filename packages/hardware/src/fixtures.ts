@@ -10,7 +10,7 @@ import { DEVICES } from "./registry.js";
 /**
  * Seeded fixtures for stories and tests. All helpers use stable
  * monotonic ids (`element-N`, `cable-N`) so the resulting Circuit
- * round-trips to the same JSON across runs — useful for snapshot tests
+ * round-trips to the same JSON across runs - useful for snapshot tests
  * later.
  */
 
@@ -130,7 +130,7 @@ export function basicDrivetrain(): Circuit {
   ]);
 
   // RoboRIO CAN (bottom of its body) -> PDH CAN (top of its body).
-  // Different columns and far apart in y — Z with the mid-stem on a
+  // Different columns and far apart in y - Z with the mid-stem on a
   // horizontal channel below the RoboRIO. Both run through the same
   // channel y-levels for a tidy bundled look.
   const canMidY = 520;

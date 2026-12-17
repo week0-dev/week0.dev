@@ -15,14 +15,14 @@ import { CompilePane } from "../CodeRunner/panes/CompilePane";
 import { simulateLayout } from "./layout";
 
 /**
- * Simulate variant — a code-editing surface built on the same shared
+ * Simulate variant - a code-editing surface built on the same shared
  * shell as CodeRunner, so the two share toolbar/workbench/layout chrome
  * and all Java-tooling plumbing. Slice 1 carries parity with CodeRunner;
  * simulator-specific features (input/output panes, sim-run button,
  * waveform scrubber, etc.) will land here as additional `extraPanels`
  * and `toolbarCenterExtras` without touching CodeRunner.
  *
- * Must be mounted inside a `<CodeRunnerProvider>` — the store is the
+ * Must be mounted inside a `<CodeRunnerProvider>` - the store is the
  * source of vfs + Java worker today. When Simulate-specific state
  * needs its own home, add a sibling store composed next to this one.
  */

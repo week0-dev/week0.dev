@@ -47,7 +47,7 @@ const SearchSchema = v.object({});
 export const Route = createFileRoute("/placement")({
   validateSearch: (search) => v.parse(SearchSchema, search),
   head: () => {
-    const title = `Placement — ${SITE_NAME}`;
+    const title = `Placement - ${SITE_NAME}`;
     const description = `Take the placement test to skip straight to where you actually need to learn on ${SITE_NAME}.`;
     return pageHead({
       path: "/placement",
@@ -428,7 +428,7 @@ function QuestionStep(props: {
     }
     return (
       <p class="text-sm text-diagnostic-error">
-        Not quite — these lessons will stay in your path.
+        Not quite - these lessons will stay in your path.
       </p>
     );
   };

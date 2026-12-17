@@ -1,4 +1,4 @@
-import { CardShell } from "./card-shell";
+import { CardShell } from "./shared/card-shell";
 import { renderToPng } from "../rasterize";
 import type { UnitCardProps } from "../types";
 

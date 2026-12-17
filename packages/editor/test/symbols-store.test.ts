@@ -163,7 +163,7 @@ describe("renderTypedef", () => {
       source: "classlib",
       kind: "class",
       modifiers: ["public"],
-      // superInternal already undefined — simulates the extractor's
+      // superInternal already undefined - simulates the extractor's
       // post-processing that drops java/lang/Object.
     });
     expect(md).not.toContain("extends");

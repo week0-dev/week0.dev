@@ -4,7 +4,7 @@
 # dependencies = []
 # ///
 
-"""Export every models/*.FCStd to simplified models/generated/*.glb.
+"""Export every models/*.FCStd to simplified generated/*.glb.
 
 The orchestrator (this file) runs under `uv run` with no deps. The actual
 export runs inside `freecadcmd` (FreeCAD's embedded Python), which owns
@@ -43,7 +43,7 @@ SUBSCRIPT = textwrap.dedent("""
     angular = float(sys.argv[start + 3])
 
     # These settings are set for completeness, but RWGltf_CafWriter in headless
-    # mode does not read them — it only emits faces that already carry a
+    # mode does not read them - it only emits faces that already carry a
     # triangulation. We call shape.tessellate(linear) below to force one.
     params = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/Part/Meshing")
     params.SetBool("RelativeLinearDeflection", False)

@@ -24,7 +24,7 @@ export type OpenPanelOptions = {
   readonly stackId?: string;
   /**
    * Register this entry under `id` before opening. Shortcut for
-   * `registerPanel(id, entry); openPanel(id)`. Returns no disposer —
+   * `registerPanel(id, entry); openPanel(id)`. Returns no disposer -
    * if you need unregistration, call `registerPanel` yourself.
    */
   readonly entry?: PanelEntry;
@@ -34,7 +34,7 @@ export type OpenPanelOptions = {
 
 export type WorkbenchContextValue = {
   /** Reactive accessor for the registry. Callers MUST call this each read
-   * (don't destructure once at mount) — the caller passes a memoized
+   * (don't destructure once at mount) - the caller passes a memoized
    * registry whose reference changes whenever any content/title thunk
    * does, and stale-destructured consumers render dead thunks. */
   readonly registry: Accessor<PanelRegistry>;
@@ -48,7 +48,7 @@ export type WorkbenchContextValue = {
 
   // ---- Imperative panel API --------------------------------------------
   // These four methods take ids only and are idempotent. They form the
-  // *replay surface* for a future `@week0/events` WorkbenchSink —
+  // *replay surface* for a future `@week0/events` WorkbenchSink -
   // playback can call them with just a `{ id }` payload, no closures.
   // Entry registration is deliberately separate from opening so the app
   // shell can register panels at boot and replay can resolve ids
@@ -63,7 +63,7 @@ export type WorkbenchContextValue = {
   readonly registerPanel: (id: string, entry: PanelEntry) => () => void;
   /**
    * Insert a tab referencing `id` into a stack and focus it. No-op if
-   * the id is already present — focuses instead of duplicating.
+   * the id is already present - focuses instead of duplicating.
    * Optionally registers the entry inline via `options.entry`.
    */
   readonly openPanel: (id: string, options?: OpenPanelOptions) => void;

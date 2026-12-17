@@ -13,9 +13,9 @@ import { useIsMobile } from "@week0/utils";
 
 /**
  * Visual style of the overlay panel.
- * - `modal`  — rounded card with shadow + backdrop. Classic dialog.
- * - `panel`  — rounded card, no backdrop. Floats over the main content.
- * - `bare`   — no card chrome at all; caller fully owns the look.
+ * - `modal`  - rounded card with shadow + backdrop. Classic dialog.
+ * - `panel`  - rounded card, no backdrop. Floats over the main content.
+ * - `bare`   - no card chrome at all; caller fully owns the look.
  */
 export type OverlayVariant = "modal" | "panel" | "bare";
 
@@ -121,7 +121,7 @@ export function showModal(
 }
 
 /**
- * A floating panel — rounded card, soft shadow, no backdrop. Use for
+ * A floating panel - rounded card, soft shadow, no backdrop. Use for
  * non-blocking surfaces (breadcrumb navigator, command menu). Default
  * anchor is `top-end`; override via `options.anchor` or `options.placement`.
  */
@@ -204,7 +204,7 @@ const VARIANT_CLASSES: Record<OverlayVariant, string> = {
   bare: "",
 };
 
-// Inline box-shadow — our @theme wipes `--color-*`, so
+// Inline box-shadow - our @theme wipes `--color-*`, so
 // `shadow-black/N` resolves to a transparent `--tw-shadow-color`.
 // Shadows are depth cues, not palette roles; owning them here
 // means ModalManager actually delivers the lift.
@@ -276,7 +276,7 @@ export function ModalManagerProvider(props: {
          * first open's options frozen. */}
         {(_) => {
           const variant = (): OverlayVariant => opts().variant ?? "modal";
-          // Narrow viewports have no room for the 12-col grid math —
+          // Narrow viewports have no room for the 12-col grid math -
           // every requested size collapses to `full` so the modal uses
           // the visible viewport instead of a cramped middle strip.
           // Explicit `placement` still wins (caller opted out).
@@ -336,7 +336,7 @@ function OverlayRoot(props: {
   return (
     <div class="fixed inset-0 z-40" onClick={props.onBackdropClick}>
       <Show when={props.showBackdrop}>
-        {/* Scrim is intentionally a raw rgba — our @theme wipes
+        {/* Scrim is intentionally a raw rgba - our @theme wipes
          * `--color-*`, so `bg-black/40` would resolve to transparent.
          * A modal dim isn't a palette role; it's always dark. */}
         <div

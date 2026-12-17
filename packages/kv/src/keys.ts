@@ -38,7 +38,7 @@ export const BUNDLE_METADATA: Record<BundleKind, BundleMetadata> = {
   ristretto: {
     humanName: "Ristretto runtime",
     humanDescription:
-      "The JVM bytecode interpreter compiled to wasm — executes the Java classes produced by TeaVM inside the browser.",
+      "The JVM bytecode interpreter compiled to wasm - executes the Java classes produced by TeaVM inside the browser.",
   },
   jdk: {
     humanName: "JDK runtime image",
@@ -53,7 +53,7 @@ export const BUNDLE_METADATA: Record<BundleKind, BundleMetadata> = {
   "practice-field": {
     humanName: "Practice field",
     humanDescription:
-      "First-party Java façade whose native methods are implemented as ristretto intrinsics — the lesson's robot sandbox.",
+      "First-party Java façade whose native methods are implemented as ristretto intrinsics - the lesson's robot sandbox.",
   },
   models: {
     humanName: "3D models",
@@ -66,7 +66,26 @@ export function bundleChannelKey(channel: Channel, kind: BundleKind): string {
   return `bundles:channels:${channel}:${kind}`;
 }
 
+/** Decode an R2 bundle key of the form `<kind>/<sha>/<file>`. Returns
+ *  `null` when the key doesn't match (unknown kind, missing sha, or
+ *  missing filename). Inverse of the URL builder in
+ *  `BundleProvider.url` + the dev-server fn's R2 enumeration. */
+export function splitBundleKey(
+  key: string,
+): { kind: BundleKind; sha: string; file: string } | null {
+  const firstSlash = key.indexOf("/");
+  if (firstSlash < 0) return null;
+  const kind = key.slice(0, firstSlash);
+  if (!BUNDLE_KINDS.includes(kind as BundleKind)) return null;
+  const secondSlash = key.indexOf("/", firstSlash + 1);
+  if (secondSlash < 0) return null;
+  const sha = key.slice(firstSlash + 1, secondSlash);
+  const file = key.slice(secondSlash + 1);
+  if (!sha || !file) return null;
+  return { kind: kind as BundleKind, sha, file };
+}
+
 // Prefix for OG image last-access timestamps. Kept here with the
-// `bundles:` prefix so every KV key convention lives in one place —
+// `bundles:` prefix so every KV key convention lives in one place -
 // easier to audit for collisions.
 export const OG_LAST_ACCESS_PREFIX = "og:lastAccess:";

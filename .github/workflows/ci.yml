@@ -1,18 +1,10 @@
 name: CI
 
 run-name: >-
-  CI —
+  CI -
   ${{ github.event_name == 'pull_request' && format('PR #{0}: {1}', github.event.pull_request.number, github.event.pull_request.title)
    || startsWith(github.ref, 'refs/tags/release-') && format('release {0}', github.ref_name)
    || format('push {0}', github.ref_name) }}
-
-# Node-only. Every binary dep (teavm, ristretto, JDK, WPILib,
-# practice-field) comes from R2 via `packages/bundling` — built and
-# published by the separate `bundles.yml` workflow, staged into the
-# consumer package dist/ at the start of each job. Rust tests and
-# cross-bundle integration tests live in `bundles.yml`'s
-# integration-tests job, not here. Playwright e2e lives in its own
-# `playwright.yml`, triggered manually via workflow_dispatch.
 
 on:
   push:
@@ -41,7 +33,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # The vite build imports @week0/teavm-compiler/compiler.wasm-runtime.js
-      # and the @week0/runtime package main (runtime.js) statically —
+      # and the @week0/runtime package main (runtime.js) statically -
       # those dists must be on disk before `pnpm run build` runs. The
       # wasm cores themselves are fetched by the browser at runtime
       # from R2 via /api/bundles/<kind>/<sha>/<file>, not bundled.

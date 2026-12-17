@@ -1,5 +1,5 @@
 // Paintbrush-icon button that opens the ThemePickerModal. Sits next to
-// the light/dark toggle in the TopBar. Fully controlled — caller owns
+// the light/dark toggle in the TopBar. Fully controlled - caller owns
 // the `open` state and the onSelect / onSetFavorite handlers, so the
 // button composes equally in TopBar and Settings.
 
@@ -15,7 +15,7 @@ export type ThemePickerButtonProps = {
   favoriteDark?: string;
   onSelect: (id: string) => void;
   onSetFavorite?: (id: string, kind: ThemeKind) => void;
-  /** Optional slot for the modal header — e.g. a link into the
+  /** Optional slot for the modal header - e.g. a link into the
    *  theme-builder route. */
   headerActions?: () => JSX.Element;
   /** Label for a11y. Defaults to "Choose theme". */

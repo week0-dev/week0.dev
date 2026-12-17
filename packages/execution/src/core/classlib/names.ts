@@ -6,7 +6,7 @@
 // suffix (e.g. "java/util/Scanner.class"); we strip it on return so
 // callers get internal class names.
 //
-// Concatenating two valid blobs yields a valid blob — that's the
+// Concatenating two valid blobs yields a valid blob - that's the
 // composability primitive the Bundle API in phase 2 relies on. This
 // walker works equally well on today's TeaVM `compile-classlib-teavm.bin`
 // and on tomorrow's composed Corretto+bundle classlib.

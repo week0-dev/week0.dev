@@ -48,7 +48,7 @@ export interface HTMLAudioAdapter {
    *  uses this instead of a reactive effect so FSM transitions are
    *  deterministic (no Solid scheduler coupling). */
   onStatusChange(cb: (status: AdapterStatus) => void): Disposer;
-  /** Fires when the audio element reports `ended` — i.e. playback
+  /** Fires when the audio element reports `ended` - i.e. playback
    *  reached the end of the actual audio buffer. This is the
    *  authoritative "recording over" signal; event timestamps only tell
    *  us when events end, which may be earlier than the audio. */

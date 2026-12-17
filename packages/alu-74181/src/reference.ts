@@ -1,5 +1,5 @@
 // Behavioural reference model for the 74181 (active-high operands).
-// This is the "oracle" used in the exhaustive test — a direct implementation
+// This is the "oracle" used in the exhaustive test - a direct implementation
 // of the datasheet function table, independent of the gate-level simulator.
 
 import type { Bit } from "./signals";

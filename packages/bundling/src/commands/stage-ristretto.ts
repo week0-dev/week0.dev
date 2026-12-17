@@ -8,7 +8,7 @@
 //   2. Env: `RISTRETTO_SHA=<sha>`
 //   3. Preview channel via `@week0/kv/rest` (requires API creds).
 //
-// For local dev, use `scripts/bundle-local.ts` instead — it reads
+// For local dev, use `scripts/bundle-local.ts` instead - it reads
 // shas from already-built local artifacts and seeds miniflare,
 // zero cloud calls.
 
@@ -32,7 +32,7 @@ export async function stageRistretto(): Promise<void> {
   const objects = await listObjects({ aws, bucket: R2_BUCKET, prefix });
   if (objects.length === 0) {
     throw new Error(
-      `stage-ristretto: no objects at r2://${R2_BUCKET}/${prefix} — publish-ristretto hasn't landed this sha.`,
+      `stage-ristretto: no objects at r2://${R2_BUCKET}/${prefix} - publish-ristretto hasn't landed this sha.`,
     );
   }
 

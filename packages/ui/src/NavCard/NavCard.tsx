@@ -21,7 +21,7 @@ export type NavCardProps = {
    * mirrors it. The importance badge is placed opposite the label so it sits
    * toward the card's content edge. */
   direction: NavCardDirection;
-  /** Optional link `rel` hint — set `"prev"` / `"next"` for the primary
+  /** Optional link `rel` hint - set `"prev"` / `"next"` for the primary
    * sequential pair, omit for skip-style secondary links. */
   rel?: string;
 };

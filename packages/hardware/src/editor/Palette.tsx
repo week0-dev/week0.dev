@@ -19,7 +19,7 @@ const THUMB_SIZE = 72;
 /**
  * Headless vertical list of device kinds, each with a tiny caricature
  * preview + name + description sourced from the registry. No store
- * coupling — caller passes `registry` + `armed` + `onPick`.
+ * coupling - caller passes `registry` + `armed` + `onPick`.
  */
 export function Palette(props: PaletteProps) {
   return (

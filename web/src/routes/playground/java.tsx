@@ -1,5 +1,5 @@
 // Lean Java playground. Same shell as `/playground/simulate`; differs
-// only in the outer worker — `createCodeRunnerWorker` doesn't fetch the
+// only in the outer worker - `createCodeRunnerWorker` doesn't fetch the
 // WPILib bundle, so cold sessions start faster.
 
 import { createFileRoute, useNavigate } from "@tanstack/solid-router";
@@ -23,8 +23,8 @@ const SearchSchema = v.object({
 export const Route = createFileRoute("/playground/java")({
   validateSearch: (search) => v.parse(SearchSchema, search),
   head: () => {
-    const title = `Java Playground — ${SITE_NAME}`;
-    const description = `Lean Java compile-and-run playground. Faster cold starts than the simulator — no WPILib bundle.`;
+    const title = `Java Playground - ${SITE_NAME}`;
+    const description = `Lean Java compile-and-run playground. Faster cold starts than the simulator - no WPILib bundle.`;
     return pageHead({
       path: "/playground/java",
       locales,

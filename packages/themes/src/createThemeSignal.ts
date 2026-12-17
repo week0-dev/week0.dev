@@ -3,7 +3,7 @@
 // consumers never re-implement the ad-hoc watch-and-reread pattern.
 //
 // Secondary consumers (Chart.js, canvas, SVG) also need concrete hex
-// values — `resolveCssVar` is the escape hatch for any utility CSS var
+// values - `resolveCssVar` is the escape hatch for any utility CSS var
 // (legacy `--color-*` or new `--palette-*`).
 
 import { onCleanup, createSignal, type Accessor } from "solid-js";
@@ -16,7 +16,7 @@ export type ActiveTheme = {
   palette: Palette;
   /** Read any CSS variable by name (with the leading --) against the
    *  live `<html>` computed style. Caller is responsible for the probe
-   *  lifetime — the result is a snapshot. */
+   *  lifetime - the result is a snapshot. */
   resolveCssVar(name: string): string;
 };
 
@@ -33,7 +33,7 @@ function resolveCssVar(name: string): string {
 
 function themeFromDom(): Theme {
   if (typeof document === "undefined") {
-    return builtinThemes()[0];
+    return builtinThemes()[0]!;
   }
   const id = document.documentElement.getAttribute("data-palette");
   if (id) {
@@ -47,7 +47,7 @@ function themeFromDom(): Theme {
   const defaults = themes.filter(
     (t) => t.meta.kind === (isDark ? "dark" : "light"),
   );
-  return defaults[0] ?? themes[0];
+  return defaults[0] ?? themes[0]!;
 }
 
 function toActive(theme: Theme): ActiveTheme {
@@ -62,7 +62,7 @@ function toActive(theme: Theme): ActiveTheme {
 /**
  * Reactive accessor returning the currently-applied `ActiveTheme`.
  * Watches `<html>[data-palette]` and the `.dark`/`.light` class. When
- * either changes, the signal updates — Solid's `createEffect` / JSX
+ * either changes, the signal updates - Solid's `createEffect` / JSX
  * references re-run automatically.
  *
  * Disposes its MutationObserver + matchMedia listener on Solid's
@@ -88,7 +88,7 @@ export function createThemeSignal(): Accessor<ActiveTheme> {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onMediaChange = () => {
       // Only matters if no explicit palette was chosen. Still cheap to
-      // recompute — themeFromDom is pure reads.
+      // recompute - themeFromDom is pure reads.
       update();
     };
     mq.addEventListener("change", onMediaChange);

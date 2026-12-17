@@ -6,7 +6,7 @@ export type MarkdownPreviewProps = {
 };
 
 /**
- * Renders a markdown string as HTML. Trusts the source — this is only
+ * Renders a markdown string as HTML. Trusts the source - this is only
  * mounted inside the editor on content the user (or lesson author) owns.
  * Do not feed arbitrary input here without sanitization.
  */

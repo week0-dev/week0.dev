@@ -7,7 +7,7 @@
 //   3. For each gate body, compute its origin + terminal positions.
 //        AND body (rect92826-*):  flat top + curved bottom → inputs on top
 //        OR  body (rect92909-*):  curved top + pointed bottom → inputs on top
-//        triangle (path92788-*):  inverter — input at base, output at apex
+//        triangle (path92788-*):  inverter - input at base, output at apex
 //        xor-arc (path92808-2/7/10/0/25): extra arc on the LEFT of an OR body
 //                 at the input side (i.e. the body is XOR, not OR)
 //   4. Detect inverter bubbles (small circles) near each gate's output. If a
@@ -32,7 +32,7 @@ const svg = readFileSync(resolve(here, "../src/schematic.svg"), "utf8");
 const outPath = resolve(here, "../src/netlist.json");
 
 // --------------------------------------------------------------------------
-// 1. Parse <path> elements — streaming walk so we can keep a stack of active
+// 1. Parse <path> elements - streaming walk so we can keep a stack of active
 //    group transforms. Many gates live inside nested <g transform="translate(
 //    dx,dy)"> wrappers; without accounting for these the computed positions
 //    land far from any wire.
@@ -287,7 +287,7 @@ function classify(p: SvgPath): Kind {
       d,
     );
   // Triangle inverter: three points + close-with-h. Two flavours exist in
-  // this SVG — small-relative-coord ("m X,Y A,B A,B h N z") and large-absolute-
+  // this SVG - small-relative-coord ("m X,Y A,B A,B h N z") and large-absolute-
   // coord ("M X,Y A,B A,B h N z"). Both resolve to a triangle; we accept
   // either case.
   const isTriangle =
@@ -341,7 +341,7 @@ console.log("classification:", counts);
 // 3. Gate terminal positions
 // --------------------------------------------------------------------------
 //
-// All of these gates are drawn vertically — inputs on TOP, output on BOTTOM.
+// All of these gates are drawn vertically - inputs on TOP, output on BOTTOM.
 // Shape dimensions (from path analysis):
 //   AND body:  width 7.62, body-height 8.89 (5.08 flat + 3.81 curve)
 //   OR body:   width 7.62, body-height 8.89 (curved top dips 2.54 down)
@@ -367,7 +367,7 @@ interface Gate {
 // For gates whose body is preceded by one or more input-stub excursions in
 // the SVG `d` (the `path92846-*` AOI shapes do `h 2.54 m -X,0 h 2.54 ...`
 // before the main `h 7.62 v 5.08 c ...` body), the first parsed vertex is
-// the stub tip — not the body's top-left corner. Walk the parsed vertices
+// the stub tip - not the body's top-left corner. Walk the parsed vertices
 // looking for a y that repeats across many points (top edge) plus a width
 // of exactly 7.62 to the right; that bracket is the body.
 function bodyTopLeft(p: (typeof classified)[number]): Pt {
@@ -449,11 +449,11 @@ function makeGateFromBody(
       maxY = Math.max(...ys);
     const inputs: Terminal[] = [{ x: (minX + maxX) / 2, y: minY }];
     const output: Terminal = { x: (minX + maxX) / 2, y: maxY };
-    // Triangle shape alone is a BUFFER in standard schematic convention —
+    // Triangle shape alone is a BUFFER in standard schematic convention -
     // the bubble (if drawn) is what makes it an inverter. The Wikimedia
     // 74181 draws these triangles WITHOUT separate bubbles, so we treat the
     // triangle itself as the inverter (kind="not" already inverts in
-    // evalGate, so invertOutput stays false — otherwise we'd double-invert
+    // evalGate, so invertOutput stays false - otherwise we'd double-invert
     // into a buffer).
     return {
       id: p.id,
@@ -607,7 +607,7 @@ for (const p of classified) {
     const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     const k = vkey(cx, cy);
     wireEntries.push({ x: cx, y: cy, k });
-    // Also include each arc vertex — wires may terminate there.
+    // Also include each arc vertex - wires may terminate there.
     for (const v of p.verts)
       wireEntries.push({ x: v.x, y: v.y, k: vkey(v.x, v.y) });
     // Union all of this dot's points so a dot is a single node.
@@ -627,7 +627,7 @@ for (const p of classified) {
 
 // Unify wires via DOTS (electrical junctions). Any wire vertex within the
 // dot's radius belongs to that dot's net. Wires that merely pass near one
-// another without a connecting dot stay on separate nets — standard
+// another without a connecting dot stay on separate nets - standard
 // schematic convention.
 //
 // Both arc-dots (classified as "dot") AND bezier-circle shapes (classified
@@ -692,7 +692,7 @@ for (const d of classified) {
 }
 
 // Unify wire endpoints that share an EXACT coordinate (one wire terminates
-// precisely where another begins — common for T-junctions without a drawn
+// precisely where another begins - common for T-junctions without a drawn
 // dot on the schematic's drafting grid).
 const EXACT_RADIUS = 0.3;
 const allVerts: VEntry[] = [];

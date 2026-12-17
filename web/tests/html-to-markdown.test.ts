@@ -9,7 +9,7 @@ async function md(html: string): Promise<string> {
   return (await htmlToMarkdown(html)).trim();
 }
 
-describe("htmlToMarkdown — headings", () => {
+describe("htmlToMarkdown - headings", () => {
   it("converts each heading level", async () => {
     expect(await md("<h1>A</h1>")).toBe("# A");
     expect(await md("<h2>A</h2>")).toBe("## A");
@@ -24,7 +24,7 @@ describe("htmlToMarkdown — headings", () => {
   });
 });
 
-describe("htmlToMarkdown — paragraphs and inline formatting", () => {
+describe("htmlToMarkdown - paragraphs and inline formatting", () => {
   it("renders a plain paragraph", async () => {
     expect(await md("<p>Hello world</p>")).toBe("Hello world");
   });
@@ -54,7 +54,7 @@ describe("htmlToMarkdown — paragraphs and inline formatting", () => {
   });
 });
 
-describe("htmlToMarkdown — links", () => {
+describe("htmlToMarkdown - links", () => {
   it("renders an inline link", async () => {
     expect(await md('<p>See <a href="/docs">the docs</a>.</p>')).toBe(
       "See [the docs](/docs).",
@@ -72,7 +72,7 @@ describe("htmlToMarkdown — links", () => {
   });
 });
 
-describe("htmlToMarkdown — code", () => {
+describe("htmlToMarkdown - code", () => {
   it("renders inline code with backticks", async () => {
     expect(await md("<p>Call <code>foo()</code></p>")).toBe("Call `foo()`");
   });
@@ -97,7 +97,7 @@ describe("htmlToMarkdown — code", () => {
   });
 });
 
-describe("htmlToMarkdown — lists", () => {
+describe("htmlToMarkdown - lists", () => {
   it("renders an unordered list", async () => {
     expect(await md("<ul><li>A</li><li>B</li></ul>")).toBe("- A\n- B");
   });
@@ -132,7 +132,7 @@ describe("htmlToMarkdown — lists", () => {
   });
 });
 
-describe("htmlToMarkdown — blocks", () => {
+describe("htmlToMarkdown - blocks", () => {
   it("renders a blockquote", async () => {
     expect(await md("<blockquote>Quoted</blockquote>")).toBe("> Quoted");
   });
@@ -160,7 +160,7 @@ describe("htmlToMarkdown — blocks", () => {
   });
 });
 
-describe("htmlToMarkdown — end-to-end", () => {
+describe("htmlToMarkdown - end-to-end", () => {
   it("round-trips a realistic lesson fragment", async () => {
     const html =
       "<h2>Variables</h2>" +

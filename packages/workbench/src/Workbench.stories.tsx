@@ -299,7 +299,7 @@ export const LayoutTabOpen: Story = {
 };
 
 export const LayoutTabNoReset: Story = {
-  // Same as above but no rebuildLayout — the Reset button should render
+  // Same as above but no rebuildLayout - the Reset button should render
   // disabled inside the Layout tab.
   render: () => {
     const [layout, setLayout] = createSignal<PanelLayout>(
@@ -328,7 +328,7 @@ export const LayoutTabNoReset: Story = {
  * mobile (single tab stack). The two viewports keep separate
  * localStorage slots, so panes you rearrange in one shouldn't bleed into
  * the other. `useIsMobile` + `createPersistedLayout` both log to the
- * console — open DevTools to watch the switch fire.
+ * console - open DevTools to watch the switch fire.
  */
 export const MobileVsDesktopLayout: Story = {
   render: () => {

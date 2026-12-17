@@ -131,7 +131,7 @@ export function CodeMarkdownPane(props: CodeMarkdownPaneProps) {
             {r().correct ? "Submitted." : "Nothing submitted."}
             <Show when={submittedFeedback()}>
               <span class="ml-2 text-foreground-muted">
-                — {submittedFeedback()}
+                - {submittedFeedback()}
               </span>
             </Show>
           </p>

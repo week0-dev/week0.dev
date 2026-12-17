@@ -16,7 +16,7 @@ import { UndoIcon } from "@week0/icons/UndoIcon";
 // The rendered modal body is mounted inside <ModalManagerProvider>, so
 // `useModal` is safe there. `showModal` itself is a module-level
 // function that silently no-ops if no provider is mounted (e.g. inside
-// a Storybook story without the decorator) — the caller can proceed
+// a Storybook story without the decorator) - the caller can proceed
 // assuming the modal will appear when available.
 import type {
   Circuit,
@@ -75,7 +75,7 @@ export interface HardwareCanvasProps {
   registry: DeviceRegistry;
   /**
    * Seed circuit. Copied into local state on mount; parent-driven
-   * updates after mount are not reflected (v0 — add store sync later
+   * updates after mount are not reflected (v0 - add store sync later
    * if lessons need to drive edits).
    */
   initial?: Circuit;
@@ -109,7 +109,7 @@ export interface HardwareCanvasProps {
   externalCamera?: Camera;
   /**
    * When true, blocks every user-initiated edit and camera change.
-   * The canvas is a passive display surface — only `externalCircuit` /
+   * The canvas is a passive display surface - only `externalCircuit` /
    * `externalCamera` reassignments change what's on screen.
    */
   readonly?: boolean;
@@ -146,10 +146,10 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
     setRoutingParams(next);
     saveRoutingParams(next);
     // Routing params don't change device positions, but they change
-    // how libavoid lays wires — re-route so the user sees the effect.
+    // how libavoid lays wires - re-route so the user sees the effect.
     scheduleRoute();
   };
-  // Fallback floating-panel open state — used when there's no
+  // Fallback floating-panel open state - used when there's no
   // ambient <Workbench> ancestor (Storybook without the decorator,
   // standalone embeds). When inside a Workbench, panel visibility is
   // driven by the layout, not this signal.
@@ -202,7 +202,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
   const [camera, setCamera] = createSignal<Camera>(
     computeContentBounds(seedCircuit, props.registry),
   );
-  // Public getter used downstream — prefers the replay-driven
+  // Public getter used downstream - prefers the replay-driven
   // `externalCamera` when the host supplies one so the user can't
   // pan/zoom away from the recorded view.
   const activeCamera = () => props.externalCamera ?? camera();
@@ -238,7 +238,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
 
   const scheduleRoute = () => setRouteTick((t) => t + 1);
 
-  // User-edit mutator — writes to the local store AND notifies the
+  // User-edit mutator - writes to the local store AND notifies the
   // caller. Keep routing's `setCircuit(next)` writes raw so onChange
   // doesn't fire on every pathfind pass (which would thrash a
   // debounced persistence layer like ProjectPersist).
@@ -296,7 +296,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
 
   const handleBackgroundClick = (world: WorldPosition) => {
     setMenu(undefined);
-    // Clicking the empty canvas cancels any in-flight wire draft —
+    // Clicking the empty canvas cancels any in-flight wire draft -
     // keeps the gesture consistent with "click away to dismiss".
     if (wireDraft()) {
       setWireDraft(undefined);
@@ -332,7 +332,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
       setWireDraft({ from: pin });
       return;
     }
-    // Same pin clicked twice — treat as cancel.
+    // Same pin clicked twice - treat as cancel.
     if (draft.from.element === pin.element && draft.from.pin === pin.pin) {
       setWireDraft(undefined);
       return;
@@ -349,7 +349,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
     const fromKind = pinKindOf(draft.from);
     const toKind = pinKindOf(pin);
     if (fromKind && toKind && fromKind !== toKind) return;
-    // Reject a duplicate cable between the same two pins — one wire
+    // Reject a duplicate cable between the same two pins - one wire
     // is enough. Clear the draft so the user doesn't get stuck on a
     // silent no-op.
     if (cableBetween(circuit, draft.from, pin)) {
@@ -409,7 +409,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
     applyUserEdit(removeCable(circuit, id));
     setMenu(undefined);
     // Removing a cable doesn't change any element position, so no
-    // scheduleRoute — the remaining cables are already routed.
+    // scheduleRoute - the remaining cables are already routed.
   };
 
   const handleAutoLayout = () => {
@@ -554,7 +554,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
         y: source.position.y + offset,
       },
     );
-    // Carry orientation. Config stays fresh — `placeElementWithDefaults`
+    // Carry orientation. Config stays fresh - `placeElementWithDefaults`
     // just allocated a new next-free CAN ID, so copying the source's
     // config would reintroduce conflicts.
     const next: Circuit = {
@@ -576,7 +576,7 @@ export function HardwareCanvas(props: HardwareCanvasProps) {
   // Readonly / replay mode: strip all editor chrome and let the
   // raw CircuitPreview fill the panel. The camera and circuit are
   // controlled from outside via `externalCamera` / `externalCircuit`.
-  // No palette, no undo, no wire-menu — the student is watching, not
+  // No palette, no undo, no wire-menu - the student is watching, not
   // editing.
   if (props.readonly) {
     return (
@@ -845,7 +845,7 @@ function WireInfoBar(props: {
               return (
                 <>
                   Drawing a wire from <strong>{i.text}</strong>
-                  {" — "}
+                  {" - "}
                   <span
                     style={{
                       color:
@@ -991,7 +991,7 @@ interface ConfirmOptions {
 /**
  * Open a site-level confirmation modal via `@week0/ui`'s
  * `ModalManagerProvider`. No-ops (with a console warning) when no
- * provider is mounted — e.g. a Storybook story that omits the
+ * provider is mounted - e.g. a Storybook story that omits the
  * decorator. In that case the destructive action is silently dropped,
  * which is safer than a reflex bare-`window.confirm` fallback.
  */
@@ -1238,7 +1238,7 @@ function loadParams<T extends object>(key: string, defaults: T): T {
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<T>;
     // Merge over defaults so partial / out-of-date saved blobs don't
-    // break — any missing key falls back to the current default.
+    // break - any missing key falls back to the current default.
     return { ...defaults, ...parsed };
   } catch {
     return defaults;
@@ -1250,7 +1250,7 @@ function saveParams<T>(key: string, params: T): void {
   try {
     localStorage.setItem(key, JSON.stringify(params));
   } catch {
-    /* quota / disabled storage — nothing useful we can do here */
+    /* quota / disabled storage - nothing useful we can do here */
   }
 }
 
@@ -1274,7 +1274,7 @@ const ROUTING_FIELDS: Array<keyof RoutingParams> = [
 
 /**
  * Slider ranges per param. Picked to bracket the current defaults with
- * some breathing room on each side — not hard constraints, just the
+ * some breathing room on each side - not hard constraints, just the
  * scale the slider should feel useful on. The text field still accepts
  * values outside this range if you really want to push.
  */
@@ -1303,7 +1303,7 @@ function AutoLayoutParamsPanel(props: {
   onClose: () => void;
   /**
    * When `true`, the panel renders without the floating-chrome wrapper
-   * (position/border/shadow) — the parent tab/pane already supplies
+   * (position/border/shadow) - the parent tab/pane already supplies
    * surrounding chrome. Also drops the fake tab-strip header since the
    * actual workbench tab chip does that job.
    */

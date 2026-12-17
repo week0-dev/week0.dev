@@ -3,7 +3,7 @@
 // every Java model: diagnostics carry their own `fileName`, so we
 // group and set markers per-model.
 //
-// Owner tag `"week0-javac"` — lets Monaco track which provider owns
+// Owner tag `"week0-javac"` - lets Monaco track which provider owns
 // which markers, so a future `week0-parser` (tree-sitter error nodes)
 // can coexist without clobbering compile errors.
 
@@ -14,7 +14,7 @@ import type { Diagnostic } from "@week0/execution";
 const OWNER = "week0-javac";
 
 /** Bind a reactive `diagnostics` accessor to Monaco's marker system.
- *  Returns no handle — the effect + cleanup wire themselves up via
+ *  Returns no handle - the effect + cleanup wire themselves up via
  *  the surrounding Solid root. Call from inside a `createRoot` /
  *  component body. */
 export function bindJavaDiagnostics(
@@ -23,7 +23,7 @@ export function bindJavaDiagnostics(
 ): void {
   // Track which models we touched so we can clear them when they
   // drop out of the current diagnostic set (e.g. student fixes the
-  // error on Helper.java — marker should disappear, not persist).
+  // error on Helper.java - marker should disappear, not persist).
   const touchedUris = new Set<string>();
 
   createEffect(() => {
@@ -47,12 +47,12 @@ export function bindJavaDiagnostics(
 
     for (const [fileName, fileDiags] of byFile) {
       const model = monaco.editor.getModel(monaco.Uri.file(fileName));
-      if (!model) continue; // file not yet opened in Monaco — skip
+      if (!model) continue; // file not yet opened in Monaco - skip
       touchedUris.add(fileName);
       const markers: monacoEditor.editor.IMarkerData[] = fileDiags.map((d) => {
         const startColumn = Math.max(1, d.columnNumber ?? 1);
         // Try to mark the identifier under the error position for a
-        // tight underline — falls back to a single-char underline if
+        // tight underline - falls back to a single-char underline if
         // the column points at whitespace.
         const word = model.getWordAtPosition({
           lineNumber: d.lineNumber,

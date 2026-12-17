@@ -9,7 +9,7 @@ let shared: { breakpoint: number; accessor: Accessor<boolean> } | null = null;
  * Reactive viewport-is-mobile signal. First call wires a single
  * `matchMedia` listener on the window; subsequent calls share that
  * listener. The shared listener lives for the app's lifetime by
- * design — both the workbench shell and variant `rebuildLayout`
+ * design - both the workbench shell and variant `rebuildLayout`
  * closures read the signal, and a global listener is cheaper than
  * per-component teardown.
  *

@@ -1,5 +1,5 @@
 /**
- * Pure pointer + keyboard helpers for `SeekBar`. No DOM state, no Solid —
+ * Pure pointer + keyboard helpers for `SeekBar`. No DOM state, no Solid -
  * just input → next-value math so the component file stays focused on
  * rendering + wiring.
  */

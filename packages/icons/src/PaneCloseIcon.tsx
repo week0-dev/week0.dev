@@ -1,12 +1,12 @@
 /**
  * @license MIT
- * SVG artwork from VS Code icons (Codicon) — https://github.com/microsoft/vscode-codicons
+ * SVG artwork from VS Code icons (Codicon) - https://github.com/microsoft/vscode-codicons
  * Vendored via react-icons' `vs` set. Arrow swapped for an X here.
  */
 import type { JSX } from "solid-js";
 import { IconBase } from "./IconBase";
 
-/** "Hide the replay panel" — the same layout box with an X on top. */
+/** "Hide the replay panel" - the same layout box with an X on top. */
 export function PaneCloseIcon(
   props: JSX.SvgSVGAttributes<SVGSVGElement> & { size?: number | string },
 ): JSX.Element {

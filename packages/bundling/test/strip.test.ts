@@ -142,7 +142,7 @@ function parse(bytes: Uint8Array): Parsed {
 }
 
 describe("stripClassfile", () => {
-  it("round-trips Scanner.class — signatures preserved, Code dropped", () => {
+  it("round-trips Scanner.class - signatures preserved, Code dropped", () => {
     const original = scannerBytes();
     const stripped = stripClassfile(original);
     expect(stripped.length).toBeLessThan(original.length);
@@ -218,7 +218,7 @@ describe("stripClassfile", () => {
     expect(s[1]).toBe(0xfe);
     expect(s[2]).toBe(0xba);
     expect(s[3]).toBe(0xbe);
-    // parse() throws on trailing bytes — this call is the real assertion.
+    // parse() throws on trailing bytes - this call is the real assertion.
     parse(s);
   });
 

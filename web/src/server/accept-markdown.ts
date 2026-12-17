@@ -6,7 +6,7 @@
 // URLs.
 
 // Browsers don't send `text/markdown` in Accept, so any mention is an
-// explicit opt-in — full q-value parsing isn't worth the dependency.
+// explicit opt-in - full q-value parsing isn't worth the dependency.
 export function wantsMarkdown(request: Request): boolean {
   const accept = request.headers.get("accept");
   if (!accept) return false;
@@ -28,7 +28,7 @@ function markdownTargetFor(pathname: string): string | null {
   return null;
 }
 
-// Returns true for paths that could have negotiated — i.e. HTML URLs with a
+// Returns true for paths that could have negotiated - i.e. HTML URLs with a
 // known markdown sibling. The caller uses this to decide whether to add
 // `Vary: Accept` to the response, so direct hits on `/llms.txt` or `*.md`
 // (one-representation URLs) don't carry a misleading Vary.

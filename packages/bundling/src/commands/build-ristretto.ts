@@ -4,7 +4,7 @@
 // produce the JS shim + split core wasms at
 // `packages/webassembly/runtime/dist/`.
 //
-// Two shell-outs rather than in-process bindings — cargo and jco both
+// Two shell-outs rather than in-process bindings - cargo and jco both
 // own their own IO, and the CLI's job is just orchestration.
 
 import { spawn } from "node:child_process";
@@ -69,7 +69,7 @@ export async function buildRistretto(): Promise<void> {
   assertSubmoduleReady();
 
   // Mirror the flags ci.yml used to carry. The stack-size link arg
-  // lifts wasm's default 1 MB stack to 8 MB — ristretto's interpreter
+  // lifts wasm's default 1 MB stack to 8 MB - ristretto's interpreter
   // recurses deeply through generic method dispatch and blows the
   // default before anything useful runs. RUSTC_BOOTSTRAP enables the
   // nightly features some ristretto crates lean on while we stay on
@@ -110,6 +110,6 @@ export async function buildRistretto(): Promise<void> {
   }
   const mb = (statSync(main).size / 1024 / 1024).toFixed(1);
   console.log(
-    `[build-ristretto] done in ${((Date.now() - t0) / 1000).toFixed(1)}s — runtime.core.wasm = ${mb} MB`,
+    `[build-ristretto] done in ${((Date.now() - t0) / 1000).toFixed(1)}s - runtime.core.wasm = ${mb} MB`,
   );
 }

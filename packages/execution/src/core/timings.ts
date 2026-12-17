@@ -29,7 +29,7 @@ function recordMeasure(phase: TimingPhase, startMark: string): void {
     const endMark = `${MARK_PREFIX}${phase}:end:${Math.random()}`;
     performance.mark(endMark);
     performance.measure(`${MARK_PREFIX}${phase}`, startMark, endMark);
-    // Don't leave marks lying around — the profiler captures measures, not
+    // Don't leave marks lying around - the profiler captures measures, not
     // the orphaned marks themselves.
     performance.clearMarks(startMark);
     performance.clearMarks(endMark);

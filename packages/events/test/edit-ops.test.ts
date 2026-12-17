@@ -49,7 +49,7 @@ describe("cropEvents", () => {
       type: "init",
       activeFile: "A.java",
     });
-    // Pre-trim applied edits with t < 200 — only edit@100 ("a"). So
+    // Pre-trim applied edits with t < 200 - only edit@100 ("a"). So
     // init.files["A.java"] === "a". Kept events: edit@200, edit@300,
     // edit@400 rebased to 0, 100, 200.
     expect(

@@ -62,7 +62,7 @@ describe("symbol-store hooks", () => {
       if (!names || !entries) return;
       expect(names.length).toBeGreaterThan(100);
       // TeaVM's trimmed classlib includes java/lang/Object even if it
-      // omits Scanner. Object is the floor — if that's missing, the
+      // omits Scanner. Object is the floor - if that's missing, the
       // walker is broken.
       expect(names).toContain("java/lang/Object");
       // Entries should parse at the same cardinality (minus any

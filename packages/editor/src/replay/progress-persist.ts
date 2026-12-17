@@ -14,7 +14,7 @@ export type ReplayProgressPersistOptions = {
   lessonId: Accessor<string | undefined>;
   recordingId: Accessor<string | undefined>;
   /** Minimum interval between localStorage writes while playing.
-   *  Default 1500ms — low enough that a short page close rarely loses
+   *  Default 1500ms - low enough that a short page close rarely loses
    *  more than a second of progress, high enough to avoid thrashing
    *  localStorage at 60Hz. */
   saveIntervalMs?: number;
@@ -41,7 +41,7 @@ function writeStored(key: string, ms: number): void {
   try {
     localStorage.setItem(key, String(Math.max(0, Math.floor(ms))));
   } catch {
-    // quota / private mode — drop silently
+    // quota / private mode - drop silently
   }
 }
 
@@ -91,7 +91,7 @@ export function createReplayProgressPersist(
     if (!c || !k || restored) return;
     if (c.durationMs() <= 0) return;
     // Don't seek while the adapter is still buffering/fetching
-    // metadata — writing currentTime before the element is seekable
+    // metadata - writing currentTime before the element is seekable
     // throws InvalidStateError in Chrome and poisons the adapter.
     // Waiting for `paused` or `auto-paused` (the two stable idle
     // states post-mount) avoids that race. "loading" / "error" /
@@ -146,7 +146,7 @@ export function createReplayProgressPersist(
       // Suppress the save-on-pause side-effect that would immediately
       // write the current position back over the clear. The caller is
       // about to seek(0), which flips state through paused and would
-      // otherwise persist "0" — which is fine! — but if the user then
+      // otherwise persist "0" - which is fine! - but if the user then
       // seeks before unmount, the next save would re-persist that new
       // position. That's the desired behavior, not a bug. We just
       // explicitly drop stored for the current key here.

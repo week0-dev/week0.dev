@@ -6,7 +6,7 @@ test.describe("mobile workbench layout", () => {
   }) => {
     test.setTimeout(120_000);
 
-    // Fresh contexts so each width gets its own localStorage — proves the
+    // Fresh contexts so each width gets its own localStorage - proves the
     // two stores are independent.
     const mobile = await browser.newContext({
       viewport: { width: 375, height: 812 },

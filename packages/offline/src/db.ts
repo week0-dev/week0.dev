@@ -1,7 +1,7 @@
 // Typed wrapper over IDBDatabase. One `Promise<IDBDatabase>` at module
 // scope opens the `week0` database lazily on first use; subsequent
 // callers share the same handle. Works identically in main-thread and
-// Service Worker contexts — both see `indexedDB` on globalThis.
+// Service Worker contexts - both see `indexedDB` on globalThis.
 //
 // The `Tx<K>` helper wraps one IDBTransaction's single object store in
 // Promise semantics, with per-table type-narrowing from TableSchema.
@@ -21,7 +21,7 @@ import {
 // handing a composite tuple to get/delete.
 function toIdbKey(key: unknown): IDBValidKey {
   // Arrays (composite keys) and strings/numbers pass through. The caller
-  // is responsible for passing a valid shape — Tx<K> constrains this
+  // is responsible for passing a valid shape - Tx<K> constrains this
   // at the type level.
   return key as IDBValidKey;
 }
@@ -79,7 +79,7 @@ export function openDb(): Promise<IDBDatabase> {
   return dbPromise;
 }
 
-// Per-table transaction wrapper. Not a Prisma-style query builder —
+// Per-table transaction wrapper. Not a Prisma-style query builder -
 // just enough to make the four verbs (get/put/delete/list/count)
 // Promise-returning and type-narrowed to the right row shape.
 export type Tx<K extends TableName> = {
@@ -132,7 +132,7 @@ function awaitTxComplete(tx: IDBTransaction): Promise<void> {
 }
 
 // Grant a callback typed access to one-or-more tables. The callback
-// receives a `txFor` factory — passing it a table name + mode returns
+// receives a `txFor` factory - passing it a table name + mode returns
 // a Tx<K> bound to a *single* new IDBTransaction. Callers that need
 // atomicity across two stores should instead use `withMultiTx` below.
 export async function withDb<T>(
@@ -177,7 +177,7 @@ export async function withMultiTx<T>(
   return result;
 }
 
-// Testing / dev hook — not exported from index.ts. Resets the
+// Testing / dev hook - not exported from index.ts. Resets the
 // module-scoped promise so a fresh open happens next call. Won't
 // delete the underlying DB; use `indexedDB.deleteDatabase` for that.
 export function _resetOpenDbForTests(): void {

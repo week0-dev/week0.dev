@@ -7,11 +7,11 @@
 //   2. VS Code theme JSONs imported by the owner (either committed as new
 //      built-ins or user-loaded in the Theme Builder). VS Code themes
 //      declare editor + token colors but none of our `app.*` chrome
-//      roles — those need to be derived from what's present. Each
+//      roles - those need to be derived from what's present. Each
 //      derivation has an explicit fallback chain so a sparse theme
 //      doesn't produce an undefined role.
 //
-// The `missing-role → derive` logic is central and testable — snapshot
+// The `missing-role → derive` logic is central and testable - snapshot
 // tests in `test/importer.test.ts` lock a representative set of VS Code
 // JSON fixtures to palette outputs. Any heuristic change is a reviewable
 // snapshot diff.
@@ -270,7 +270,7 @@ function defaultTokenColor(
 export function importFromThemeJson(raw: RawThemeFile): Palette {
   const declared: Partial<Record<PaletteRole, string>> = {};
 
-  // Step 1 — copy every `colors[key]` entry. Accept keys in two forms:
+  // Step 1 - copy every `colors[key]` entry. Accept keys in two forms:
   //   (a) our own role ids (how built-in JSONs declare them), or
   //   (b) standard VS Code `colors.*` keys (so a raw VS Code theme JSON
   //       drops in without a pre-processing pass).
@@ -287,7 +287,7 @@ export function importFromThemeJson(raw: RawThemeFile): Palette {
     }
   }
 
-  // Step 2 — resolve token.* roles from `tokenColors[]` entries.
+  // Step 2 - resolve token.* roles from `tokenColors[]` entries.
   for (const entry of raw.tokenColors ?? []) {
     const role = matchTokenRole(entry.scope);
     if (!role) continue;
@@ -296,7 +296,7 @@ export function importFromThemeJson(raw: RawThemeFile): Palette {
     if (fg) declared[role] = normalizeHex(fg);
   }
 
-  // Step 3 — fill missing roles via derivation. Chrome from editor
+  // Step 3 - fill missing roles via derivation. Chrome from editor
   // colors, tokens from kind-aware defaults.
   const palette = {} as Palette;
   for (const role of PALETTE_ROLES) {

@@ -22,7 +22,7 @@ export interface CircuitPreviewProps {
   circuit: Circuit;
   registry: DeviceRegistry;
   /**
-   * Current camera (viewBox in world units). Controlled — the parent
+   * Current camera (viewBox in world units). Controlled - the parent
    * owns the signal and feeds updates in via `onCameraChange`. Keeping
    * camera state outside the preview makes it a first-class piece of
    * recordable state: pause → drag → resume reassigns the recorded
@@ -110,7 +110,7 @@ function snap(n: number): number {
 }
 
 /**
- * View-only SVG render of a Circuit. The camera is controlled — the
+ * View-only SVG render of a Circuit. The camera is controlled - the
  * parent owns the `{x, y, w, h}` viewBox and receives pan/zoom edits
  * via `onCameraChange`. That makes camera state recordable alongside
  * the circuit: on playback, reassigning `camera` snaps the view back.
@@ -167,11 +167,11 @@ export function CircuitPreview(props: CircuitPreviewProps) {
     // Use the SVG's current transform, not `viewBox / boundingRect`.
     // The default `preserveAspectRatio="xMidYMid meet"` letterboxes the
     // viewBox when the content aspect doesn't match the SVG's rendered
-    // aspect — then `viewBox.w / rect.width` is wrong on one axis and
+    // aspect - then `viewBox.w / rect.width` is wrong on one axis and
     // pan drifts (the pointer and the canvas don't move together).
     // `getScreenCTM()` already folds in both viewBox and aspect fit, so
     // `1 / ctm.a` is the correct world-per-screen-pixel scale on each
-    // axis. `.a` and `.d` are constant across a pure pan — no feedback
+    // axis. `.a` and `.d` are constant across a pure pan - no feedback
     // loop against the camera updates we're emitting.
     const ctm = svgRef.getScreenCTM();
     if (!ctm) return;
@@ -340,7 +340,7 @@ export function CircuitPreview(props: CircuitPreviewProps) {
                   setHoveredCable(id);
                   props.onHoverCableChange?.(id);
                 } else {
-                  // Read first, then clear — avoid the "clear-then-check"
+                  // Read first, then clear - avoid the "clear-then-check"
                   // race that leaves the parent still thinking we're hovered.
                   const wasActive = hoveredCable() === id;
                   if (wasActive) {
@@ -468,7 +468,7 @@ function DraggableElement(props: DraggableElementProps) {
     try {
       (e.currentTarget as Element).releasePointerCapture(e.pointerId);
     } catch {
-      // Already released (e.g. pointercancel path) — fine.
+      // Already released (e.g. pointercancel path) - fine.
     }
     if (!final || !started) return;
     if (final.x === started.x && final.y === started.y) return;
@@ -573,7 +573,7 @@ function CableGlyph(props: {
 /**
  * Camera that fits every device + waypoint with `padding` world units
  * of breathing room. Returns a sane default when the circuit is empty.
- * Pure — call it to seed an initial camera or to drive a focus button.
+ * Pure - call it to seed an initial camera or to drive a focus button.
  */
 export function computeContentBounds(
   circuit: Circuit,
@@ -617,7 +617,7 @@ export function computeContentBounds(
 
 /**
  * Lines to render inside a device body under its display name. Keyed
- * by device kind — currently only `pwm-motor-controller` surfaces
+ * by device kind - currently only `pwm-motor-controller` surfaces
  * anything (its PWM source). Easy to extend when other devices want
  * similar provenance hints.
  */

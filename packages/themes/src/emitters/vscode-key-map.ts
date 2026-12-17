@@ -4,7 +4,7 @@
 // never disagree.
 //
 // Most of our role ids already match the VS Code form (same `editor.*`
-// prefixes). The mappings below cover the cases where they diverge —
+// prefixes). The mappings below cover the cases where they diverge -
 // typically because VS Code uses a sub-object (`editorCursor.foreground`)
 // where we use a single field (`editor.cursorColor`), or where we add our
 // own semantic group (`app.*`, `interactive.*`, `diagnostic.*`) that a
@@ -12,7 +12,7 @@
 //
 // When exporting, the chrome roles (`app.*`) get projected to several
 // VS Code keys so the exported theme still renders reasonably in a real
-// VS Code install — see `ROLE_TO_VSCODE_KEYS`. When importing, we accept
+// VS Code install - see `ROLE_TO_VSCODE_KEYS`. When importing, we accept
 // any of those VS Code keys as a signal for the role (first-match wins),
 // alongside our native role ids.
 
@@ -23,7 +23,7 @@ import type { PaletteRole } from "../types";
  *  roles across the standard VS Code UI surfaces so the theme looks right
  *  in a real VS Code install. */
 export const ROLE_TO_VSCODE_KEYS: Record<PaletteRole, readonly string[]> = {
-  // Chrome — fan out to VS Code's many surface-specific keys.
+  // Chrome - fan out to VS Code's many surface-specific keys.
   "app.background": [
     "sideBar.background",
     "activityBar.background",
@@ -49,20 +49,20 @@ export const ROLE_TO_VSCODE_KEYS: Record<PaletteRole, readonly string[]> = {
   "accent.primary": ["textLink.foreground", "button.background"],
   "accent.danger": ["errorForeground", "inputValidation.errorBorder"],
 
-  // Interactive — standard VS Code keys, map 1:1.
+  // Interactive - standard VS Code keys, map 1:1.
   "interactive.hoverBackground": ["list.hoverBackground"],
   "interactive.activeBackground": ["list.activeSelectionBackground"],
   "interactive.focusBorder": ["focusBorder"],
   "interactive.disabledForeground": ["disabledForeground"],
 
-  // Editor — most match VS Code names; cursor and lineHighlight diverge.
+  // Editor - most match VS Code names; cursor and lineHighlight diverge.
   "editor.background": ["editor.background"],
   "editor.foreground": ["editor.foreground"],
   "editor.selectionBackground": ["editor.selectionBackground"],
   "editor.lineHighlight": ["editor.lineHighlightBackground"],
   "editor.cursorColor": ["editorCursor.foreground"],
 
-  // Editor chrome — all standard VS Code keys.
+  // Editor chrome - all standard VS Code keys.
   "editor.lineNumberForeground": ["editorLineNumber.foreground"],
   "editor.lineNumberActiveForeground": ["editorLineNumber.activeForeground"],
   "editor.indentGuideBackground": ["editorIndentGuide.background"],
@@ -82,7 +82,7 @@ export const ROLE_TO_VSCODE_KEYS: Record<PaletteRole, readonly string[]> = {
     "scrollbarSlider.activeBackground",
   ],
 
-  // Diagnostics — VS Code uses separate editor*/notification* families.
+  // Diagnostics - VS Code uses separate editor*/notification* families.
   "diagnostic.errorForeground": [
     "editorError.foreground",
     "notificationsErrorIcon.foreground",
@@ -102,7 +102,7 @@ export const ROLE_TO_VSCODE_KEYS: Record<PaletteRole, readonly string[]> = {
     "notebookStatusSuccessIcon.foreground",
   ],
 
-  // Tokens — projected into `tokenColors[]` by the exporter, not `colors`.
+  // Tokens - projected into `tokenColors[]` by the exporter, not `colors`.
   "token.keyword": [],
   "token.string": [],
   "token.number": [],
@@ -116,7 +116,7 @@ export const ROLE_TO_VSCODE_KEYS: Record<PaletteRole, readonly string[]> = {
 /** Reverse lookup: VS Code `colors.*` key → our role. Importers use this
  *  so a VS Code theme that declares `editorLineNumber.foreground` ends up
  *  populating our `editor.lineNumberForeground` role. Only the first
- *  (canonical) VS Code key per role is reversed — the auxiliary keys are
+ *  (canonical) VS Code key per role is reversed - the auxiliary keys are
  *  export-only (we don't want `sideBar.background` colliding with
  *  `app.background` on import if a theme sets both). */
 export const VSCODE_KEY_TO_ROLE: Record<string, PaletteRole> = (() => {
@@ -125,7 +125,7 @@ export const VSCODE_KEY_TO_ROLE: Record<string, PaletteRole> = (() => {
     [PaletteRole, readonly string[]]
   >) {
     if (keys.length === 0) continue;
-    map[keys[0]] = role;
+    map[keys[0]!] = role;
   }
   return map;
 })();

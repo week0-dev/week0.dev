@@ -1,6 +1,6 @@
-// Picker body — grid of theme swatches grouped by kind. Shared between
+// Picker body - grid of theme swatches grouped by kind. Shared between
 // the TopBar modal, the Settings modal, and the Theme Builder's "open
-// in builder from here" entry point. Fully controlled — caller owns
+// in builder from here" entry point. Fully controlled - caller owns
 // active-theme + favorites state.
 
 import { For, Show, type JSX, createMemo } from "solid-js";
@@ -15,10 +15,10 @@ export type ThemePickerProps = {
 
   onSelect: (id: string) => void;
   /** Called when the user hits "set as favorite for this kind" on a
-   *  swatch — the caller resolves the kind from the theme. */
+   *  swatch - the caller resolves the kind from the theme. */
   onSetFavorite?: (id: string, kind: ThemeKind) => void;
 
-  /** Optional slot — rendered in the header, e.g. the "Create a new
+  /** Optional slot - rendered in the header, e.g. the "Create a new
    *  theme" button that routes to the builder. */
   headerActions?: () => JSX.Element;
 };

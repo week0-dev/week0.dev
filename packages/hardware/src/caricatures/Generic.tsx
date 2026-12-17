@@ -28,7 +28,7 @@ export interface GenericProps {
   hoveredPins?: ReadonlySet<string>;
   /**
    * Pin ids that already have a cable attached. Rendered without a
-   * pointer cursor and with `onPinClick` suppressed — the editor's
+   * pointer cursor and with `onPinClick` suppressed - the editor's
    * one-cable-per-pin rule is enforced visually here.
    */
   boundPins?: ReadonlySet<string>;
@@ -47,14 +47,14 @@ export interface GenericProps {
   onConfigChange?: (fieldId: string, value: string) => void;
   /**
    * When provided, pins become clickable targets. First click starts a
-   * wire draft, second click on another pin closes it — but all of
+   * wire draft, second click on another pin closes it - but all of
    * that lives in the caller; this callback just reports the pin id.
    */
   onPinClick?: (pinId: string) => void;
   /**
    * Small informational lines rendered inside the body under the
    * display name. Caller computes them (e.g. "Controlled by:
-   * SystemCore · Smart IO 3" from the circuit's wiring). No layout —
+   * SystemCore · Smart IO 3" from the circuit's wiring). No layout -
    * lines stack top-down from `y = labelFontSize/2 + 10`.
    */
   annotations?: readonly string[];
@@ -244,7 +244,7 @@ function PinGlyph(props: {
           clickable()
             ? (e) => {
                 // Don't let the element's drag handler grab this
-                // pointerdown — a pin click must stay a click.
+                // pointerdown - a pin click must stay a click.
                 e.stopPropagation();
               }
             : undefined

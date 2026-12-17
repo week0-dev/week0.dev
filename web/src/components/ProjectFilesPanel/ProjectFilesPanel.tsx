@@ -20,7 +20,7 @@ export function ProjectFilesPanel() {
     generateDirectoryTree(Object.keys(store.files()), "project"),
   );
 
-  // Default to every directory expanded — projects are small and a flat view
+  // Default to every directory expanded - projects are small and a flat view
   // is what the user expected before the tree swap.
   const defaultExpanded = createMemo(() => {
     const out = new Set<string>();
@@ -91,7 +91,7 @@ export function ProjectFilesPanel() {
     if (files[path] === undefined) return;
     const remaining = Object.keys(files).filter((p) => p !== path);
     if (remaining.length === 0) {
-      // Don't let the user delete the last file — Monaco needs at least one
+      // Don't let the user delete the last file - Monaco needs at least one
       // model. Clearing the content is the useful fallback.
       store.setFileContent(path, "");
       return;

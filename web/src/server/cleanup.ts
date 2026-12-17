@@ -21,8 +21,8 @@ export function anonymousTtlMs(): number {
  * interpreted in UTC (matching Cloudflare Workers' scheduler). Only the two
  * cron shapes we actually configure in wrangler.jsonc are supported:
  *
- *   - `*\/N * * * *`  — every N minutes
- *   - `M H * * DOW`   — at HH:MM UTC on the given day-of-week (0-6 or
+ *   - `*\/N * * * *`  - every N minutes
+ *   - `M H * * DOW`   - at HH:MM UTC on the given day-of-week (0-6 or
  *                       SUN-SAT; SUN = 0 = 7)
  *
  * Throws on anything else so an unsupported cron fails loud instead of
@@ -98,7 +98,7 @@ function parseDayOfWeek(field: string): number {
 /**
  * When an anonymous account whose last interaction was `lastInteractionMs`
  * is projected to be deleted, accounting for both the inactivity TTL and
- * the scheduled cleanup cron. Returns null if the cron is misconfigured —
+ * the scheduled cleanup cron. Returns null if the cron is misconfigured -
  * caller should fall back to showing the TTL alone.
  */
 export function anonymousDeletionAt(
@@ -110,7 +110,7 @@ export function anonymousDeletionAt(
   try {
     return nextCronRun(cronExpr, ttlExpiresAt).getTime();
   } catch {
-    // Unknown cron shape — fall back to the raw TTL boundary. We don't
+    // Unknown cron shape - fall back to the raw TTL boundary. We don't
     // want a config typo to crash the settings page.
     return ttlExpiresAt.getTime();
   }

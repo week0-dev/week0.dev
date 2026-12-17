@@ -3,7 +3,7 @@ import { Show } from "solid-js";
 import { ModelVisualizer } from "@week0/3d-visualizations";
 import { useSession } from "@week0/db";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { createWebModelResolver } from "~/lib/providers";
+import { getBundleProvider } from "~/lib/providers";
 
 export const Route = createFileRoute("/dev/model-viewer")({
   component: ModelViewerDev,
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/dev/model-viewer")({
 
 function ModelViewerDev() {
   const session = useSession();
-  const models = createWebModelResolver();
+  const provider = getBundleProvider();
 
   return (
     <>
@@ -35,7 +35,7 @@ function ModelViewerDev() {
           }
         >
           <ModelVisualizer
-            src={models.url("Shared.glb")}
+            src={provider.urlSync("models", "Shared.glb")}
             class="h-[70vh] w-full rounded border border-background-offset bg-background-offset"
           />
         </Show>

@@ -23,7 +23,7 @@ export async function publishTeavm(): Promise<void> {
 
 export async function publishJdk(): Promise<void> {
   await buildJdk();
-  // Corretto classlib fragment is derived from the extracted jmods —
+  // Corretto classlib fragment is derived from the extracted jmods -
   // same build inputs, so it ships in the jdk shard rather than a
   // dedicated one. upload-compile-classlib reads the JDK sha from
   // the built `bundle.tar.gz` so both land under the same key prefix.
@@ -43,7 +43,7 @@ export async function publishPracticeField(): Promise<void> {
 
 export async function publishRistretto(): Promise<void> {
   await buildRistretto();
-  // No verify step anymore — the sha is content-derived from the
+  // No verify step anymore - the sha is content-derived from the
   // build output, so the upload's key is always correct.
   await uploadRistretto();
 }

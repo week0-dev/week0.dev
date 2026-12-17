@@ -181,7 +181,7 @@ export async function deleteProject(
 /**
  * Returns the user's existing project for this binding key, or creates one
  * from `seed` if none exists. Two concurrent calls for the same (userId,
- * bindingKey) can race and both create a row — SQLite can't express that
+ * bindingKey) can race and both create a row - SQLite can't express that
  * uniqueness without a partial index, and the lesson UI only ever issues
  * one at a time per mount. Later mounts pick the newest.
  */

@@ -7,19 +7,25 @@
     ".": "./src/index.ts",
     "./r2": "./src/r2.ts",
     "./key": "./src/key.ts",
-    "./browser/providers": "./src/browser/providers.ts"
+    "./provider": "./src/bundle-provider.ts",
+    "./dev-panel": "./src/dev-panel/index.ts"
   },
   "scripts": {
     "cli": "tsx bin/cli.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@week0/kv": "workspace:*",
     "@week0/offline": "workspace:*",
     "aws4fetch": "^1.0.20"
   },
+  "peerDependencies": {
+    "solid-js": "^1.9.0"
+  },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "solid-js": "^1.9.19",
     "tsx": "^4.20.0",
     "typescript": "^5.6.0",
     "vitest": "^4.1.12"

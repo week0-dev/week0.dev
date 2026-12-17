@@ -1,16 +1,12 @@
 {
+  "extends": "../ts-config/base.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "strict": true,
     "noUncheckedIndexedAccess": true,
-    "esModuleInterop": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "skipLibCheck": true,
     "allowImportingTsExtensions": true,
-    "noEmit": true,
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
     "types": ["node"]
   },
   "include": ["src/**/*", "bin/**/*"]

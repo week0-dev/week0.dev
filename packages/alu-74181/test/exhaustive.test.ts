@@ -43,7 +43,7 @@ describe("exhaustive gate-level ↔ reference agreement", () => {
 });
 
 describe("seeded fuzz", () => {
-  // Cheap mulberry32 — deterministic.
+  // Cheap mulberry32 - deterministic.
   function makeRng(seed: number) {
     let t = seed >>> 0;
     return () => {

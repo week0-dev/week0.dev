@@ -1,5 +1,5 @@
 // Generic three-level tree navigation. Takes an already-built index as
-// input — the glob-based builder lives in content/lib/index-builder.ts
+// input - the glob-based builder lives in content/lib/index-builder.ts
 // because its import.meta.glob calls can only be resolved there.
 //
 // Constrained via `extends` so call sites pay no type-parameter tax:

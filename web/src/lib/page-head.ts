@@ -2,21 +2,21 @@
 // title/description/canonical/hreflang; most emit OG + JSON-LD too.
 // Keeping it all in one helper means the per-route `head()` body is just
 // the data (what the page is called, which locales it exists in, what
-// JSON-LD schema it uses) — no SEO plumbing.
+// JSON-LD schema it uses) - no SEO plumbing.
 
-import type { OgCardProps } from "@week0/og";
+import { ogImageUrl, type OgCardProps } from "@week0/og";
 import { content } from "@week0/content";
 
 const { SITE_NAME } = content.site;
 import { buildAlternateLinks } from "./alternates";
-import { ogMetaTags, ogUrlFor } from "./og";
+import { ogMetaTags } from "./og";
 import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
 
 /** Relaxed shape for TanStack head().meta entries. Covers the
  * `{ title }`, `{ name, content }`, and `{ property, content }` forms. */
 export type MetaDescriptor = Record<string, string>;
 
-/** Relaxed shape for TanStack head().links entries — rel/href are
+/** Relaxed shape for TanStack head().links entries - rel/href are
  * always present on the useful ones, everything else passes through. */
 export type LinkDescriptor = Record<string, string>;
 
@@ -81,7 +81,7 @@ export function pageHead(args: PageHeadArgs): PageHeadReturn {
   ];
 
   if (ogCard) {
-    const imageUrl = `${origin}${ogUrlFor(ogCard)}`;
+    const imageUrl = ogImageUrl(origin, ogCard);
     for (const tag of ogMetaTags({
       title,
       description,

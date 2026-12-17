@@ -50,7 +50,7 @@ function renormalizeLayoutSizes(layout: PanelLayout): PanelLayout {
  * Opt-in localStorage-backed layout signal. Call `layout()` to read and
  * `setLayout(next)` to write; the latest value is persisted to the key
  * returned by `key()`. The key is reactive so callers can swap storage
- * slots at runtime (e.g. a mobile/desktop viewport switch) — when it
+ * slots at runtime (e.g. a mobile/desktop viewport switch) - when it
  * changes, we load from the new slot, falling back to `rebuild()` when
  * the slot is empty or malformed.
  */
@@ -69,7 +69,7 @@ export function createPersistedLayout(
   );
 
   // Swap-in the stored value whenever the key changes. Skip the first
-  // run — the initial signal above already handled the initial key.
+  // run - the initial signal above already handled the initial key.
   createEffect(
     on(
       key,
@@ -140,6 +140,6 @@ function saveLayout(key: string, layout: PanelLayout): void {
   try {
     localStorage.setItem(key, JSON.stringify(layout));
   } catch {
-    // quota / private mode — drop silently
+    // quota / private mode - drop silently
   }
 }

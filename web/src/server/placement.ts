@@ -25,7 +25,7 @@ export type LoadPlacementStateResponse = {
   attempts: PlacementAttemptRecord[];
 };
 
-/** Thin loader for callers that only need the lesson-id set — the
+/** Thin loader for callers that only need the lesson-id set - the
  *  lesson route and anywhere `applyStatuses` is applied. Returns an
  *  empty array for anonymous users rather than throwing. */
 export const loadPlacementPassedIds = createServerFn({ method: "GET" }).handler(

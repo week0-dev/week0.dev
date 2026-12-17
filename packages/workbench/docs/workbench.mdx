@@ -136,7 +136,7 @@ const dispose = wb.registerPanel("hello", {
 // later: dispose();
 ```
 
-Methods are idempotent and take ids only — safe to call from replay or URL
+Methods are idempotent and take ids only - safe to call from replay or URL
 handlers. `openPanel` focuses rather than duplicates if the id is already in the
 layout.
 
@@ -189,7 +189,7 @@ with `onLayoutChange`.
 | `splitStackWithTab(layout, …)`             | splits a stack to make room for a dropped tab  |
 | `normalizeLayout(layout)`                  | collapses empty stacks / single-child splits   |
 
-Returned layouts share structure with the input when nothing changed — compare
+Returned layouts share structure with the input when nothing changed - compare
 by identity (`next !== prev`) to decide whether to emit.
 
 ## Drag and drop
@@ -197,9 +197,9 @@ by identity (`next !== prev`) to decide whether to emit.
 Tab drags use `@thisbeyond/solid-dnd`; the workbench owns the sensors and the
 overlay. Each stack resolves one of three drop zones under the pointer:
 
-- `reorder` — drop between tabs in the same or another stack's tab bar.
-- `center` — drop into the content area; appends to the target stack.
-- `edge` (`top`/`bottom`/`left`/`right`) — splits the target along the
+- `reorder` - drop between tabs in the same or another stack's tab bar.
+- `center` - drop into the content area; appends to the target stack.
+- `edge` (`top`/`bottom`/`left`/`right`) - splits the target along the
   corresponding axis and places the dropped tab in a new neighbor stack.
 
 The Layout tab emits a different drag payload (`kind: "tree-node"`) and resolves

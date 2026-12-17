@@ -34,7 +34,7 @@ export const themeGlobalTypes = {
   },
 };
 
-// Minimal types — Storybook's `Decorator` type isn't typed for Solid
+// Minimal types - Storybook's `Decorator` type isn't typed for Solid
 // out of the box, so take a narrow structural type here that matches
 // `storybook-solidjs-vite`'s expected shape.
 type StoryFn = () => unknown;

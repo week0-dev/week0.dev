@@ -3,7 +3,7 @@ import { createHTMLAudioAdapter } from "../src/audio-adapter";
 
 class FakeAudio extends EventTarget {
   currentTime = 0;
-  readyState = 2; // HAVE_CURRENT_DATA — default for tests
+  readyState = 2; // HAVE_CURRENT_DATA - default for tests
   duration = 60;
   paused = true;
   volume = 1;
@@ -224,7 +224,7 @@ describe("HTMLAudioAdapter", () => {
       expect(s.message).toBe("Error: decode failed on mobile");
   });
 
-  it("filters AbortError rejections — seek-pause-play races don't poison state", async () => {
+  it("filters AbortError rejections - seek-pause-play races don't poison state", async () => {
     const adapter = createHTMLAudioAdapter();
     const audio = new FakeAudio();
     audio.play = vi.fn(async () => {

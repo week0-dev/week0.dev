@@ -80,7 +80,7 @@ describe("createSession reuse", () => {
         runs.push(timings);
       }
 
-      // No session.run should re-emit any init-phase timing — those
+      // No session.run should re-emit any init-phase timing - those
       // are only fired by createSession.
       for (let i = 0; i < runs.length; i++) {
         const runPhases = new Set(runs[i].map((t) => t.phase));

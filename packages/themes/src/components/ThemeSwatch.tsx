@@ -1,4 +1,4 @@
-// A compact preview of a theme — renders a strip with the chrome
+// A compact preview of a theme - renders a strip with the chrome
 // background, editor surface + a tiny syntax-highlighted code snippet,
 // and three diagnostic pips. Uses the theme's palette *directly* (not
 // the active palette CSS vars) so a swatch can render the right colors

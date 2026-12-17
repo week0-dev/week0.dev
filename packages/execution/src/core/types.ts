@@ -4,11 +4,13 @@ import type { ClasslibEntryMetadata } from "./classlib/entries";
 export type { SourceMap };
 export type { ClasslibEntryMetadata, ClassKind } from "./classlib/entries";
 
-// WASI preopen filesystem tree. Structurally mirrors
-// @bytecodealliance/preview2-shim's InMemoryFilesystemAdapter tree. Lives
-// here (not in @week0/vfs) because this is a WASI mount shape,
-// not the editor's virtual filesystem.
-export type FsNode = { source: Uint8Array } | { dir: Record<string, FsNode> };
+// WASI preopen filesystem tree. Authoritative definition lives in
+// `@week0/bundling` (next to the tar/gunzip helpers that produce it);
+// import + re-export so execution-internal files and external
+// consumers keep importing `FsNode` from `@week0/execution` unchanged,
+// while this file's `Preopen` type below can still name it.
+import type { FsNode } from "@week0/bundling";
+export type { FsNode };
 
 export type CompiledClass = { name: string; bytes: Uint8Array };
 
@@ -58,7 +60,7 @@ export type Providers = {
 export type PipelinePhase =
   "fetching-deps" | "deps-ready" | "compiling" | "running";
 
-// Fine-grained sub-phases. Each is timed and emitted via onTiming — plus
+// Fine-grained sub-phases. Each is timed and emitted via onTiming - plus
 // surfaced to the browser's performance timeline (performance.mark /
 // performance.measure) so Firefox/Chrome DevTools' Performance tab lights
 // them up next to the wasm frames. See packages/execution/README.md for
@@ -98,7 +100,7 @@ export type PipelineHooks = {
   onTiming?: (t: Timing) => void;
   /** Fires once per session init with the full set of class names
    *  reachable at compile time (internal format, e.g.
-   *  `java/util/Scanner`). Scoped per-session — bundles don't change
+   *  `java/util/Scanner`). Scoped per-session - bundles don't change
    *  mid-session. Feeds the editor's symbol store for autocomplete. */
   onClasslibNames?: (names: readonly string[]) => void;
   /** Fires alongside `onClasslibNames` with per-class metadata
@@ -120,7 +122,7 @@ export type PipelineInput = {
 
 // Classification of a run-stage failure. "wasm-trap" means the wasm
 // instance crashed (unreachable executed, memory access out of bounds,
-// division by zero, etc) — most often an OOM or a stack-busting
+// division by zero, etc) - most often an OOM or a stack-busting
 // recursion that outran ristretto's Java-stack check. "runtime-error"
 // is a thrown exception that bubbled out of invoke_main without
 // trapping the wasm. "unknown" is a catch-all.
@@ -175,7 +177,7 @@ export type ExecutionEvent =
   /** Periodic sample of wasm linear memory in bytes. Fires during
    *  `run`, roughly every 100 ms when the interpreter yields (JSPI). */
   | { type: "memory"; bytes: number }
-  /** Response to a `stop` request — the active run was aborted. */
+  /** Response to a `stop` request - the active run was aborted. */
   | { type: "stopped" }
   /** The guest has asked for stdin for the first time this run. The
    *  main thread opens an Input panel in response; the host-side
@@ -224,7 +226,7 @@ export type PipelineResult =
       failure: RunFailureDetails;
     };
 
-/** Result of `Session.compile` — compile-only, no run. Used by
+/** Result of `Session.compile` - compile-only, no run. Used by
  *  compile-on-edit to drive Monaco markers without paying ristretto's
  *  per-run cost. Diagnostics (if any) are always included: on success
  *  as warnings/info, on failure as the error set that prevented

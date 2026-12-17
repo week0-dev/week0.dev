@@ -7,18 +7,31 @@ import {
 } from "~/server/lesson-started";
 import { loadPlacementPassedIds } from "~/server/placement";
 import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
-import { content } from "@week0/content";
+import { content, type IndexedUnit } from "@week0/content";
 import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { Footer } from "~/components/Footer/Footer";
 import { CourseDetail } from "~/components/CourseDetail/CourseDetail";
 import { unitJsonLd, breadcrumbsJsonLd, type Breadcrumb } from "@week0/jsonld";
 import { pageHead } from "~/lib/page-head";
+import type { UnitCardProps } from "@week0/og";
 import { ensureOgServerFn } from "~/server/og";
 
 const { SITE_NAME } = content.site;
 
 const SearchSchema = v.object({});
+
+// Shared between head() and loader() so both derive the same ogCacheKey -
+// field drift here would mismatch the R2 object the loader primes vs. the
+// URL the crawler fetches.
+function unitOgCard(unit: IndexedUnit): UnitCardProps {
+  return {
+    kind: "unit",
+    title: unit.title,
+    description: unit.textDescription,
+    lessonCount: unit.totals.lessonCount,
+  };
+}
 
 export const Route = createFileRoute("/units/$unitSlug/")({
   validateSearch: (search) => v.parse(SearchSchema, search),
@@ -32,7 +45,7 @@ export const Route = createFileRoute("/units/$unitSlug/")({
       .units.find((u) => u.slug === params.unitSlug);
     if (!unit) return {};
     const canonicalUrl = `${origin}/${locale}${path}`;
-    const description = unit.textDescription;
+    const ogCard = unitOgCard(unit);
     const crumbs: Breadcrumb[] = [
       { name: "Home", url: `${origin}/${locale}/` },
       { name: unit.title, url: canonicalUrl },
@@ -41,13 +54,8 @@ export const Route = createFileRoute("/units/$unitSlug/")({
       path,
       locales: unit.locales,
       title: `${unit.title} — ${SITE_NAME}`,
-      description,
-      ogCard: {
-        kind: "unit",
-        title: unit.title,
-        description,
-        lessonCount: unit.totals.lessonCount,
-      },
+      description: ogCard.description,
+      ogCard,
       ogImageAlt: `${unit.title} — ${SITE_NAME}`,
       jsonld: [unitJsonLd({ unit, origin, locale }), breadcrumbsJsonLd(crumbs)],
     });
@@ -58,14 +66,7 @@ export const Route = createFileRoute("/units/$unitSlug/")({
       .get(getLocale())
       .units.find((u) => u.slug === params.unitSlug);
     const ogPromise = unit
-      ? ensureOgServerFn({
-          data: {
-            kind: "unit" as const,
-            title: unit.title,
-            description: unit.textDescription,
-            lessonCount: unit.totals.lessonCount,
-          },
-        })
+      ? ensureOgServerFn({ data: unitOgCard(unit) })
       : Promise.resolve({ url: undefined });
 
     try {

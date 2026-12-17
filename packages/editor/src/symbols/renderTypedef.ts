@@ -12,7 +12,7 @@
 //   *from classlib*
 //
 // Multi-line wrap uses four-space indent for the `extends` /
-// `implements` clauses — matches VS Code's Java extension style.
+// `implements` clauses - matches VS Code's Java extension style.
 
 import {
   decodeClassSignature,
@@ -46,11 +46,11 @@ function buildHeader(entry: ClassEntry): string {
   tokens.push(entry.fqcn);
 
   // Three sources, in order of preference:
-  //   1. extendsSource / implementsSource — from the tree-sitter user
+  //   1. extendsSource / implementsSource - from the tree-sitter user
   //      source walk; carries source-form generics verbatim.
-  //   2. decoded Signature attribute — classfile-side, decodes to
+  //   2. decoded Signature attribute - classfile-side, decodes to
   //      source-form with internal→source name mapping.
-  //   3. superInternal / interfacesInternal — classfile-side when the
+  //   3. superInternal / interfacesInternal - classfile-side when the
   //      class has no generic signature.
   let paramsClause = "";
   let extendsClause = "";

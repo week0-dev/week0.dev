@@ -7,7 +7,7 @@ export type MarkdownCopyPayload = {
    *  contents directly; for multi-file lessons, pass a joined string with
    *  per-file headers. */
   code?: string;
-  /** Console output — stdout plus any compile errors or run failures the
+  /** Console output - stdout plus any compile errors or run failures the
    *  student is looking at. */
   output?: string;
 };

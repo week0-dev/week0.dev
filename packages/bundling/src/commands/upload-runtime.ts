@@ -29,7 +29,7 @@ export function readBuiltBundleSha(kind: BundleKind): string {
   const local = bundleDistPath(kind, "current");
   if (!existsSync(local)) {
     throw new Error(
-      `readBuiltBundleSha(${kind}): ${local} missing — run \`build-${kind}\` first.`,
+      `readBuiltBundleSha(${kind}): ${local} missing - run \`build-${kind}\` first.`,
     );
   }
   return shortShaOfBytes(readFileSync(local));
@@ -54,7 +54,7 @@ export async function uploadRuntime(
     const local = bundleDistPath(kind, "current");
     if (!existsSync(local)) {
       console.log(
-        `  ${kind}  SKIP  (no local bundle — run build-${kind} first)`,
+        `  ${kind}  SKIP  (no local bundle - run build-${kind} first)`,
       );
       continue;
     }

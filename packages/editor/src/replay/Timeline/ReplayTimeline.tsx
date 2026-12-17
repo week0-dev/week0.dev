@@ -18,7 +18,7 @@ export type ReplayTimelineProps = {
   audioUrl: string;
   /** All events in the recording. */
   events: readonly ReplayEvent[];
-  /** Optional caller hook — fires after the controller has been seeked.
+  /** Optional caller hook - fires after the controller has been seeked.
    * Useful if the author UI wants to track scrub position for logging. */
   onScrub?: (ms: number) => void;
 };

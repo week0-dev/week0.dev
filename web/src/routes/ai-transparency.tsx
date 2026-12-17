@@ -10,7 +10,7 @@ import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
 
 export const Route = createFileRoute("/ai-transparency")({
   head: () => {
-    const title = `AI Transparency — ${SITE_NAME}`;
+    const title = `AI Transparency - ${SITE_NAME}`;
     const description = `Where and how AI is used across ${SITE_NAME}. All lessons are hand written, performed, and recorded by humans.`;
     return pageHead({
       path: "/ai-transparency",

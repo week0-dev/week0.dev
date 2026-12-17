@@ -1,6 +1,6 @@
 // Copies the SVG geometry of the icons this project uses from `solid-icons`
 // into local source files under `src/*.tsx`. Treat the output as placeholder
-// art — re-run `pnpm --filter @week0/icons generate` after editing the
+// art - re-run `pnpm --filter @week0/icons generate` after editing the
 // manifest below.
 
 import { createRequire } from "node:module";
@@ -64,7 +64,7 @@ function solidIconSourcePath(from: string): string {
 }
 
 // Pull the viewBox and inner markup out of a solid-icons source file.
-// The upstream format is uniform — single-quoted body, single-line attrs —
+// The upstream format is uniform - single-quoted body, single-line attrs -
 // which keeps the regex tractable.
 function extract(source: string): { viewBox: string; body: string } {
   const viewBoxMatch = source.match(/viewBox:\s*"([^"]+)"/);
@@ -83,8 +83,8 @@ function licenseHeader(from: string): string {
   if (pack === "ai") {
     return `/**
  * @license MIT
- * SVG artwork from Ant Design Icons — https://github.com/ant-design/ant-design-icons
- * Vendored via solid-icons — https://github.com/x64Bits/solid-icons
+ * SVG artwork from Ant Design Icons - https://github.com/ant-design/ant-design-icons
+ * Vendored via solid-icons - https://github.com/x64Bits/solid-icons
  *
  * Copyright (c) Ant Design contributors
  */
@@ -93,8 +93,8 @@ function licenseHeader(from: string): string {
   if (pack === "md") {
     return `/**
  * @license Apache-2.0
- * SVG artwork from Material Design Icons — https://github.com/google/material-design-icons
- * Vendored via solid-icons — https://github.com/x64Bits/solid-icons
+ * SVG artwork from Material Design Icons - https://github.com/google/material-design-icons
+ * Vendored via solid-icons - https://github.com/x64Bits/solid-icons
  *
  * Copyright 2014 Google LLC. Licensed under the Apache License, Version 2.0.
  */

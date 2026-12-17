@@ -1,6 +1,6 @@
 // Client-safe surface of @week0/og.
 //
-// Anything in here can be imported from the browser bundle — it's pure
+// Anything in here can be imported from the browser bundle - it's pure
 // data-shaping (cache key derivation, prop types, template version).
 // The Satori render pipeline, font loader, and resvg wasm all live
 // under `./render` which is explicitly server-only; importing it from
@@ -11,7 +11,7 @@
 // evaluate → import from `@week0/og`. Anything that actually writes a
 // PNG → import from `@week0/og/render`.
 
-export { ogCacheKey, TEMPLATE_VERSION } from "./cache-key";
+export { ogCacheKey, ogImageUrl, TEMPLATE_VERSION } from "./cache-key";
 export type {
   OgCardKind,
   OgCardProps,

@@ -105,7 +105,7 @@ export function TopBar(
   });
 
   onMount(() => {
-    // beforeinstallprompt only fires once per visit — stash it on first
+    // beforeinstallprompt only fires once per visit - stash it on first
     // render so the OfflineModal can prompt later even if the event
     // arrives before the user opens the modal.
     registerInstallPromptListeners();
@@ -183,7 +183,7 @@ export function TopBar(
                   try {
                     window.localStorage.setItem(RETURN_HINT_KEY, "1");
                   } catch {
-                    // localStorage can throw in private mode / quota — ignore.
+                    // localStorage can throw in private mode / quota - ignore.
                   }
                 }}
                 content={() => <>To return to courses click here</>}
@@ -206,7 +206,7 @@ export function TopBar(
                     <Link to="/playground" class="text-xs hover:underline">
                       {m.nav_playground()}
                     </Link>
-                    {/* Hidden secondary nav — restore when ready:
+                    {/* Hidden secondary nav - restore when ready:
                       <Link to="/discord" class="text-xs hover:underline">
                         {m.nav_discord()}
                       </Link>

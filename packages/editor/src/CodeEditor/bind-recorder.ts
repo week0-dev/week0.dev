@@ -46,7 +46,7 @@ export function bindRecorder(
   // Prefer an explicit `now` override, then the dispatcher's clock (which the
   // recorder sets to track the audio timeline once capture begins), then a
   // bind-time performance.now fallback. The fallback is only for tests /
-  // non-recording use — the recorder always sets dispatcher.setClock before
+  // non-recording use - the recorder always sets dispatcher.setClock before
   // resuming, so real events ride the audio clock.
   const t0 =
     typeof performance !== "undefined" && typeof performance.now === "function"

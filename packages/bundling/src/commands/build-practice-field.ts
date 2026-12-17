@@ -4,7 +4,7 @@
 //
 // The Java surface here declares `native` methods (e.g.
 // `dev.week0.practice.Robot.probe()`) that the runtime wasm resolves
-// via ConfigurationBuilder::intrinsic — see
+// via ConfigurationBuilder::intrinsic - see
 // `crates/runtime/src/component/intrinsics/practice_field.rs`. This
 // bundle only ships the classfiles so classload succeeds; the native
 // bodies live in Rust.
@@ -23,7 +23,7 @@ function practiceFieldRoot(): string {
   return join(pkgRoot(), "..", "practice-field", "java");
 }
 
-// Same Java 25 probe strategy as build-wpilib.ts — Gradle 9 rejects
+// Same Java 25 probe strategy as build-wpilib.ts - Gradle 9 rejects
 // classfile major versions beyond its supported range (69 = Java 25),
 // so we point JAVA_HOME at a JDK 25 install if we can find one, falling
 // back to the ambient JVM otherwise.
@@ -59,7 +59,7 @@ function runGradle(tasks: readonly string[]): Promise<void> {
     console.log(`  JAVA_HOME = ${jdkHome}`);
   } else if (!process.env.JAVA_HOME) {
     console.log(
-      "  warning: no JAVA_HOME set and no JDK 25 found at known paths — Gradle may reject ambient Java 26+.",
+      "  warning: no JAVA_HOME set and no JDK 25 found at known paths - Gradle may reject ambient Java 26+.",
     );
   } else {
     console.log(`  JAVA_HOME = ${env.JAVA_HOME}  (ambient)`);

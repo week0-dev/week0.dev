@@ -62,7 +62,7 @@ function TileButton(props: Tile) {
 export function PlaygroundLanding(props: {
   onStartJava: () => void;
   /** Click handler for the WPILib tile. When omitted the tile shows
-   *  as "Coming soon" — lets us gate the tile behind a flag without
+   *  as "Coming soon" - lets us gate the tile behind a flag without
    *  touching the landing's layout. */
   onStartWpilib?: () => void;
   onOpenExisting: () => void;

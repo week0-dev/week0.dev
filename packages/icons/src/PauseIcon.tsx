@@ -1,7 +1,7 @@
 /**
  * @license MIT
- * SVG artwork from Ant Design Icons — https://github.com/ant-design/ant-design-icons
- * Vendored via solid-icons — https://github.com/x64Bits/solid-icons
+ * SVG artwork from Ant Design Icons - https://github.com/ant-design/ant-design-icons
+ * Vendored via solid-icons - https://github.com/x64Bits/solid-icons
  *
  * Copyright (c) Ant Design contributors
  */

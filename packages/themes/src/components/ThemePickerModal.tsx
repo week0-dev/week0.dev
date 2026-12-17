@@ -1,6 +1,6 @@
 // Thin wrapper that opens <ThemePicker> as a centered modal via the
 // shared `showModal` controller in @week0/ui. Fully controlled
-// — caller flips `open` and reacts to `onClose`. The underlying modal
+// - caller flips `open` and reacts to `onClose`. The underlying modal
 // manager owns the backdrop, shadow, Escape, and click-outside.
 
 import { createEffect, onCleanup, type JSX } from "solid-js";

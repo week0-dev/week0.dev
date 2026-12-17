@@ -1,12 +1,12 @@
 /**
  * @license MIT
- * SVG artwork from VS Code icons (Codicon) — https://github.com/microsoft/vscode-codicons
+ * SVG artwork from VS Code icons (Codicon) - https://github.com/microsoft/vscode-codicons
  * Vendored via react-icons' `vs` set.
  */
 import type { JSX } from "solid-js";
 import { IconBase } from "./IconBase";
 
-/** "Dock the replay panel" — a layout box with a down arrow on top. */
+/** "Dock the replay panel" - a layout box with a down arrow on top. */
 export function PaneOpenIcon(
   props: JSX.SvgSVGAttributes<SVGSVGElement> & { size?: number | string },
 ): JSX.Element {

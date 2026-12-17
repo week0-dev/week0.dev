@@ -1,5 +1,5 @@
 // Prism CSS emitter. The static output references palette CSS vars, not
-// hex values — so a palette swap re-paints every `.token.*` without
+// hex values - so a palette swap re-paints every `.token.*` without
 // regenerating this stylesheet. It only needs to run once at build (or
 // import) time.
 
@@ -30,7 +30,7 @@ export function buildPrismCss(): string {
       `.token.${prismClass} { color: var(${roleToCssVarName(role)}); }`,
     );
   }
-  // Base block-level styling — background + foreground inherit from
+  // Base block-level styling - background + foreground inherit from
   // the surrounding element, so prose code blocks in a dark palette
   // chrome look coherent without per-palette rules.
   lines.unshift(

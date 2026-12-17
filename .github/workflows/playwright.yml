@@ -1,7 +1,7 @@
 name: Playwright
 
 run-name: >-
-  Playwright — manual ${{ github.ref_name }} (${{ github.sha }})
+  Playwright - manual ${{ github.ref_name }} (${{ github.sha }})
 
 on:
   workflow_dispatch:

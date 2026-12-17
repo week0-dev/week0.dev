@@ -30,7 +30,7 @@ export type SessionSummary = {
    *  schedule shown in settings and used by `cleanupAnonymousUsers`. */
   userLastInteractionDebouncedAt: number;
   /** For anonymous accounts: epoch ms of the next scheduled cleanup cron
-   *  run on or after this account's TTL boundary — the exact moment the
+   *  run on or after this account's TTL boundary - the exact moment the
    *  account is projected to be deleted. Null for signed-in users (which
    *  are not subject to automatic deletion). Populated server-side so the
    *  client doesn't need to parse cron expressions. */
@@ -64,7 +64,7 @@ type AuthUser = {
   isAnonymous: boolean;
   /** epoch ms */
   createdAt: number;
-  /** epoch ms — most recent interaction, after this request's debounced
+  /** epoch ms - most recent interaction, after this request's debounced
    *  bump. May lag live time by up to the debounce window. */
   lastInteractionDebouncedAt: number;
 };

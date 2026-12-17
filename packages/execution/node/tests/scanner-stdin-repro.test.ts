@@ -1,7 +1,7 @@
 // Reproduction of a dev-observed NoSuchElementException from Scanner.nextLine().
 // User's program prints a field, then calls scanner.nextLine() on a
 // Scanner wrapping System.in. The error fires at ~6.66s with no stdin
-// input ever provided — we want to know what the pipeline actually
+// input ever provided - we want to know what the pipeline actually
 // does under this timing.
 import { describe, it, expect, beforeAll } from "vitest";
 
@@ -99,7 +99,7 @@ class Main {
 }
 `;
 
-describe("Scanner on System.in — reproduction", () => {
+describe("Scanner on System.in - reproduction", () => {
   it(
     "raw System.in.read(byte[], 0, 16) with 6 bytes pushed",
     async () => {
@@ -214,10 +214,10 @@ describe("Scanner on System.in — reproduction", () => {
   );
 
   it(
-    "user's robot-field program — 4 iterations then break",
+    "user's robot-field program - 4 iterations then break",
     async () => {
       const session = await createSession({ providers });
-      // Push all four lines at once — Scanner's internal CharBuffer
+      // Push all four lines at once - Scanner's internal CharBuffer
       // holds the pending input between nextLine() calls; subsequent
       // nextLine() pops from the buffer without another host read.
       session.onStdinRequested(() => {
@@ -274,7 +274,7 @@ class Main {
     TEST_TIMEOUT_MS,
   );
 
-  it("never pushes stdin — Scanner should hang, not EOF", async () => {
+  it("never pushes stdin - Scanner should hang, not EOF", async () => {
     const session = await createSession({ providers });
     let requestedAt: number | undefined;
     const start = Date.now();
@@ -299,7 +299,7 @@ class Main {
     if (outcome !== "timeout") {
       console.log("  run resolved:", JSON.stringify(outcome));
     }
-    // We want HANG behavior — if resolved, something's EOF-ing early.
+    // We want HANG behavior - if resolved, something's EOF-ing early.
     expect(outcome).toBe("timeout");
   }, 30_000);
 });

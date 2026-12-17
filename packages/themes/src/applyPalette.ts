@@ -6,7 +6,7 @@
 // stay coherent.
 //
 // This is the only DOM side-effect the themes package performs. It's
-// deliberately decoupled from any Solid signal — callers (ThemeToggle,
+// deliberately decoupled from any Solid signal - callers (ThemeToggle,
 // ThemePicker, Storybook decorator) hold their own state and call this
 // imperatively.
 
@@ -39,12 +39,12 @@ function renderPaletteBlock(id: string, palette: Palette): string {
 
 function classForKind(kind: ThemeKind): "light" | "dark" {
   // Treat high-contrast light/dark same as their counterparts for the
-  // class gate — downstream `.dark` selectors shouldn't care about HC.
+  // class gate - downstream `.dark` selectors shouldn't care about HC.
   return kind === "light" ? "light" : "dark";
 }
 
 /** Apply a theme by reference (allows applying a custom theme not in the
- *  built-in catalog). Idempotent — re-applying the same theme is a no-op. */
+ *  built-in catalog). Idempotent - re-applying the same theme is a no-op. */
 export function applyPaletteTheme(theme: Theme): void {
   if (typeof document === "undefined") return;
   const html = document.documentElement;

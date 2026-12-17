@@ -7,7 +7,7 @@ export interface PinMeta {
   signal: SignalName;
   // Whether this pin is a user-settable input (gets a click handler) or an output.
   kind: "input" | "output";
-  // Human label (what the schematic prints — kept so the overlay can echo it).
+  // Human label (what the schematic prints - kept so the overlay can echo it).
   label: string;
 }
 

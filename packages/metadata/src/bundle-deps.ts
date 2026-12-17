@@ -5,7 +5,7 @@ import type { LessonKind } from "./types";
  * Default bundle dependency mapping per lesson kind. A lesson can
  * override by setting `bundles` on its meta (see `LessonBase.bundles`).
  *
- * - `simulate`: needs the full robotics stack — ristretto JVM + JDK,
+ * - `simulate`: needs the full robotics stack - ristretto JVM + JDK,
  *   WPILib jars, and the practice-field intrinsics.
  * - `code` / `console` / `practice` / `sim`: ristretto + JDK only.
  * - `reading` / `quiz` / `wire`: no compiler bundles required.

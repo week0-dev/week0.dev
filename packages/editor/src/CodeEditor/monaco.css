@@ -2,12 +2,12 @@
  * assume a desktop VS Code window; the docs-panel beside the suggest
  * list overflows our pane by hundreds of pixels without this.
  *
- * Only touch the docs panel + hover tooltip — don't style the main
+ * Only touch the docs panel + hover tooltip - don't style the main
  * suggest widget or its list container, because Monaco reuses those
  * for the "No suggestions" message and a width clamp wraps that
  * message into a tall multi-line block.
  *
- * NO `!important` — Monaco sets inline styles for widget positioning
+ * NO `!important` - Monaco sets inline styles for widget positioning
  * (flipping hover left/right when it would overflow). `!important`
  * defeats that logic; without it, Monaco's dynamic layout wins when
  * it matters and our cap applies when Monaco doesn't override. */

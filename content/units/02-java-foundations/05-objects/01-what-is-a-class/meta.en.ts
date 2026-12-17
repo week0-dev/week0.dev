@@ -9,5 +9,5 @@ export const meta = defineLesson({
   importance: "essential",
   starter: "practice-starter",
   conceptSummary:
-    "Your first `class` — a blueprint that bundles state and behavior.",
+    "Your first `class` - a blueprint that bundles state and behavior.",
 });

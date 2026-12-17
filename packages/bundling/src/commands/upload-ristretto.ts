@@ -1,12 +1,12 @@
 // Push every file in `packages/webassembly/runtime/dist/` to R2 under
-// `ristretto/<sha>/<file>`. Mirrors upload-teavm.ts — idempotent via
+// `ristretto/<sha>/<file>`. Mirrors upload-teavm.ts - idempotent via
 // putIfMissing, one PUT per file, KV write-through at the end.
 //
 // The source of truth on disk is `packages/webassembly/runtime/dist/`,
 // populated by `build-ristretto` (local) or the ristretto bundles.yml
 // shard (CI). We upload the full directory rather than a fixed file
 // list so jco dep bumps that add new auxiliary cores or .d.ts files
-// propagate to R2 without a catalog edit — `RUNTIME_WASM_CORES` only
+// propagate to R2 without a catalog edit - `RUNTIME_WASM_CORES` only
 // pins what the public route handler exposes.
 //
 // `<sha>` is the content hash of the entire dist/ tree (sorted
@@ -32,7 +32,7 @@ export async function uploadRistretto(): Promise<void> {
   const dist = runtimeDistDir();
   if (!existsSync(dist)) {
     throw new Error(
-      `upload-ristretto: ${dist} doesn't exist — run \`build-ristretto\` first.`,
+      `upload-ristretto: ${dist} doesn't exist - run \`build-ristretto\` first.`,
     );
   }
 
@@ -47,7 +47,7 @@ export async function uploadRistretto(): Promise<void> {
   for (const core of RUNTIME_WASM_CORES) {
     if (!files.includes(core)) {
       throw new Error(
-        `upload-ristretto: ${core} missing from ${dist} but declared in RUNTIME_WASM_CORES — build output doesn't match catalog.`,
+        `upload-ristretto: ${core} missing from ${dist} but declared in RUNTIME_WASM_CORES - build output doesn't match catalog.`,
       );
     }
   }

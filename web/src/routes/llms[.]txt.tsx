@@ -11,8 +11,8 @@ const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 // list-item note rather than a blockquote (which is reserved for the
 // top-level summary).
 function importanceSuffix(importance: string | undefined): string {
-  if (importance === "essential") return " — essential to the course.";
-  if (importance === "niche") return " — niche; skippable.";
+  if (importance === "essential") return " - essential to the course.";
+  if (importance === "niche") return " - niche; skippable.";
   return "";
 }
 

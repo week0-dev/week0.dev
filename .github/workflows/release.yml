@@ -1,6 +1,6 @@
 name: Release
 
-run-name: Release — ${{ inputs.commit && format('commit {0}', inputs.commit) || format('ref {0}', github.ref_name) }}
+run-name: Release - ${{ inputs.commit && format('commit {0}', inputs.commit) || format('ref {0}', github.ref_name) }}
 
 on:
   workflow_dispatch:
@@ -83,6 +83,6 @@ jobs:
               echo "- **CI run:** $RUN_URL"
             else
               echo "- **Release tag:** \`$TAG\`"
-              echo "- **CI run:** dispatched, but did not appear in \`gh run list\` within 30s — check the Actions tab."
+              echo "- **CI run:** dispatched, but did not appear in \`gh run list\` within 30s - check the Actions tab."
             fi
           } >> "$GITHUB_STEP_SUMMARY"

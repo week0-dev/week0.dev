@@ -53,7 +53,7 @@ export type CodeLessonDef = LessonBase & {
    *  delete) with a show/hide toggle in the editor header. */
   showFileTree?: boolean;
   /** Decides what counts as "finished" for this code lesson. Default is
-   * `{ kind: "finish" }` — run once + scroll through the article. */
+   * `{ kind: "finish" }` - run once + scroll through the article. */
   completionCondition?: CodeCompletionCondition;
   /** FQCNs the lesson anticipates the student to use. Narrows Monaco's
    *  completion dropdown to these + `java.lang.*` + classes the student
@@ -245,7 +245,7 @@ export type CodeUnitTestQuestion = {
   id: string;
   kind: "code-unit-test";
   prompt: JSX.Element;
-  // TODO: test spec — JUnit source, stdin/stdout cases, or assertion fn.
+  // TODO: test spec - JUnit source, stdin/stdout cases, or assertion fn.
 };
 
 export type CodeMarkdownQuestion = {

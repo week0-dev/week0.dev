@@ -1,5 +1,5 @@
 /// <reference path="./env.d.ts" />
-// @week0/ui — headless UI primitives.
+// @week0/ui - headless UI primitives.
 //
 // Rule (see CLAUDE.md): components here take data as props and return JSX.
 // No context reads, no server calls, no router/auth imports. Layout wiring

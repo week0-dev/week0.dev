@@ -16,7 +16,7 @@ export type HoverCardProps = {
 /** Hover popover primitive backed by Tippy.js. Portals to document.body,
  * flips/shifts to stay in-viewport. All DOM/tippy setup is deferred to
  * onMount so hydration just sees the plain trigger markup. Uses tippy.js
- * directly — solid-tippy's useTippy force-calls `.show()` on setup when
+ * directly - solid-tippy's useTippy force-calls `.show()` on setup when
  * its `hidden` option is unset, which pops the panel open on page load. */
 export function HoverCard(props: HoverCardProps) {
   const [el, setEl] = createSignal<HTMLElement>();

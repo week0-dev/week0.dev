@@ -26,7 +26,7 @@ export function TabChip(props: TabChipProps) {
 
   return (
     <button
-      // @ts-expect-error — solid-dnd directive
+      // @ts-expect-error - solid-dnd directive
       use:draggable
       type="button"
       role="tab"

@@ -1,4 +1,4 @@
-// @week0/vfs-solid — thin Solid reactivity layer over @week0/vfs.
+// @week0/vfs-solid - thin Solid reactivity layer over @week0/vfs.
 // Keeps the VFS package framework-agnostic; editors/providers that want
 // signal-driven file access live here instead.
 

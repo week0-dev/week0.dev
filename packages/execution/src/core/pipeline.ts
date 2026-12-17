@@ -1,5 +1,5 @@
 // One-shot compile+run. Rebuilds the whole session (teavm instance,
-// ristretto instance, WASIShim, JDK preopen) on every invocation — the
+// ristretto instance, WASIShim, JDK preopen) on every invocation - the
 // behaviour the pipeline shipped with before createSession() existed.
 // Prefer createSession() + session.run() for anything that calls more
 // than once; it amortises the per-init cost.
@@ -24,7 +24,7 @@ export async function compileAndRun(
       : 0;
 
   // Both createSession and session.run emit sub-phase timings. The
-  // inner "total" fired by session.run would duplicate ours — swallow
+  // inner "total" fired by session.run would duplicate ours - swallow
   // it so the caller sees exactly one total covering init + run.
   const forwardTiming = (t: Timing) => {
     if (t.phase !== "total") hooks?.onTiming?.(t);

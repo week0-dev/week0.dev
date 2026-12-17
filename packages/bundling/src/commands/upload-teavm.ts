@@ -1,6 +1,6 @@
 // Push locally-built teavm artifacts (from `build-teavm`) to R2 under
 // `teavm/<sha>/<filename>`. `<sha>` is the short sha256 of
-// `compiler.wasm.gz` (the biggest + most representative artifact — the
+// `compiler.wasm.gz` (the biggest + most representative artifact - the
 // other three files travel with it). After a successful PUT round, the
 // resolved sha is written through to KV
 // `bundles:channels:preview:teavm`.
@@ -21,7 +21,7 @@ function teavmBuildDir(): string {
   const dir = join(pkgRoot(), "dist", "teavm", "current");
   if (!existsSync(dir)) {
     throw new Error(
-      `upload-teavm: ${dir} missing — run \`build-teavm\` first.`,
+      `upload-teavm: ${dir} missing - run \`build-teavm\` first.`,
     );
   }
   return dir;
@@ -35,7 +35,7 @@ export async function uploadTeavm(): Promise<void> {
   const primary = join(distDir, "compiler.wasm.gz");
   if (!existsSync(primary)) {
     throw new Error(
-      `upload-teavm: ${primary} missing — run \`build-teavm\` first.`,
+      `upload-teavm: ${primary} missing - run \`build-teavm\` first.`,
     );
   }
   const sha = shortShaOfBytes(readFileSync(primary));
@@ -46,7 +46,7 @@ export async function uploadTeavm(): Promise<void> {
     const local = join(distDir, name);
     if (!existsSync(local)) {
       console.log(
-        `  ${name}  SKIP  (not in ${distDir} — run \`build-teavm\` first)`,
+        `  ${name}  SKIP  (not in ${distDir} - run \`build-teavm\` first)`,
       );
       continue;
     }

@@ -1,17 +1,5 @@
-// Design tokens for the OG card renderer. Everything that controls
-// *how a card looks* (color, type size, spacing, background texture)
-// lives here so a human iterating on the look doesn't have to read any
-// layout code. Layout code reads from this file, never the other way.
-//
-// Values are concrete — Satori runs in a Worker with no CSS vars, so
-// we can't track the site palette at render time. These approximate
-// the dark learnrobotics palette.
-//
-// IMPORTANT: bump `TEMPLATE_VERSION` in ./cache-key.ts whenever you
-// change anything here. The OG image for a given lesson is content-
-// addressed by (props + template version); without a bump, R2 will
-// keep serving the old image for every lesson that's already been
-// generated.
+// These are all the constants used for theming, they don't get hashed so you
+// have to change the template version.
 
 export const COLORS = {
   background: "#121212",
@@ -31,7 +19,7 @@ export const TYPE = {
   breadcrumbSize: "22px",
   titleSize: "72px",
   /** Body size with a visible title above it. */
-  body: 28,
+  body: 30,
   /** Body size when the description is the hero (home card, no title). */
   bodySolo: 44,
   bodyLineHeight: 1.4,
@@ -44,7 +32,7 @@ export const TYPE = {
 
 export const SPACING = {
   /** Outer card padding. */
-  padding: "68px 72px",
+  padding: "68px 50px",
   /** Gap between heading block and body block. */
   bodyGap: "32px",
   /** Gap between kicker, breadcrumb, and title inside the heading block. */
@@ -60,7 +48,7 @@ export const BACKGROUND = {
   tileSize: 180,
   tileOpacity: 0.1,
   /** Offset the tile so its interior line-grid doesn't frame the card
-   * with a half-tile strip along every edge — texture, not wallpaper. */
+   * with a half-tile strip along every edge - texture, not wallpaper. */
   tilePosition: "-10% -20%",
 } as const;
 

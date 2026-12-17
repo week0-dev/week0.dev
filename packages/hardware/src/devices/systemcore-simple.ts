@@ -9,7 +9,7 @@ const SMART_IO_COUNT = 6;
 const SMART_IO_SPACING = 20;
 
 /**
- * SystemCore Simple — primary robot controller. Four CAN pins on the
+ * SystemCore Simple - primary robot controller. Four CAN pins on the
  * bottom edge arranged as two daisy-chain pairs (H in / L in / H out /
  * L out), power on the left, and six Smart IO (PWM) ports on the right
  * edge, numbered 0–5 top to bottom.

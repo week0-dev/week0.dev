@@ -1,18 +1,10 @@
 {
+  "extends": "../packages/ts-config/solid.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-    "strict": true,
     "noUncheckedIndexedAccess": true,
-    "esModuleInterop": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "skipLibCheck": true,
     "allowImportingTsExtensions": false,
-    "noEmit": true,
     "types": [
       "@cloudflare/workers-types",
       "vite/client",

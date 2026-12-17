@@ -9,7 +9,7 @@ export function StdoutPane() {
   // (`ansi-red-fg`, `ansi-bold`, …) mapped to palette roles in
   // `web/src/styles.css`, so colors track the active theme instead of
   // baking in anser's hex defaults. 256/truecolor sequences still fall
-  // back to inline style — rare, lesson-author-asked-for-literal.
+  // back to inline style - rare, lesson-author-asked-for-literal.
   const html = createMemo(() => {
     const text = store.stdout();
     if (!text) return "";

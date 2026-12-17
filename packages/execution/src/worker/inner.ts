@@ -4,7 +4,7 @@
 // `innerWorker.terminate()` can kill a long-running Java program
 // without evicting the outer's byte caches + compiled Modules.
 //
-// Isolated from any provider wiring — the outer sends all byte sources
+// Isolated from any provider wiring - the outer sends all byte sources
 // through the `init` message as pre-materialised values (ArrayBuffers
 // for teavm, pre-compiled WebAssembly.Modules for ristretto, an already
 // parsed FsNode tree for the JDK). First-run cost is the same; stop +
@@ -82,7 +82,7 @@ function startMemorySampling(sess: Session): void {
   // (Thread.sleep, blocking I/O, monitor contention), which lets this
   // setInterval fire even while `runtime.run()` is "in progress". For
   // CPU-bound inner loops with no awaits we won't sample between
-  // yields — but those runs are usually short anyway.
+  // yields - but those runs are usually short anyway.
   memoryInterval = setInterval(() => {
     post({ type: "memory", bytes: memory.buffer.byteLength });
   }, 100);
@@ -110,7 +110,7 @@ async function handleCompile(msg: {
   activeFile?: string;
 }): Promise<void> {
   const sess = session ?? (await sessionPromise?.catch(() => undefined));
-  if (!sess) return; // not initialised yet — next edit triggers another compile
+  if (!sess) return; // not initialised yet - next edit triggers another compile
   const gen = ++compileGen;
   const result = await sess.compile({
     files: msg.files,
@@ -171,7 +171,7 @@ async function handleRun(msg: {
       message: result.error,
       failure: result.stage === "run" ? result.failure : undefined,
     });
-    // On wasm-trap the instance is poisoned — tell the outer to drop
+    // On wasm-trap the instance is poisoned - tell the outer to drop
     // us so the next run gets a fresh inner. The outer sees this via
     // the `failure.reason` on the forwarded error event.
   } catch (err) {
@@ -198,7 +198,7 @@ ctx.addEventListener("message", (event: MessageEvent<InnerIn>) => {
     providers = {
       teavmWasm: async () => teavmWasm,
       teavmSdk: async () => teavmSdk,
-      // Names are unused inside the Session — the outer has already
+      // Names are unused inside the Session - the outer has already
       // called ristrettoCore for each and shipped us the Modules. We
       // surface the keys here just to satisfy the Providers contract.
       ristrettoCoreNames: Object.keys(modules),
@@ -212,7 +212,7 @@ ctx.addEventListener("message", (event: MessageEvent<InnerIn>) => {
     };
     // Pre-warm the session eagerly on init. Two reasons:
     // (1) classlib-names / classlib-entries fire during createSession
-    //     — the editor needs them for autocomplete BEFORE the first
+    //     - the editor needs them for autocomplete BEFORE the first
     //     Run, otherwise the user types `Str` and sees nothing.
     // (2) The first Run then only pays for compile + VM invocation,
     //     not the full cold instantiate.

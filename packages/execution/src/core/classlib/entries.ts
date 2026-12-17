@@ -32,13 +32,13 @@ export type ClasslibEntryMetadata = {
   superInternal?: string;
   /** Internal names of implemented interfaces. */
   interfacesInternal: readonly string[];
-  /** Raw `Signature` attribute (JVMS §4.7.9) — a class-level generic
+  /** Raw `Signature` attribute (JVMS §4.7.9) - a class-level generic
    *  signature string. Decoded on demand by the renderer. Absent when
    *  the class has no generic type parameters or generic super. */
   signatureRaw?: string;
 };
 
-// Access flag bits (JVMS §4.1 Table 4.1-B — class-level).
+// Access flag bits (JVMS §4.1 Table 4.1-B - class-level).
 const ACC_PUBLIC = 0x0001;
 const ACC_FINAL = 0x0010;
 const ACC_INTERFACE = 0x0200;
@@ -91,7 +91,7 @@ function skip(s: ParseState, n: number): void {
 }
 
 /** Parse the constant pool. Returns an array indexed from 1. Each
- *  entry is either a resolved string (for Utf8 and Class — we collapse
+ *  entry is either a resolved string (for Utf8 and Class - we collapse
  *  Class to its name's string so later lookups are one hop) or `null`
  *  for entries we don't need.
  *
@@ -179,7 +179,7 @@ function parseConstantPool(s: ParseState, count: number): (string | null)[] {
 }
 
 /** Skip the fields + methods tables, including their attribute bodies.
- *  See JVMS §4.5 (field_info) and §4.6 (method_info) — same shape:
+ *  See JVMS §4.5 (field_info) and §4.6 (method_info) - same shape:
  *  u2 access_flags, u2 name_index, u2 descriptor_index, u2 attrs_count,
  *  then attrs_count attribute_infos. Each attribute_info is
  *  u2 name_index, u4 length, u1 body[length]. */
@@ -214,7 +214,7 @@ function accessFlagsToModifiers(flags: number, isSealed: boolean): string[] {
   const mods: string[] = [];
   if ((flags & ACC_PUBLIC) !== 0) mods.push("public");
   // ACC_FINAL and ACC_ABSTRACT are mutually exclusive for non-interfaces.
-  // Interfaces are implicitly abstract — omit the keyword for them.
+  // Interfaces are implicitly abstract - omit the keyword for them.
   const isInterface = (flags & ACC_INTERFACE) !== 0;
   if ((flags & ACC_FINAL) !== 0) mods.push("final");
   if (!isInterface && (flags & ACC_ABSTRACT) !== 0) mods.push("abstract");
@@ -224,7 +224,7 @@ function accessFlagsToModifiers(flags: number, isSealed: boolean): string[] {
 
 /** Parse a single classfile and extract metadata. Returns `null` if the
  *  bytes don't look like a valid classfile (magic mismatch, truncated).
- *  Doesn't throw on malformed input — the classlib might contain stub
+ *  Doesn't throw on malformed input - the classlib might contain stub
  *  entries we want to skip silently. */
 export function parseClassfileMetadata(
   classBytes: Uint8Array,
@@ -286,7 +286,7 @@ export function parseClassfileMetadata(
       signatureRaw,
     };
   } catch {
-    // Malformed classfile — skip silently.
+    // Malformed classfile - skip silently.
     return null;
   }
 }

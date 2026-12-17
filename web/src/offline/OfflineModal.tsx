@@ -82,7 +82,7 @@ type Selection =
     };
 
 function formatBytes(bytes: number): string {
-  if (bytes <= 0) return "—";
+  if (bytes <= 0) return "-";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   if (bytes < 1024 * 1024 * 1024)
@@ -830,7 +830,7 @@ function DependenciesPanel(props: {
         when={props.bundles.length > 0}
         fallback={
           <p class="text-sm text-foreground-muted">
-            This selection has no bundle dependencies — reading, quiz, and wire
+            This selection has no bundle dependencies - reading, quiz, and wire
             lessons render entirely from the body chunk.
           </p>
         }

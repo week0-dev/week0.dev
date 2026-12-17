@@ -24,7 +24,7 @@ export type ReplayControllerOptions = {
    *  events so a HighlightOverlay subscriber can react. */
   withOverlayDispatcher?: boolean;
   /** Delay before surfacing adapter seeking/waiting as a `loading` state.
-   *  Default 120ms — buffered seeks resolve faster than this and never
+   *  Default 120ms - buffered seeks resolve faster than this and never
    *  flash a spinner. Tests pass 0 for deterministic transitions. */
   loadingDebounceMs?: number;
 };
@@ -35,7 +35,7 @@ export type ReplayController = {
   currentMs: Accessor<number>;
   durationMs: Accessor<number>;
   volume: Accessor<number>;
-  // intents — all transitions are captured in play/pause/seek. There is
+  // intents - all transitions are captured in play/pause/seek. There is
   // no separate `resume()`: play() from `auto-paused` clears the engine
   // auto-pause flag before starting, play() from `ended` rewinds to 0.
   play(): Promise<void>;
@@ -47,7 +47,7 @@ export type ReplayController = {
   swapSink(sink: FileSink): void;
   /** Reset to NullFileSink (e.g. editor unmounted). */
   clearSink(): void;
-  /** Reading variant hook — present only when `withOverlayDispatcher: true`. */
+  /** Reading variant hook - present only when `withOverlayDispatcher: true`. */
   overlayDispatcher?: EventDispatcher;
 };
 
@@ -57,7 +57,7 @@ export function createReplayController(
   const adapter = createHTMLAudioAdapter();
 
   // Duration is the recorded audio's length. Reading it off the bound
-  // `<audio>` element avoids the old events-last heuristic — if the
+  // `<audio>` element avoids the old events-last heuristic - if the
   // author went silent for the last 30s of a recording there are no
   // trailing events, but the audio still has samples there.
   const durationMs = adapter.durationMs;
@@ -65,7 +65,7 @@ export function createReplayController(
   const clock = createReplayClock({ totalDurationMs: durationMs });
   const [currentMs, setCurrentMs] = createSignal(0);
   const [state, setState] = createSignal<PlaybackState>({ kind: "paused" });
-  // Plain variable (not signal) — transitions are driven synchronously
+  // Plain variable (not signal) - transitions are driven synchronously
   // from intent calls and adapter.onStatusChange callbacks.
   let wantsPlaying = false;
 
@@ -143,9 +143,9 @@ export function createReplayController(
       case "waiting": {
         const reason: "seeking" | "buffering" =
           a.kind === "seeking" ? "seeking" : "buffering";
-        // Already loading with the right reason — nothing to schedule.
+        // Already loading with the right reason - nothing to schedule.
         if (s.kind === "loading" && s.reason === reason) break;
-        // Already loading with a different reason — swap immediately.
+        // Already loading with a different reason - swap immediately.
         if (s.kind === "loading") {
           setState({ kind: "loading", reason });
           break;
@@ -195,7 +195,7 @@ export function createReplayController(
   });
   // "Ended" is driven by the audio element, not the event stream. A
   // recording's event timestamps can end well before the audio does (the
-  // author went silent for the last 30s) — the UI should keep playing
+  // author went silent for the last 30s) - the UI should keep playing
   // until the actual audio buffer ends.
   const endUnsub = adapter.onEnded(() => {
     setState({ kind: "ended" });

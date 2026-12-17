@@ -11,7 +11,7 @@ export const Route = createFileRoute("/dev/open-graph")({
 
 // Thin inspector: pick a route path, see the OG image the server
 // would return for it. All derivation (card kind, title, description)
-// happens server-side in `/og/preview.png?path=...` — this component
+// happens server-side in `/og/preview.png?path=...` - this component
 // is a dropdown bound to an `<img src>` keyed on the path.
 
 type PageEntry = { path: string; label: string; group: string };
@@ -34,7 +34,7 @@ function OpenGraphDev() {
           out.push({
             path: `/units/${unit.slug}/${chapter.slug}/${lesson.slug}`,
             label: `${unit.title} › ${chapter.title} › ${lesson.title}`,
-            group: `Lessons — ${unit.title}`,
+            group: `Lessons - ${unit.title}`,
           });
         }
       }

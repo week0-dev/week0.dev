@@ -18,8 +18,8 @@ const DISCORD_PRIVACY_URL = "https://discord.com/privacy";
 
 export const Route = createFileRoute("/discord")({
   head: () => {
-    const title = `Discord — ${SITE_NAME}`;
-    const description = `Join the ${SITE_NAME} Discord — get help with a lesson, flag a mistake, or talk to other students and mentors.`;
+    const title = `Discord - ${SITE_NAME}`;
+    const description = `Join the ${SITE_NAME} Discord - get help with a lesson, flag a mistake, or talk to other students and mentors.`;
     return pageHead({
       path: "/discord",
       locales,

@@ -97,7 +97,7 @@ async function flush() {
   await new Promise((r) => setTimeout(r, 0));
 }
 
-describe("createReplayController — PlaybackState FSM", () => {
+describe("createReplayController - PlaybackState FSM", () => {
   it("starts in paused state", () => {
     const { controller, dispose } = setup();
     expect(controller.state().kind).toBe("paused");
@@ -240,7 +240,7 @@ describe("createReplayController — PlaybackState FSM", () => {
   it("durationMs tracks adapter duration (from audio element), not event-last", () => {
     const { controller, dispose } = setup();
     // FakeAudio defaults to duration=60s, so controller should report
-    // 60000ms — not 500ms (the last event's t).
+    // 60000ms - not 500ms (the last event's t).
     expect(controller.durationMs()).toBe(60_000);
     dispose();
   });

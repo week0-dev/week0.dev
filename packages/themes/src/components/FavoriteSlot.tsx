@@ -1,4 +1,4 @@
-// Settings-page row — "Favorite light theme" / "Favorite dark theme"
+// Settings-page row - "Favorite light theme" / "Favorite dark theme"
 // with a mini preview and an edit button that opens the full picker
 // pre-filtered to the appropriate kind.
 

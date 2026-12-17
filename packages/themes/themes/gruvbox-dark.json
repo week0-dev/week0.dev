@@ -1,6 +1,6 @@
 {
   "name": "Gruvbox Dark",
-  "description": "Pavel Pertsev's retro-groove palette — warm browns, muted contrast.",
+  "description": "Pavel Pertsev's retro pallete",
   "kind": "dark",
   "monacoBase": "vs-dark",
   "source": "community",

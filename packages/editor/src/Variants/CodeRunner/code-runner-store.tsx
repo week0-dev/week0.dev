@@ -60,7 +60,7 @@ export type CodeRunnerStore = {
   runState: Accessor<RunState>;
   /** Seconds since the current run started. 0 when idle. */
   runElapsedSeconds: Accessor<number>;
-  /** Fine-grained pipeline phase from the worker — null before first run. */
+  /** Fine-grained pipeline phase from the worker - null before first run. */
   pipelinePhase: Accessor<PipelinePhase | null>;
   /** All timing samples observed this session, keyed by the latest value for
    * each phase (later samples overwrite earlier ones). */
@@ -123,7 +123,7 @@ export type CodeRunnerProviderProps = {
   starter: CodeRunnerStarter;
   /** When present, the store spawns a Java worker on mount and routes
    * Run/Stop through it. Variants that only need the vfs (e.g. Wire)
-   * omit this prop — `onRun`/`onStop`/`retryDeps` become no-ops and the
+   * omit this prop - `onRun`/`onStop`/`retryDeps` become no-ops and the
    * `runState`/`bundleState`/`diagnostics` signals stay at their idle
    * defaults. */
   createWorker?: () => Worker;
@@ -385,7 +385,7 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
         try {
           const { classes, imports } = await extractUserSymbols(snapshot);
           // Drop if a newer edit queued another parse while this was
-          // in flight — only the most recent snapshot wins.
+          // in flight - only the most recent snapshot wins.
           if (gen !== parseGen) return;
           symbolStore.setUserClassEntries(classes);
           symbolStore.setFileImports(imports);
@@ -396,13 +396,13 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     }),
   );
 
-  // Debounced compile-on-edit — fires teavm (fast, ~100-500ms) without
+  // Debounced compile-on-edit - fires teavm (fast, ~100-500ms) without
   // ristretto (slow, seconds). Diagnostics stream back as the existing
   // "diagnostics" event, which code-runner's bindJavaDiagnostics
   // translates into Monaco markers. Students see red squigglies as
   // they type, not only after clicking Run.
   //
-  // Skip the compile fire while a run is in flight — session is
+  // Skip the compile fire while a run is in flight - session is
   // mutex'd on teavm's compiler object; inner will return `skipped`
   // anyway, but why bother asking.
   let compileTimer: ReturnType<typeof setTimeout> | null = null;
@@ -447,7 +447,7 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     setStdinEof(false);
     if (bundleState() !== "ready") setBundleState("fetching");
     startElapsedTimer();
-    // "Main.java" is the fixed entrypoint for the editor — regardless of
+    // "Main.java" is the fixed entrypoint for the editor - regardless of
     // which file the user has in focus, Run always invokes the class in
     // Main.java. If a lesson ever needs a different main, that's a
     // different variant (e.g. a test-runner variant).
@@ -472,7 +472,7 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
   function submitStdin(line: string) {
     if (stdinEof()) return;
     setStdinTranscript((prev) => [...prev, line]);
-    // The program reads lines via Scanner — append a newline so
+    // The program reads lines via Scanner - append a newline so
     // `nextLine()` finds a terminator.
     const bytes = new TextEncoder().encode(line + "\n");
     worker?.postMessage({ type: "stdin", bytes } satisfies RunRequest);

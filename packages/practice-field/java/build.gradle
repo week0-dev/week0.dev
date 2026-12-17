@@ -11,7 +11,7 @@ java {
     }
 }
 
-// Flat jar name — downstream bundling expects practice-field.jar, not
+// Flat jar name - downstream bundling expects practice-field.jar, not
 // practice-field-<version>.jar. Keeps the bundle manifest stable across
 // version bumps.
 jar {
@@ -19,7 +19,7 @@ jar {
     archiveVersion = ''
 }
 
-// No tests shipped yet — the native methods declared here are
+// No tests shipped yet - the native methods declared here are
 // implemented by the Rust runtime (see
 // crates/runtime/src/component/intrinsics/practice_field.rs), so they
 // can't be exercised from a plain JVM. The end-to-end test lives in

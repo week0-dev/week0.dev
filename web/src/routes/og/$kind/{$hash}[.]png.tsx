@@ -21,7 +21,7 @@ const handler = async ({
 
   // Record last-access so the weekly cron can decide what to purge.
   // Awaited (~10 ms) because TanStack Start route handlers don't
-  // surface `ctx.waitUntil` — kept short enough that the user-visible
+  // surface `ctx.waitUntil` - kept short enough that the user-visible
   // delay next to R2.get is a wash.
   await kvFor(env.week0_kv).ogMeta.recordAccess(cacheKey);
 

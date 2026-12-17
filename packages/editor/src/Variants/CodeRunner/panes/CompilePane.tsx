@@ -24,7 +24,7 @@ const DEPS_PHASES: readonly { key: TimingPhase; label: string }[] = [
   { key: "ristretto-instantiate", label: "ristretto instantiate" },
 ];
 
-// Compile/run timings — per-run work after deps are ready.
+// Compile/run timings - per-run work after deps are ready.
 const COMPILE_PHASES: readonly { key: TimingPhase; label: string }[] = [
   { key: "teavm-compile", label: "teavm compile" },
   { key: "vm-run", label: "vm run" },

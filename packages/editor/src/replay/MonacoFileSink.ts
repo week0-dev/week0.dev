@@ -12,7 +12,7 @@ function languageOf(path: string): string {
 
 /**
  * FileSink backed by a single Monaco editor instance. Owned by useReplayHost.
- * The editor is expected to be in readOnly mode — the sink mutates models
+ * The editor is expected to be in readOnly mode - the sink mutates models
  * directly, not through user edits.
  */
 export type MonacoFileSinkOptions = {
@@ -69,7 +69,7 @@ export class MonacoFileSink implements FileSink {
 
   replaceAllFiles(files: Record<string, string>, activeFile: string): void {
     // Create a model for every path so later `setActiveFile` can swap without
-    // re-seeding. Reset each model's value — Monaco de-dupes models by URI,
+    // re-seeding. Reset each model's value - Monaco de-dupes models by URI,
     // so without this a reload would reuse stale content.
     for (const [path, content] of Object.entries(files)) {
       const model = getOrCreateModel(
@@ -132,7 +132,7 @@ export class MonacoFileSink implements FileSink {
   setCursor(file: string, line: number, column: number): void {
     const model = this.getModel(file);
     if (this.editor.getModel() !== model) this.editor.setModel(model);
-    // Move the virtual replay caret only — a content widget — and keep
+    // Move the virtual replay caret only - a content widget - and keep
     // the real Monaco cursor out of the way. CSS hides the real caret
     // in replay panes (see `web/src/styles.css`); `editor.setPosition`
     // would still focus + scroll the viewport, so we re-use Monaco's

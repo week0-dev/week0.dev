@@ -55,7 +55,7 @@ export const InReadingFlow: Story = {
     >
       <h2>The 74181 ALU</h2>
       <p style={{ "line-height": "1.6" }}>
-        The 74181 is a 4-bit arithmetic logic unit from 1970 — a few hundred
+        The 74181 is a 4-bit arithmetic logic unit from 1970 - a few hundred
         logic gates on one chip that can add, subtract, compare, and do all 16
         bitwise operations. Below is its full schematic, with a small
         walkthrough panel on the side.
@@ -64,7 +64,7 @@ export const InReadingFlow: Story = {
         <ALU74181 />
       </div>
       <p style={{ "line-height": "1.6" }}>
-        You can toggle any input pin directly on the schematic — but the Simple
+        You can toggle any input pin directly on the schematic - but the Simple
         tab is the friendlier place to start.
       </p>
     </div>

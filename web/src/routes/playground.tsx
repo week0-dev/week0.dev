@@ -1,7 +1,7 @@
 // Landing + picker for the playground. The actual editor shell lives
 // in two sibling routes: `/playground/java` (lean worker) and
 // `/playground/simulate` (WPILib bundle). This root route is only the
-// gateway — pick a target variant, then pick a starter.
+// gateway - pick a target variant, then pick a starter.
 
 import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import * as v from "valibot";
@@ -26,8 +26,8 @@ const SearchSchema = v.object({
 export const Route = createFileRoute("/playground")({
   validateSearch: (search) => v.parse(SearchSchema, search),
   head: () => {
-    const title = `Playground — ${SITE_NAME}`;
-    const description = `Compile and run Java in the browser. Pick a starter and start writing code — no setup, no download.`;
+    const title = `Playground - ${SITE_NAME}`;
+    const description = `Compile and run Java in the browser. Pick a starter and start writing code - no setup, no download.`;
     return pageHead({
       path: "/playground",
       locales,

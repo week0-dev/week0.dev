@@ -12,7 +12,7 @@ import { validateCircuit, type Issue } from "./validation.js";
 /**
  * Deterministic round-trip format. Keys sorted inside every object,
  * waypoint coords rounded to one decimal. Same circuit saved twice
- * produces byte-identical JSON — matters for diffs and cache keys.
+ * produces byte-identical JSON - matters for diffs and cache keys.
  */
 export function toJSON(circuit: Circuit): string {
   const normalized = {
@@ -102,7 +102,7 @@ function asElement(
     connections[pin] = ids as string[];
   }
   // Config is optional on disk (lean JSON when empty). When present it
-  // must be a Record<string, string> — numbers get stringified on write
+  // must be a Record<string, string> - numbers get stringified on write
   // and parsed back by the caller.
   const config: Record<string, string> = {};
   if (value.config !== undefined) {
@@ -210,7 +210,7 @@ function normalizeElement(el: HardwareElement) {
   for (const key of Object.keys(el.config).sort()) {
     config[key] = el.config[key]!;
   }
-  // Emit flipH / flipV only when truthy — the on-disk shape stays lean
+  // Emit flipH / flipV only when truthy - the on-disk shape stays lean
   // for the common unflipped case and survives deterministic sort
   // (flipH between config and connections, flipV after kind).
   const out: Record<string, unknown> = {

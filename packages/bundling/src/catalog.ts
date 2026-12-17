@@ -1,11 +1,11 @@
 // Authoring catalogs: the pinned inputs each subcommand consumes. Pure
-// data, no filesystem or network — imported by every subcommand so the
+// data, no filesystem or network - imported by every subcommand so the
 // list of things we mirror lives in one place.
 //
 // Note: after the KV-channel migration, this file no longer carries any
 // `*_PIN` constants. Which sha is "current" for a channel lives in KV
 // (`bundles:channels:{preview,prod}:<kind>`). Only the upstream-tracking
-// version strings (JDK_VERSION, WPILIB_VERSION) remain here — they feed
+// version strings (JDK_VERSION, WPILIB_VERSION) remain here - they feed
 // `source` URLs for Gradle, not consumer identity.
 import { R2_BUCKET } from "./key";
 
@@ -36,7 +36,7 @@ export function teavmKey(sha: string, filename: string): string {
 }
 
 // Ristretto runtime artifacts. Flat layout at `ristretto/<sha>/<file>`
-// — mirrors the teavm pattern. Two populations:
+// - mirrors the teavm pattern. Two populations:
 //
 //   - `.wasm` cores: fetched individually by the browser via
 //     `/api/bundles/ristretto/<sha>/<core>.wasm` at run time.
@@ -70,7 +70,7 @@ export function runtimeContentType(filename: string): string {
   return "application/octet-stream";
 }
 
-// Upstream-tracking version strings. These are NOT pins — the sha the
+// Upstream-tracking version strings. These are NOT pins - the sha the
 // Worker serves is in KV. These are just config the build commands
 // use to construct Gradle source URLs + the WPILib build metadata.
 export const JDK_VERSION = "25.0.5.1.2";
@@ -101,7 +101,7 @@ export type RuntimeBundle = {
 
 export const RUNTIME_BUNDLES: readonly RuntimeBundle[] = [
   { kind: "jdk", source: JDK_SOURCE_URL, keep: JDK_KEEP },
-  // WPILib's `source` is a local path — the Gradle build runs out of the
+  // WPILib's `source` is a local path - the Gradle build runs out of the
   // vendored submodule, not an upstream URL. `keep` lists the jar basenames
   // that wind up in bundle.tar.gz; everything else (native .so/.dll, docs,
   // sources jars) is filtered during pack.
@@ -130,7 +130,7 @@ export function runtimeBundleKey(
   return `${kind}/${sha}/${filename}`;
 }
 
-// Models artifacts. Mirrors the teavm/ristretto per-file layout — each
+// Models artifacts. Mirrors the teavm/ristretto per-file layout - each
 // `.glb` is uploaded individually to `models/<sha>/<filename>.glb`
 // where `<sha>` is the content hash of the full set of generated
 // `.glb` files under `packages/models/generated/`.

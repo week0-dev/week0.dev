@@ -93,7 +93,7 @@ function DrawingTheFieldStory() {
           preload="auto"
           onError={() =>
             setLoadError(
-              `audio load failed — see story header for the wrangler command to fetch ${AUDIO_URL}`,
+              `audio load failed - see story header for the wrangler command to fetch ${AUDIO_URL}`,
             )
           }
           class="hidden"

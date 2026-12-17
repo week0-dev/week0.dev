@@ -3,7 +3,7 @@
 // drop every non-Java-jar output (`-linuxx86-64` classifier jars that
 // embed .so blobs, platform-specific native zips, sources + javadoc
 // jars), keep only the plain Java jars listed under the bundle's
-// `keep` field. Bytecode inside those jars is NOT rewritten — upstream
+// `keep` field. Bytecode inside those jars is NOT rewritten - upstream
 // wpilibj.jar ships pure classfiles + resources, and shipping it
 // unchanged is the explicit commitment in `wpilib-sim/00-overview.md`.
 //
@@ -31,12 +31,12 @@ import { bundleDistPath, pkgRoot } from "../paths.ts";
 
 // Gradle subprojects corresponding to each kept jar. Order matches
 // RUNTIME_BUNDLES[wpilib].keep so the Gradle task list is parallel to
-// the jar list — easier to extend later.
+// the jar list - easier to extend later.
 const SUBPROJECTS = ["wpilibj", "wpimath", "wpiutil", "hal"] as const;
 
 // Native-extension suffixes we actively reject if any slip through. The
 // native code lives in sibling classifier jars we never copy, so these
-// shouldn't appear — but a future upstream change could inline them.
+// shouldn't appear - but a future upstream change could inline them.
 // Fail loud if that happens.
 const FORBIDDEN_NATIVE_SUFFIXES = [".so", ".dll", ".dylib", ".jnilib"];
 
@@ -97,7 +97,7 @@ function runGradle(tasks: readonly string[]): Promise<void> {
   // bypass C++ native tasks so we can build pure-Java jars without a
   // C++ toolchain. If a future upstream change renames the flag,
   // Gradle will just build what it can and silently try to invoke
-  // C++ for the parts it doesn't recognize — which fails loud.
+  // C++ for the parts it doesn't recognize - which fails loud.
   const args = [
     ...tasks,
     "-PskipNativeBuild=true",
@@ -115,7 +115,7 @@ function runGradle(tasks: readonly string[]): Promise<void> {
     console.log(`  JAVA_HOME = ${jdkHome}`);
   } else if (!process.env.JAVA_HOME) {
     console.log(
-      "  warning: no JAVA_HOME set and no JDK 25 found at known paths — Gradle may reject ambient Java 26+.",
+      "  warning: no JAVA_HOME set and no JDK 25 found at known paths - Gradle may reject ambient Java 26+.",
     );
   } else {
     console.log(`  JAVA_HOME = ${env.JAVA_HOME}  (ambient)`);
@@ -144,7 +144,7 @@ function runGradle(tasks: readonly string[]): Promise<void> {
 }
 
 /** Find a built jar for a subproject. Gradle writes either
- *  `<sub>/build/libs/<sub>.jar` (no version — observed in this alpha)
+ *  `<sub>/build/libs/<sub>.jar` (no version - observed in this alpha)
  *  or `<sub>/build/libs/<sub>-<version>.jar`. There may also be
  *  `-sources.jar` / `-javadoc.jar` / per-platform classifier jars
  *  (e.g. `-linuxx86-64.jar`) we must reject. */
@@ -213,7 +213,7 @@ export async function buildWpilib(): Promise<void> {
   );
 
   // Collect produced jars and normalize their names to the bundle's
-  // `keep` list — the manifest's `classpathJars` is `wpilibj.jar`, not
+  // `keep` list - the manifest's `classpathJars` is `wpilibj.jar`, not
   // `wpilibj-2027.0.0-alpha-8-g…jar`. Renaming at pack time keeps the
   // classpath declaration stable across submodule bumps.
   type Staged = { src: string; name: string };
@@ -235,7 +235,7 @@ export async function buildWpilib(): Promise<void> {
   for (const { src, name } of staged) {
     const link = join(stage, name);
     // Copy rather than symlink: tar cf would need `-h` to follow links,
-    // and the staged dir is small — simplicity wins.
+    // and the staged dir is small - simplicity wins.
     const buf = spawnSync("cp", [src, link]);
     if (buf.status !== 0) {
       throw new Error(

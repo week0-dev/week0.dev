@@ -2,7 +2,7 @@
 //
 // The MDX side of `@week0/markdown` processes lesson bodies at build
 // time via a Vite plugin. This entry is the opposite: a tiny
-// `string → mdast.Root` function callers can walk at request time —
+// `string → mdast.Root` function callers can walk at request time -
 // used today by `@week0/og` to turn short descriptions into Satori node
 // trees that match whatever an author would write in `conceptSummary`.
 //

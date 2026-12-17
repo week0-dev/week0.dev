@@ -8,7 +8,7 @@ const VIRTUAL_PREFIX = "\0virtual:binary-inline:";
 /** Imports ending in `?binary` resolve to a virtual module whose default
  * export is a base64 data URL. Lets code in `@week0/og` (and anywhere
  * else that needs raw bytes at render time) read fonts and wasm with
- * `fetch(importedUrl).then(r => r.arrayBuffer())` — works identically
+ * `fetch(importedUrl).then(r => r.arrayBuffer())` - works identically
  * in dev-server and prod-Worker contexts because data: URLs have no
  * origin dependency.
  *
@@ -24,7 +24,7 @@ export function binaryInline(): Plugin {
       const bare = source.slice(0, -QUERY.length);
       // Delegate to Vite's full resolver so `@scope/pkg/file.woff`
       // style specs land on the same path Vite would pick for a normal
-      // import — handles pnpm's symlink-based resolution transparently.
+      // import - handles pnpm's symlink-based resolution transparently.
       const resolved = await this.resolve(bare, importer, {
         skipSelf: true,
       });

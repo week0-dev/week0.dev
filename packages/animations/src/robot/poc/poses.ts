@@ -44,7 +44,7 @@ export const kipPoses = {
   onGuard: pose({
     id: "kip.pose.on-guard",
     name: "On Guard",
-    description: "Partial arm raise, eyes forward — the wake-up midpoint.",
+    description: "Partial arm raise, eyes forward - the wake-up midpoint.",
     params: {},
     build: () => ({
       arm: { kind: "on", base: 20, joint: 70 },

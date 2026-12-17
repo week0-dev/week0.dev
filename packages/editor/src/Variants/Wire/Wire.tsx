@@ -38,7 +38,7 @@ import { useCodeRunner } from "../CodeRunner/code-runner-store";
 import { defaultWireLayout } from "./layout";
 
 /**
- * Wire variant — lesson + hardware canvas. Nothing else.
+ * Wire variant - lesson + hardware canvas. Nothing else.
  *
  * Circuit state lives at `hardware.json` in the project vfs. The
  * existing `ProjectPersist` layer (mounted at the lesson route) picks
@@ -93,7 +93,7 @@ export function Wire(props: WireProps) {
   const isReplay = () => props.recording !== undefined;
 
   // Seed the vfs with a blank circuit the very first time this project
-  // is opened in Wire. Skip during replay — the canvas is driven from
+  // is opened in Wire. Skip during replay - the canvas is driven from
   // outside and we don't want to touch the student's own project vfs.
   onMount(() => {
     if (isReplay()) return;
@@ -112,7 +112,7 @@ export function Wire(props: WireProps) {
     const parsed = fromJSON(raw, DEVICES);
     if (parsed.ok) return parsed.circuit;
     // Stored file is malformed (corruption, schema shift). Fall back to
-    // blank — the user's next edit will overwrite the bad file.
+    // blank - the user's next edit will overwrite the bad file.
     console.warn("[Wire] hardware.json is malformed, falling back to blank", {
       error: parsed.error,
     });
@@ -148,7 +148,7 @@ export function Wire(props: WireProps) {
   );
 
   // The controller is spun up the first time `props.recording` AND the
-  // JSX `<audio>` ref are both defined — NOT on mount. Student-facing
+  // JSX `<audio>` ref are both defined - NOT on mount. Student-facing
   // routes populate `recording` asynchronously (R2 fetch after mount).
   //
   // `createRoot` isolates the controller's cleanup owner so on EditStage
@@ -244,7 +244,7 @@ export function Wire(props: WireProps) {
     }
     // Recording is its own workbench panel, separate from the live Wire
     // canvas. It's registered whenever a recording is bound, but the
-    // layout starts without it — the first play click splits it in
+    // layout starts without it - the first play click splits it in
     // next to the wire stack (see createReplayPaneLifecycle above).
     if (isReplay()) {
       entries.recording = {
@@ -275,7 +275,7 @@ export function Wire(props: WireProps) {
   const RECORDING_TAB = "recording";
 
   // Recording panel shows up only after the student presses play, and
-  // reappears cleanly after a "Reset layout" — see the shared hook
+  // reappears cleanly after a "Reset layout" - see the shared hook
   // for the full rationale.
   const replayPane = createReplayPaneLifecycle({
     controller: replayController,

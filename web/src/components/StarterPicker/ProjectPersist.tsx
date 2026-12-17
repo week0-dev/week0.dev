@@ -48,7 +48,7 @@ export function ProjectPersist(props: ProjectPersistProps) {
         }),
       );
     } catch {
-      // quota/private mode — nothing we can do
+      // quota/private mode - nothing we can do
     }
   };
 

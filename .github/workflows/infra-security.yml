@@ -1,15 +1,5 @@
 name: infra-security
 
-# Apply checked-in infrastructure-security policies to Cloudflare. Policies
-# live under web/infra/; today that's R2 bucket CORS, future home for other
-# bucket/zone/account-level rules we want versioned instead of
-# dashboard-only.
-#
-# Secrets required (repo-level):
-#   CLOUDFLARE_API_TOKEN — must include Workers R2 Storage: Edit (account
-#     level) in addition to whatever else CI needs.
-#   CLOUDFLARE_ACCOUNT_ID — the Cloudflare account that owns the buckets.
-
 on:
   workflow_dispatch:
   push:
@@ -37,7 +27,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      - name: Apply R2 CORS — learn-robotics-dev-storage
+      - name: Apply R2 CORS - learn-robotics-dev-storage
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

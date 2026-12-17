@@ -6,7 +6,7 @@
 // testable in one place.
 //
 // This is the OUTER worker. The inner is spawned via `createInnerWorker`
-// below — Vite bundles it as a separate worker chunk. The outer holds
+// below - Vite bundles it as a separate worker chunk. The outer holds
 // byte caches + compiled Modules; the inner holds the live ristretto
 // instance that a `stop` can safely terminate without losing warm state.
 

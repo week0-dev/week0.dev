@@ -29,7 +29,7 @@ export type TimelineState = {
   /** Pre-sampled waveform amplitudes, 0..1, one per display column.
    *  Length = canvas CSS width in pixels (not backing-store width). */
   peaks: Float32Array | null;
-  /** All events in the recording — filtered by the draw routine. */
+  /** All events in the recording - filtered by the draw routine. */
   events: readonly ReplayEvent[];
   colors: TimelineColors;
 };
@@ -86,7 +86,7 @@ export function drawTimeline(
   ctx.roundRect(barLeft, barTop, barWidth, BAR_HEIGHT, radius);
   ctx.stroke();
 
-  // Waveform peaks — symmetric around the midline, low-opacity so markers
+  // Waveform peaks - symmetric around the midline, low-opacity so markers
   // stay legible on top. We only render peaks that fall inside the visible
   // window; `peaks` is one sample per CSS pixel column of the FULL canvas
   // width, independent of the current zoom.
@@ -120,7 +120,7 @@ export function drawTimeline(
     ctx.restore();
   }
 
-  // Tick marks — every second within the visible window; major (and
+  // Tick marks - every second within the visible window; major (and
   // labeled) every 5s.
   const startSec = Math.floor(state.startMs / 1000);
   const endSec = Math.ceil((state.startMs + state.spanMs) / 1000);
@@ -195,7 +195,7 @@ export function drawTimeline(
     ctx.fill();
   }
 
-  // Auto-pause flags — triangle at bottom edge, color by resume mode.
+  // Auto-pause flags - triangle at bottom edge, color by resume mode.
   for (const ev of state.events) {
     if (ev.type !== "auto-pause") continue;
     if (ev.t < state.startMs || ev.t > state.startMs + state.spanMs) continue;
@@ -221,7 +221,7 @@ export function drawTimeline(
     ctx.stroke();
   }
 
-  // Playhead — only draw if it's in view.
+  // Playhead - only draw if it's in view.
   const px = timeToX(barLeft, barWidth, state, state.currentMs);
   if (px >= barLeft && px <= barRight) {
     ctx.strokeStyle = state.colors.playhead;

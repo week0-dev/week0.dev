@@ -3,7 +3,7 @@
 // so Vite resolves preview2-shim's browser variant and the WASI shim's
 // resolution behaves like the production worker.
 //
-// Not wired into `pnpm test` — invoke explicitly via `pnpm test:bench`.
+// Not wired into `pnpm test` - invoke explicitly via `pnpm test:bench`.
 // Prints a markdown timing table; also writes compact JSON to stdout
 // for scraping. For sampling profiles, open the test URL in a real
 // Firefox + DevTools → Performance (vitest browser runs are headful if
@@ -20,7 +20,7 @@ let makeProviders: () => Providers;
 
 beforeAll(async () => {
   // Warm every byte source once at module scope; each cold Providers
-  // closure below then reuses the warmed values — "cold" means "fresh
+  // closure below then reuses the warmed values - "cold" means "fresh
   // Providers object" not "fresh disk read".
   //
   // WPILib is on the classpath for every workload (controlled by

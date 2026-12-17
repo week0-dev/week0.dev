@@ -34,7 +34,7 @@ export function DragReorderPane(props: { question: DragReorderQuestion }) {
   });
 
   // Mirror local order into the quiz draft so submission can grade it.
-  // Only write a draft once the user has actually dragged something —
+  // Only write a draft once the user has actually dragged something -
   // otherwise the initial shuffle would count as an "answered" question
   // for progress purposes.
   createEffect(() => {
@@ -57,7 +57,7 @@ export function DragReorderPane(props: { question: DragReorderQuestion }) {
   // closestCenter includes the active draggable in its search. Because
   // SortableProvider slides the active item's droppable layout toward its
   // sorted position, the dragged item's own droppable often wins "closest"
-  // mid-transition — creating phantom gaps where no neighbour registers.
+  // mid-transition - creating phantom gaps where no neighbour registers.
   // Excluding the active draggable before delegating fixes it.
   const collisionDetector: CollisionDetector = (draggable, droppables, ctx) =>
     closestCenter(
@@ -169,7 +169,7 @@ function ReorderRow(props: {
     const slide = sortable?.isActiveDraggable
       ? " opacity-50"
       : " transition-transform duration-200 ease-out";
-    // Suppress hover while any row is being dragged — the pointer sweeps
+    // Suppress hover while any row is being dragged - the pointer sweeps
     // across neighbours and the hover background flickers otherwise.
     const hover = anyDragging() ? "" : " hover:bg-background-offset";
     return `${base} border-background-offset bg-background${hover}${grab}${slide}`;

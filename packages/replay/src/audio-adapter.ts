@@ -27,7 +27,7 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
 
   // `audio.play()` rejects with AbortError whenever a pause (which we
   // issue before every seek) interrupts an in-flight play promise.
-  // That's normal and self-healing — we don't want to flip the
+  // That's normal and self-healing - we don't want to flip the
   // adapter into `error` state for it. Only decode / autoplay failures
   // (`NotAllowedError`, `NotSupportedError`) are worth surfacing; all
   // other DOMExceptions bubble to `error` on the catchall.
@@ -96,7 +96,7 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     }
 
     // Explicitly pause before issuing the seek. Without this, Chrome
-    // keeps producing audio until the seek lands — so the UI shows
+    // keeps producing audio until the seek lands - so the UI shows
     // `loading("seeking")` while the user is still hearing the old
     // position. `onSeeked` resumes playback if `wantsPlaying` is set.
     const wasPlaying = !audio.paused;
@@ -120,7 +120,7 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     replayTrace("adapter: seek issued", { target, wasPlaying });
 
     inflightTimer = setTimeout(() => {
-      replayTrace("adapter: seek timeout — clearing inflight", {
+      replayTrace("adapter: seek timeout - clearing inflight", {
         target: inflightTargetMs,
       });
       clearInflight();
@@ -143,7 +143,7 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     setStatus({ kind: "ready" });
     if (wantsPlaying && audio.paused) {
       void audio.play().catch((err) => {
-        // Auto-resume path — browser might AbortError us from any
+        // Auto-resume path - browser might AbortError us from any
         // interleaved pause/play race. Trust the next adapter event
         // (canplay / seeked / error) to recover; don't surface a
         // transient rejection here.
@@ -160,7 +160,7 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     setStatus({ kind: "ready" });
     if (audio && wantsPlaying && audio.paused) {
       void audio.play().catch((err) => {
-        // See the onSeeked note — auto-resume rejections are routine
+        // See the onSeeked note - auto-resume rejections are routine
         // (pause-before-seek interrupts play); don't surface them.
         replayTrace("adapter: audio.play() rejected on canplay", err);
       });
@@ -183,7 +183,7 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
     const err = audio?.error;
     const codeLabel = err ? mediaErrorLabel(err.code) : null;
     const message =
-      [codeLabel, err?.message].filter((s) => s && s.length > 0).join(" — ") ||
+      [codeLabel, err?.message].filter((s) => s && s.length > 0).join(" - ") ||
       "audio element error";
     console.error("[replay] <audio> element error", {
       code: err?.code,
@@ -261,12 +261,12 @@ export function createHTMLAudioAdapter(): HTMLAudioAdapter {
         await audio.play();
       } catch (err) {
         // Mobile browsers (Android Chrome especially) can reject
-        // audio.play() even inside a user gesture — autoplay policy,
+        // audio.play() even inside a user gesture - autoplay policy,
         // decode failure. Surface those as an adapter error so the
         // controller FSM transitions out of "playing" instead of
         // leaving the UI advancing silently. AbortError is the
-        // routine "pause interrupted play" path — our own seek flow
-        // triggers it constantly — and must not poison state.
+        // routine "pause interrupted play" path - our own seek flow
+        // triggers it constantly - and must not poison state.
         if (!isBenignPlayRejection(err)) {
           const message = describeError(err, "audio.play() rejected");
           console.error("[replay] audio.play() rejected", err);

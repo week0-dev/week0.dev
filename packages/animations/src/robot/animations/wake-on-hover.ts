@@ -11,8 +11,8 @@ export interface WakeOnHoverOptions {
   /** Face center in Kip's SVG coordinates (viewBox -75 -75 250 250). */
   faceCenter?: { x: number; y: number };
   /** How the SVG hit-tests pointer events.
-   *  - "all" (default): whole SVG rect, including transparent padding — easier to hover.
-   *  - "visiblePainted": only painted pixels — lets clicks pass through transparent overflow. */
+   *  - "all" (default): whole SVG rect, including transparent padding - easier to hover.
+   *  - "visiblePainted": only painted pixels - lets clicks pass through transparent overflow. */
   hitArea?: "all" | "visiblePainted";
 }
 
@@ -88,7 +88,7 @@ export function wakeOnHover(options: WakeOnHoverOptions = {}): KipAnimation {
     }
 
     function onLeave() {
-      // Let the arm settle all the way down first — face stays alert while the
+      // Let the arm settle all the way down first - face stays alert while the
       // arm travels, then eyes close and the z's fade back in.
       armTween?.kill();
       armTween = gsap.to(armTarget, {

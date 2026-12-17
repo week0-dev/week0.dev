@@ -1,4 +1,4 @@
-// Theme builder — a whole-page editor for authoring custom themes.
+// Theme builder - a whole-page editor for authoring custom themes.
 // Caller supplies `initial` (optional existing theme to edit) and
 // `onSave` / `onExport` callbacks. The builder owns the working palette,
 // applies it to the live DOM for preview, and emits the edited result
@@ -28,7 +28,7 @@ export type ThemeBuilderProps = {
 
 function defaultSeed(): Theme {
   const builtins = builtinThemes();
-  return findBuiltinTheme("vscode-dark") ?? builtins[0];
+  return findBuiltinTheme("vscode-dark") ?? builtins[0]!;
 }
 
 function clone(p: Palette): Palette {

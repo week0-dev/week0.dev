@@ -6,7 +6,7 @@
 //   - `teavm`: sha of `compiler.wasm.gz` (the biggest + most
 //     representative file; the other three teavm files travel with it).
 //   - `ristretto`: sha of sorted-concat of `dist/` (same logic as the
-//     previous `computePinFromDist` — stable across jco ordering).
+//     previous `computePinFromDist` - stable across jco ordering).
 //   - `jdk` / `wpilib` / `practice-field`: sha of `bundle.tar.gz`.
 //
 // Short enough to be ergonomic in URLs / admin UIs, long enough that
