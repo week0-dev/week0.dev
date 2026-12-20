@@ -403,6 +403,7 @@ export function createContentRegistry(opts: {
   const buckets = collectBuckets(opts.inputs);
   const indexCache = new Map<string, ContentIndex>();
   const starterDirs = buildStarterDirIndex(opts.inputs.starterModules);
+
   const completedProjectDirs = buildCompletedProjectDirIndex(
     opts.inputs.completedProjectModules,
   );
