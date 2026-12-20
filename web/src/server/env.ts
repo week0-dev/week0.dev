@@ -20,6 +20,11 @@ export type Bindings = {
   R2_ACCOUNT_ID: string;
   R2_ACCESS_KEY_ID: string;
   R2_SECRET_ACCESS_KEY: string;
+  /** Cloudflare API token used by the admin dev panel (`/dev/bundles`)
+   *  to read real preview/prod KV state via REST. Optional in dev; add
+   *  to `web/.dev.vars` to populate the Preview / Prod columns.
+   *  Deployed envs supply it via `wrangler secret put`. */
+  CLOUDFLARE_API_TOKEN?: string;
   /** Mirrors `triggers.crons` in wrangler.jsonc. Read by the settings
    *  deletion-date computation so the UI shows the next cron run. */
   ANON_CLEANUP_CRON?: string;

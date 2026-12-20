@@ -7,13 +7,15 @@
 // (`bundles:channels:{preview,prod}:<kind>`). Only the upstream-tracking
 // version strings (JDK_VERSION, WPILIB_VERSION) remain here - they feed
 // `source` URLs for Gradle, not consumer identity.
-import { R2_BUCKET } from "./key";
+import { BUNDLE_ROOT_PREFIX } from "@week0/kv/keys";
+import { bundleKey, R2_BUCKET } from "./key";
 
-export { R2_BUCKET };
+export { BUNDLE_ROOT_PREFIX, R2_BUCKET };
 
-// Teavm artifacts are served flat under teavm/<sha>/<file>. Built
-// locally from `vendor/teavm-javac` via `build-teavm` + `upload-teavm`
-// (we no longer mirror teavm.org). Four files per upload.
+// Teavm artifacts are served flat under `bundles/teavm/<sha>/<file>`.
+// Built locally from `vendor/teavm-javac` via `build-teavm` +
+// `upload-teavm` (we no longer mirror teavm.org). Four files per
+// upload.
 
 export type TeavmFile = { name: string; contentType: string };
 
@@ -30,13 +32,19 @@ export const TEAVM_FILES: readonly TeavmFile[] = [
   },
 ];
 
-/** Content-addressed teavm key: `teavm/<sha>/<filename>`. */
+/** Content-addressed teavm key: `bundles/teavm/<sha>/<filename>`. */
 export function teavmKey(sha: string, filename: string): string {
-  return `teavm/${sha}/${filename}`;
+  return bundleKey({
+    prefix: BUNDLE_ROOT_PREFIX,
+    kind: "teavm",
+    pin: sha,
+    filename,
+  });
 }
 
-// Ristretto runtime artifacts. Flat layout at `ristretto/<sha>/<file>`
-// - mirrors the teavm pattern. Two populations:
+// Ristretto runtime artifacts. Flat layout at
+// `bundles/ristretto/<sha>/<file>` - mirrors the teavm pattern. Two
+// populations:
 //
 //   - `.wasm` cores: fetched individually by the browser via
 //     `/api/bundles/ristretto/<sha>/<core>.wasm` at run time.
@@ -55,9 +63,14 @@ export const RUNTIME_WASM_CORES: readonly string[] = [
   "runtime.conditional-host-import-0.wasm",
 ];
 
-/** Content-addressed ristretto key: `ristretto/<sha>/<filename>`. */
+/** Content-addressed ristretto key: `bundles/ristretto/<sha>/<filename>`. */
 export function ristrettoKey(sha: string, filename: string): string {
-  return `ristretto/${sha}/${filename}`;
+  return bundleKey({
+    prefix: BUNDLE_ROOT_PREFIX,
+    kind: "ristretto",
+    pin: sha,
+    filename,
+  });
 }
 
 /** Content-type to serve for a given runtime artifact filename. .wasm
@@ -83,11 +96,16 @@ export const WPILIB_VERSION = "v2027.0.0-alpha-8-197-ge74d9b954";
 // the JDK's sha so promotion + eviction stay coupled to the JDK itself.
 export const COMPILE_CLASSLIB_FILENAME = "classlib.bin.gz";
 export function compileClasslibKey(jdkSha: string): string {
-  return `jdk/${jdkSha}/${COMPILE_CLASSLIB_FILENAME}`;
+  return bundleKey({
+    prefix: BUNDLE_ROOT_PREFIX,
+    kind: "jdk",
+    pin: jdkSha,
+    filename: COMPILE_CLASSLIB_FILENAME,
+  });
 }
 
 // Runtime bundles are single tar.gz per sha, served at
-// `<kind>/<sha>/bundle.tar.gz` in the shared bucket.
+// `bundles/<kind>/<sha>/bundle.tar.gz` in the shared bucket.
 export const JDK_SOURCE_URL = `https://corretto.aws/downloads/resources/${JDK_VERSION}/amazon-corretto-${JDK_VERSION}-linux-x64.tar.gz`;
 // Files kept out of the extracted JDK. ristretto reads `release` for the
 // JAVA_VERSION string and `lib/modules` as the bootstrap jimage.
@@ -121,26 +139,37 @@ export const RUNTIME_BUNDLES: readonly RuntimeBundle[] = [
   },
 ];
 
-/** Content-addressed runtime-bundle key: `<kind>/<sha>/bundle.tar.gz`. */
+/** Content-addressed runtime-bundle key: `bundles/<kind>/<sha>/bundle.tar.gz`. */
 export function runtimeBundleKey(
   kind: string,
   sha: string,
   filename: string = "bundle.tar.gz",
 ): string {
-  return `${kind}/${sha}/${filename}`;
+  return bundleKey({
+    prefix: BUNDLE_ROOT_PREFIX,
+    kind,
+    pin: sha,
+    filename,
+  });
 }
 
 // Models artifacts. Mirrors the teavm/ristretto per-file layout - each
-// `.glb` is uploaded individually to `models/<sha>/<filename>.glb`
-// where `<sha>` is the content hash of the full set of generated
-// `.glb` files under `packages/models/generated/`.
+// `.glb` is uploaded individually to
+// `bundles/models/<sha>/<filename>.glb` where `<sha>` is the content
+// hash of the full set of generated `.glb` files under
+// `packages/models/generated/`.
 //
 // Unlike teavm (fixed filename list), the models set grows as new
 // `*.FCStd` sources are added; `upload-models` enumerates the directory
 // at publish time.
 export const MODEL_CONTENT_TYPE = "model/gltf-binary";
 
-/** Content-addressed models key: `models/<sha>/<filename>`. */
+/** Content-addressed models key: `bundles/models/<sha>/<filename>`. */
 export function modelsKey(sha: string, filename: string): string {
-  return `models/${sha}/${filename}`;
+  return bundleKey({
+    prefix: BUNDLE_ROOT_PREFIX,
+    kind: "models",
+    pin: sha,
+    filename,
+  });
 }

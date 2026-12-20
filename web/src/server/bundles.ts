@@ -3,9 +3,14 @@ import { requireAdmin } from "@week0/db/data";
 import {
   BUNDLE_KINDS,
   BUNDLE_METADATA,
+  BUNDLE_ROOT_PREFIX,
+  KV_NAMESPACE_ID,
+  bundleChannelKey,
   splitBundleKey,
   type BundleKind,
+  type Channel,
 } from "@week0/kv/keys";
+import { createKvRestClient } from "@week0/kv/rest";
 import { kvFor } from "@week0/kv/worker";
 import { isLocal } from "@week0/utils/environment";
 import type {
@@ -31,7 +36,10 @@ async function listLocalObjects(
   const out: BundleObject[] = [];
   let cursor: string | undefined;
   do {
-    const page = await r2.list({ prefix: `${kind}/`, cursor });
+    const page = await r2.list({
+      prefix: `${BUNDLE_ROOT_PREFIX}/${kind}/`,
+      cursor,
+    });
     for (const obj of page.objects) {
       const parsed = splitBundleKey(obj.key);
       if (!parsed || parsed.kind !== kind) continue;
@@ -52,16 +60,72 @@ async function listLocalObjects(
   return out;
 }
 
+type RemoteManifests = {
+  preview: Record<BundleKind, string | null>;
+  prod: Record<BundleKind, string | null>;
+};
+
+const EMPTY_MANIFESTS: RemoteManifests = {
+  preview: Object.fromEntries(BUNDLE_KINDS.map((k) => [k, null])) as Record<
+    BundleKind,
+    string | null
+  >,
+  prod: Object.fromEntries(BUNDLE_KINDS.map((k) => [k, null])) as Record<
+    BundleKind,
+    string | null
+  >,
+};
+
+async function readRemoteManifests(env: {
+  CLOUDFLARE_API_TOKEN?: string;
+  R2_ACCOUNT_ID: string;
+}): Promise<RemoteManifests> {
+  if (!env.CLOUDFLARE_API_TOKEN) {
+    throw new Error(
+      "CLOUDFLARE_API_TOKEN not configured - add it to web/.dev.vars to see real Cloudflare KV state.",
+    );
+  }
+  const client = createKvRestClient({
+    apiToken: env.CLOUDFLARE_API_TOKEN,
+    accountId: env.R2_ACCOUNT_ID,
+    namespaceId: KV_NAMESPACE_ID,
+  });
+  async function readChannel(
+    channel: Channel,
+  ): Promise<Record<BundleKind, string | null>> {
+    const entries = await Promise.all(
+      BUNDLE_KINDS.map(
+        async (kind) =>
+          [kind, await client.get(bundleChannelKey(channel, kind))] as const,
+      ),
+    );
+    return Object.fromEntries(entries) as Record<BundleKind, string | null>;
+  }
+  const [preview, prod] = await Promise.all([
+    readChannel("preview"),
+    readChannel("prod"),
+  ]);
+  return { preview, prod };
+}
+
 export const listBundles = createServerFn({ method: "GET" }).handler(
   async (): Promise<BundleInventory> => {
     await requireAdmin();
     const env = getEnv();
     const local = isLocal(env);
-    const bundlesKv = kvFor(env.week0_kv).bundles;
-    const [preview, prod] = await Promise.all([
-      bundlesKv.getManifestOrNull("preview"),
-      bundlesKv.getManifestOrNull("prod"),
-    ]);
+
+    const localManifest = local
+      ? await kvFor(env.week0_kv).bundles.getManifestOrNull("preview")
+      : null;
+
+    let remote: RemoteManifests = EMPTY_MANIFESTS;
+    let remoteKvError: string | undefined;
+    try {
+      remote = await readRemoteManifests(env);
+    } catch (err) {
+      remoteKvError = err instanceof Error ? err.message : String(err);
+      log.warn({ err: remoteKvError }, "listBundles: remote KV read failed");
+    }
 
     const kinds: BundleKindInventory[] = await Promise.all(
       BUNDLE_KINDS.map(async (kind): Promise<BundleKindInventory> => {
@@ -71,9 +135,9 @@ export const listBundles = createServerFn({ method: "GET" }).handler(
           humanName: meta.humanName,
           humanDescription: meta.humanDescription,
           shas: {
-            preview: preview[kind],
-            prod: prod[kind],
-            ...(local && { local: preview[kind] }),
+            preview: remote.preview[kind],
+            prod: remote.prod[kind],
+            ...(local && { local: localManifest?.[kind] ?? null }),
           },
         };
 
@@ -92,7 +156,7 @@ export const listBundles = createServerFn({ method: "GET" }).handler(
         try {
           const raw = await listBucketObjects({
             bucket: R2_BUCKET,
-            prefix: `${kind}/`,
+            prefix: `${BUNDLE_ROOT_PREFIX}/${kind}/`,
           });
           const remoteObjects: BundleObject[] = raw
             .map((obj) => {
@@ -124,6 +188,6 @@ export const listBundles = createServerFn({ method: "GET" }).handler(
       }),
     );
 
-    return { kinds, isLocal: local };
+    return { kinds, isLocal: local, remoteKvError };
   },
 );

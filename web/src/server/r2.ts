@@ -15,13 +15,16 @@ const ARTIFACT_KINDS = {
     visibility: "public",
   },
   // Every browser-fetched bundle after the content-addressed migration
-  // lives under `<kind>/<sha>/<file>` in `learn-robotics-dev-storage`,
-  // served through the one `/api/bundles/$kind/$sha/$file` route.
+  // lives under `bundles/<kind>/<sha>/<file>` in
+  // `learn-robotics-dev-storage`, served through the one
+  // `/api/bundles/$kind/$sha/$file` route. The `bundles/` prefix is the
+  // shared root the bundling package threads through every key
+  // constructor (`BUNDLE_ROOT_PREFIX` in `@week0/bundling/catalog`).
   // Historically this was three kinds (runtime-bundle / teavm-artifact
   // / runtime-cores); collapsed now that every kind shares the layout.
   bundles: {
     bucket: "learn-robotics-dev-storage",
-    prefix: "",
+    prefix: "bundles/",
     contentTypes: [
       "application/gzip",
       "application/javascript",

@@ -23,7 +23,12 @@
 
 import { createFileRoute } from "@tanstack/solid-router";
 import { kvFor } from "@week0/kv/worker";
-import { BUNDLE_KINDS, type BundleKind, type Channel } from "@week0/kv/keys";
+import {
+  BUNDLE_KINDS,
+  BUNDLE_ROOT_PREFIX,
+  type BundleKind,
+  type Channel,
+} from "@week0/kv/keys";
 import { getEnv } from "~/server/env";
 
 // Kept in sync with web/src/routes/api/bundles/$kind/$sha/$file.ts.
@@ -64,7 +69,9 @@ async function sumSizes(
   // whitelist would go stale.
   if (kind === "models") {
     try {
-      const listed = await r2.list({ prefix: `models/${sha}/` });
+      const listed = await r2.list({
+        prefix: `${BUNDLE_ROOT_PREFIX}/models/${sha}/`,
+      });
       if (listed.objects.length === 0) return null;
       return listed.objects.reduce((sum, obj) => sum + obj.size, 0);
     } catch {
@@ -74,7 +81,7 @@ async function sumSizes(
 
   let total = 0;
   for (const file of FILES_BY_KIND[kind]) {
-    const key = `${kind}/${sha}/${file}`;
+    const key = `${BUNDLE_ROOT_PREFIX}/${kind}/${sha}/${file}`;
     let head: Awaited<ReturnType<R2Bucket["head"]>>;
     try {
       head = await r2.head(key);

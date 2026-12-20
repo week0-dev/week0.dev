@@ -56,14 +56,14 @@ jobs:
 
       - name: Install FreeCAD (models only)
         if: matrix.bundle == 'models'
-        # Ubuntu's `freecad` meta-package pulls in `freecadcmd`, the
-        # headless CLI binary our `generate.py` shells out to. Picked
-        # over `freecad-python3` because the meta-package guarantees
-        # the Import/Part modules the subscript imports are on the
-        # bundled Python's path. ~800 MB install + ~2 min on a cold
-        # runner; acceptable given this shard runs only when
-        # packages/models/** changes.
+        # Ubuntu 26.04 (resolute) dropped `freecad` from the default
+        # archive; the freecad-maintainers PPA ships builds for current
+        # Ubuntu and pulls in `freecadcmd` + the bundled Python with the
+        # Import/Part modules our generate.py subscript imports.
+        # ~800 MB install + a few minutes on a cold runner; acceptable
+        # given this shard runs only when packages/models/** changes.
         run: |
+          sudo add-apt-repository -y ppa:freecad-maintainers/freecad-stable
           sudo apt-get update
           sudo apt-get install -y freecad
           freecadcmd --version || true

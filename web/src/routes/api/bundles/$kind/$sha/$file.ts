@@ -20,7 +20,11 @@
 
 import { createFileRoute } from "@tanstack/solid-router";
 import { isLocal } from "@week0/utils/environment";
-import { BUNDLE_KINDS, type BundleKind } from "@week0/kv/keys";
+import {
+  BUNDLE_KINDS,
+  BUNDLE_ROOT_PREFIX,
+  type BundleKind,
+} from "@week0/kv/keys";
 import { getEnv } from "~/server/env";
 import { presignPublicDownload } from "~/server/r2";
 
@@ -100,7 +104,12 @@ const handler = async ({
   }
   const { contentType } = resolved;
 
-  const absKey = `${params.kind}/${params.sha}/${params.file}`;
+  // The presigner for the `bundles` ARTIFACT_KIND prepends the
+  // `bundles/` prefix from its config, so the caller passes the bare
+  // `<kind>/<sha>/<file>` key. Miniflare's `env.R2.get()` goes direct
+  // to R2 and needs the full key spelled out.
+  const relKey = `${params.kind}/${params.sha}/${params.file}`;
+  const absKey = `${BUNDLE_ROOT_PREFIX}/${relKey}`;
 
   if (isLocal(getEnv())) {
     const object = await getEnv().R2.get(absKey);
@@ -121,7 +130,7 @@ const handler = async ({
     });
   }
 
-  const url = await presignPublicDownload("bundles", absKey);
+  const url = await presignPublicDownload("bundles", relKey);
   const headers = new Headers({
     location: url,
     "cache-control": "public, max-age=31536000, immutable",

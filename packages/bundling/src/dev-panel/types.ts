@@ -45,4 +45,8 @@ export type BundleInventory = {
   /** True when the panel is being served from miniflare dev; the panel
    *  uses this to decide whether to render the "Local" column. */
   isLocal: boolean;
+  /** Error from the KV REST call that resolves the preview + prod
+   *  channel shas (e.g. missing CLOUDFLARE_API_TOKEN). When set, the
+   *  Preview / Prod pills fall back to `null` across every kind. */
+  remoteKvError?: string;
 };

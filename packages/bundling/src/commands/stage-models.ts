@@ -11,7 +11,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { R2_BUCKET, modelsKey } from "../catalog.ts";
+import { BUNDLE_ROOT_PREFIX, R2_BUCKET, modelsKey } from "../catalog.ts";
 import { modelsGeneratedDir } from "../paths.ts";
 import { awsFromEnvOrDevVars, fetchObject, listObjects } from "../r2.ts";
 import { resolveShaFromArgvEnvOrKv } from "../channel-resolve.ts";
@@ -23,7 +23,7 @@ export async function stageModels(): Promise<void> {
   mkdirSync(dist, { recursive: true });
 
   const aws = awsFromEnvOrDevVars();
-  const prefix = `models/${sha}/`;
+  const prefix = `${BUNDLE_ROOT_PREFIX}/models/${sha}/`;
   console.log(`Staging models sha "${sha}" from ${R2_BUCKET}`);
 
   const objects = await listObjects({ aws, bucket: R2_BUCKET, prefix });

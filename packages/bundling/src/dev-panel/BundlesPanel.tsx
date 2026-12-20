@@ -40,6 +40,13 @@ export function BundlesPanel(props: {
         </Show>
       </header>
       <div class="flex-1 overflow-auto p-6">
+        <Show when={props.inventory.remoteKvError}>
+          {(err) => (
+            <p class="mb-4 rounded border border-accent-danger/30 bg-accent-danger/5 px-4 py-3 text-xs text-accent-danger">
+              Preview / Prod KV: {err()}
+            </p>
+          )}
+        </Show>
         <div class="space-y-6">
           <For each={props.inventory.kinds}>
             {(kind) => (
@@ -124,7 +131,7 @@ function KindCard(props: { kind: BundleKindInventory; showLocal: boolean }) {
 
 function ChannelPill(props: { label: string; sha: string | null }) {
   return (
-    <>
+    <div>
       <dt class="font-medium text-foreground-muted">{props.label}</dt>
       <dd class="font-mono text-foreground-primary">
         <Show
@@ -134,7 +141,7 @@ function ChannelPill(props: { label: string; sha: string | null }) {
           {(sha) => sha()}
         </Show>
       </dd>
-    </>
+    </div>
   );
 }
 
@@ -179,9 +186,13 @@ function ObjectSection(props: {
                     {formatDate(obj.lastModified)}
                   </td>
                   <td class="px-4 py-2 text-xs">
-                    <Show when={obj.sha === props.prodSha}>
-                      <span class="mr-2 rounded bg-accent-primary/10 px-1.5 py-0.5 font-medium text-accent-primary">
-                        prod
+                    <Show
+                      when={
+                        props.activeSha !== null && obj.sha === props.activeSha
+                      }
+                    >
+                      <span class="mr-2 rounded bg-diagnostic-success/10 px-1.5 py-0.5 font-medium text-diagnostic-success">
+                        local
                       </span>
                     </Show>
                     <Show when={obj.sha === props.previewSha}>
@@ -189,13 +200,9 @@ function ObjectSection(props: {
                         preview
                       </span>
                     </Show>
-                    <Show
-                      when={
-                        props.activeSha !== null && obj.sha === props.activeSha
-                      }
-                    >
-                      <span class="rounded bg-diagnostic-success/10 px-1.5 py-0.5 font-medium text-diagnostic-success">
-                        local
+                    <Show when={obj.sha === props.prodSha}>
+                      <span class="rounded bg-accent-primary/10 px-1.5 py-0.5 font-medium text-accent-primary">
+                        prod
                       </span>
                     </Show>
                   </td>

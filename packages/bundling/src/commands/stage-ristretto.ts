@@ -14,7 +14,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { R2_BUCKET, ristrettoKey } from "../catalog.ts";
+import { BUNDLE_ROOT_PREFIX, R2_BUCKET, ristrettoKey } from "../catalog.ts";
 import { runtimeDistDir } from "../paths.ts";
 import { awsFromEnvOrDevVars, fetchObject, listObjects } from "../r2.ts";
 import { resolveShaFromArgvEnvOrKv } from "../channel-resolve.ts";
@@ -26,7 +26,7 @@ export async function stageRistretto(): Promise<void> {
   mkdirSync(dist, { recursive: true });
 
   const aws = awsFromEnvOrDevVars();
-  const prefix = `ristretto/${sha}/`;
+  const prefix = `${BUNDLE_ROOT_PREFIX}/ristretto/${sha}/`;
   console.log(`Staging ristretto sha "${sha}" from ${R2_BUCKET}`);
 
   const objects = await listObjects({ aws, bucket: R2_BUCKET, prefix });

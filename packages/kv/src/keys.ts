@@ -72,21 +72,30 @@ export function bundleChannelKey(channel: Channel, kind: BundleKind): string {
   return `bundles:channels:${channel}:${kind}`;
 }
 
-/** Decode an R2 bundle key of the form `<kind>/<sha>/<file>`. Returns
- *  `null` when the key doesn't match (unknown kind, missing sha, or
- *  missing filename). Inverse of the URL builder in
- *  `BundleProvider.url` + the dev-server fn's R2 enumeration. */
+/** Shared R2 prefix that every bundle object lives under, without a
+ *  trailing slash. Writers (`@week0/bundling`'s key constructors),
+ *  readers (this file's `splitBundleKey`), and the delivery route
+ *  (`web/src/routes/api/bundles/*`) all agree on this one string. */
+export const BUNDLE_ROOT_PREFIX = "bundles";
+
+/** Decode an R2 bundle key of the form `bundles/<kind>/<sha>/<file>`.
+ *  Returns `null` when the key doesn't match (missing prefix, unknown
+ *  kind, missing sha, or missing filename). Inverse of the URL builder
+ *  in `BundleProvider.url` + the dev-server fn's R2 enumeration. */
 export function splitBundleKey(
   key: string,
 ): { kind: BundleKind; sha: string; file: string } | null {
-  const firstSlash = key.indexOf("/");
+  const bundlePrefix = `${BUNDLE_ROOT_PREFIX}/`;
+  if (!key.startsWith(bundlePrefix)) return null;
+  const rest = key.slice(bundlePrefix.length);
+  const firstSlash = rest.indexOf("/");
   if (firstSlash < 0) return null;
-  const kind = key.slice(0, firstSlash);
+  const kind = rest.slice(0, firstSlash);
   if (!BUNDLE_KINDS.includes(kind as BundleKind)) return null;
-  const secondSlash = key.indexOf("/", firstSlash + 1);
+  const secondSlash = rest.indexOf("/", firstSlash + 1);
   if (secondSlash < 0) return null;
-  const sha = key.slice(firstSlash + 1, secondSlash);
-  const file = key.slice(secondSlash + 1);
+  const sha = rest.slice(firstSlash + 1, secondSlash);
+  const file = rest.slice(secondSlash + 1);
   if (!sha || !file) return null;
   return { kind: kind as BundleKind, sha, file };
 }
