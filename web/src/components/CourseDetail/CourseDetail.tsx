@@ -12,7 +12,7 @@ import {
 const { InlineMarkdown } = content.components;
 import { LessonRow } from "~/components/LessonRow/LessonRow";
 import { StatusLegend } from "~/components/StatusLegend/StatusLegend";
-import { formatDuration } from "~/lib/format-duration";
+import { formatDuration } from "@week0/utils";
 
 export function CourseDetail(props: { unit: IndexedUnit }) {
   const sectionByChapter = createMemo(() => {

@@ -3,8 +3,11 @@ import { isServer } from "solid-js/web";
 import { Link } from "@tanstack/solid-router";
 import { useSession } from "@week0/db";
 import { showModal } from "@week0/ui";
-import { acceptTermsOfService, declineTermsOfService } from "~/server/session";
-import { localizeHref } from "~/paraglide/runtime";
+import {
+  acceptTermsOfService,
+  declineTermsOfService,
+} from "~/server/handlers/user/session";
+import { useLocalizedHref } from "@week0/i18n/hooks";
 import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "terms-gate" });
@@ -45,6 +48,7 @@ export function TermsGate() {
 function TermsGateBody() {
   const [pending, setPending] = createSignal<null | "accept" | "decline">(null);
   const [error, setError] = createSignal<string | null>(null);
+  const localizeHref = useLocalizedHref();
 
   async function accept() {
     setPending("accept");

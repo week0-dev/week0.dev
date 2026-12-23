@@ -1,6 +1,9 @@
 import { createEffect, onCleanup } from "solid-js";
 import { useCodeRunner } from "@week0/editor/variants/code-runner";
-import { createUserProject, updateUserProject } from "~/server/projects";
+import {
+  createUserProject,
+  updateUserProject,
+} from "~/server/handlers/user/projects";
 import { DRAFT_STORAGE_PREFIX } from "./StarterPicker";
 
 export type ProjectPersistProps = {

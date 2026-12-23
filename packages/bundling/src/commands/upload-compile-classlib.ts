@@ -19,6 +19,9 @@ import { pkgRoot } from "../paths.ts";
 import { awsFromEnvOrDevVars, putIfMissing } from "../r2.ts";
 import { buildClasslib } from "./build-classlib.ts";
 import { readBuiltBundleSha } from "./upload-runtime.ts";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "bundling:upload-compile-classlib" });
 
 export async function uploadCompileClasslib(): Promise<void> {
   const jdkSha = readBuiltBundleSha("jdk");
@@ -45,7 +48,7 @@ export async function uploadCompileClasslib(): Promise<void> {
         `upload-compile-classlib: ${jmodPath} missing - run \`build-jdk\` first to extract Corretto.`,
       );
     }
-    console.log(`Building Corretto classlib fragment for JDK sha ${jdkSha}`);
+    log.info(`Building Corretto classlib fragment for JDK sha ${jdkSha}`);
     await buildClasslib({
       archivePath: jmodPath,
       outPath,
@@ -63,7 +66,7 @@ export async function uploadCompileClasslib(): Promise<void> {
     bytes,
     contentType: "application/octet-stream",
   });
-  console.log(
+  log.info(
     `  ${COMPILE_CLASSLIB_FILENAME}  ${result.uploaded ? "PUT" : "SKIP"}  (${bytes.length} bytes) → r2://${R2_BUCKET}/${key}`,
   );
 }

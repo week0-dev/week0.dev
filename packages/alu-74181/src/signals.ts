@@ -6,14 +6,14 @@
 
 export type Bit = 0 | 1;
 
-export const BIT_SIGNALS = ["0", "1", "2", "3"] as const;
-export type BitIndex = (typeof BIT_SIGNALS)[number];
+const BIT_SIGNALS = ["0", "1", "2", "3"] as const;
+type BitIndex = (typeof BIT_SIGNALS)[number];
 
 const perBit = <T extends string>(prefix: T): `${T}${BitIndex}`[] =>
   BIT_SIGNALS.map((i) => `${prefix}${i}` as `${T}${BitIndex}`);
 
 // Primary inputs
-export const INPUT_SIGNALS = [
+const INPUT_SIGNALS = [
   ...perBit("a"),
   ...perBit("b"),
   ...perBit("s"),
@@ -22,7 +22,7 @@ export const INPUT_SIGNALS = [
 ] as const;
 
 // Primary outputs (pins)
-export const OUTPUT_SIGNALS = [
+const OUTPUT_SIGNALS = [
   ...perBit("f"),
   "cout",
   "pOut",
@@ -34,7 +34,7 @@ export const OUTPUT_SIGNALS = [
 // specific gate in the 74181's gate-level implementation. Mapping an SVG
 // wire id to one of these in wires.json (or via the inspector overrides)
 // makes that wire light up based on the live signal value.
-export const INTERNAL_SIGNALS = [
+const INTERNAL_SIGNALS = [
   ...perBit("nb"), // NOT B_i (inverter output)
   ...perBit("na"), // NOT A_i
   // Function-select stage, bit i:
@@ -76,7 +76,7 @@ export const INTERNAL_SIGNALS = [
   "ncn", // NOT Cn (internal active-high c0)
 ] as const;
 
-export const ALL_SIGNALS = [
+const ALL_SIGNALS = [
   ...INPUT_SIGNALS,
   ...OUTPUT_SIGNALS,
   ...INTERNAL_SIGNALS,

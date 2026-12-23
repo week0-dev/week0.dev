@@ -3,7 +3,7 @@
 // large bundle downloads. Returns `Uint8Array` so both bundle +
 // lesson-asset code paths handle the same shape.
 
-export type FetchProgress = (received: number, total: number | null) => void;
+type FetchProgress = (received: number, total: number | null) => void;
 
 export type FetchThroughOpts = {
   onProgress?: FetchProgress;

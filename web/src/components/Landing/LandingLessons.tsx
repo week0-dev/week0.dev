@@ -15,7 +15,7 @@ import { useIsMobile } from "@week0/utils";
 import { UnitCard } from "~/components/UnitCard/UnitCard";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { useEnvironment } from "~/lib/environment-context";
+import { useEnvironment } from "~/lib/client/environment-context";
 import {
   content,
   type IndexedChapter,
@@ -23,9 +23,9 @@ import {
   type IndexedUnit,
   type LessonLocation,
 } from "@week0/content";
-import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
-import { m } from "~/paraglide/messages";
-import { getLocale, localizeHref } from "~/paraglide/runtime";
+import { applyStatuses, buildProgress } from "~/lib/content/lesson-progress";
+import { m } from "@week0/i18n/messages";
+import { useLocale } from "@week0/i18n/hooks";
 
 export type LandingLessonsData = {
   startedEntries: { lessonId: string; startedAt: number }[];
@@ -38,6 +38,7 @@ type Location = LessonLocation<IndexedUnit, IndexedChapter, IndexedLesson>;
 export function LandingLessons(props: { data: () => LandingLessonsData }) {
   const showContributing = useShowContributing();
   const isMobile = useIsMobile();
+  const locale = useLocale();
   const progress = createMemo(() =>
     buildProgress(
       props.data().startedEntries ?? [],
@@ -50,11 +51,7 @@ export function LandingLessons(props: { data: () => LandingLessonsData }) {
   );
 
   const index = createMemo(() =>
-    applyStatuses(
-      content.index.get(getLocale()),
-      progress(),
-      placementPassed(),
-    ),
+    applyStatuses(content.index.get(locale()), progress(), placementPassed()),
   );
 
   const locationHref = (location: Location) =>

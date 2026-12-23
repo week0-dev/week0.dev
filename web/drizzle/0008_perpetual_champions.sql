@@ -1,1 +1,0 @@
-ALTER TABLE `user_config` ADD `code_system_prompt` text;

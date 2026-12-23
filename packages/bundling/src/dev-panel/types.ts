@@ -16,7 +16,7 @@ export type BundleObject = {
   lastModified: string | undefined;
 };
 
-export type BundleChannelShas = {
+type BundleChannelShas = {
   preview: string | null;
   prod: string | null;
   /** Current sha in the miniflare KV store, when the panel is being

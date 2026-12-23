@@ -28,18 +28,18 @@ describe("NullFileSink + highlight catch-up semantics", () => {
     });
 
     // Covers highlight@100 + clear@200 - the clear wins, no highlight fires.
-    clock.set(250);
+    clock.update(250);
     expect(highlights).toEqual([]);
     expect(clears).toEqual([{ t: 200 }]);
     expect(engine.isPaused()).toBe(false);
 
     // Hits the auto-pause.
-    clock.set(350);
+    clock.update(350);
     expect(engine.isPaused()).toBe(true);
 
     engine.resume();
     // Fires the summary highlight; its window ends at 1400, so still active.
-    clock.set(500);
+    clock.update(500);
     expect(highlights).toEqual([{ target: "mdx:summary" }]);
   });
 
@@ -58,7 +58,7 @@ describe("NullFileSink + highlight catch-up semantics", () => {
       onHighlight: (e) => highlights.push({ target: e.target }),
     });
     // Audio has run past 1100 - the highlight should not fire.
-    clock.set(2000);
+    clock.update(2000);
     expect(highlights).toEqual([]);
   });
 
@@ -80,7 +80,7 @@ describe("NullFileSink + highlight catch-up semantics", () => {
         fires.push({ target: e.target, durationMs: e.durationMs }),
     });
     // rAF "catches up" to 8000 - the late highlight has 7000 ms left.
-    clock.set(8000);
+    clock.update(8000);
     expect(fires).toHaveLength(1);
     expect(fires[0].target).toEqual("mdx:late");
     expect(fires[0].durationMs).toEqual(7000);

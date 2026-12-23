@@ -6,7 +6,7 @@ import type {
   IndexedUnit,
   LessonKind,
 } from "@week0/content";
-import { localizeHref } from "~/paraglide/runtime";
+import { useLocalizedHref } from "@week0/i18n/hooks";
 import { createLessonRowContextMenu } from "~/components/LessonRowContextMenu/LessonRowContextMenu";
 
 const kindVerb: Record<LessonKind, string> = {
@@ -25,6 +25,7 @@ export function LessonRow(props: {
   chapter: IndexedChapter;
   lesson: IndexedLesson;
 }) {
+  const localizeHref = useLocalizedHref();
   const href = () =>
     localizeHref(
       `/units/${props.unit.slug}/${props.chapter.slug}/${props.lesson.slug}`,

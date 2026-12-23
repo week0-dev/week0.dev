@@ -13,7 +13,7 @@ import {
 } from "@week0/db/data";
 import { content } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
-import { getLocale, localizeHref } from "~/paraglide/runtime";
+import { localizedPath, reqLocale } from "@week0/i18n/server";
 
 function buildCompactChapterIndex(
   locale: string,
@@ -59,7 +59,7 @@ const handler = async ({
   request: Request;
   params: { unitSlug: string; chapterSlug: string; lessonSlug: string };
 }) => {
-  const locale = getLocale();
+  const locale = reqLocale();
   const hit = content.findLesson(
     content.index.get(locale),
     params.unitSlug,
@@ -91,8 +91,9 @@ const handler = async ({
   );
 
   const url = new URL(request.url);
-  const lessonPath = localizeHref(
+  const lessonPath = localizedPath(
     `/units/${params.unitSlug}/${params.chapterSlug}/${params.lessonSlug}`,
+    locale,
   );
   const lessonUrl = `${url.origin}${lessonPath}`;
 

@@ -48,7 +48,7 @@ describe("practice-field intrinsic", () => {
     async () => {
       // Robot.java is NOT passed as source - it comes from the
       // practice-field bundle on the classpath, exactly as it will in
-      // the browser PracticeVariant via createCodePracticeWorker.
+      // the browser PracticeVariant via createCodeClient.
       const result = await compileAndRun(
         {
           files: { "Main.java": MAIN_SRC },

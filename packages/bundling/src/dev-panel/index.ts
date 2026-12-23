@@ -3,5 +3,4 @@ export type {
   BundleInventory,
   BundleKindInventory,
   BundleObject,
-  BundleChannelShas,
 } from "./types";

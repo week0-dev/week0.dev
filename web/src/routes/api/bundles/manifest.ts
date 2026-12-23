@@ -53,7 +53,6 @@ const FILES_BY_KIND: Record<BundleKind, readonly string[]> = {
     "runtime.conditional-host-import-0.wasm",
   ],
   jdk: ["bundle.tar.gz"],
-  wpilib: ["bundle.tar.gz"],
   "practice-field": ["bundle.tar.gz"],
   // Enumerated at HEAD time via `env.R2.list({ prefix })` - see sumSizes.
   models: [],
@@ -99,7 +98,6 @@ type ManifestResponse = {
   teavm: string;
   ristretto: string;
   jdk: string;
-  wpilib: string;
   "practice-field": string;
   models: string;
   // Per-kind total byte counts. Keys may be absent when a HEAD lookup

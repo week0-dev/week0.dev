@@ -10,7 +10,7 @@ import { createMemo, Show } from "solid-js";
 import { LightModeIcon } from "@week0/icons/LightModeIcon";
 import { DarkModeIcon } from "@week0/icons/DarkModeIcon";
 import { useTheme } from "@week0/db";
-import { setThemeKind } from "~/server/session";
+import { setThemeKind } from "~/server/handlers/user/session";
 import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "ThemeToggle" });

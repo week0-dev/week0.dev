@@ -1,6 +1,6 @@
 // Build the ristretto-based runtime: `cargo build --release -p runtime
 // --target wasm32-wasip2` for the raw component, then
-// `packages/webassembly/runtime/scripts/build.mjs` (jco transpile) to
+// `packages/webassembly/runtime/scripts/build.ts` (jco transpile) to
 // produce the JS shim + split core wasms at
 // `packages/webassembly/runtime/dist/`.
 //
@@ -10,7 +10,10 @@
 import { spawn } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { logger } from "@week0/logging";
 import { pkgRoot, runtimeDistDir } from "../paths.ts";
+
+const log = logger.child({ scope: "bundling:build-ristretto" });
 
 function repoRoot(): string {
   // packages/bundling → repo root
@@ -65,7 +68,7 @@ function run(
 
 export async function buildRistretto(): Promise<void> {
   const t0 = Date.now();
-  console.log(`[build-ristretto] starting`);
+  log.info(`[build-ristretto] starting`);
   assertSubmoduleReady();
 
   // Mirror the flags ci.yml used to carry. The stack-size link arg
@@ -92,9 +95,9 @@ export async function buildRistretto(): Promise<void> {
     "webassembly",
     "runtime",
     "scripts",
-    "build.mjs",
+    "build.ts",
   );
-  await run("node", [buildScript]);
+  await run("pnpm", ["exec", "tsx", buildScript]);
 
   const dist = runtimeDistDir();
   if (!existsSync(dist)) {
@@ -109,7 +112,7 @@ export async function buildRistretto(): Promise<void> {
     );
   }
   const mb = (statSync(main).size / 1024 / 1024).toFixed(1);
-  console.log(
+  log.info(
     `[build-ristretto] done in ${((Date.now() - t0) / 1000).toFixed(1)}s - runtime.core.wasm = ${mb} MB`,
   );
 }

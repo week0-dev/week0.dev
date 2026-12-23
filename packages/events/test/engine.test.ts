@@ -48,7 +48,7 @@ describe("ReplayEngine", () => {
     const sink = new PlainFileSink();
     const clock = new ManualClock();
     new ReplayEngine({ events, sink, clock });
-    clock.set(250);
+    clock.update(250);
     expect(sink.snapshotFiles()["Main.java"]).toEqual("ba");
   });
 
@@ -61,7 +61,7 @@ describe("ReplayEngine", () => {
     engine.onPauseChange((p, reason) => {
       pausedState = { paused: p, reason };
     });
-    clock.set(600);
+    clock.update(600);
     expect(pausedState).toEqual({ paused: true, reason: "auto-pause" });
     expect(sink.snapshotFiles()["Main.java"]).toEqual("cba");
     expect(engine.isPaused()).toBe(true);
@@ -72,10 +72,10 @@ describe("ReplayEngine", () => {
     const sink = new PlainFileSink();
     const clock = new ManualClock();
     const engine = new ReplayEngine({ events, sink, clock });
-    clock.set(600);
+    clock.update(600);
     expect(engine.isPaused()).toBe(true);
     engine.resume();
-    clock.set(600);
+    clock.update(600);
     expect(sink.snapshotFiles()["Main.java"]).toEqual("dcba");
   });
 
@@ -84,9 +84,9 @@ describe("ReplayEngine", () => {
     const sink = new PlainFileSink();
     const clock = new ManualClock();
     new ReplayEngine({ events, sink, clock });
-    clock.set(300);
+    clock.update(300);
     expect(sink.snapshotFiles()["Main.java"]).toEqual("cba");
-    clock.set(150);
+    clock.update(150);
     expect(sink.snapshotFiles()["Main.java"]).toEqual("a");
   });
 
@@ -97,10 +97,10 @@ describe("ReplayEngine", () => {
     const engine = new ReplayEngine({ events, sink, clock });
     let ends = 0;
     engine.onEnd(() => ends++);
-    clock.set(600);
+    clock.update(600);
     engine.resume();
-    clock.set(600);
-    clock.set(700);
+    clock.update(600);
+    clock.update(700);
     expect(ends).toBe(1);
   });
 

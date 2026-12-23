@@ -17,4 +17,5 @@ function runPnpm(args: readonly string[]): Promise<void> {
   });
 }
 
+await runPnpm(["--filter", "@week0/i18n", "codegen"]);
 await runPnpm(["--filter", "@week0/metadata", "codegen"]);

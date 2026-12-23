@@ -26,7 +26,6 @@ export {
 } from "./FileTree/treeUtils";
 export { getFileIconClass } from "./FileTree/fileIcons";
 export { directoryListing } from "./FileTree/directoryListing";
-export { WpiLibLogo, type WpiLibLogoProps } from "./BrandIcons/WpiLibLogo";
 export { JavaLogo, type JavaLogoProps } from "./BrandIcons/JavaLogo";
 export { FIRST, FirstCopyright } from "./FIRST/FIRST";
 export { Logo } from "./Logo/Logo";

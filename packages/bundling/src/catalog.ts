@@ -5,8 +5,8 @@
 // Note: after the KV-channel migration, this file no longer carries any
 // `*_PIN` constants. Which sha is "current" for a channel lives in KV
 // (`bundles:channels:{preview,prod}:<kind>`). Only the upstream-tracking
-// version strings (JDK_VERSION, WPILIB_VERSION) remain here - they feed
-// `source` URLs for Gradle, not consumer identity.
+// version string (JDK_VERSION) remains here - it feeds the Gradle source
+// URL, not consumer identity.
 import { BUNDLE_ROOT_PREFIX } from "@week0/kv/keys";
 import { bundleKey, R2_BUCKET } from "./key";
 
@@ -85,9 +85,8 @@ export function runtimeContentType(filename: string): string {
 
 // Upstream-tracking version strings. These are NOT pins - the sha the
 // Worker serves is in KV. These are just config the build commands
-// use to construct Gradle source URLs + the WPILib build metadata.
-export const JDK_VERSION = "25.0.5.1.2";
-export const WPILIB_VERSION = "v2027.0.0-alpha-8-197-ge74d9b954";
+// use to construct Gradle source URLs.
+const JDK_VERSION = "25.0.5.1.2";
 
 // Corretto-derived compile classlib fragment. Built locally from the
 // extracted java.base.jmod via `build-classlib-jdk`, uploaded to R2 by
@@ -112,22 +111,13 @@ export const JDK_SOURCE_URL = `https://corretto.aws/downloads/resources/${JDK_VE
 export const JDK_KEEP: readonly string[] = ["release", "lib/modules"];
 
 export type RuntimeBundle = {
-  kind: "jdk" | "wpilib" | "practice-field";
+  kind: "jdk" | "practice-field";
   source: string;
   keep: readonly string[];
 };
 
 export const RUNTIME_BUNDLES: readonly RuntimeBundle[] = [
   { kind: "jdk", source: JDK_SOURCE_URL, keep: JDK_KEEP },
-  // WPILib's `source` is a local path - the Gradle build runs out of the
-  // vendored submodule, not an upstream URL. `keep` lists the jar basenames
-  // that wind up in bundle.tar.gz; everything else (native .so/.dll, docs,
-  // sources jars) is filtered during pack.
-  {
-    kind: "wpilib",
-    source: "vendor/allwpilib",
-    keep: ["wpilibj.jar", "wpimath.jar", "wpiutil.jar", "hal.jar"],
-  },
   // First-party Gradle project. The Java surface declares `native` methods
   // (e.g. `dev.week0.practice.Robot.probe()`) that the runtime wasm
   // resolves through ConfigurationBuilder::intrinsic registrations in

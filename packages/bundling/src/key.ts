@@ -6,7 +6,7 @@
 // New bundle kinds should pick one; mixing within a kind breaks the listing +
 // staging assumptions in the browser.
 
-export const R2_ACCOUNT_ID = "1de9d7646d10b16be16d4afc4ac9a19b";
+const R2_ACCOUNT_ID = "1de9d7646d10b16be16d4afc4ac9a19b";
 
 /** Default bucket; other buckets can be passed explicitly where needed. */
 export const R2_BUCKET = "learn-robotics-dev-storage";

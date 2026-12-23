@@ -1,8 +1,8 @@
 import { createResource, createSignal, For, Show, Suspense } from "solid-js";
 import { Link, useNavigate } from "@tanstack/solid-router";
 import { content, type IndexedCompletedProject } from "@week0/content";
-import { getCompletedProjects } from "~/lib/completedProjects";
-import { createUserProject } from "~/server/projects";
+import { getCompletedProjects } from "~/lib/content/completed-projects";
+import { createUserProject } from "~/server/handlers/user/projects";
 
 export function CompletedProjectsPicker() {
   const navigate = useNavigate();
@@ -31,9 +31,6 @@ export function CompletedProjectsPicker() {
           files: { ...loaded.contents },
         },
       });
-      // Completed-reference opens into the lean Java editor - none of
-      // the completed-projects corpus uses WPILib, so the sim worker's
-      // extra bundle fetch would be wasted here.
       navigate({
         to: "/playground/java",
         search: { s: p.id, project: row.id },

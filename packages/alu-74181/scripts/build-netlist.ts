@@ -26,6 +26,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "alu:build-netlist" });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const svg = readFileSync(resolve(here, "../src/schematic.svg"), "utf8");
@@ -335,7 +338,7 @@ const counts: Record<Kind, number> = {
   other: 0,
 };
 for (const p of classified) counts[p.kind]++;
-console.log("classification:", counts);
+log.info("classification:", counts);
 
 // --------------------------------------------------------------------------
 // 3. Gate terminal positions
@@ -562,7 +565,7 @@ const kindCounts = gates.reduce<Record<string, number>>((acc, g) => {
   acc[name] = (acc[name] ?? 0) + 1;
   return acc;
 }, {});
-console.log("gates:", kindCounts, `total ${gates.length}`);
+log.info("gates:", kindCounts, `total ${gates.length}`);
 
 // --------------------------------------------------------------------------
 // 4. Net connectivity (same algorithm as build-wire-map.ts)
@@ -835,7 +838,7 @@ const unhookedIn = hooked.filter((g) =>
   g.inputNets.some((n) => n === null),
 ).length;
 const unhookedOut = hooked.filter((g) => g.outputNet === null).length;
-console.log(
+log.info(
   `gates missing an input net: ${unhookedIn}, missing output net: ${unhookedOut}`,
 );
 
@@ -911,7 +914,7 @@ const compact = {
   })),
 };
 writeFileSync(outPath, JSON.stringify(compact, null, 2) + "\n", "utf8");
-console.log(`wrote ${outPath}`);
-console.log(`  paths mapped: ${Object.keys(pathToNet).length}`);
-console.log(`  distinct nets: ${new Set(Object.values(pathToNet)).size}`);
-console.log(`  gates: ${compact.gates.length}`);
+log.info(`wrote ${outPath}`);
+log.info(`  paths mapped: ${Object.keys(pathToNet).length}`);
+log.info(`  distinct nets: ${new Set(Object.values(pathToNet)).size}`);
+log.info(`  gates: ${compact.gates.length}`);

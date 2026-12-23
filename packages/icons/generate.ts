@@ -7,6 +7,9 @@ import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "icons" });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const srcRoot = join(here, "src");
@@ -133,4 +136,4 @@ for (const entry of ICON_MANIFEST) {
   );
 }
 
-console.log(`Wrote ${ICON_MANIFEST.length} icons to ${srcRoot}`);
+log.info(`Wrote ${ICON_MANIFEST.length} icons to ${srcRoot}`);

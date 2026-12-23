@@ -14,8 +14,8 @@ import type { BundleKind } from "@week0/kv/keys";
 import { content } from "@week0/content";
 import * as offline from "@week0/offline";
 import type { LessonAssets, PrefetchCtx } from "@week0/offline/prefetch";
-import { getLocale } from "~/paraglide/runtime";
-import { getBundleProvider } from "~/lib/providers";
+import type { Locale } from "@week0/i18n";
+import { getBundleProvider } from "~/lib/client/bundle-provider";
 import { PROGRESS_CHANNEL } from "./sw";
 import {
   createMemo,
@@ -41,13 +41,20 @@ function enumerateLessons(
 }
 
 /**
- * Build a `PrefetchCtx` for the active locale. SSR-safe: on the
- * server, `sessionStorage` is undefined and the returned manifest is
- * empty, which short-circuits every bundle fetch (prefetch becomes a
- * no-op). The route loader + root route only call this on the client.
+ * Build a `PrefetchCtx` for a given locale. SSR-safe: on the server,
+ * `sessionStorage` is undefined and the returned manifest is empty,
+ * which short-circuits every bundle fetch (prefetch becomes a no-op).
+ * The route loader + root route only call this on the client.
+ *
+ * Caller passes `locale` explicitly - this file can't read the active
+ * locale itself without pulling `useLocale()` into a module-scope
+ * closure (callers invoke this from createMemo / onMount where the
+ * hook is in scope).
  */
-export function prefetchContext(overrides?: Partial<PrefetchCtx>): PrefetchCtx {
-  const locale = getLocale();
+export function prefetchContext(
+  locale: Locale,
+  overrides?: Partial<PrefetchCtx>,
+): PrefetchCtx {
   return {
     getBundle: (kind, opts) => getBundleProvider().getBundle(kind, opts),
     assetsFor: async (lessonId, loc): Promise<LessonAssets | null> => {
@@ -346,9 +353,9 @@ export type UnitDownloadedStatus = {
 
 export function createUnitDownloadedStatus(
   unitSlug: Accessor<string>,
+  locale: Accessor<string>,
 ): Accessor<UnitDownloadedStatus> {
   const snap = createIdbSnapshot();
-  const locale = () => getLocale();
   const assets = resolveUnitAssets(unitSlug, locale);
   return createMemo<UnitDownloadedStatus>(() => {
     const lessons = assets();

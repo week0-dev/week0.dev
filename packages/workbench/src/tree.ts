@@ -1,13 +1,9 @@
 import type { Edge, PanelLayout, SplitNode, StackNode } from "./types";
 
 let counter = 0;
-export function makeId(prefix = "n"): string {
+function makeId(prefix = "n"): string {
   counter += 1;
   return `${prefix}_${counter.toString(36)}`;
-}
-
-export function resetIdCounter(): void {
-  counter = 0;
 }
 
 export function stack(

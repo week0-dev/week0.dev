@@ -8,12 +8,7 @@ import type { BundleKind } from "@week0/kv/keys";
 export const DB_NAME = "week0";
 export const DB_VERSION = 1;
 
-export const TABLES = [
-  "bundles",
-  "recordings",
-  "lesson_bodies",
-  "url_index",
-] as const;
+const TABLES = ["bundles", "recordings", "lesson_bodies", "url_index"] as const;
 export type TableName = (typeof TABLES)[number];
 
 // Primary keys per table - exported so the Tx<K> helper can constrain
@@ -21,10 +16,10 @@ export type TableName = (typeof TABLES)[number];
 // tuple; `lesson_bodies` on the (lessonId, locale) tuple via keyPath
 // composite - see db.ts onupgradeneeded.
 
-export type BundlePrimaryKey = [BundleKind, string, string];
-export type RecordingPrimaryKey = string;
-export type LessonBodyPrimaryKey = [string, string];
-export type UrlIndexPrimaryKey = string;
+type BundlePrimaryKey = [BundleKind, string, string];
+type RecordingPrimaryKey = string;
+type LessonBodyPrimaryKey = [string, string];
+type UrlIndexPrimaryKey = string;
 
 export type BundleRow = {
   kind: BundleKind;
@@ -81,7 +76,7 @@ export type UrlIndexRow = {
 
 // Map table name → its row shape + primary-key shape. Used by the Tx<K>
 // helper in db.ts to type-narrow per table.
-export type TableSchema = {
+type TableSchema = {
   bundles: { row: BundleRow; key: BundlePrimaryKey };
   recordings: { row: RecordingRow; key: RecordingPrimaryKey };
   lesson_bodies: { row: LessonBodyRow; key: LessonBodyPrimaryKey };

@@ -22,6 +22,9 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "logos" });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = join(here, "generated");
@@ -193,5 +196,5 @@ try {
   rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log(`Wrote assets to ${resolve(outDir)}`);
-console.log(`Canonical set copied to ${webPublic}`);
+log.info(`Wrote assets to ${resolve(outDir)}`);
+log.info(`Canonical set copied to ${webPublic}`);

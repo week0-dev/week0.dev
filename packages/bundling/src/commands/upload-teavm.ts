@@ -15,6 +15,9 @@ import { publishShaToPreview } from "../kv-publish.ts";
 import { pkgRoot } from "../paths.ts";
 import { awsFromEnvOrDevVars, putIfMissing } from "../r2.ts";
 import { shortShaOfBytes } from "../sha.ts";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "bundling:upload-teavm" });
 
 function teavmBuildDir(): string {
   // build-teavm writes under packages/bundling/dist/teavm/current/.
@@ -39,13 +42,13 @@ export async function uploadTeavm(): Promise<void> {
     );
   }
   const sha = shortShaOfBytes(readFileSync(primary));
-  console.log(`  teavm bundle sha: ${sha}`);
+  log.info(`  teavm bundle sha: ${sha}`);
 
   let failed = false;
   for (const { name, contentType } of TEAVM_FILES) {
     const local = join(distDir, name);
     if (!existsSync(local)) {
-      console.log(
+      log.info(
         `  ${name}  SKIP  (not in ${distDir} - run \`build-teavm\` first)`,
       );
       continue;
@@ -64,14 +67,14 @@ export async function uploadTeavm(): Promise<void> {
       });
       const size = statSync(local).size;
       if (result.uploaded) {
-        console.log(
+        log.info(
           `  ${name}  PUT  (${(size / 1024 / 1024).toFixed(1)} MB, sha256=${sha256.slice(0, 12)}…) → r2://${R2_BUCKET}/${key}`,
         );
       } else {
-        console.log(`  ${name}  SKIP  (already at r2://${R2_BUCKET}/${key})`);
+        log.info(`  ${name}  SKIP  (already at r2://${R2_BUCKET}/${key})`);
       }
     } catch (err) {
-      console.error(`  ${name}  FAILED  ${(err as Error).message}`);
+      log.error(`  ${name}  FAILED  ${(err as Error).message}`);
       failed = true;
     }
   }

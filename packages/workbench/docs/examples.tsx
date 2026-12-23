@@ -1,12 +1,8 @@
 import { createSignal, onMount, Show, type JSX } from "solid-js";
-import {
-  Workbench,
-  openLayoutPanel,
-  split,
-  stack,
-  type PanelLayout,
-  type PanelRegistry,
-} from "../src";
+import { Workbench } from "../src/Workbench";
+import { openLayoutPanel } from "../src/ids";
+import { split, stack } from "../src/tree";
+import type { PanelLayout, PanelRegistry } from "../src/types";
 
 const registry: PanelRegistry = {
   readme: {

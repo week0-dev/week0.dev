@@ -19,8 +19,8 @@ import {
   markLessonFinished,
   loadLessonsStarted,
   loadLessonsFinished,
-} from "~/server/lesson-started";
-import { applyStatuses, buildProgress } from "~/lib/lesson-progress";
+} from "~/server/handlers/user/lesson-started";
+import { applyStatuses, buildProgress } from "~/lib/content/lesson-progress";
 import { useRouter } from "@tanstack/solid-router";
 import type { ProjectRecord } from "@week0/db";
 import {
@@ -42,10 +42,10 @@ import { Simulate } from "@week0/editor/variants/simulate";
 import { Practice } from "@week0/editor/variants/practice";
 import { MarkdownViewer } from "@week0/editor/variants/markdown-viewer";
 import { EventDispatcher, decodeEvents, type ReplayEvent } from "@week0/events";
-import { getRecording } from "~/server/recordings";
-import { loadQuizState, saveQuizAttempt } from "~/server/quizzes";
-import { loadPlacementPassedIds } from "~/server/placement";
-import { ensureUserBoundProject } from "~/server/projects";
+import { getRecording } from "~/server/handlers/admin/recordings";
+import { loadQuizState, saveQuizAttempt } from "~/server/handlers/user/quizzes";
+import { loadPlacementPassedIds } from "~/server/handlers/user/placement";
+import { ensureUserBoundProject } from "~/server/handlers/user/projects";
 import { ProjectPersist } from "~/components/StarterPicker";
 import { AutosaveIndicator, TabFocusIndicator } from "@week0/ui";
 import { EditorActionsMenu } from "~/components/EditorActionsMenu";
@@ -65,11 +65,10 @@ import {
   type LessonStatus,
   type QuizQuestion,
 } from "@week0/content";
-import { resolveStarter, type ResolvedStarter } from "~/lib/starters";
+import { resolveStarter, type ResolvedStarter } from "~/lib/content/starters";
 import * as offlinePrefetch from "@week0/offline/prefetch";
 import { prefetchContext } from "~/offline/hooks";
-import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
-import { createCodePracticeWorker } from "~/workers/create-code-practice-worker";
+import { createCodeClient } from "@week0/workers";
 import {
   registerAllThemes as registerThemes,
   resolvePaletteId,
@@ -83,18 +82,20 @@ import {
   useTabSize,
   useTheme,
 } from "@week0/db";
-import { setShowContributing } from "~/server/session";
+import { setShowContributing } from "~/server/handlers/user/session";
 import { logger } from "@week0/logging";
-import { m } from "~/paraglide/messages";
-import { getLocale, getUrlOrigin, localizeHref } from "~/paraglide/runtime";
+import { m } from "@week0/i18n/messages";
+import { useLocale, useLocalizedHref } from "@week0/i18n/hooks";
+import { reqLocale } from "@week0/i18n/server";
+import { currentOrigin } from "~/lib/head/current-origin";
 import {
   lessonJsonLd,
   breadcrumbsJsonLd,
   type Breadcrumb,
 } from "@week0/jsonld";
-import { pageHead } from "~/lib/page-head";
+import { pageHead } from "~/lib/head/page-head";
 import { ogImageUrl, type LessonCardProps } from "@week0/og";
-import { ensureOgServerFn } from "~/server/og";
+import { ensureOgServerFn } from "~/server/handlers/og";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 const CompletionContext = content.contexts.Completion;
@@ -136,8 +137,8 @@ export const Route = createFileRoute(
       type: "text/markdown",
       href: `${path}.md`,
     };
-    const locale = getLocale();
-    const origin = getUrlOrigin();
+    const locale = reqLocale();
+    const origin = currentOrigin();
 
     const hit = content.findLesson(
       content.index.get(locale),
@@ -204,7 +205,7 @@ export const Route = createFileRoute(
     // loads. On cold lessons this is ~200–500 ms (Satori render); on
     // warm ones ~20 ms (R2 head). Awaited so the social-crawler fetch
     // after the HTML streams never races a half-populated R2.
-    const locale = getLocale();
+    const locale = reqLocale();
     const hit = content.findLesson(
       content.index.get(locale),
       params.unitSlug,
@@ -258,7 +259,7 @@ export const Route = createFileRoute(
           .then((assets) =>
             offlinePrefetch.prefetchLesson(
               assets,
-              prefetchContext({ priority: "high" }),
+              prefetchContext(locale, { priority: "high" }),
             ),
           )
           .catch(() => void 0);
@@ -306,6 +307,8 @@ function LessonPage() {
     LoaderData | undefined;
   const session = useSession();
   const setOptimisticSession = useSessionMutable();
+  const locale = useLocale();
+  const localizeHref = useLocalizedHref();
   const progress = createMemo(() =>
     buildProgress(
       loaderData()?.startedEntries ?? [],
@@ -316,11 +319,7 @@ function LessonPage() {
     () => new Set(loaderData()?.placementPassedIds ?? []),
   );
   const index = createMemo(() =>
-    applyStatuses(
-      content.index.get(getLocale()),
-      progress(),
-      placementPassed(),
-    ),
+    applyStatuses(content.index.get(locale()), progress(), placementPassed()),
   );
   const hit = () =>
     content.findLesson(
@@ -492,9 +491,7 @@ function LessonPage() {
     const h = hit();
     if (!h || h.lesson.kind === "quiz") return () => null;
     return lazy(() =>
-      content
-        .loadLessonBody(u, c, l, getLocale())
-        .then((C) => ({ default: C })),
+      content.loadLessonBody(u, c, l, locale()).then((C) => ({ default: C })),
     );
   });
 
@@ -692,10 +689,9 @@ function CodeLessonView(props: {
   /** Which workbench variant to mount. `code` is the plain Java
    * toolchain surface (CodeRunner); `simulate` is the simulator variant
    * that reuses CodeRunner's child components through the shared shell;
-   * `practice` mounts the Practice variant with the `practice-field`
-   * bundle on the classpath via its own worker (see
-   * `createCodePracticeWorker`). `console` mounts the same worker as
-   * `code`; the variant flag only partitions its persisted layout. */
+   * `practice` mounts the Practice variant; `console` mounts the same
+   * surface as `code`. All variants share one worker — the flag only
+   * partitions persisted layout and UI chrome. */
   variant: "code" | "simulate" | "console" | "practice";
   lesson: NonNullable<ReturnType<typeof content.findLesson>>["lesson"];
   Body: Component;
@@ -897,11 +893,7 @@ function CodeLessonView(props: {
               ? { files: project()!.files, activeFile: project()!.activeFile }
               : starterSeed
           }
-          createWorker={
-            props.variant === "practice"
-              ? createCodePracticeWorker
-              : createCodeRunnerWorker
-          }
+          createClient={createCodeClient}
           anticipatedImports={
             (lesson as { anticipatedImports?: readonly string[] })
               .anticipatedImports

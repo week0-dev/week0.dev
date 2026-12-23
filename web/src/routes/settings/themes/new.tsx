@@ -12,8 +12,8 @@ import {
 } from "@tanstack/solid-router";
 import { ThemeBuilder } from "@week0/themes";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { createCustomThemeFn } from "~/server/themes";
-import { setFavoriteTheme, setThemeKind } from "~/server/session";
+import { createCustomThemeFn } from "~/server/handlers/user/themes";
+import { setFavoriteTheme, setThemeKind } from "~/server/handlers/user/session";
 import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "theme-builder" });

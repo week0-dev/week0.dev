@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
 import { content } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
-import { baseLocale } from "~/paraglide/runtime";
+import { BASE_LOCALE as baseLocale } from "@week0/i18n";
 
 // Plain-markdown view of the FAQ. Linked from /llms.txt and from the HTML
 // page's `<link rel="alternate" type="text/markdown">`. Also what the FAQ

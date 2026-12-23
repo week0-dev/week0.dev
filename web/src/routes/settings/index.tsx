@@ -30,16 +30,19 @@ import {
   setSystemPrompt,
   setTabSize,
   setThemeKind,
-} from "~/server/session";
-import { clearAllLessonProgress } from "~/server/lesson-started";
-import { authClient } from "~/lib/auth-client";
+} from "~/server/handlers/user/session";
+import { clearAllLessonProgress } from "~/server/handlers/user/lesson-started";
+import { authClient } from "~/lib/client/auth-client";
 import { showModal, closeModal } from "@week0/ui";
 import { DEFAULT_TAB_SIZE, useTheme } from "@week0/db";
 import { builtinThemes, FavoriteSlot, ThemePickerModal } from "@week0/themes";
-import { localizeHref } from "~/paraglide/runtime";
+import {
+  useLocale,
+  useLocaleSwitcher,
+  useLocalizedHref,
+} from "@week0/i18n/hooks";
 import { logger } from "@week0/logging";
-import { m } from "~/paraglide/messages";
-import { getLocale, setLocale } from "~/paraglide/runtime";
+import { m } from "@week0/i18n/messages";
 
 const log = logger.child({ scope: "settings" });
 
@@ -49,20 +52,23 @@ export const Route = createFileRoute("/settings/")({
 
 function Settings() {
   const session = useSession();
-  const current = (): LanguageCode => getLocale() as LanguageCode;
+  const locale = useLocale();
+  const localizeHref = useLocalizedHref();
+  const switchLocale = useLocaleSwitcher();
+  const current = (): LanguageCode => locale() as LanguageCode;
   const [selected, setSelected] = createSignal<LanguageCode>(current());
   const [pending, setPending] = createSignal(false);
 
   async function pick(code: LanguageCode) {
-    log.info({ from: getLocale(), to: code }, "language pick");
+    log.info({ from: locale(), to: code }, "language pick");
     setSelected(code);
-    if (code === getLocale()) {
+    if (code === locale()) {
       log.debug("language pick: same as current, no-op");
       return;
     }
     setPending(true);
     try {
-      setLocale(code);
+      switchLocale(code);
       log.debug("setLocale invoked (Paraglide will navigate)");
     } finally {
       setPending(false);
@@ -760,6 +766,7 @@ function AnonymousRetentionSection(props: {
   session: () =>
     { isAnonymous: boolean; userDeletionAt: number | null } | null | undefined;
 }) {
+  const localizeHref = useLocalizedHref();
   // `userDeletionAt` is server-computed in getSession from the account's
   // last interaction + anonymous TTL + the cleanup cron configured in
   // wrangler.jsonc, so the displayed moment is the actual scheduled sweep
@@ -916,6 +923,7 @@ function LessonProgressSection() {
 }
 
 function ExportEverythingSection() {
+  const localizeHref = useLocalizedHref();
   return (
     <section id="export-everything" class="scroll-mt-20">
       <h2 class="text-xl font-medium mb-3">Export everything</h2>
@@ -961,6 +969,7 @@ function DeleteAccountSection() {
 }
 
 function DeleteAccountModal() {
+  const localizeHref = useLocalizedHref();
   const [pending, setPending] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
 

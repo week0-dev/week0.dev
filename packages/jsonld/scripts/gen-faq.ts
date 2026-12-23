@@ -15,6 +15,9 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "jsonld:gen-faq" });
 
 type FaqEntry = { question: string; answer: string };
 
@@ -140,6 +143,6 @@ export const FAQ_QUESTIONS: ReadonlyArray<{
 
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, out);
-console.log(
-  `[jsonld] wrote ${items.length} FAQ question${items.length === 1 ? "" : "s"} → ${outPath}`,
+log.info(
+  `wrote ${items.length} FAQ question${items.length === 1 ? "" : "s"} → ${outPath}`,
 );

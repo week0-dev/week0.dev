@@ -13,13 +13,12 @@ export const CHANNELS = ["preview", "prod"] as const;
 export type Channel = (typeof CHANNELS)[number];
 
 export type BundleKind =
-  "teavm" | "ristretto" | "jdk" | "wpilib" | "practice-field" | "models";
+  "teavm" | "ristretto" | "jdk" | "practice-field" | "models";
 
 export const BUNDLE_KINDS: readonly BundleKind[] = [
   "teavm",
   "ristretto",
   "jdk",
-  "wpilib",
   "practice-field",
   "models",
 ];
@@ -50,11 +49,6 @@ export const BUNDLE_METADATA: Record<BundleKind, BundleMetadata> = {
     humanName: "JDK runtime image",
     humanDescription:
       "Trimmed Corretto runtime (java.base + jdk.zipfs) mounted into ristretto's WASI preopens as the bootstrap classpath.",
-  },
-  wpilib: {
-    humanName: "WPILib",
-    humanDescription:
-      "FIRST Robotics control-system jars (wpilibj, wpimath, wpiutil, hal) that robot-focused lessons depend on.",
   },
   "practice-field": {
     humanName: "Practice field",

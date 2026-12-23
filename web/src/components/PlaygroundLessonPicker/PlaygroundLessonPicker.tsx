@@ -14,7 +14,7 @@ import {
   type IndexedNonQuizLesson,
   type IndexedUnit,
 } from "@week0/content";
-import { getLocale } from "~/paraglide/runtime";
+import { useLocale } from "@week0/i18n/hooks";
 
 type LessonOption = {
   readonly key: string;
@@ -57,7 +57,8 @@ export type PlaygroundLessonPickerProps = {
  * Selection persists in localStorage so revisits land back on whatever
  * the user last read. */
 export function PlaygroundLessonPicker(props: PlaygroundLessonPickerProps) {
-  const options = createMemo(() => flattenLessonOptions(getLocale()));
+  const locale = useLocale();
+  const options = createMemo(() => flattenLessonOptions(locale()));
 
   const [selected, setSelected] = createSignal<string | null>(null);
 
@@ -96,7 +97,7 @@ export function PlaygroundLessonPicker(props: PlaygroundLessonPickerProps) {
         unitSlug: opt.unitSlug,
         chapterSlug: opt.chapterSlug,
         lessonSlug: opt.lessonSlug,
-        locale: getLocale(),
+        locale: locale(),
       };
     },
     async (args) => {

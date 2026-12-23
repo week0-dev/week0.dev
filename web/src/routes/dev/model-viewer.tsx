@@ -3,7 +3,7 @@ import { Show } from "solid-js";
 import { ModelVisualizer } from "@week0/3d-visualizations";
 import { useSession } from "@week0/db";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { getBundleProvider } from "~/lib/providers";
+import { getBundleProvider } from "~/lib/client/bundle-provider";
 
 export const Route = createFileRoute("/dev/model-viewer")({
   component: ModelViewerDev,

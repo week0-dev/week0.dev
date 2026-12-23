@@ -1,1 +1,0 @@
-ALTER TABLE `user_config` ADD `tab_size` integer;

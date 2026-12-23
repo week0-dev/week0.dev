@@ -153,8 +153,8 @@ export async function getBundleFile(
 }
 
 // Convenience for bundles served as a single `bundle.tar.gz`
-// (jdk, wpilib, practice-field). Wraps getBundleFile with the file
-// name those bundles use.
+// (jdk, practice-field). Wraps getBundleFile with the file name
+// those bundles use.
 export async function getBundle(
   kind: BundleKind,
   sha: string,

@@ -6,15 +6,15 @@ import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
 import { FullscreenIcon } from "@week0/icons/FullscreenIcon";
 import { FullscreenExitIcon } from "@week0/icons/FullscreenExitIcon";
 import { SettingsIcon } from "@week0/icons/SettingsIcon";
-import { authClient } from "~/lib/auth-client";
+import { authClient } from "~/lib/client/auth-client";
 import {
   useHideTopbarInFullscreen,
   useSession,
   useSessionMutable,
 } from "@week0/db";
-import { setHideTopbarInFullscreen } from "~/server/session";
-import { m } from "~/paraglide/messages";
-import { localizeHref } from "~/paraglide/runtime";
+import { setHideTopbarInFullscreen } from "~/server/handlers/user/session";
+import { m } from "@week0/i18n/messages";
+import { useLocalizedHref } from "@week0/i18n/hooks";
 import {
   Hint,
   HoverCard,
@@ -48,6 +48,7 @@ export function TopBar(
   const [isFullscreen, setIsFullscreen] = createSignal(false);
   const [peeking, setPeeking] = createSignal(false);
   const [promptOpen, setPromptOpen] = createSignal(false);
+  const localizeHref = useLocalizedHref();
 
   async function onGithub() {
     await authClient.signIn.social({

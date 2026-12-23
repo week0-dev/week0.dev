@@ -1,15 +1,14 @@
 import { Show } from "solid-js";
-import { useRouter } from "@tanstack/solid-router";
-import { authClient } from "~/lib/auth-client";
+import { useNavigate, useRouter } from "@tanstack/solid-router";
+import { authClient } from "~/lib/client/auth-client";
 import { useSession } from "@week0/db";
-import { useLocalizedNavigate } from "~/lib/use-localized-navigate";
 import { HoverCard } from "@week0/ui";
-import { m } from "~/paraglide/messages";
+import { m } from "@week0/i18n/messages";
 
 export function ProfileMenu() {
   const router = useRouter();
   const session = useSession();
-  const navigate = useLocalizedNavigate();
+  const navigate = useNavigate();
 
   const initials = () => {
     const name = session()?.name ?? "";
@@ -38,7 +37,7 @@ export function ProfileMenu() {
             class="block w-full px-2.5 py-1.5 text-left hover:bg-background-offset"
             onClick={() => {
               close();
-              navigate("/settings");
+              navigate({ to: "/settings" });
             }}
           >
             {m.menu_settings()}
@@ -50,7 +49,7 @@ export function ProfileMenu() {
               class="block w-full px-2.5 py-1.5 text-left hover:bg-background-offset"
               onClick={() => {
                 close();
-                navigate("/admin");
+                navigate({ to: "/admin" });
               }}
             >
               {m.menu_admin()}
@@ -61,7 +60,7 @@ export function ProfileMenu() {
               class="block w-full px-2.5 py-1.5 text-left hover:bg-background-offset"
               onClick={() => {
                 close();
-                navigate("/dev");
+                navigate({ to: "/dev" });
               }}
             >
               Developing

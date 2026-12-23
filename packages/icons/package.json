@@ -11,6 +11,9 @@
     "generate": "tsx generate.ts",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@week0/logging": "workspace:*"
+  },
   "peerDependencies": {
     "solid-js": "^1.9.0"
   },
@@ -18,6 +21,6 @@
     "solid-icons": "catalog:",
     "solid-js": "^1.9.19",
     "tsx": "^4.20.0",
-    "typescript": "^7.0.2"
+    "typescript": "catalog:"
   }
 }

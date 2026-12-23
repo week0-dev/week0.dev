@@ -19,6 +19,9 @@ import { runtimeDistDir } from "../paths.ts";
 import { awsFromEnvOrDevVars, fetchObject, listObjects } from "../r2.ts";
 import { resolveShaFromArgvEnvOrKv } from "../channel-resolve.ts";
 import { writeStagedManifestEntry } from "../staged-manifest.ts";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "bundling:stage-ristretto" });
 
 export async function stageRistretto(): Promise<void> {
   const sha = await resolveShaFromArgvEnvOrKv("ristretto", "RISTRETTO_SHA");
@@ -27,7 +30,7 @@ export async function stageRistretto(): Promise<void> {
 
   const aws = awsFromEnvOrDevVars();
   const prefix = `${BUNDLE_ROOT_PREFIX}/ristretto/${sha}/`;
-  console.log(`Staging ristretto sha "${sha}" from ${R2_BUCKET}`);
+  log.info(`Staging ristretto sha "${sha}" from ${R2_BUCKET}`);
 
   const objects = await listObjects({ aws, bucket: R2_BUCKET, prefix });
   if (objects.length === 0) {
@@ -45,10 +48,10 @@ export async function stageRistretto(): Promise<void> {
       // Exercise the content-addressed-key helper so a signature drift
       // on `ristrettoKey` doesn't silently desync CI vs. prod.
       void ristrettoKey(sha, name);
-      console.log(`  ${name}  (${bytes.length} bytes)`);
+      log.info(`  ${name}  (${bytes.length} bytes)`);
     }),
   );
 
-  console.log(`Staged ${objects.length} ristretto artifacts into ${dist}`);
+  log.info(`Staged ${objects.length} ristretto artifacts into ${dist}`);
   writeStagedManifestEntry({ ristretto: sha });
 }

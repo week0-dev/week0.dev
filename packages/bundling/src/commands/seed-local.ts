@@ -3,7 +3,7 @@
 // as the final step.
 //
 // Inputs (resolved from argv):
-//   --manifest <path>  JSON `{teavm, ristretto, jdk, wpilib, "practice-field"}`
+//   --manifest <path>  JSON `{teavm, ristretto, jdk, "practice-field"}`
 //                      with the shas each kind is seeded under. Written
 //                      by the orchestrator in scripts/bundle-local.ts.
 //   --skip-kv          Only seed R2, not KV (used in rare cases).
@@ -13,7 +13,7 @@
 //   - teavm: from packages/webassembly/teavm-compiler/dist/ (whatever
 //     stage-teavm or build-teavm wrote there)
 //   - ristretto: from packages/webassembly/runtime/dist/
-//   - jdk/wpilib/practice-field: from web/.cache/bundles/<kind>-<sha>.tar.gz
+//   - jdk/practice-field: from web/.cache/bundles/<kind>-<sha>.tar.gz
 //     (populated by the orchestrator; cached across runs so re-seeds are
 //     one-shot)
 //
@@ -48,6 +48,9 @@ import {
   bundleChannelKey,
   type BundleKind,
 } from "@week0/kv/keys";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "bundling:seed-local" });
 
 type SeedManifest = Record<BundleKind, string>;
 
@@ -152,16 +155,16 @@ export async function seedLocal(): Promise<void> {
     for (const { name, contentType } of TEAVM_FILES) {
       const file = join(teavmDist, name);
       if (!existsSync(file)) {
-        console.warn(
+        log.warn(
           `• teavm/${name}: not found at ${file} - stage-teavm or build-teavm didn't produce it`,
         );
         continue;
       }
       const key = teavmKey(teavmSha, name);
-      console.log(`  put ${key}`);
+      log.info(`  put ${key}`);
       await putR2(key, file, contentType);
       const info = await stat(file);
-      console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
+      log.info(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
     }
 
     // ristretto: every file in runtime/dist/ under ristretto/<sha>/
@@ -170,33 +173,33 @@ export async function seedLocal(): Promise<void> {
     for (const name of RUNTIME_WASM_CORES) {
       const file = join(runtimeDist, name);
       if (!existsSync(file)) {
-        console.warn(
+        log.warn(
           `• ristretto/${name}: not found at ${file} - build-ristretto or stage-ristretto didn't produce it`,
         );
         continue;
       }
       const key = ristrettoKey(ristrettoSha, name);
-      console.log(`  put ${key}`);
+      log.info(`  put ${key}`);
       await putR2(key, file, runtimeContentType(name));
       const info = await stat(file);
-      console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
+      log.info(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
     }
 
-    // jdk/wpilib/practice-field: one tarball each under <kind>/<sha>/bundle.tar.gz
-    for (const kind of ["jdk", "wpilib", "practice-field"] as const) {
+    // jdk/practice-field: one tarball each under <kind>/<sha>/bundle.tar.gz
+    for (const kind of ["jdk", "practice-field"] as const) {
       const sha = manifest[kind];
       const file = join(cacheDir(), `${kind}-${sha}.tar.gz`);
       if (!existsSync(file)) {
-        console.warn(
+        log.warn(
           `• ${kind}/${sha}: not found at ${file} - bundle-local didn't stage it`,
         );
         continue;
       }
       const key = runtimeBundleKey(kind, sha);
-      console.log(`  put ${key}`);
+      log.info(`  put ${key}`);
       await putR2(key, file, "application/gzip");
       const info = await stat(file);
-      console.log(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
+      log.info(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
     }
 
     // models: every `.glb` in packages/models/generated/ under
@@ -206,20 +209,20 @@ export async function seedLocal(): Promise<void> {
     if (existsSync(modelsDir)) {
       const glbs = readdirSync(modelsDir).filter((n) => n.endsWith(".glb"));
       if (glbs.length === 0) {
-        console.warn(
+        log.warn(
           `• models: ${modelsDir} has no .glb files - run \`pnpm --filter @week0/models build\``,
         );
       }
       for (const name of glbs) {
         const file = join(modelsDir, name);
         const key = modelsKey(modelsSha, name);
-        console.log(`  put ${key}`);
+        log.info(`  put ${key}`);
         await putR2(key, file, MODEL_CONTENT_TYPE);
         const info = await stat(file);
-        console.log(`  ok (${(info.size / 1024).toFixed(1)} KiB staged)`);
+        log.info(`  ok (${(info.size / 1024).toFixed(1)} KiB staged)`);
       }
     } else {
-      console.warn(
+      log.warn(
         `• models/${modelsSha}: ${modelsDir} missing - bundle-local didn't stage models`,
       );
     }
@@ -229,7 +232,7 @@ export async function seedLocal(): Promise<void> {
     for (const kind of BUNDLE_KINDS) {
       const sha = manifest[kind];
       const key = bundleChannelKey("preview", kind);
-      console.log(`  kv put ${key} = ${sha}`);
+      log.info(`  kv put ${key} = ${sha}`);
       await putKv(key, sha);
     }
   }

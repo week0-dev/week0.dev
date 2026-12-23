@@ -6,7 +6,7 @@ import {
   type IndexedLesson,
   type IndexedUnit,
 } from "@week0/content";
-import { baseLocale } from "~/paraglide/runtime";
+import { BASE_LOCALE as baseLocale } from "@week0/i18n";
 
 const contentIndex = content.index.get(baseLocale);
 

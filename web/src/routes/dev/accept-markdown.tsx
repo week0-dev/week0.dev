@@ -11,7 +11,7 @@ import { isServer } from "solid-js/web";
 import { useSession } from "@week0/db";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { content } from "@week0/content";
-import { getLocale, localizeHref } from "~/paraglide/runtime";
+import { useLocale, useLocalizedHref } from "@week0/i18n/hooks";
 
 export const Route = createFileRoute("/dev/accept-markdown")({
   component: AcceptMarkdownDev,
@@ -50,7 +50,7 @@ const SITE_PAGES: readonly PageEntry[] = [
 
 function AcceptMarkdownDev() {
   const session = useSession();
-  const locale = () => getLocale();
+  const locale = useLocale();
   const index = createMemo(() => content.index.get(locale()));
 
   const pages = createMemo<PageEntry[]>(() => {
@@ -141,8 +141,11 @@ type ProbeResult = {
 
 const MAX_BODY_CHARS = 4000;
 
-async function probeMarkdown(path: string): Promise<ProbeResult> {
-  const url = localizeHref(path);
+async function probeMarkdown(input: {
+  path: string;
+  localizeHref: (path: string) => string;
+}): Promise<ProbeResult> {
+  const url = input.localizeHref(input.path);
   const res = await fetch(url, {
     headers: { Accept: "text/markdown" },
     redirect: "follow",
@@ -160,11 +163,12 @@ async function probeMarkdown(path: string): Promise<ProbeResult> {
 }
 
 function Probe(props: { path: string }) {
+  const localizeHref = useLocalizedHref();
   // Nullish source skips the fetcher: probing from inside the Worker
   // hits fetch() with a relative URL and throws `Invalid URL`, which
   // cascades to a `router.stores` null-deref in RootDocument.
   const [result] = createResource(
-    () => (isServer ? null : props.path),
+    () => (isServer ? null : { path: props.path, localizeHref }),
     probeMarkdown,
   );
 

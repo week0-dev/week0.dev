@@ -3,7 +3,7 @@ import { UserDataProvider, type SessionSummary } from "@week0/db";
 import {
   EnvironmentProvider,
   type Environment,
-} from "~/lib/environment-context";
+} from "~/lib/client/environment-context";
 import adaPfp from "./AdaLovelacePfp.jpg";
 
 export function withSession(session: SessionSummary) {

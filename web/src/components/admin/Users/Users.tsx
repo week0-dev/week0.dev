@@ -11,8 +11,12 @@ import {
 import { useNavigate, useSearch } from "@tanstack/solid-router";
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import { useSession, type AdminUser } from "@week0/db";
-import { deleteUser, getUserDetails, listUsersPage } from "~/server/admin";
-import { m } from "~/paraglide/messages";
+import {
+  deleteUser,
+  getUserDetails,
+  listUsersPage,
+} from "~/server/handlers/admin/admin";
+import { m } from "@week0/i18n/messages";
 
 const PAGE_SIZE = 50;
 const ROW_HEIGHT = 36;

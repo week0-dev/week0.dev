@@ -27,10 +27,13 @@ import {
   submitPlacementAttempt,
   type LoadPlacementStateResponse,
   type SubmitPlacementResponse,
-} from "~/server/placement";
-import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
+} from "~/server/handlers/user/placement";
+import { LOCALES } from "@week0/i18n";
+import { useLocale } from "@week0/i18n/hooks";
+import { reqLocale } from "@week0/i18n/server";
 import { logger } from "@week0/logging";
-import { pageHead } from "~/lib/page-head";
+import { pageHead } from "~/lib/head/page-head";
+import { currentOrigin } from "~/lib/head/current-origin";
 import { webPageJsonLd } from "@week0/jsonld";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
@@ -51,14 +54,14 @@ export const Route = createFileRoute("/placement")({
     const description = `Take the placement test to skip straight to where you actually need to learn on ${SITE_NAME}.`;
     return pageHead({
       path: "/placement",
-      locales,
+      locales: LOCALES,
       title,
       description,
       ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: title,
       jsonld: webPageJsonLd({
-        origin: getUrlOrigin(),
-        locale: getLocale(),
+        origin: currentOrigin(),
+        locale: reqLocale(),
         path: "/placement",
         name: title,
         description,
@@ -88,11 +91,12 @@ export const Route = createFileRoute("/placement")({
 function PlacementPage() {
   const router = useRouter();
   const loaderData = Route.useLoaderData();
+  const locale = useLocale();
 
   const test = createMemo((): PlacementTestDef | undefined =>
     content.placement.get(loaderData().testId),
   );
-  const index = createMemo(() => content.index.get(getLocale()));
+  const index = createMemo(() => content.index.get(locale()));
   const resolver = createMemo<LessonLinkResolver>(() => ({
     resolve: (to: LessonId) => {
       const [u, c, l] = to.split("/");
@@ -854,7 +858,8 @@ function DoneScreen(props: {
 }
 
 function PassedLesson(props: { id: LessonId }) {
-  const index = createMemo(() => content.index.get(getLocale()));
+  const locale = useLocale();
+  const index = createMemo(() => content.index.get(locale()));
   const link = createMemo(() => {
     const [u, c, l] = props.id.split("/");
     if (!u || !c || !l) return undefined;

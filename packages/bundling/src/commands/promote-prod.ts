@@ -15,6 +15,9 @@ import {
   type BundleKind,
 } from "@week0/kv/keys";
 import { kvRestFromEnv } from "@week0/kv/rest";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "bundling:promote-prod" });
 
 function parseKindArg(): BundleKind | undefined {
   const argv = process.argv.slice(3); // skip `node`, cli.ts, subcommand
@@ -38,15 +41,15 @@ export async function promoteProd(): Promise<void> {
     const prodKey = bundleChannelKey("prod", kind);
     const sha = await kv.get(previewKey);
     if (!sha) {
-      console.log(`  ${kind}  SKIP  (${previewKey} is unset)`);
+      log.info(`  ${kind}  SKIP  (${previewKey} is unset)`);
       continue;
     }
     const existing = await kv.get(prodKey);
     if (existing === sha) {
-      console.log(`  ${kind}  SKIP  (${prodKey} already = ${sha})`);
+      log.info(`  ${kind}  SKIP  (${prodKey} already = ${sha})`);
       continue;
     }
     await kv.put(prodKey, sha);
-    console.log(`  ${kind}  PROMOTE  ${existing ?? "(unset)"} → ${sha}`);
+    log.info(`  ${kind}  PROMOTE  ${existing ?? "(unset)"} → ${sha}`);
   }
 }

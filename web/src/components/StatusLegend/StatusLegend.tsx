@@ -1,7 +1,7 @@
 import { For } from "solid-js";
 import { Info, StatusIcon, statusLabel, type StatusLabels } from "@week0/ui";
 import type { LessonStatus } from "@week0/content";
-import { m } from "~/paraglide/messages";
+import { m } from "@week0/i18n/messages";
 
 const localizedStatusLabels = (): StatusLabels => ({
   todo: m.lesson_status_todo(),

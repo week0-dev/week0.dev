@@ -12,15 +12,18 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "dependency-cruiser": "^18.9.1",
     "husky": "^9.1.7",
+    "knip": "^6.57.0",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.1",
     "tsx": "^4.20.0",
-    "typescript": "^5.6.0"
+    "typescript": "catalog:"
   },
   "dependencies": {
     "@week0/editor": "workspace:*",
     "@week0/events": "workspace:*",
+    "@week0/logging": "workspace:*",
     "@week0/teavm-compiler": "workspace:*",
     "fix-webm-duration": "^1.0.6"
   },

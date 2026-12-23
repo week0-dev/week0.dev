@@ -17,13 +17,15 @@
     "solid-js": "^1.9.0"
   },
   "dependencies": {
+    "@week0/logging": "workspace:*",
     "@week0/utils": "workspace:*",
     "@week0/workbench": "workspace:*"
   },
   "devDependencies": {
     "@thisbeyond/solid-dnd": "^0.7.5",
     "solid-js": "^1.9.19",
-    "typescript": "^7.0.2",
+    "storybook-solidjs-vite": "^11.0.1",
+    "typescript": "catalog:",
     "vitest": "^4.1.12"
   }
 }

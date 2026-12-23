@@ -28,7 +28,7 @@ function toIdbKey(key: unknown): IDBValidKey {
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-export function openDb(): Promise<IDBDatabase> {
+function openDb(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise;
 
   if (typeof indexedDB === "undefined") {
@@ -175,11 +175,4 @@ export async function withMultiTx<T>(
   const result = await fn((name) => makeTx(tx.objectStore(name), name));
   await awaitTxComplete(tx);
   return result;
-}
-
-// Testing / dev hook - not exported from index.ts. Resets the
-// module-scoped promise so a fresh open happens next call. Won't
-// delete the underlying DB; use `indexedDB.deleteDatabase` for that.
-export function _resetOpenDbForTests(): void {
-  dbPromise = null;
 }

@@ -4,7 +4,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import solid from "vite-plugin-solid";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import { i18nVitePlugin } from "@week0/i18n/vite";
 import mdx from "@mdx-js/rollup";
 import { remarkCallouts } from "@week0/markdown/remark-callouts";
 import { gfmFootnote } from "micromark-extension-gfm-footnote";
@@ -147,32 +147,7 @@ export default defineConfig({
     },
     solid({ ssr: true, extensions: [".mdx"] }),
     tailwindcss(),
-    paraglideVitePlugin({
-      project: "./project.inlang",
-      outdir: "./src/paraglide",
-      outputStructure: "message-modules",
-      emitTsDeclarations: true,
-      cookieName: "PARAGLIDE_LOCALE",
-      strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
-      routeStrategies: [
-        { match: "/llms.txt", exclude: true },
-        { match: "/sitemap.xml", exclude: true },
-        { match: "/robots.txt", exclude: true },
-        // `/og/<kind>/<hash>.png` serves binary PNGs; locale prefix
-        // would be noise. If paraglide's matcher can't take a prefix
-        // string, swap for per-route excludes by exact match.
-        { match: "/og/", exclude: true },
-      ],
-      urlPatterns: [
-        {
-          pattern: "/:path(.*)?",
-          localized: [
-            ["pirate", "/pirate/:path(.*)?"],
-            ["en", "/en/:path(.*)?"],
-          ],
-        },
-      ],
-    }),
+    i18nVitePlugin(),
     VitePWA({
       // injectManifest mode: we own the SW source (src/offline/sw.ts) and
       // use Workbox's own strategies/routing/expiration modules there.
@@ -240,6 +215,7 @@ export default defineConfig({
       "@week0/db",
       "@week0/editor",
       "@week0/events",
+      "@week0/i18n",
       "@week0/markdown",
       "@week0/ui",
       "@week0/vfs",

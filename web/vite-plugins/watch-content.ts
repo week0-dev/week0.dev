@@ -12,6 +12,7 @@ const WATCHED_DIRS = [
   "../../packages/ui",
   "../../packages/vfs",
   "../../packages/editor",
+  "../../packages/i18n/src/generated",
 ];
 
 export function watchContent(): Plugin {

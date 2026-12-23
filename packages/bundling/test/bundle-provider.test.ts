@@ -14,7 +14,6 @@ const MANIFEST = {
   teavm: "0000000000",
   ristretto: "1111111111",
   jdk: "2222222222",
-  wpilib: "3333333333",
   "practice-field": "4444444444",
   models: "5555555555",
 } as const;
@@ -147,7 +146,9 @@ describe("BundleProvider", () => {
   describe("toExecutionProviders", () => {
     it("returns the expected Providers shape", () => {
       const p = new BundleProvider({ kind: "value", manifest: MANIFEST });
-      const providers = p.toExecutionProviders({ libraries: ["wpilib"] });
+      const providers = p.toExecutionProviders({
+        libraries: ["practice-field"],
+      });
       expect(typeof providers.teavmWasm).toBe("function");
       expect(typeof providers.teavmSdk).toBe("function");
       expect(typeof providers.ristrettoCore).toBe("function");

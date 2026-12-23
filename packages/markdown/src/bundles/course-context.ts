@@ -19,7 +19,7 @@ export type CourseContext = {
   completedLessons?: readonly string[];
 };
 
-export function attr(s: string): string {
+function attr(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 }
 

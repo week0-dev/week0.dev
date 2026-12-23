@@ -12,8 +12,8 @@ import { useShowContributing } from "@week0/db";
 import { useModal } from "@week0/ui";
 import { StatusIcon, statusLabel, type StatusLabels } from "@week0/ui";
 import { createLessonRowContextMenu } from "~/components/LessonRowContextMenu/LessonRowContextMenu";
-import { localizeHref } from "~/paraglide/runtime";
-import { m } from "~/paraglide/messages";
+import { useLocalizedHref } from "@week0/i18n/hooks";
+import { m } from "@week0/i18n/messages";
 
 const breadcrumbStatusLabels = (): StatusLabels => ({
   todo: m.lesson_status_todo(),
@@ -64,6 +64,7 @@ export function BreadcrumbPanel(props: {
   crumbs: BreadcrumbCrumbs;
   onNavigate: () => void;
 }) {
+  const localizeHref = useLocalizedHref();
   // Active column selections tracked by slug so they survive loader
   // invalidations - resolving to the fresh IndexedUnit / IndexedChapter
   // from `props.crumbs.index` each read is what lets the right-click

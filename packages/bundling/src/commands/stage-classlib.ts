@@ -21,6 +21,9 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { pkgRoot, teavmStageDir } from "../paths.ts";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "bundling:stage-classlib" });
 
 export async function stageClasslib(): Promise<void> {
   const teavmBlobPath = join(teavmStageDir(), "compile-classlib-teavm.bin.gz");
@@ -35,10 +38,10 @@ export async function stageClasslib(): Promise<void> {
   const teavmTlv = gunzipSync(readFileSync(teavmBlobPath));
   const correttoTlv = gunzipSync(readFileSync(correttoBlobPath));
 
-  console.log(
+  log.info(
     `  teavm compile classlib TLV:    ${(teavmTlv.length / 1024).toFixed(0)} KB`,
   );
-  console.log(
+  log.info(
     `  corretto classlib stubs TLV:   ${(correttoTlv.length / 1024).toFixed(0)} KB`,
   );
 
@@ -47,7 +50,7 @@ export async function stageClasslib(): Promise<void> {
   writeFileSync(teavmBlobPath, regzipped);
 
   const finalSize = statSync(teavmBlobPath).size;
-  console.log(
+  log.info(
     `  combined (overwrote):          ${(finalSize / 1024).toFixed(0)} KB gzipped → ${teavmBlobPath}`,
   );
 }

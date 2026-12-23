@@ -1,0 +1,7 @@
+{
+  "extends": "../ts-config/solid.json",
+  "compilerOptions": {
+    "allowJs": true
+  },
+  "include": ["src"]
+}

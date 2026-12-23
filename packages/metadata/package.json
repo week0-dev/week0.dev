@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./naming": "./src/naming.mjs",
+    "./naming": "./src/naming.ts",
     "./sizes": "./src/sizes.ts",
     "./tree": "./src/tree.ts",
     "./ids": "./src/lesson-ids.generated.ts",
@@ -29,7 +29,7 @@
     "./components/YouTube": "./src/components/YouTube/YouTube.tsx"
   },
   "scripts": {
-    "codegen": "node scripts/gen-lesson-ids.mjs",
+    "codegen": "tsx scripts/gen-lesson-ids.ts",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
@@ -37,12 +37,14 @@
   },
   "dependencies": {
     "@week0/kv": "workspace:*",
+    "@week0/logging": "workspace:*",
     "@week0/markdown": "workspace:*",
     "@week0/ui": "workspace:*"
   },
   "devDependencies": {
     "solid-js": "^1.9.19",
-    "typescript": "^7.0.2",
+    "tsx": "^4.20.0",
+    "typescript": "catalog:",
     "vite": "^7.0.0"
   }
 }

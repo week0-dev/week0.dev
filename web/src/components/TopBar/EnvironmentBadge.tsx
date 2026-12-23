@@ -1,6 +1,9 @@
 import { Show } from "solid-js";
-import { useEnvironment, type Environment } from "~/lib/environment-context";
-import { m } from "~/paraglide/messages";
+import {
+  useEnvironment,
+  type Environment,
+} from "~/lib/client/environment-context";
+import { m } from "@week0/i18n/messages";
 
 const STYLES: Record<Environment, { bg: string; label: () => string }> = {
   development: {

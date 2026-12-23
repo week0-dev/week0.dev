@@ -6,6 +6,9 @@
 // pino-pretty which keeps the port constant.
 
 import { spawn } from "node:child_process";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "dev" });
 
 const child = spawn("pnpm", ["--filter", "week0-web", "dev"], {
   stdio: "inherit",
@@ -14,6 +17,6 @@ child.on("exit", (code) => {
   process.exit(code ?? 0);
 });
 child.on("error", (err) => {
-  console.error(err);
+  log.error({ err }, "failed to spawn week0-web dev");
   process.exit(1);
 });

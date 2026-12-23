@@ -30,7 +30,7 @@ import { LayoutNode } from "./layout/LayoutNode";
 import { WORKBENCH_LAYOUT_PANEL_ID } from "./ids";
 import { LayoutTab } from "./layout/LayoutTab";
 
-export type WorkbenchProps = {
+type WorkbenchProps = {
   readonly layout: PanelLayout;
   readonly registry: PanelRegistry;
   readonly onLayoutChange?: (next: PanelLayout) => void;

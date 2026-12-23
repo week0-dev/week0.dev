@@ -1,7 +1,7 @@
 import * as satoriModule from "satori";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import resvgWasm from "@resvg/resvg-wasm/index_bg.wasm";
-import { loadOgFonts } from "./fonts";
+import { loadSatoriFonts } from "./fonts";
 
 // Satori ships as `export { satori as default, init }`. The `*` import
 // surfaces both the default and named exports regardless of how
@@ -21,7 +21,7 @@ function ensureResvg(): Promise<void> {
 }
 
 export async function renderToPng(node: unknown): Promise<Uint8Array> {
-  const fonts = await loadOgFonts();
+  const fonts = await loadSatoriFonts();
   const svg = await satori(node, {
     width: 1200,
     height: 630,

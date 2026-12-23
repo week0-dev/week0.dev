@@ -6,6 +6,9 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { referenceModel } from "../src/reference.ts";
 import type { Bit } from "../src/signals.ts";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "alu:verify-netlist" });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const netlist = JSON.parse(
@@ -118,6 +121,6 @@ for (let a = 0; a < 16; a++) {
     }
   }
 }
-console.log(`matched:    ${ok}/${ok + mismatch}`);
-console.log(`mismatched: ${mismatch}`);
-if (sample.length) for (const s of sample) console.log(`  ${s}`);
+log.info(`matched:    ${ok}/${ok + mismatch}`);
+log.info(`mismatched: ${mismatch}`);
+if (sample.length) for (const s of sample) log.info(`  ${s}`);

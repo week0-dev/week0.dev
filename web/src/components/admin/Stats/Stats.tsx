@@ -1,6 +1,6 @@
 import { createResource, Match, Switch } from "solid-js";
-import { getAdminStats } from "~/server/admin";
-import { m } from "~/paraglide/messages";
+import { getAdminStats } from "~/server/handlers/admin/admin";
+import { m } from "@week0/i18n/messages";
 
 export function Stats() {
   const [stats] = createResource(() => getAdminStats());

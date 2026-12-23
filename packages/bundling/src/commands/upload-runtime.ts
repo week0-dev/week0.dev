@@ -1,4 +1,4 @@
-// Push built runtime bundles (jdk / wpilib / practice-field) to R2.
+// Push built runtime bundles (jdk / practice-field) to R2.
 // Content-addressed: the sha of `bundle.tar.gz` becomes the key
 // segment. Idempotent via putIfMissing. After upload, writes the new
 // sha through to KV `bundles:channels:preview:<kind>`.
@@ -11,6 +11,9 @@ import { publishShaToPreview } from "../kv-publish.ts";
 import { bundleDistPath } from "../paths.ts";
 import { awsFromEnvOrDevVars, putIfMissing } from "../r2.ts";
 import { shortShaOfBytes } from "../sha.ts";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "bundling:upload-runtime" });
 
 export type UploadRuntimeOptions = {
   /** If set, only upload the bundle with this kind (e.g. "jdk"). The
@@ -20,7 +23,7 @@ export type UploadRuntimeOptions = {
   kind?: BundleKind;
 };
 
-/** Compute the sha of a jdk/wpilib/practice-field bundle by reading
+/** Compute the sha of a jdk/practice-field bundle by reading
  *  the tarball produced by its `build-*` command. Exported so the
  *  publish-jdk composite can hand the same sha to
  *  `upload-compile-classlib` (both must live under the same JDK sha
@@ -53,9 +56,7 @@ export async function uploadRuntime(
   for (const { kind } of bundles) {
     const local = bundleDistPath(kind, "current");
     if (!existsSync(local)) {
-      console.log(
-        `  ${kind}  SKIP  (no local bundle - run build-${kind} first)`,
-      );
+      log.info(`  ${kind}  SKIP  (no local bundle - run build-${kind} first)`);
       continue;
     }
 
@@ -74,11 +75,11 @@ export async function uploadRuntime(
         sha256,
       });
       if (result.uploaded) {
-        console.log(
+        log.info(
           `  ${kind}/${sha}  PUT  (${(stat.size / 1024 / 1024).toFixed(1)} MB, sha256=${sha256.slice(0, 12)}…) → r2://${R2_BUCKET}/${key}`,
         );
       } else {
-        console.log(
+        log.info(
           `  ${kind}/${sha}  SKIP  (already at r2://${R2_BUCKET}/${key})`,
         );
       }
@@ -86,7 +87,7 @@ export async function uploadRuntime(
       // upload. Failing shards don't advance the channel.
       await publishShaToPreview({ kind, sha });
     } catch (err) {
-      console.error(`  ${kind}  FAILED  ${(err as Error).message}`);
+      log.error(`  ${kind}  FAILED  ${(err as Error).message}`);
       failed = true;
     }
   }

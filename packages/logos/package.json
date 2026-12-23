@@ -6,6 +6,9 @@
   "scripts": {
     "generate": "tsx generate.ts"
   },
+  "dependencies": {
+    "@week0/logging": "workspace:*"
+  },
   "devDependencies": {
     "tsx": "^4.20.0"
   }

@@ -1,6 +1,6 @@
 // Build the first-party practice-field.jar via its Gradle project and
-// pack it into a runtime bundle tar.gz. Companion to build-wpilib.ts but
-// simpler: one root project, one jar, no native concerns.
+// pack it into a runtime bundle tar.gz. Reference bundle for any future
+// Java library bundle: one root project, one jar, no native concerns.
 //
 // The Java surface here declares `native` methods (e.g.
 // `dev.week0.practice.Robot.probe()`) that the runtime wasm resolves
@@ -15,16 +15,19 @@ import { dirname, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
 
+import { logger } from "@week0/logging";
 import { RUNTIME_BUNDLES } from "../catalog.ts";
 import { bundleDistPath, pkgRoot } from "../paths.ts";
+
+const log = logger.child({ scope: "bundling:build-practice-field" });
 
 function practiceFieldRoot(): string {
   // packages/bundling → repo-root/packages/practice-field/java
   return join(pkgRoot(), "..", "practice-field", "java");
 }
 
-// Same Java 25 probe strategy as build-wpilib.ts - Gradle 9 rejects
-// classfile major versions beyond its supported range (69 = Java 25),
+// Java 25 probe strategy: Gradle 9 rejects classfile major versions
+// beyond its supported range (69 = Java 25),
 // so we point JAVA_HOME at a JDK 25 install if we can find one, falling
 // back to the ambient JVM otherwise.
 function pickGradleJdk(): string | undefined {
@@ -56,16 +59,16 @@ function runGradle(tasks: readonly string[]): Promise<void> {
   if (jdkHome) {
     env.JAVA_HOME = jdkHome;
     env.PATH = `${jdkHome}/bin:${env.PATH ?? ""}`;
-    console.log(`  JAVA_HOME = ${jdkHome}`);
+    log.info(`  JAVA_HOME = ${jdkHome}`);
   } else if (!process.env.JAVA_HOME) {
-    console.log(
+    log.info(
       "  warning: no JAVA_HOME set and no JDK 25 found at known paths - Gradle may reject ambient Java 26+.",
     );
   } else {
-    console.log(`  JAVA_HOME = ${env.JAVA_HOME}  (ambient)`);
+    log.info(`  JAVA_HOME = ${env.JAVA_HOME}  (ambient)`);
   }
-  console.log(`  cwd  = ${practiceFieldRoot()}`);
-  console.log(`  args = gradle ${args.join(" ")}`);
+  log.info(`  cwd  = ${practiceFieldRoot()}`);
+  log.info(`  args = gradle ${args.join(" ")}`);
   return new Promise((resolve, reject) => {
     const child = spawn("gradle", args, {
       cwd: practiceFieldRoot(),
@@ -88,7 +91,7 @@ function runGradle(tasks: readonly string[]): Promise<void> {
 
 export async function buildPracticeField(): Promise<void> {
   const t0 = Date.now();
-  console.log("[build-practice-field] starting");
+  log.info("[build-practice-field] starting");
   const bundle = RUNTIME_BUNDLES.find((b) => b.kind === "practice-field");
   if (!bundle) {
     throw new Error("practice-field runtime bundle missing from catalog");
@@ -96,10 +99,10 @@ export async function buildPracticeField(): Promise<void> {
   const out = bundleDistPath("practice-field", "current");
   mkdirSync(dirname(out), { recursive: true });
 
-  console.log("[build-practice-field] Gradle: :jar");
+  log.info("[build-practice-field] Gradle: :jar");
   const gradleStart = Date.now();
   await runGradle([":jar"]);
-  console.log(
+  log.info(
     `[build-practice-field] Gradle finished in ${((Date.now() - gradleStart) / 1000).toFixed(1)}s`,
   );
 
@@ -110,12 +113,12 @@ export async function buildPracticeField(): Promise<void> {
     "practice-field.jar",
   );
   const size = statSync(builtJar).size;
-  console.log(
+  log.info(
     `  practice-field.jar  ← ${builtJar}  (${(size / 1024).toFixed(1)} KB)`,
   );
 
   // Stage into its own dir so `tar -C stage` pulls in just the jar at
-  // the top of the archive (matches wpilib's layout).
+  // the top of the archive.
   const stage = join(pkgRoot(), "work", "practice-field", "current");
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
@@ -127,7 +130,7 @@ export async function buildPracticeField(): Promise<void> {
     );
   }
 
-  console.log(`Writing ${out}`);
+  log.info(`Writing ${out}`);
   const tar = spawn(
     "tar",
     ["cf", "-", "-C", stage, "--format=ustar", ...bundle.keep],
@@ -150,8 +153,8 @@ export async function buildPracticeField(): Promise<void> {
   ]);
 
   const outSize = statSync(out).size;
-  console.log(`  bundle.tar.gz = ${(outSize / 1024).toFixed(1)} KB`);
-  console.log(
+  log.info(`  bundle.tar.gz = ${(outSize / 1024).toFixed(1)} KB`);
+  log.info(
     `[build-practice-field] done in ${((Date.now() - t0) / 1000).toFixed(1)}s → ${out}`,
   );
 }

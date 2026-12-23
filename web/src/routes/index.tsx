@@ -3,18 +3,20 @@ import { Show } from "solid-js";
 import * as v from "valibot";
 import { LandingLessons } from "~/components/Landing/LandingLessons";
 import { LandingUnderDevelopment } from "~/components/Landing/LandingUnderDevelopment";
-import { useEnvironment } from "~/lib/environment-context";
+import { useEnvironment } from "~/lib/client/environment-context";
 import {
   loadLessonsFinished,
   loadLessonsStarted,
-} from "~/server/lesson-started";
-import { loadPlacementPassedIds } from "~/server/placement";
+} from "~/server/handlers/user/lesson-started";
+import { loadPlacementPassedIds } from "~/server/handlers/user/placement";
 import { content } from "@week0/content";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
-import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
-import { ensureOgServerFn } from "~/server/og";
-import { pageHead } from "~/lib/page-head";
+import { LOCALES } from "@week0/i18n";
+import { reqLocale } from "@week0/i18n/server";
+import { ensureOgServerFn } from "~/server/handlers/og";
+import { pageHead } from "~/lib/head/page-head";
+import { currentOrigin } from "~/lib/head/current-origin";
 import { homeJsonLd } from "@week0/jsonld";
 
 const SearchSchema = v.object({});
@@ -26,12 +28,12 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageHead({
       path: "/",
-      locales,
+      locales: LOCALES,
       title: SITE_NAME,
       description: SITE_DESCRIPTION,
       ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: SITE_NAME,
-      jsonld: homeJsonLd({ origin: getUrlOrigin(), locale: getLocale() }),
+      jsonld: homeJsonLd({ origin: currentOrigin(), locale: reqLocale() }),
     }),
   loader: async () => {
     // Warm the home-page OG image alongside progress loads.

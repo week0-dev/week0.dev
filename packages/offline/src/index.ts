@@ -12,10 +12,3 @@ export * as recordings from "./recordings";
 export * as lessonBodies from "./lesson-bodies";
 export * as urlIndex from "./url-index";
 export * as prefetch from "./prefetch";
-
-export type {
-  BundleRow,
-  RecordingRow,
-  LessonBodyRow,
-  UrlIndexRow,
-} from "./schema";

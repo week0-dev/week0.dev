@@ -1,19 +1,20 @@
-// Lean Java playground. Same shell as `/playground/simulate`; differs
-// only in the outer worker - `createCodeRunnerWorker` doesn't fetch the
-// WPILib bundle, so cold sessions start faster.
+// Java playground. Pairs the PlaygroundShell with the single code
+// worker factory.
 
 import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import * as v from "valibot";
 import { Show } from "solid-js";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { PlaygroundShell } from "~/components/PlaygroundShell";
-import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
-import { pageHead } from "~/lib/page-head";
+import { createCodeClient } from "@week0/workers";
+import { pageHead } from "~/lib/head/page-head";
 import { webPageJsonLd } from "@week0/jsonld";
 import { content } from "@week0/content";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
-import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
+import { LOCALES } from "@week0/i18n";
+import { reqLocale } from "@week0/i18n/server";
+import { currentOrigin } from "~/lib/head/current-origin";
 
 const SearchSchema = v.object({
   s: v.optional(v.string()),
@@ -24,17 +25,17 @@ export const Route = createFileRoute("/playground/java")({
   validateSearch: (search) => v.parse(SearchSchema, search),
   head: () => {
     const title = `Java Playground - ${SITE_NAME}`;
-    const description = `Lean Java compile-and-run playground. Faster cold starts than the simulator - no WPILib bundle.`;
+    const description = `Java compile-and-run playground.`;
     return pageHead({
       path: "/playground/java",
-      locales,
+      locales: LOCALES,
       title,
       description,
       ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: title,
       jsonld: webPageJsonLd({
-        origin: getUrlOrigin(),
-        locale: getLocale(),
+        origin: currentOrigin(),
+        locale: reqLocale(),
         path: "/playground/java",
         name: title,
         description,
@@ -70,7 +71,7 @@ function PlaygroundJava() {
           {(starterId) => (
             <PlaygroundShell
               variant="java"
-              createWorker={createCodeRunnerWorker}
+              createClient={createCodeClient}
               starterId={starterId()}
               projectId={search().project ?? null}
               navigate={navigate}

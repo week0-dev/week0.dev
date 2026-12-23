@@ -22,23 +22,14 @@ beforeAll(async () => {
   // Warm every byte source once at module scope; each cold Providers
   // closure below then reuses the warmed values - "cold" means "fresh
   // Providers object" not "fresh disk read".
-  //
-  // WPILib is on the classpath for every workload (controlled by
-  // BENCH_WITH_WPILIB=0 to opt out). The point: measure teavm-compile
-  // under realistic conditions where the compiler has to index the
-  // WPILib jars at session init.
-  const withWpilib =
-    (globalThis as { BENCH_WITH_WPILIB?: string }).BENCH_WITH_WPILIB !== "0";
-  const shared = createNodeProviders({ withWpilib });
+  const shared = createNodeProviders();
   const [teavm, sdk, jdk, libraries] = await Promise.all([
     shared.teavmWasm(),
     shared.teavmSdk(),
     shared.jdkPreopen(),
     shared.libraryPreopens ? shared.libraryPreopens() : Promise.resolve([]),
   ]);
-  console.log(
-    `[bench] WPILib on classpath: ${withWpilib} (${libraries.length} library bundle(s))`,
-  );
+  console.log(`[bench] ${libraries.length} library bundle(s) on classpath`);
   makeProviders = () => ({
     teavmWasm: async () => teavm,
     teavmSdk: async () => sdk,

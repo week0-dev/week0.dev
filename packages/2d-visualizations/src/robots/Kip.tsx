@@ -1,5 +1,5 @@
 import { createMemo, Show, type JSX } from "solid-js";
-import { Base } from "../shared/Base";
+import { Chassis } from "../shared/Chassis";
 import {
   ARM_COLOR,
   ARM_INNER,
@@ -35,6 +35,8 @@ function radians(deg: number): number {
 export function Kip(props: KipProps): JSX.Element {
   const config = createMemo(() => resolveKipConfig(props.config));
   const geom = createMemo(() => deriveGeometry(config()));
+
+  // where tf does this 50 come from?
   const shoulder = createMemo(() => ({
     x: 50 + config().shoulderOffsetX,
     y: 50 + config().shoulderOffsetY,
@@ -42,6 +44,7 @@ export function Kip(props: KipProps): JSX.Element {
 
   return (
     <svg
+      // TODO: document what the viewbox means here
       viewBox="-75 -75 250 250"
       width={props.size}
       height={props.size}
@@ -51,7 +54,7 @@ export function Kip(props: KipProps): JSX.Element {
           ? { width: "100%", height: "100%", display: "block" }
           : undefined
       }
-      // TODO:
+      // TODO: what shape rendering makes sense?
       shape-rendering="auto"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
@@ -68,7 +71,7 @@ export function Kip(props: KipProps): JSX.Element {
         )}
       </Show>
 
-      <Base drive={props.drive} config={config()} geom={geom()} />
+      <Chassis drive={props.drive} config={config()} geom={geom()} />
       <FaceLayer face={props.face} config={config()} geom={geom()} />
 
       <Show when={props.arm.kind === "on" ? props.arm : null}>
@@ -180,23 +183,31 @@ function ArmSkeleton(props: {
 }): JSX.Element {
   const gripper = createMemo(() => {
     const { elbow, end } = props;
+
     const dx = end.x - elbow.x;
     const dy = end.y - elbow.y;
+
     const len = Math.hypot(dx, dy) || 1;
+
     const ux = dx / len;
     const uy = dy / len;
+
     const px = -uy;
     const py = ux;
+
     const prongLen = props.config.armGripperLength;
     const spread = props.config.armGripperSpread;
+
     const tipL = {
       x: end.x + ux * prongLen - px * spread,
       y: end.y + uy * prongLen - py * spread,
     };
+
     const tipR = {
       x: end.x + ux * prongLen + px * spread,
       y: end.y + uy * prongLen + py * spread,
     };
+
     return { tipL, tipR };
   });
 

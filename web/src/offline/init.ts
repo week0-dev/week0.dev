@@ -8,7 +8,7 @@
 
 import type { PresignedRecording } from "@week0/offline/recordings";
 import { recordings } from "@week0/offline";
-import { getRecording as getRecordingServerFn } from "~/server/recordings";
+import { getRecording as getRecordingServerFn } from "~/server/handlers/admin/recordings";
 
 let registered = false;
 

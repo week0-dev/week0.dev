@@ -1,10 +1,9 @@
 // Shared editor shell for the /playground/{java,simulate} subroutes.
 // Lifted out of routes/playground.tsx so the two leaf routes are thin -
-// they differ only in which outer worker factory they spawn (the lean
-// code-runner for java, the WPILib-bearing code-sim worker for simulate)
-// and which route they navigate back to after ProjectPersist creates a
-// new row. Everything else - vfs, starter persistence, toolbar, panes,
-// autosave indicator - is identical.
+// they share one worker factory and differ only in which route they
+// navigate back to after ProjectPersist creates a new row. Everything
+// else - vfs, starter persistence, toolbar, panes, autosave indicator -
+// is identical.
 
 import {
   createResource,
@@ -20,6 +19,7 @@ import {
   CodeRunner,
   CodeRunnerProvider,
   useCodeRunner,
+  type CodeClient,
 } from "@week0/editor/variants/code-runner";
 import { MarkdownViewer } from "@week0/editor/variants/markdown-viewer";
 import { registerAllThemes, resolvePaletteId } from "@week0/themes";
@@ -29,14 +29,17 @@ import {
   useTabSize,
   useTheme,
 } from "@week0/db";
-import { m } from "~/paraglide/messages";
-import { resolvePlaygroundSource, type ResolvedStarter } from "~/lib/starters";
+import { m } from "@week0/i18n/messages";
+import {
+  resolvePlaygroundSource,
+  type ResolvedStarter,
+} from "~/lib/content/starters";
 import { PlaygroundLessonPicker } from "~/components/PlaygroundLessonPicker";
 import {
   ProjectPersist,
   DRAFT_STORAGE_PREFIX,
 } from "~/components/StarterPicker";
-import { getUserProject } from "~/server/projects";
+import { getUserProject } from "~/server/handlers/user/projects";
 import { AutosaveIndicator, TabFocusIndicator } from "@week0/ui";
 import { downloadBlob } from "@week0/utils";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel";
@@ -51,16 +54,12 @@ type SeededStarter = {
 
 /** Variants of the playground. Threaded through every nav so
  *  ProjectPersist's created-redirect lands back on the same subroute,
- *  and so the TopBar can distinguish lean vs. WPILib if we ever surface
- *  that in UI chrome. */
-export type PlaygroundVariant = "java" | "simulate";
+ *  and so the TopBar can distinguish variants if we ever surface that
+ *  in UI chrome. */
+export type PlaygroundVariant = "java";
 
-const ROUTE_FOR_VARIANT: Record<
-  PlaygroundVariant,
-  "/playground/java" | "/playground/simulate"
-> = {
+const ROUTE_FOR_VARIANT: Record<PlaygroundVariant, "/playground/java"> = {
   java: "/playground/java",
-  simulate: "/playground/simulate",
 };
 
 /** Read a locally-persisted draft for a starter. Mirrors the shape
@@ -81,24 +80,23 @@ function loadLocalDraft(starterId: string): SeededStarter | null {
 
 export type PlaygroundShellProps = {
   variant: PlaygroundVariant;
-  /** `new Worker(...)` factory the CodeRunnerProvider spawns on mount.
-   *  The `java` variant passes `createCodeRunnerWorker`; `simulate`
-   *  passes `createCodeSimWorker`. */
-  createWorker: () => Worker;
+  /** Factory for the typed code-worker client the CodeRunnerProvider
+   *  owns for its mount. */
+  createClient: () => CodeClient;
   /** Starter id from `?s=`. */
   starterId: string;
   /** Project id from `?project=`, or null for a starter-only session. */
   projectId: string | null;
   navigate: (opts: {
-    to: "/playground/java" | "/playground/simulate";
+    to: "/playground/java";
     search?: Record<string, string | undefined>;
     replace?: boolean;
   }) => void;
 };
 
 /** Entry: resolves the starter, loads any server-side project, and
- *  hands off to the editor shell once both are ready. Callers (the
- *  java/simulate routes) only pass URL state + a worker factory. */
+ *  hands off to the editor shell once both are ready. The java route
+ *  passes URL state + a worker factory. */
 export function PlaygroundShell(props: PlaygroundShellProps) {
   const [resolved] = createResource(
     () => props.starterId,
@@ -167,7 +165,7 @@ export function PlaygroundShell(props: PlaygroundShellProps) {
         >
           <ShellInner
             variant={props.variant}
-            createWorker={props.createWorker}
+            createClient={props.createClient}
             resolved={res()}
             initialProjectId={initialProjectId}
             initialSeed={
@@ -193,7 +191,7 @@ export function PlaygroundShell(props: PlaygroundShellProps) {
 
 function ShellInner(props: {
   variant: PlaygroundVariant;
-  createWorker: () => Worker;
+  createClient: () => CodeClient;
   resolved: ResolvedStarter;
   initialProjectId: string | null;
   initialSeed: SeededStarter;
@@ -244,7 +242,7 @@ function ShellInner(props: {
     >
       <CodeRunnerProvider
         starter={props.initialSeed}
-        createWorker={props.createWorker}
+        createClient={props.createClient}
       >
         <ProjectPersist
           starterId={props.resolved.id}

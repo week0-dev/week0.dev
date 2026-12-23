@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet } from "@tanstack/solid-router";
 import { For, Show } from "solid-js";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { useSession } from "@week0/db";
-import { m } from "~/paraglide/messages";
+import { m } from "@week0/i18n/messages";
 
 export const Route = createFileRoute("/admin")({
   component: AdminLayout,

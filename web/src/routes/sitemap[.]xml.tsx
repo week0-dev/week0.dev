@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { content } from "@week0/content";
-import { baseLocale, locales } from "~/paraglide/runtime";
-import { buildAlternateLinks } from "~/lib/alternates";
+import { BASE_LOCALE as baseLocale, LOCALES as locales } from "@week0/i18n";
+import { buildAlternateLinks } from "~/lib/head/alternates";
 import { BUILD_TIME_ISO, CONTENT_LASTMOD } from "~/lastmod.generated";
 
 // Pages whose text comes through Paraglide messages - these have full

@@ -1,12 +1,4 @@
-export {
-  buildCodePromptBundle,
-  DEFAULT_CODE_SYSTEM_PROMPT,
-  type CodePromptBundleInput,
-} from "./code";
-export {
-  buildReadingCopyBundle,
-  DEFAULT_SYSTEM_PROMPT,
-  type ReadingCopyBundleInput,
-} from "./reading-copy";
-export { buildIndexableLesson, type IndexableLessonInput } from "./indexable";
+export { buildCodePromptBundle, DEFAULT_CODE_SYSTEM_PROMPT } from "./code";
+export { buildReadingCopyBundle, DEFAULT_SYSTEM_PROMPT } from "./reading-copy";
+export { buildIndexableLesson } from "./indexable";
 export { type CourseContext } from "./course-context";

@@ -5,11 +5,4 @@
 // See web/tests/pipeline-bench.test.ts for the canonical caller.
 
 export { runBench, formatMarkdown } from "./harness";
-export type {
-  BenchOptions,
-  BenchResult,
-  Run,
-  Stats,
-  Workload,
-} from "./harness";
 export { WORKLOADS } from "./workloads";

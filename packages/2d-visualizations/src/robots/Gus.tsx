@@ -1,14 +1,10 @@
 import { createMemo, Show, type JSX } from "solid-js";
-import { Base } from "../shared/Base";
+import { Chassis } from "../shared/Chassis";
 import { APPENDAGE_FILL, deriveGeometry } from "../shared/config";
 import { Effects } from "../shared/Effects";
 import { FaceLayer } from "../shared/Face";
 import type { RobotDrive, RobotEffect, RobotFace } from "../shared/types";
-import {
-  GUS_DEFAULT_CONFIG,
-  resolveGusConfig,
-  type GusConfig,
-} from "./gus-config";
+import { resolveGusConfig, type GusConfig } from "./gus-config";
 
 export type GusPusher = { kind: "none" } | { kind: "pusher" };
 
@@ -43,7 +39,7 @@ export function Gus(props: GusProps): JSX.Element {
       role="img"
       aria-label="Gus the robot"
     >
-      <Base drive={props.drive} config={config()} geom={geom()} />
+      <Chassis drive={props.drive} config={config()} geom={geom()} />
       <FaceLayer face={props.face} config={config()} geom={geom()} />
 
       <Show when={props.pusher.kind === "pusher"}>
@@ -57,8 +53,10 @@ export function Gus(props: GusProps): JSX.Element {
 
 function PusherLayer(props: { config: GusConfig }): JSX.Element {
   const c = () => props.config;
+
   const curvePath = () =>
     `M ${c().curveLeftX} ${c().curveLeftY} C ${c().curveControlLeftX} ${c().curveControlLeftY} ${c().curveControlRightX} ${c().curveControlRightY} ${c().curveRightX} ${c().curveRightY}`;
+
   return (
     <g
       data-layer="pusher"

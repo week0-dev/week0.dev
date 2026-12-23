@@ -13,8 +13,8 @@ import {
   type Theme,
 } from "@week0/themes";
 import { useTheme } from "@week0/db";
-import { setFavoriteTheme, setThemeKind } from "~/server/session";
-// import { localizeHref } from "~/paraglide/runtime";
+import { setFavoriteTheme, setThemeKind } from "~/server/handlers/user/session";
+// import { useLocalizedHref } from "@week0/i18n/hooks";
 import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "AppThemePickerButton" });

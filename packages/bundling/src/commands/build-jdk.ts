@@ -19,8 +19,11 @@ import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
+import { logger } from "@week0/logging";
 import { JDK_KEEP, JDK_SOURCE_URL } from "../catalog.ts";
 import { bundleDistPath, pkgRoot } from "../paths.ts";
+
+const log = logger.child({ scope: "bundling:build-jdk" });
 
 const JLINK_MODULES = ["java.base", "jdk.zipfs"];
 
@@ -35,7 +38,7 @@ export async function buildJdk(): Promise<void> {
   rmSync(work, { recursive: true, force: true });
   mkdirSync(work, { recursive: true });
 
-  console.log(`Fetching ${JDK_SOURCE_URL}`);
+  log.info(`Fetching ${JDK_SOURCE_URL}`);
   const resp = await fetch(JDK_SOURCE_URL);
   if (!resp.ok || !resp.body) {
     throw new Error(`Download failed: HTTP ${resp.status}`);
@@ -45,9 +48,9 @@ export async function buildJdk(): Promise<void> {
     Readable.fromWeb(resp.body as import("stream/web").ReadableStream),
     createWriteStream(archive),
   );
-  console.log(`  ${(statSync(archive).size / 1024 / 1024).toFixed(1)} MB`);
+  log.info(`  ${(statSync(archive).size / 1024 / 1024).toFixed(1)} MB`);
 
-  console.log("Extracting…");
+  log.info("Extracting…");
   const extractDir = join(work, "extracted");
   mkdirSync(extractDir, { recursive: true });
   const extract = spawnSync(
@@ -72,7 +75,7 @@ export async function buildJdk(): Promise<void> {
 
   const imageDir = join(work, "image");
   rmSync(imageDir, { recursive: true, force: true });
-  console.log(`jlink → ${imageDir}  (modules: ${JLINK_MODULES.join(", ")})`);
+  log.info(`jlink → ${imageDir}  (modules: ${JLINK_MODULES.join(", ")})`);
   const jlinkArgs = [
     "--module-path",
     join(extractDir, "jmods"),
@@ -99,10 +102,10 @@ export async function buildJdk(): Promise<void> {
         `expected file at ${rel} in jlink image, got directory/other`,
       );
     }
-    console.log(`  keep ${rel}  (${(st.size / 1024 / 1024).toFixed(1)} MB)`);
+    log.info(`  keep ${rel}  (${(st.size / 1024 / 1024).toFixed(1)} MB)`);
   }
 
-  console.log(`Writing ${out}`);
+  log.info(`Writing ${out}`);
   const tar = spawn(
     "tar",
     ["cf", "-", "-C", imageDir, "--format=ustar", ...JDK_KEEP],
@@ -125,5 +128,5 @@ export async function buildJdk(): Promise<void> {
   ]);
 
   const outSize = statSync(out).size;
-  console.log(`  bundle.tar.gz = ${(outSize / 1024 / 1024).toFixed(1)} MB`);
+  log.info(`  bundle.tar.gz = ${(outSize / 1024 / 1024).toFixed(1)} MB`);
 }

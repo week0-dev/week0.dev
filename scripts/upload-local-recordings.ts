@@ -25,6 +25,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { logger } from "@week0/logging";
 import {
   awsFromEnvOrDevVars,
   objectUrl,
@@ -34,27 +35,7 @@ import { R2_BUCKET } from "../packages/bundling/src/key.ts";
 
 const PREFIX = "recordings/";
 
-// --- Logging helpers ------------------------------------------------
-// ANSI escapes work whether stdout is a TTY or redirected - downstream
-// consumers can strip with `sed 's/\x1b\[[0-9;]*m//g'`.
-const C = {
-  cyan: "\x1b[36m",
-  gray: "\x1b[90m",
-  green: "\x1b[32m",
-  yellow: "\x1b[33m",
-  red: "\x1b[31m",
-  bold: "\x1b[1m",
-  reset: "\x1b[0m",
-};
-
-const log = {
-  hdr: (s: string) => console.log(`\n${C.bold}${C.cyan}━━ ${s}${C.reset}`),
-  step: (s: string) => console.log(`${C.cyan}▸${C.reset} ${s}`),
-  info: (s: string) => console.log(`${C.gray}  · ${s}${C.reset}`),
-  ok: (s: string) => console.log(`${C.green}  ✓ ${s}${C.reset}`),
-  warn: (s: string) => console.log(`${C.yellow}  ! ${s}${C.reset}`),
-  err: (s: string) => console.error(`${C.red}  ✗ ${s}${C.reset}`),
-};
+const log = logger.child({ scope: "upload-recordings" });
 
 function fmtBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -101,7 +82,7 @@ function listLocalObjects(indexPath: string): ObjectRow[] {
     if (!line.trim()) continue;
     const parts = line.split(SEP);
     if (parts.length < 4) {
-      log.warn(`skipping malformed row: ${line}`);
+      log.warn({ line }, "skipping malformed row");
       continue;
     }
     const [key, blobId, sizeStr, metaJson] = parts as [
@@ -135,14 +116,14 @@ function groupByRecording(rows: ObjectRow[]): Map<string, ObjectRow[]> {
 
 async function main(): Promise<void> {
   // --- Preflight ----------------------------------------------------
-  log.hdr("Preflight");
+  log.info("━━ Preflight");
 
   const sqliteCheck = spawnSync("sqlite3", ["--version"], { encoding: "utf8" });
   if (sqliteCheck.status !== 0) {
-    log.err("sqlite3 not in PATH - install it and rerun.");
+    log.error("sqlite3 not in PATH - install it and rerun.");
     process.exit(1);
   }
-  log.info(`sqlite3: ${sqliteCheck.stdout.split(" ")[0]?.trim()}`);
+  log.info({ version: sqliteCheck.stdout.split(" ")[0]?.trim() }, "sqlite3");
 
   const webDir = join(repoRoot(), "web");
   const stateDir = join(webDir, ".wrangler", "state", "v3", "r2");
@@ -150,11 +131,11 @@ async function main(): Promise<void> {
   const blobsDir = join(stateDir, R2_BUCKET, "blobs");
 
   if (!existsSync(stateDir)) {
-    log.err(`no local R2 state at ${stateDir}`);
+    log.error({ stateDir }, "no local R2 state");
     log.info("run `just dev` and record a session first.");
     process.exit(1);
   }
-  log.info(`state dir: ${stateDir}`);
+  log.info({ stateDir }, "state dir");
 
   // Miniflare names the bucket index after a hash of the bucket name.
   // Find the only matching .sqlite that isn't `metadata.sqlite`.
@@ -177,33 +158,34 @@ async function main(): Promise<void> {
     .map((s) => s.trim())
     .find((s) => s.length > 0);
   if (!indexPath || !existsSync(indexPath)) {
-    log.err(`no R2 index sqlite found in ${indexDir}`);
+    log.error({ indexDir }, "no R2 index sqlite found");
     process.exit(1);
   }
-  log.info(`R2 index: ${indexPath}`);
+  log.info({ indexPath }, "R2 index");
 
   if (!existsSync(blobsDir)) {
-    log.err(`no blob dir at ${blobsDir}`);
+    log.error({ blobsDir }, "no blob dir");
     process.exit(1);
   }
-  log.info(`blobs dir: ${blobsDir}`);
+  log.info({ blobsDir }, "blobs dir");
 
   // awsFromEnvOrDevVars throws if creds are missing, which surfaces
   // here with a clear message rather than a confusing HTTP 401 later.
-  log.step("loading R2 credentials from env / web/.dev.vars");
+  log.info("loading R2 credentials from env / web/.dev.vars");
   const aws = awsFromEnvOrDevVars();
-  log.info(`bucket: ${R2_BUCKET}`);
+  log.info({ bucket: R2_BUCKET }, "bucket");
 
   // --- Enumerate ----------------------------------------------------
-  log.hdr(`Enumerating local objects under ${R2_BUCKET}/${PREFIX}`);
+  log.info(`━━ Enumerating local objects under ${R2_BUCKET}/${PREFIX}`);
   const rows = listLocalObjects(indexPath);
   if (rows.length === 0) {
     log.warn(
-      `no local objects matched prefix "${PREFIX}" - nothing to upload.`,
+      { prefix: PREFIX },
+      "no local objects matched prefix - nothing to upload",
     );
     return;
   }
-  log.info(`found ${rows.length} object(s)`);
+  log.info({ count: rows.length }, "found objects");
 
   const groups = groupByRecording(rows);
   const sortedIds = [...groups.keys()].sort();
@@ -212,12 +194,13 @@ async function main(): Promise<void> {
     const assets = groups.get(id)!;
     const total = assets.reduce((n, r) => n + r.size, 0);
     log.info(
-      `${id}  (${assets.length} asset${assets.length === 1 ? "" : "s"}, ${fmtBytes(total)})`,
+      { id, assets: assets.length, bytes: fmtBytes(total) },
+      "recording",
     );
   }
 
   // --- Upload loop --------------------------------------------------
-  log.hdr("Uploading to remote R2");
+  log.info("━━ Uploading to remote R2");
   const started = Date.now();
   let okCount = 0;
   let failCount = 0;
@@ -225,17 +208,22 @@ async function main(): Promise<void> {
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]!;
-    const progress = `[${i + 1}/${rows.length}]`;
-    console.log(`\n${C.bold}${progress}${C.reset} ${row.key}`);
-    log.info(`blob_id     : ${row.blobId}`);
-    log.info(`size        : ${row.size} bytes (${fmtBytes(row.size)})`);
-    log.info(`content-type: ${row.contentType}`);
+    log.info(
+      {
+        i: i + 1,
+        n: rows.length,
+        key: row.key,
+        blobId: row.blobId,
+        size: row.size,
+        contentType: row.contentType,
+      },
+      `[${i + 1}/${rows.length}] ${row.key}`,
+    );
 
     const blobPath = join(blobsDir, row.blobId);
-    log.info(`blob path   : ${blobPath}`);
 
     if (!existsSync(blobPath)) {
-      log.err("missing blob on disk - skipping");
+      log.error({ blobPath }, "missing blob on disk - skipping");
       failCount++;
       continue;
     }
@@ -246,7 +234,8 @@ async function main(): Promise<void> {
     const stat = statSync(blobPath);
     if (stat.size !== row.size) {
       log.warn(
-        `size mismatch (sqlite says ${row.size}, file is ${stat.size}) - uploading file size`,
+        { expected: row.size, actual: stat.size },
+        "size mismatch - uploading file size",
       );
     }
 
@@ -266,41 +255,45 @@ async function main(): Promise<void> {
       });
       if (!resp.ok) {
         const body = await resp.text();
-        log.err(`PUT failed: HTTP ${resp.status} ${body.slice(0, 200)}`);
+        log.error(
+          { status: resp.status, body: body.slice(0, 200) },
+          "PUT failed",
+        );
         failCount++;
         continue;
       }
-      const dur = ((Date.now() - stepStart) / 1000).toFixed(2);
-      log.ok(`uploaded in ${dur}s (HTTP ${resp.status})`);
+      const dur = Number(((Date.now() - stepStart) / 1000).toFixed(2));
+      log.info({ seconds: dur, status: resp.status }, "uploaded");
       okCount++;
       totalBytes += bytes.byteLength;
     } catch (err) {
-      log.err(`upload threw: ${(err as Error).message}`);
+      log.error({ err }, "upload threw");
       failCount++;
     }
   }
 
   // --- Summary ------------------------------------------------------
-  const elapsed = ((Date.now() - started) / 1000).toFixed(1);
-  log.hdr("Summary");
-  console.log(`  objects uploaded : ${C.green}${okCount}${C.reset}`);
-  console.log(
-    `  objects failed   : ${failCount > 0 ? C.red : C.gray}${failCount}${C.reset}`,
+  const elapsed = Number(((Date.now() - started) / 1000).toFixed(1));
+  log.info(
+    {
+      uploaded: okCount,
+      failed: failCount,
+      bytes: totalBytes,
+      bytesHuman: fmtBytes(totalBytes),
+      elapsedSeconds: elapsed,
+    },
+    "━━ Summary",
   );
-  console.log(`  bytes transferred: ${fmtBytes(totalBytes)} (${totalBytes} B)`);
-  console.log(`  elapsed          : ${elapsed}s`);
 
   if (failCount > 0) {
-    log.err("some uploads failed - see per-object logs above.");
+    log.error("some uploads failed - see per-object logs above");
     process.exit(1);
   }
 
-  console.log(
-    `\n${C.green}✓ done${C.reset} - remote R2 now has every local recording asset.`,
-  );
+  log.info("✓ done - remote R2 now has every local recording asset");
 }
 
 main().catch((err) => {
-  log.err(`fatal: ${(err as Error).stack ?? err}`);
+  log.error({ err }, "fatal");
   process.exit(1);
 });

@@ -17,7 +17,7 @@ import { compileAndRun } from "../core/pipeline";
 
 export type Workload = PipelineInput & { name: string };
 
-export type Run = {
+type Run = {
   workload: string;
   mode: "cold" | "warm";
   timings: Timing[];
@@ -25,7 +25,7 @@ export type Run = {
   error?: string;
 };
 
-export type Stats = {
+type Stats = {
   phase: TimingPhase;
   n: number;
   min: number;
@@ -34,12 +34,12 @@ export type Stats = {
   mean: number;
 };
 
-export type BenchResult = {
+type BenchResult = {
   runs: Run[];
   stats: Record<string, { cold: Stats[]; warm: Stats[] }>;
 };
 
-export type BenchOptions = {
+type BenchOptions = {
   workloads: Workload[];
   warmup?: number;
   iters?: number;

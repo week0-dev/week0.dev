@@ -42,15 +42,15 @@ import {
   type IndexedLesson,
   type IndexedUnit,
 } from "@week0/content";
-import { resolveStarter, type ResolvedStarter } from "~/lib/starters";
-import { createCodeRunnerWorker } from "~/workers/create-code-runner-worker";
+import { resolveStarter, type ResolvedStarter } from "~/lib/content/starters";
+import { createCodeClient } from "@week0/workers";
 import {
   registerAllThemes as registerThemes,
   resolvePaletteId,
 } from "@week0/themes";
 import { useTabSize, useTheme } from "@week0/db";
-import { getLocale } from "~/paraglide/runtime";
-import { uploadRecordingAsset } from "~/server/recordings";
+import { useLocale } from "@week0/i18n/hooks";
+import { uploadRecordingAsset } from "~/server/handlers/admin/recordings";
 import { Decoder, Reader, tools } from "ts-ebml";
 import { chooseRecorderCodec, type RecorderCodec } from "@week0/replay";
 
@@ -210,8 +210,8 @@ type LessonEntry = {
 type Mode = "code" | "reading" | "wire";
 
 function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
-  const locale = getLocale();
-  const index = content.index.get(locale);
+  const locale = useLocale();
+  const index = content.index.get(locale());
   const lessons = (): LessonEntry[] => {
     const out: LessonEntry[] = [];
     // Explicit type parameters because iterLessons' nested
@@ -357,7 +357,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
         l.unitSlug,
         l.chapterSlug,
         l.lessonSlug,
-        locale,
+        locale(),
       );
     } catch {
       Body = (() => null) as Component;
@@ -614,7 +614,7 @@ function CaptureStage(props: {
       <div class="min-h-0">
         <CodeRunnerProvider
           starter={{ files: starter.files, activeFile: starter.activeFile }}
-          createWorker={createCodeRunnerWorker}
+          createClient={createCodeClient}
         >
           <CodeRunner
             monacoTheme={monacoThemeName}
@@ -1223,7 +1223,7 @@ function EditStage(props: {
                     files: starterFiles(),
                     activeFile: starterActiveFile(),
                   }}
-                  createWorker={createCodeRunnerWorker}
+                  createClient={createCodeClient}
                 >
                   <CodeRunner
                     monacoTheme={monacoThemeName}

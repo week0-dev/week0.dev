@@ -7,7 +7,7 @@
 //     representative file; the other three teavm files travel with it).
 //   - `ristretto`: sha of sorted-concat of `dist/` (same logic as the
 //     previous `computePinFromDist` - stable across jco ordering).
-//   - `jdk` / `wpilib` / `practice-field`: sha of `bundle.tar.gz`.
+//   - `jdk` / `practice-field`: sha of `bundle.tar.gz`.
 //
 // Short enough to be ergonomic in URLs / admin UIs, long enough that
 // collisions in practice are impossible.
@@ -16,13 +16,13 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-export const SHA_LENGTH = 12;
+const SHA_LENGTH = 12;
 
 export function shortShaOfBytes(bytes: Uint8Array | Buffer): string {
   return createHash("sha256").update(bytes).digest("hex").slice(0, SHA_LENGTH);
 }
 
-export function shortShaOfFile(path: string): string {
+function shortShaOfFile(path: string): string {
   return shortShaOfBytes(readFileSync(path));
 }
 

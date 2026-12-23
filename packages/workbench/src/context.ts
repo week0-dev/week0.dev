@@ -32,7 +32,7 @@ export type OpenPanelOptions = {
   readonly activate?: boolean;
 };
 
-export type WorkbenchContextValue = {
+type WorkbenchContextValue = {
   /** Reactive accessor for the registry. Callers MUST call this each read
    * (don't destructure once at mount) - the caller passes a memoized
    * registry whose reference changes whenever any content/title thunk

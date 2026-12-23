@@ -15,7 +15,7 @@ import { registerRecordingFetcher } from "~/offline/init";
 import { createServerFn } from "@tanstack/solid-start";
 import { logger } from "@week0/logging";
 import { EditorDataProvider, UserDataProvider, useTheme } from "@week0/db";
-import { getSession } from "~/server/session";
+import { getSession } from "~/server/handlers/user/session";
 import { ErrorPage } from "~/components/ErrorPage/ErrorPage";
 import { ModalManagerProvider } from "@week0/ui";
 import { MdxAnchorOverrideContext } from "@week0/markdown";
@@ -32,13 +32,13 @@ import {
 import {
   EnvironmentProvider,
   type Environment,
-} from "~/lib/environment-context";
-import { getLocale, getUrlOrigin } from "~/paraglide/runtime";
-import { m } from "~/paraglide/messages";
+} from "~/lib/client/environment-context";
+import { useLocale } from "@week0/i18n/hooks";
+import { currentOrigin } from "~/lib/head/current-origin";
+import { m } from "@week0/i18n/messages";
 import { siteJsonLd } from "@week0/jsonld";
 import styles from "~/styles.css?url";
-import plexSans400 from "@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Regular-Latin1.woff2?url";
-import plexSans600 from "@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-SemiBold-Latin1.woff2?url";
+import { plexSans400, plexSans600 } from "@week0/fonts";
 
 // Pre-rendered palette CSS, served inline so the first paint has
 // complete rules before hydration. Two parts:
@@ -156,7 +156,7 @@ export const Route = createRootRoute({
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(siteJsonLd(getUrlOrigin())),
+        children: JSON.stringify(siteJsonLd(currentOrigin())),
       },
     ],
   }),
@@ -238,6 +238,7 @@ export const Route = createRootRoute({
 
 function RootDocument() {
   const ctx = Route.useRouteContext();
+  const locale = useLocale();
 
   // App-boot wiring for `@week0/offline`:
   //   1. Register the recording fetcher adapter so lesson recordings
@@ -250,8 +251,8 @@ function RootDocument() {
     if (isServer) return;
     registerRecordingFetcher();
     offlinePrefetch.startBackgroundBundlePrefetch({
-      ...prefetchContext({ priority: "low" }),
-      fromLesson: currentLessonOrFirst(),
+      ...prefetchContext(locale(), { priority: "low" }),
+      fromLesson: currentLessonOrFirst(locale()),
     });
   });
 
@@ -283,7 +284,7 @@ function RootDocument() {
 
   return (
     <html
-      lang={getLocale()}
+      lang={locale()}
       data-palette={paletteId() ?? undefined}
       class={explicitKind() ?? undefined}
     >
@@ -299,7 +300,7 @@ function RootDocument() {
             explicitly. */}
         <script innerHTML="window.Prism={manual:true};" />
         {/* Prime sessionStorage with the bundle manifest before any
-            client module loads - `~/lib/providers` reads it inline when
+            client module loads - `~/lib/client/bundle-provider` reads it inline when
             constructing /api/bundles/<kind>/<sha>/<file> URLs. The
             embedded JSON is pure JSON.stringify of a Record<string,
             string> of short hex shas, so it's safe to inline. */}
@@ -343,8 +344,7 @@ function RootDocument() {
 // user landed on a lesson route (`/<locale>/units/<unit>/<chapter>/<lesson>`)
 // use that; otherwise walk from the first lesson in the index for the
 // active locale. Called on the client only (see onMount above).
-function currentLessonOrFirst(): string {
-  const locale = getLocale();
+function currentLessonOrFirst(locale: string): string {
   const path = typeof window !== "undefined" ? window.location.pathname : "";
   // Strip the locale prefix (e.g. `/en` / `/pirate`) if present. The
   // router's basepath is the locale, so the lesson route lives under

@@ -16,6 +16,9 @@ import { modelsGeneratedDir } from "../paths.ts";
 import { awsFromEnvOrDevVars, fetchObject, listObjects } from "../r2.ts";
 import { resolveShaFromArgvEnvOrKv } from "../channel-resolve.ts";
 import { writeStagedManifestEntry } from "../staged-manifest.ts";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "bundling:stage-models" });
 
 export async function stageModels(): Promise<void> {
   const sha = await resolveShaFromArgvEnvOrKv("models", "MODELS_SHA");
@@ -24,7 +27,7 @@ export async function stageModels(): Promise<void> {
 
   const aws = awsFromEnvOrDevVars();
   const prefix = `${BUNDLE_ROOT_PREFIX}/models/${sha}/`;
-  console.log(`Staging models sha "${sha}" from ${R2_BUCKET}`);
+  log.info(`Staging models sha "${sha}" from ${R2_BUCKET}`);
 
   const objects = await listObjects({ aws, bucket: R2_BUCKET, prefix });
   if (objects.length === 0) {
@@ -42,10 +45,10 @@ export async function stageModels(): Promise<void> {
       // Exercise the content-addressed key helper so a signature
       // drift on `modelsKey` doesn't silently desync CI vs. prod.
       void modelsKey(sha, name);
-      console.log(`  ${name}  (${bytes.length} bytes)`);
+      log.info(`  ${name}  (${bytes.length} bytes)`);
     }),
   );
 
-  console.log(`Staged ${objects.length} model artifacts into ${dist}`);
+  log.info(`Staged ${objects.length} model artifacts into ${dist}`);
   writeStagedManifestEntry({ models: sha });
 }

@@ -3,7 +3,7 @@ import { createResource, Match, Show, Switch } from "solid-js";
 import { BundlesPanel } from "@week0/bundling/dev-panel";
 import { useSession } from "@week0/db";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { listBundles } from "~/server/bundles";
+import { listBundles } from "~/server/handlers/admin/bundles";
 
 export const Route = createFileRoute("/dev/bundles")({
   component: DevBundles,

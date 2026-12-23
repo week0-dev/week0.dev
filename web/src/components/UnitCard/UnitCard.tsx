@@ -3,16 +3,18 @@ import { Dynamic } from "solid-js/web";
 import { CloudDownloadIcon } from "@week0/icons/CloudDownloadIcon";
 import { ArrowRightIcon } from "@week0/icons/ArrowRightIcon";
 import type { IndexedUnit } from "@week0/content";
-import { localizeHref } from "~/paraglide/runtime";
+import { useLocale, useLocalizedHref } from "@week0/i18n/hooks";
 import { createUnitDownloadedStatus } from "~/offline/hooks";
 import {
   CourseProgress,
   computeCourseProgress,
 } from "~/components/CourseProgress/CourseProgress";
-import { formatDuration } from "~/lib/format-duration";
+import { formatDuration } from "@week0/utils";
 
 export function UnitCard(props: { course: IndexedUnit }) {
-  const offline = createUnitDownloadedStatus(() => props.course.slug);
+  const locale = useLocale();
+  const offline = createUnitDownloadedStatus(() => props.course.slug, locale);
+  const localizeHref = useLocalizedHref();
   const progress = () => computeCourseProgress(props.course);
   const href = () => localizeHref(`/units/${props.course.slug}`);
 

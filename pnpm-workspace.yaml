@@ -2,11 +2,12 @@ packages:
   - web
   - packages/*
   - packages/webassembly/*
-  - packages/execution/dev
   - content
 
 catalog:
   solid-icons: "github:KennanHunter/solid-icons#main"
+  typescript: ^7.1.2
+  pino-pretty: ^13.2.0
 
 # Deduplicate playwright across workspaces - web pins ^1.65.1 but
 # workbench/editor/themes pull 1.65.2 through @vitest/browser-playwright

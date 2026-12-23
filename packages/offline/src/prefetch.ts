@@ -30,10 +30,9 @@ export type LessonAssets = {
   recordingId?: string;
 };
 
-export type ProgressStep =
-  "body" | "bundle" | "recording" | "starter" | "asset";
+type ProgressStep = "body" | "bundle" | "recording" | "starter" | "asset";
 
-export type ProgressEvent = {
+type ProgressEvent = {
   step: ProgressStep;
   lessonId: string;
   kind?: BundleKind;
@@ -41,9 +40,9 @@ export type ProgressEvent = {
   total: number | null;
 };
 
-export type ProgressFn = (event: ProgressEvent) => void;
+type ProgressFn = (event: ProgressEvent) => void;
 
-export type BundleFetcher = (
+type BundleFetcher = (
   kind: BundleKind,
   opts: {
     priority?: FetchThroughOpts["priority"];

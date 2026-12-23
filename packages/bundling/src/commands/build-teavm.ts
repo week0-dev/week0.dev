@@ -25,10 +25,13 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { logger } from "@week0/logging";
 // Build output goes into dist/teavm/current/; the upload step computes
 // the sha and keys R2 by that sha. Content-addressed. No TEAVM_PIN.
 const BUILD_DIR_NAME = "current";
 import { pkgRoot, teavmStageDir } from "../paths.ts";
+
+const log = logger.child({ scope: "bundling:build-teavm" });
 
 // `gzip`      - wasm comes out of Gradle raw; we compress it at stage time
 //               so the browser downloads ~1.6 MB instead of 4.9 MB.
@@ -74,13 +77,11 @@ function gradlewPath(): string {
   return join(teavmJavacRoot(), "gradlew");
 }
 
-/** Pick a JDK Gradle 9 can parse. Shares the same probe set as
- *  `build-wpilib`. teavm-javac's build downloads its own JDK 25
- *  langtools from GitHub, so the host JDK only needs to be ≥21 for
- *  Gradle itself. */
+/** Pick a JDK Gradle 9 can parse. teavm-javac's build downloads its own
+ *  JDK 25 langtools from GitHub, so the host JDK only needs to be ≥21
+ *  for Gradle itself. */
 function pickGradleJdk(): string | undefined {
   if (process.env.TEAVM_JDK_HOME) return process.env.TEAVM_JDK_HOME;
-  if (process.env.WPILIB_JDK_HOME) return process.env.WPILIB_JDK_HOME;
   const candidates = [
     "/usr/lib/jvm/java-25-openjdk",
     "/usr/lib/jvm/jdk-25",
@@ -139,17 +140,17 @@ function runGradle(tasks: readonly string[]): Promise<void> {
   if (jdkHome) {
     env.JAVA_HOME = jdkHome;
     env.PATH = `${jdkHome}/bin:${env.PATH ?? ""}`;
-    console.log(`  JAVA_HOME = ${jdkHome}`);
+    log.info(`  JAVA_HOME = ${jdkHome}`);
   } else if (!env.JAVA_HOME) {
-    console.log(
+    log.info(
       "  warning: no JAVA_HOME set and no JDK 25 found at known paths - Gradle may reject ambient Java 26+.",
     );
   } else {
-    console.log(`  JAVA_HOME = ${env.JAVA_HOME}  (ambient)`);
+    log.info(`  JAVA_HOME = ${env.JAVA_HOME}  (ambient)`);
   }
-  console.log(`  gradlew   = ${gradlewPath()}`);
-  console.log(`  cwd       = ${teavmJavacRoot()}`);
-  console.log(`  args      = ${args.join(" ")}`);
+  log.info(`  gradlew   = ${gradlewPath()}`);
+  log.info(`  cwd       = ${teavmJavacRoot()}`);
+  log.info(`  args      = ${args.join(" ")}`);
   return new Promise((resolve, reject) => {
     const child = spawn(gradlewPath(), args, {
       cwd: teavmJavacRoot(),
@@ -172,11 +173,9 @@ function runGradle(tasks: readonly string[]): Promise<void> {
 
 export async function buildTeavm(): Promise<void> {
   const t0 = Date.now();
-  console.log(`[build-teavm] starting`);
+  log.info(`[build-teavm] starting`);
   assertSubmoduleReady();
-  console.log(
-    `[build-teavm] Gradle: :compiler:build  (in ${teavmJavacRoot()})`,
-  );
+  log.info(`[build-teavm] Gradle: :compiler:build  (in ${teavmJavacRoot()})`);
   // Skip the `build` meta-task's test dependency - ask for exactly
   // the artifact-producing tasks. Gradle resolves the DAG from
   // generate+compile dependencies.
@@ -185,7 +184,7 @@ export async function buildTeavm(): Promise<void> {
     ":compiler:buildTeaVMClassLib",
     ":compiler:generateClassLib",
   ]);
-  console.log(
+  log.info(
     `[build-teavm] Gradle finished in ${((Date.now() - t0) / 1000).toFixed(1)}s`,
   );
 
@@ -234,10 +233,10 @@ export async function buildTeavm(): Promise<void> {
       transform === "gzip"
         ? `  ${dstName}  (${srcMb} MB → ${dstMb} MB gzip)`
         : `  ${dstName}  (${dstMb} MB)`;
-    console.log(note);
+    log.info(note);
   }
 
-  console.log(
+  log.info(
     `[build-teavm] done in ${((Date.now() - t0) / 1000).toFixed(1)}s - staged to ${stageDir} and ${distDir}`,
   );
 }

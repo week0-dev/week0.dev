@@ -1,6 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/fira-code";
-@import "@ibm/plex-sans/css/ibm-plex-sans-default.min.css";
+@import "@week0/fonts/css";
 @import "./prose.css";
 @source "../../packages/editor/src/**/*.{ts,tsx}";
 @source "../../packages/markdown/src/**/*.{ts,tsx}";

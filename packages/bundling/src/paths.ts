@@ -7,7 +7,7 @@ export function pkgRoot(): string {
   return resolve(dirname(fileURLToPath(import.meta.url)), "..");
 }
 
-export function distDir(): string {
+function distDir(): string {
   return join(pkgRoot(), "dist");
 }
 
@@ -23,7 +23,7 @@ export function teavmStageDir(): string {
   return join(pkgRoot(), "..", "webassembly", "teavm-compiler", "dist");
 }
 
-// The jco transpile step (`packages/webassembly/runtime/scripts/build.mjs`)
+// The jco transpile step (`packages/webassembly/runtime/scripts/build.ts`)
 // writes cores + the JS shim here. Both `upload-ristretto` (source) and
 // `stage-ristretto` (destination) target this directory, and `seed-local`
 // reads cores out of it into miniflare.
@@ -48,7 +48,7 @@ export function modelsGeneratedDir(): string {
 // Repo-root path to the `web/.cache/bundles/` directory that holds the
 // local cache + the `staged-manifest.json` Node tests read. Lives in
 // one place so both seeding and consuming code agree.
-export function webBundleCacheDir(): string {
+function webBundleCacheDir(): string {
   return resolve(pkgRoot(), "..", "..", "web", ".cache", "bundles");
 }
 

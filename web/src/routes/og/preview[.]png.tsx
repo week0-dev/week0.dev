@@ -8,7 +8,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { content } from "@week0/content";
 import { ogCacheKey, type OgCardProps } from "@week0/og";
-import { baseLocale } from "~/paraglide/runtime";
+import { BASE_LOCALE as baseLocale } from "@week0/i18n";
 import { getEnv } from "~/server/env";
 
 const { SITE_DESCRIPTION } = content.site;

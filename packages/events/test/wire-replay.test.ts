@@ -46,7 +46,7 @@ describe("ReplayEngine wireSink dispatch", () => {
       clock,
       wireSink,
     });
-    clock.set(250);
+    clock.update(250);
     expect(wireSink.circuits).toEqual(["B"]);
     expect(wireSink.views[wireSink.views.length - 1]).toEqual({
       x: 100,
@@ -66,8 +66,8 @@ describe("ReplayEngine wireSink dispatch", () => {
       clock,
       wireSink,
     });
-    clock.set(120);
-    clock.set(150); // no new events between 120 and 150
+    clock.update(120);
+    clock.update(150); // no new events between 120 and 150
     expect(wireSink.circuits).toEqual(["A"]); // one call, not two
   });
 
@@ -81,8 +81,8 @@ describe("ReplayEngine wireSink dispatch", () => {
       clock,
       wireSink,
     });
-    clock.set(350); // past the end
-    clock.set(150); // scrub back
+    clock.update(350); // past the end
+    clock.update(150); // scrub back
     expect(wireSink.circuits).toEqual(["C", "A"]);
   });
 
@@ -96,7 +96,7 @@ describe("ReplayEngine wireSink dispatch", () => {
       clock,
       wireSink,
     });
-    clock.set(25); // before any wire event
+    clock.update(25); // before any wire event
     expect(wireSink.circuits).toEqual([]);
     expect(wireSink.views).toEqual([]);
   });
@@ -110,7 +110,7 @@ describe("ReplayEngine wireSink dispatch", () => {
       sink: new NullFileSink(),
       clock,
     });
-    clock.set(350);
+    clock.update(350);
     expect(engine.currentMs()).toBeLessThanOrEqual(350);
   });
 });

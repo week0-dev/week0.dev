@@ -8,7 +8,7 @@ import {
   listProjects,
   migrateProjectsOwner,
   updateProject,
-} from "@week0/db/data/projects";
+} from "@week0/db/data";
 
 async function anonUserId(): Promise<string> {
   const result = await getAuth().api.signInAnonymous({

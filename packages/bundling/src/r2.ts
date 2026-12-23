@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { AwsClient } from "aws4fetch";
 import { R2_BUCKET, r2Endpoint } from "./key";
 
-export type R2Credentials = {
+type R2Credentials = {
   accessKeyId: string;
   secretAccessKey: string;
 };
@@ -20,7 +20,7 @@ export function repoRoot(): string {
 }
 
 /** Load R2 credentials from env or web/.dev.vars. */
-export function readR2Credentials(): R2Credentials {
+function readR2Credentials(): R2Credentials {
   if (process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY) {
     return {
       accessKeyId: process.env.R2_ACCESS_KEY_ID,

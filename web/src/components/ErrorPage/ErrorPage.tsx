@@ -1,7 +1,7 @@
 import type { JSX } from "solid-js";
 import { Show } from "solid-js";
 import { Link } from "@tanstack/solid-router";
-import { m } from "~/paraglide/messages";
+import { m } from "@week0/i18n/messages";
 import { Logo } from "@week0/ui";
 
 type ErrorPageProps = {

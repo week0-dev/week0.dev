@@ -16,10 +16,11 @@
     "dist"
   ],
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "tsx scripts/build.ts",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "devDependencies": {
-    "@bytecodealliance/jco-transpile": "0.24.0"
+    "@bytecodealliance/jco-transpile": "0.24.0",
+    "tsx": "^4.20.0"
   }
 }

@@ -7,8 +7,8 @@
 // createSession behave identically.
 //
 // Cache location: `<repo-root>/web/.cache/bundles/jdk-<sha>.tar.gz`
-// by default (populated by `just bundle-local`). The JDK/WPILib/
-// practice-field shas are read from
+// by default (populated by `just bundle-local`). The JDK/practice-field
+// shas are read from
 // `<repo-root>/web/.cache/bundles/staged-manifest.json` rather than
 // the deleted `*_PIN` constants; overridable via
 // `BUNDLE_CACHE_DIR=/custom/path` + per-kind options below.
@@ -75,13 +75,6 @@ export type NodeProvidersOptions = {
    *  `<cacheDir>/staged-manifest.json`. */
   jdkSha?: string;
   /**
-   * Include the WPILib bundle. Reads
-   * `packages/bundling/dist/wpilib/current/bundle.tar.gz` (produced
-   * by `pnpm tsx packages/bundling/bin/cli.ts build-wpilib`).
-   * Defaults to false so legacy tests stay JDK-only.
-   */
-  withWpilib?: boolean;
-  /**
    * Include the first-party `practice-field` bundle. Reads
    * `packages/bundling/dist/practice-field/current/bundle.tar.gz`
    * (produced by `pnpm tsx packages/bundling/bin/cli.ts
@@ -97,7 +90,6 @@ export function createNodeProviders(
   options: NodeProvidersOptions = {},
 ): Providers {
   const jdkCacheDir = options.jdkCacheDir ?? defaultBundleCacheDir();
-  const withWpilib = options.withWpilib ?? false;
   const withPracticeField = options.withPracticeField ?? false;
 
   let teavmWasmPromise: Promise<Uint8Array> | undefined;
@@ -105,7 +97,6 @@ export function createNodeProviders(
   let jdkPromise:
     | Promise<{ mountPath: string; classpath: string[]; tree: unknown }>
     | undefined;
-  let wpilibPromise: Promise<Preopen> | undefined;
   let practiceFieldPromise: Promise<Preopen> | undefined;
   const coreCache = new Map<string, Promise<WebAssembly.Module>>();
 
@@ -139,43 +130,6 @@ export function createNodeProviders(
     return {
       mountPath: "/bundles/practice-field",
       classpath: ["/bundles/practice-field/practice-field.jar"],
-      tree,
-    };
-  }
-
-  async function loadWpilibPreopen(): Promise<Preopen> {
-    const here = path.dirname(fileURLToPath(import.meta.url));
-    const bundlePath = path.resolve(
-      here,
-      "../../../..",
-      "packages/bundling/dist/wpilib",
-      "current",
-      "bundle.tar.gz",
-    );
-    if (!existsSync(bundlePath)) {
-      throw new Error(
-        `WPILib bundle not found at ${bundlePath}. Run \`pnpm tsx packages/bundling/bin/cli.ts build-wpilib\` first.`,
-      );
-    }
-    const buf = await readFile(bundlePath);
-    const compressed = new Uint8Array(
-      buf.buffer,
-      buf.byteOffset,
-      buf.byteLength,
-    );
-    const unpacked = await gunzip(compressed);
-    const files = parseTar(unpacked);
-    const tree = buildPreopenTree(files);
-    // Classpath order mirrors web/src/lib/bundles/manifest.ts:
-    // wpiutil → wpimath → hal → wpilibj (deps-first).
-    return {
-      mountPath: "/bundles/wpilib",
-      classpath: [
-        "/bundles/wpilib/wpiutil.jar",
-        "/bundles/wpilib/wpimath.jar",
-        "/bundles/wpilib/hal.jar",
-        "/bundles/wpilib/wpilibj.jar",
-      ],
       tree,
     };
   }
@@ -244,21 +198,12 @@ export function createNodeProviders(
       }
       return jdkPromise as ReturnType<Providers["jdkPreopen"]>;
     },
-    libraryPreopens:
-      withWpilib || withPracticeField
-        ? async () => {
-            const preopens: Preopen[] = [];
-            if (withWpilib) {
-              if (!wpilibPromise) wpilibPromise = loadWpilibPreopen();
-              preopens.push(await wpilibPromise);
-            }
-            if (withPracticeField) {
-              if (!practiceFieldPromise)
-                practiceFieldPromise = loadPracticeFieldPreopen();
-              preopens.push(await practiceFieldPromise);
-            }
-            return preopens;
-          }
-        : undefined,
+    libraryPreopens: withPracticeField
+      ? async () => {
+          if (!practiceFieldPromise)
+            practiceFieldPromise = loadPracticeFieldPreopen();
+          return [await practiceFieldPromise];
+        }
+      : undefined,
   };
 }

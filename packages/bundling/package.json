@@ -5,8 +5,6 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./r2": "./src/r2.ts",
-    "./key": "./src/key.ts",
     "./provider": "./src/bundle-provider.ts",
     "./dev-panel": "./src/dev-panel/index.ts"
   },
@@ -17,6 +15,7 @@
   },
   "dependencies": {
     "@week0/kv": "workspace:*",
+    "@week0/logging": "workspace:*",
     "@week0/offline": "workspace:*",
     "aws4fetch": "^1.0.20"
   },
@@ -27,7 +26,7 @@
     "@types/node": "^22.0.0",
     "solid-js": "^1.9.19",
     "tsx": "^4.20.0",
-    "typescript": "^5.6.0",
+    "typescript": "catalog:",
     "vitest": "^4.1.12"
   }
 }

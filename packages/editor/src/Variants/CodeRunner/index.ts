@@ -10,9 +10,10 @@ export {
   type RunState,
 } from "./code-runner-store";
 export type {
+  CodeClient,
+  CodeEvent,
+  CodeRequest,
   Diagnostic,
-  RunEvent,
-  RunRequest,
   Timing,
   TimingPhase,
 } from "./protocol";

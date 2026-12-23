@@ -10,21 +10,7 @@ import type {
   UnitDef,
 } from "@week0/metadata/types";
 
-// TODO: kennan here lets refactor out localization this is stupid
-// the whole locale system needs a refactor and should be much clearer
-// arguably we shouldn't eager load other languages metadata, and currently that's
-// all tied together, even though createContent only pulls the current locale from
-// the full glob registry
-
-// Base locale used to construct the registry. Paraglide's `baseLocale`
-// is `"en"` project-wide, but we don't want to import `~/paraglide/runtime`
-// from `/content/` (circular). The `VITE_BASE_LOCALE` var defaults to
-// `"en"` and is unset in practice.
-const envBaseLocale =
-  typeof import.meta.env !== "undefined"
-    ? ((import.meta.env.VITE_BASE_LOCALE as string | undefined) ?? "en")
-    : "en";
-export const BASE_LOCALE = envBaseLocale;
+import { BASE_LOCALE } from "@week0/i18n";
 
 const unitModules = import.meta.glob<UnitDef>("../units/*/unit.*.ts", {
   eager: true,

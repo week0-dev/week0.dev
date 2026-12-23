@@ -5,6 +5,9 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "alu:classify-gates" });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const svg = readFileSync(resolve(here, "../src/schematic.svg"), "utf8");
@@ -42,11 +45,11 @@ const kinds = {
   ),
 };
 
-console.log(`total paths:   ${paths.length}`);
-console.log(`  wires:       ${kinds.wire.length}`);
-console.log(`  dots:        ${kinds.dotBlack.length}`);
-console.log(`  gate bodies: ${kinds.gateBody.length}`);
-console.log(`  other:       ${kinds.otherBlack.length}`);
+log.info(`total paths:   ${paths.length}`);
+log.info(`  wires:       ${kinds.wire.length}`);
+log.info(`  dots:        ${kinds.dotBlack.length}`);
+log.info(`  gate bodies: ${kinds.gateBody.length}`);
+log.info(`  other:       ${kinds.otherBlack.length}`);
 
 // Group gate bodies by normalized shape
 const shapeGroups = new Map<string, string[]>();
@@ -59,29 +62,25 @@ for (const p of kinds.gateBody) {
 const sorted = [...shapeGroups.entries()].sort(
   (a, b) => b[1].length - a[1].length,
 );
-console.log(`\ndistinct gate-body shapes: ${sorted.length}\n`);
+log.info(`\ndistinct gate-body shapes: ${sorted.length}\n`);
 for (const [sig, ids] of sorted) {
-  console.log(`=== ${ids.length} instance(s) ===`);
-  console.log(
-    `  shape: ${sig.substring(0, 140)}${sig.length > 140 ? "…" : ""}`,
-  );
-  console.log(
+  log.info(`=== ${ids.length} instance(s) ===`);
+  log.info(`  shape: ${sig.substring(0, 140)}${sig.length > 140 ? "…" : ""}`);
+  log.info(
     `  example ids: ${ids.slice(0, 5).join(", ")}${ids.length > 5 ? " …" : ""}`,
   );
-  console.log();
+  log.info();
 }
 
 // Also report other-black (likely inverter bubbles)
 if (kinds.otherBlack.length) {
-  console.log(
+  log.info(
     `--- black non-dot paths (likely inverter bubbles / filled markers):`,
   );
   const byShape = new Map<string, number>();
   for (const p of kinds.otherBlack)
     byShape.set(normalize(p.d), (byShape.get(normalize(p.d)) ?? 0) + 1);
   for (const [sig, n] of [...byShape.entries()].sort((a, b) => b[1] - a[1])) {
-    console.log(
-      `  ${n}×  ${sig.substring(0, 120)}${sig.length > 120 ? "…" : ""}`,
-    );
+    log.info(`  ${n}×  ${sig.substring(0, 120)}${sig.length > 120 ? "…" : ""}`);
   }
 }

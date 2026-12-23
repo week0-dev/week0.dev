@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/solid-router";
 import { renderToMarkdown } from "@week0/markdown";
 import { content } from "@week0/content";
 import { Link, absolutizeHref } from "~/components/Link";
-import { getLocale } from "~/paraglide/runtime";
+import { reqLocale } from "@week0/i18n/server";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 
@@ -92,7 +92,7 @@ async function buildLlmsTxt(origin: string, locale: string): Promise<string> {
 
 const handler = async ({ request }: { request: Request }) => {
   const url = new URL(request.url);
-  const body = await buildLlmsTxt(url.origin, getLocale());
+  const body = await buildLlmsTxt(url.origin, reqLocale());
   return new Response(body, {
     status: 200,
     headers: {

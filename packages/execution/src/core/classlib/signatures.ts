@@ -39,7 +39,7 @@ export type TypeParameter = {
   bounds: readonly ReferenceType[];
 };
 
-export type ReferenceType =
+type ReferenceType =
   | { kind: "class"; internalName: string; args: readonly TypeArg[] }
   | { kind: "variable"; name: string }
   | { kind: "array"; element: JavaType };

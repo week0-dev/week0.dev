@@ -12,12 +12,10 @@ import {
 import type { VFS } from "@week0/vfs";
 import { createVFSStore } from "@week0/vfs-solid";
 import type {
+  CodeClient,
   Diagnostic,
   PipelinePhase,
-  RunEvent,
   RunFailureDetails,
-  RunRequest,
-  Timing,
   TimingPhase,
 } from "./protocol";
 import { createSymbolStore, type SymbolStore } from "../../symbols";
@@ -121,12 +119,12 @@ export function useCodeRunner(): CodeRunnerStore {
 
 export type CodeRunnerProviderProps = {
   starter: CodeRunnerStarter;
-  /** When present, the store spawns a Java worker on mount and routes
-   * Run/Stop through it. Variants that only need the vfs (e.g. Wire)
-   * omit this prop - `onRun`/`onStop`/`retryDeps` become no-ops and the
-   * `runState`/`bundleState`/`diagnostics` signals stay at their idle
-   * defaults. */
-  createWorker?: () => Worker;
+  /** When present, the store spawns a code worker client on mount and
+   * routes Run/Stop through it. Variants that only need the vfs (e.g.
+   * Wire) omit this prop - `onRun`/`onStop`/`retryDeps` become no-ops
+   * and the `runState`/`bundleState`/`diagnostics` signals stay at
+   * their idle defaults. */
+  createClient?: () => CodeClient;
   /** FQCNs the lesson expects the student to use. Threads straight
    *  through to Monaco's completion provider; see `anticipatedImports`
    *  on the store. */
@@ -135,10 +133,6 @@ export type CodeRunnerProviderProps = {
 };
 
 export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
-  console.log("[CodeRunnerProvider] body", {
-    starterFiles: Object.keys(props.starter.files ?? {}),
-    activeFile: props.starter.activeFile,
-  });
   if (typeof window !== "undefined") {
     // Grab every uncaught error / rejection so hydration mismatches,
     // Monaco import failures, etc. land somewhere visible.
@@ -264,117 +258,97 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     setTabBadges((prev) => ({ ...prev, [id]: 0 }));
   }
 
-  let worker: Worker | null = null;
+  let client: CodeClient | null = null;
 
-  function ensureWorker(): Worker | null {
-    if (worker) return worker;
-    if (!props.createWorker) return null;
-    const w = props.createWorker();
-    w.addEventListener("message", (event: MessageEvent<RunEvent>) => {
-      const msg = event.data;
-      switch (msg.type) {
-        case "phase":
-          setPipelinePhase(msg.phase);
-          if (msg.phase === "fetching-deps") {
-            setBundleState("fetching");
-            autoPromote("deps");
-          } else if (msg.phase === "compiling") {
-            setRunState("compiling");
-            autoPromote("compile");
-          } else if (msg.phase === "running") {
-            setRunState("running");
-            autoPromote("stdout");
-          }
-          break;
-        case "deps-ready":
-          setBundleState("ready");
-          break;
-        case "deps-progress":
-          setDepsProgress({ received: msg.received, total: msg.total });
-          break;
-        case "log":
-          setStdout((prev) => prev + msg.message + "\n");
-          if (!sawFirstLogThisRun) {
-            sawFirstLogThisRun = true;
-            autoPromote("stdout");
-          }
-          break;
-        case "diagnostics":
-          setDiagnostics(msg.diagnostics);
-          autoPromote("compile");
-          break;
-        case "timing":
-          setTimings((prev) => ({
-            ...prev,
-            [msg.timing.phase]: msg.timing.ms,
-          }));
-          break;
-        case "memory":
-          setMemoryBytes(msg.bytes);
-          setMemoryPeakBytes((prev) =>
-            prev == null ? msg.bytes : Math.max(prev, msg.bytes),
-          );
-          break;
-        case "error":
-          if (msg.stage === "fetch-deps") {
-            setBundleState("failed");
-            autoPromote("deps");
-          } else {
-            setCompileError(msg.message);
-            if (msg.stage === "run" && msg.failure) {
-              setRunFailure(msg.failure);
-            }
-            autoPromote("compile");
-          }
-          setRunState("idle");
-          stopElapsedTimer();
-          break;
-        case "done":
-          setRunState("idle");
-          stopElapsedTimer();
-          break;
-        case "stopped":
-          // Response to onStop(): inner was terminated; outer kept
-          // byte caches so the next Run is warm. UI returns to idle.
-          setRunState("idle");
-          stopElapsedTimer();
-          break;
-        case "stdin-requested":
-          setStdinOpen(true);
-          break;
-        case "classlib-names":
-          symbolStore.setClasslibNames(msg.classNames);
-          break;
-        case "classlib-entries":
-          symbolStore.setClasslibEntries(msg.entries);
-          break;
-        case "compiled":
-          symbolStore.setUserClassNames(msg.classNames);
-          break;
+  function ensureClient(): CodeClient | null {
+    if (client) return client;
+    if (!props.createClient) return null;
+    const c = props.createClient();
+    // Subscription wiring. Each `.on(type, handler)` returns an
+    // unsubscribe fn; we don't bother retaining them because the
+    // client's `.dispose()` tears every subscriber down.
+    c.on("phase", ({ phase }) => {
+      setPipelinePhase(phase);
+      if (phase === "fetching-deps") {
+        setBundleState("fetching");
+        autoPromote("deps");
+      } else if (phase === "compiling") {
+        setRunState("compiling");
+        autoPromote("compile");
+      } else if (phase === "running") {
+        setRunState("running");
+        autoPromote("stdout");
       }
     });
-    w.addEventListener("error", (event: ErrorEvent) => {
-      setCompileError(event.message || "worker crashed");
+    c.on("deps-ready", () => setBundleState("ready"));
+    c.on("deps-progress", ({ received, total }) =>
+      setDepsProgress({ received, total }),
+    );
+    c.on("log", ({ message }) => {
+      setStdout((prev) => prev + message + "\n");
+      if (!sawFirstLogThisRun) {
+        sawFirstLogThisRun = true;
+        autoPromote("stdout");
+      }
+    });
+    c.on("diagnostics", ({ diagnostics: ds }) => {
+      setDiagnostics(ds);
+      autoPromote("compile");
+    });
+    c.on("timing", ({ timing }) => {
+      setTimings((prev) => ({ ...prev, [timing.phase]: timing.ms }));
+    });
+    c.on("memory", ({ bytes }) => {
+      setMemoryBytes(bytes);
+      setMemoryPeakBytes((prev) =>
+        prev == null ? bytes : Math.max(prev, bytes),
+      );
+    });
+    c.on("error", ({ stage, message, failure }) => {
+      if (stage === "fetch-deps") {
+        setBundleState("failed");
+        autoPromote("deps");
+      } else {
+        setCompileError(message);
+        if (stage === "run" && failure) setRunFailure(failure);
+        autoPromote("compile");
+      }
       setRunState("idle");
       stopElapsedTimer();
-      if (bundleState() === "fetching") setBundleState("failed");
     });
-    worker = w;
-    return w;
+    c.on("done", () => {
+      setRunState("idle");
+      stopElapsedTimer();
+    });
+    c.on("stopped", () => {
+      // Response to onStop(): inner was terminated; outer kept byte
+      // caches so the next Run is warm. UI returns to idle.
+      setRunState("idle");
+      stopElapsedTimer();
+    });
+    c.on("stdin-requested", () => setStdinOpen(true));
+    c.on("classlib-names", ({ classNames }) =>
+      symbolStore.setClasslibNames(classNames),
+    );
+    c.on("classlib-entries", ({ entries }) =>
+      symbolStore.setClasslibEntries(entries),
+    );
+    c.on("compiled", ({ classNames }) =>
+      symbolStore.setUserClassNames(classNames),
+    );
+    client = c;
+    return c;
   }
 
   onMount(() => {
     // Worker-less mounts (e.g. Wire variant) skip the prefetch entirely.
-    ensureWorker()?.postMessage({ type: "prefetch" } satisfies RunRequest);
+    ensureClient()?.send("prefetch", undefined);
   });
 
   // Debounced tree-sitter reparse of every .java file on edit. Feeds
   // the symbol store with full user-class metadata (kind, modifiers,
   // extends/implements, Javadoc) so autocomplete + hover reflect
   // newly-typed classes without waiting for a successful compile.
-  // The compiled-event path still fires on Run; both share the "user"
-  // layer and last-write-wins. In practice the parse-ahead version
-  // overrides immediately after any edit.
   let parseTimer: ReturnType<typeof setTimeout> | null = null;
   let parseGen = 0;
   createEffect(
@@ -384,8 +358,6 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
       parseTimer = setTimeout(async () => {
         try {
           const { classes, imports } = await extractUserSymbols(snapshot);
-          // Drop if a newer edit queued another parse while this was
-          // in flight - only the most recent snapshot wins.
           if (gen !== parseGen) return;
           symbolStore.setUserClassEntries(classes);
           symbolStore.setFileImports(imports);
@@ -396,15 +368,9 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     }),
   );
 
-  // Debounced compile-on-edit - fires teavm (fast, ~100-500ms) without
-  // ristretto (slow, seconds). Diagnostics stream back as the existing
-  // "diagnostics" event, which code-runner's bindJavaDiagnostics
-  // translates into Monaco markers. Students see red squigglies as
-  // they type, not only after clicking Run.
-  //
-  // Skip the compile fire while a run is in flight - session is
-  // mutex'd on teavm's compiler object; inner will return `skipped`
-  // anyway, but why bother asking.
+  // Debounced compile-on-edit - teavm only (~100-500ms), no ristretto.
+  // Diagnostics stream back on the `diagnostics` subscription above
+  // and bindJavaDiagnostics translates them to Monaco markers.
   let compileTimer: ReturnType<typeof setTimeout> | null = null;
   createEffect(
     on(files, (snapshot) => {
@@ -412,18 +378,17 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
       compileTimer = setTimeout(() => {
         if (runState() !== "idle") return;
         if (bundleState() !== "ready") return;
-        ensureWorker()?.postMessage({
-          type: "compile",
+        ensureClient()?.send("compile", {
           files: snapshot,
           activeFile: activeFile(),
-        } satisfies RunRequest);
+        });
       }, 400);
     }),
   );
 
   onCleanup(() => {
-    worker?.terminate();
-    worker = null;
+    client?.dispose();
+    client = null;
     stopElapsedTimer();
   });
 
@@ -447,24 +412,17 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     setStdinEof(false);
     if (bundleState() !== "ready") setBundleState("fetching");
     startElapsedTimer();
-    // "Main.java" is the fixed entrypoint for the editor - regardless of
-    // which file the user has in focus, Run always invokes the class in
-    // Main.java. If a lesson ever needs a different main, that's a
-    // different variant (e.g. a test-runner variant).
-    ensureWorker()?.postMessage({
-      type: "run",
-      files: files(),
-      activeFile: "Main.java",
-    } satisfies RunRequest);
+    // "Main.java" is the fixed entrypoint. If a lesson ever needs a
+    // different main, that's a different variant (e.g. a test-runner).
+    ensureClient()?.send("run", { files: files(), activeFile: "Main.java" });
   }
 
   function onStop() {
-    // Send the shared-worker `stop` message so the inner (holding the
-    // live ristretto) is terminated while the outer keeps its byte
-    // caches + compiled Modules. Next Run is warm, not cold. (Before
-    // this change we `worker.terminate()`d the outer too, which was a
-    // full reset on every click.)
-    worker?.postMessage({ type: "stop" } satisfies RunRequest);
+    // `stop` is fire-and-forget on the client; the manager terminates
+    // the inner (holding the live ristretto) while keeping byte caches
+    // so the next Run is warm. `stopped` arrives as a stream event and
+    // flips runState back to idle via the subscription above.
+    client?.send("stop", undefined);
     setRunState("idle");
     stopElapsedTimer();
   }
@@ -475,23 +433,23 @@ export function CodeRunnerProvider(props: CodeRunnerProviderProps) {
     // The program reads lines via Scanner - append a newline so
     // `nextLine()` finds a terminator.
     const bytes = new TextEncoder().encode(line + "\n");
-    worker?.postMessage({ type: "stdin", bytes } satisfies RunRequest);
+    client?.send("stdin", { bytes });
   }
 
   function closeStdin() {
     if (stdinEof()) return;
     setStdinEof(true);
-    worker?.postMessage({ type: "stdin-close" } satisfies RunRequest);
+    client?.send("stdin-close", undefined);
   }
 
   function retryDeps() {
-    if (worker) {
-      worker.terminate();
-      worker = null;
+    if (client) {
+      client.dispose();
+      client = null;
     }
     setBundleState("unknown");
     setDepsProgress(null);
-    ensureWorker()?.postMessage({ type: "prefetch" } satisfies RunRequest);
+    ensureClient()?.send("prefetch", undefined);
   }
 
   const store: CodeRunnerStore = {

@@ -8,11 +8,14 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { logger } from "@week0/logging";
 import { MODEL_CONTENT_TYPE, R2_BUCKET, modelsKey } from "../catalog.ts";
 import { publishShaToPreview } from "../kv-publish.ts";
 import { modelsGeneratedDir } from "../paths.ts";
 import { awsFromEnvOrDevVars, putIfMissing } from "../r2.ts";
 import { shortShaOfDir } from "../sha.ts";
+
+const log = logger.child({ scope: "bundling:upload-models" });
 
 export async function uploadModels(): Promise<void> {
   const dir = modelsGeneratedDir();
@@ -35,7 +38,7 @@ export async function uploadModels(): Promise<void> {
   // the sha and immediately invalidates any cached manifest. Matches
   // ristretto's content-addressing.
   const sha = shortShaOfDir(dir);
-  console.log(`  models bundle sha: ${sha}  (${glbs.length} file(s))`);
+  log.info(`  models bundle sha: ${sha}  (${glbs.length} file(s))`);
 
   const aws = awsFromEnvOrDevVars();
   let failed = false;
@@ -56,14 +59,14 @@ export async function uploadModels(): Promise<void> {
       });
       const size = statSync(local).size;
       if (result.uploaded) {
-        console.log(
+        log.info(
           `  ${name}  PUT  (${(size / 1024).toFixed(1)} KB, sha256=${sha256.slice(0, 12)}…) → r2://${R2_BUCKET}/${key}`,
         );
       } else {
-        console.log(`  ${name}  SKIP  (already at r2://${R2_BUCKET}/${key})`);
+        log.info(`  ${name}  SKIP  (already at r2://${R2_BUCKET}/${key})`);
       }
     } catch (err) {
-      console.error(`  ${name}  FAILED  ${(err as Error).message}`);
+      log.error(`  ${name}  FAILED  ${(err as Error).message}`);
       failed = true;
     }
   }

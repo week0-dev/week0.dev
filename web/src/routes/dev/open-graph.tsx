@@ -3,7 +3,7 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { useSession } from "@week0/db";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { content } from "@week0/content";
-import { getLocale } from "~/paraglide/runtime";
+import { useLocale } from "@week0/i18n/hooks";
 
 export const Route = createFileRoute("/dev/open-graph")({
   component: OpenGraphDev,
@@ -18,7 +18,7 @@ type PageEntry = { path: string; label: string; group: string };
 
 function OpenGraphDev() {
   const session = useSession();
-  const locale = () => getLocale();
+  const locale = useLocale();
   const index = createMemo(() => content.index.get(locale()));
 
   const pages = createMemo<PageEntry[]>(() => {

@@ -25,8 +25,11 @@ import {
 } from "@week0/db";
 import { useConfirm } from "@week0/ui";
 import { downloadBlob } from "@week0/utils";
-import { createUserProject } from "~/server/projects";
-import { setShowAdvanced, setShowHiddenCodeSections } from "~/server/session";
+import { createUserProject } from "~/server/handlers/user/projects";
+import {
+  setShowAdvanced,
+  setShowHiddenCodeSections,
+} from "~/server/handlers/user/session";
 
 export type ProjectArchiveMenuProps = {
   /** Title rendered next to the dropdown chevron. */

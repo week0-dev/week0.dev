@@ -1,0 +1,28 @@
+{
+  "name": "@week0/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./hooks": "./src/hooks.ts",
+    "./messages": "./src/generated/messages.js",
+    "./server": "./src/server.ts",
+    "./vite": "./src/vite.ts"
+  },
+  "scripts": {
+    "codegen": "tsx scripts/compile.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@inlang/paraglide-js": "^3.2.2",
+    "@week0/logging": "workspace:*"
+  },
+  "peerDependencies": {
+    "solid-js": "^1.9.0"
+  },
+  "devDependencies": {
+    "solid-js": "^1.9.19",
+    "typescript": "catalog:"
+  }
+}

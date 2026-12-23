@@ -1,6 +1,6 @@
 import type { Component } from "solid-js";
-import { locales, type Locale } from "~/paraglide/runtime";
-import { m } from "~/paraglide/messages";
+import { LOCALES, type Locale } from "@week0/i18n";
+import { m } from "@week0/i18n/messages";
 
 export type LanguageCode = Locale;
 
@@ -31,7 +31,7 @@ const META: Record<Locale, LanguageEntry> = {
 
 export const LANGUAGES = META;
 
-export const LANGUAGE_CODES = locales as readonly LanguageCode[];
+export const LANGUAGE_CODES = LOCALES as readonly LanguageCode[];
 
 export function isLanguageCode(v: string): v is LanguageCode {
   return (LANGUAGE_CODES as readonly string[]).includes(v);

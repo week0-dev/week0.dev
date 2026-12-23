@@ -9,6 +9,12 @@
     "storybook": {
       "type": "http",
       "url": "http://localhost:6006/mcp"
+    },
+    "knip": {
+      "type": "stdio",
+      "command": "pnpx",
+      "args": [],
+      "env": {}
     }
   }
 }

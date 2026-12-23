@@ -70,10 +70,6 @@ async fn run_classes_async(
     user_classes: Vec<(String, Vec<u8>)>,
     main_class: &str,
 ) -> Result<(), String> {
-    // Every `run` dispatch starts on a fresh practice field. The wasm
-    // instance may be reused across runs, so the module-level FIELD
-    // mutex has to be explicitly cleared here - no OnceLock-style
-    // lazy init to avoid cross-run state leakage.
     practice_field_reset();
 
     let memory = Memory::new("user-classes");
@@ -100,9 +96,11 @@ async fn run_classes_async(
         .stdin(Arc::new(Mutex::new(HostStdin::new())))
         .stdout(Arc::new(Mutex::new(HostStdout)))
         .stderr(Arc::new(Mutex::new(HostStderr)));
+
     for (signature, method) in practice_field_entries() {
         builder = builder.intrinsic(signature, method);
     }
+
     let configuration = builder.build().map_err(|e| e.to_string())?;
 
     tracing::info!(

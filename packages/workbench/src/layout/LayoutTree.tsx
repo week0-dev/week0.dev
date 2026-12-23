@@ -19,7 +19,7 @@ import { findStackContainingTab } from "../tree";
  * Data carried on a drag from the Layout tree. Checked in
  * `Workbench.tsx`'s global drag-end handler.
  */
-export type TreeDragData =
+type TreeDragData =
   | {
       readonly kind: "tree-node";
       readonly nodeKind: "split" | "stack";
@@ -37,7 +37,7 @@ export type TreeDragData =
  * is resolved from pointer-y against the row rect and written into
  * context `activeDrop` so the drag-end handler can read it.
  */
-export type TreeDropData = {
+type TreeDropData = {
   readonly kind: "tree-row";
   readonly targetKind: "split" | "stack" | "tab";
   readonly targetId: string;
@@ -307,7 +307,3 @@ function TreeRow(props: {
     </li>
   );
 }
-
-// Exported for callers that need to resolve a tab's stack when wiring
-// the drag-end handler.
-export { findStackContainingTab };

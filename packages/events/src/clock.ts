@@ -13,7 +13,7 @@ export class ManualClock implements Clock {
     return this.t;
   }
 
-  set(t: number): void {
+  update(t: number): void {
     this.t = t;
     for (const fn of this.subscribers) fn(t);
   }

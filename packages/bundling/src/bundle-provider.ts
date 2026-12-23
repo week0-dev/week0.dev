@@ -73,20 +73,10 @@ type RuntimeShape = {
   classpathJars: readonly string[];
 };
 
-const RUNTIME_SHAPES: Record<
-  "jdk" | "wpilib" | "practice-field",
-  RuntimeShape
-> = {
+const RUNTIME_SHAPES: Record<"jdk" | "practice-field", RuntimeShape> = {
   jdk: {
     mountPath: "/bundles/jdk",
     classpathJars: [],
-  },
-  wpilib: {
-    mountPath: "/bundles/wpilib",
-    // wpiutil + hal are leaf deps; wpimath depends on wpiutil; wpilibj
-    // depends on all three. Ristretto's classloader walks in order, so
-    // leaf-first keeps the first resolution attempt hot.
-    classpathJars: ["wpiutil.jar", "wpimath.jar", "hal.jar", "wpilibj.jar"],
   },
   "practice-field": {
     mountPath: "/bundles/practice-field",
@@ -97,7 +87,7 @@ const RUNTIME_SHAPES: Record<
 type PreopenKind = keyof typeof RUNTIME_SHAPES;
 
 function isPreopenKind(kind: BundleKind): kind is PreopenKind {
-  return kind === "jdk" || kind === "wpilib" || kind === "practice-field";
+  return kind === "jdk" || kind === "practice-field";
 }
 
 const BUNDLES_CHANNEL = "week0:bundles";

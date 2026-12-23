@@ -82,8 +82,8 @@ export type CreateSessionOptions = {
 type TeavmCompiler = {
   setSdk(content: Int8Array): void;
   /** Add a jar file to the compile classpath. Used for library bundles
-   *  (WPILib + future vendor libs) whose packages aren't in the stdlib
-   *  SDK blob. Bytes are the raw jar bytes. */
+   *  (practice-field + future vendor libs) whose packages aren't in the
+   *  stdlib SDK blob. Bytes are the raw jar bytes. */
   addJarFile(content: Int8Array): void;
   clearSourceFiles(): void;
   clearInputClassFiles(): void;
@@ -124,10 +124,10 @@ export async function createSession(
   const { providers, hooks: initHooks } = opts;
 
   // Fetch everything we can in parallel. `libraryPreopens` is optional
-  // - a plain-Java session has no extra bundles; a WPILib session returns
-  // one. Timed under the jdk-fetch phase since it's structurally the same
-  // work (fetch tarball, gunzip, parse tar, build FsNode tree) and lives
-  // on the same critical path.
+  // - a plain-Java session has no extra bundles; a practice-field
+  // session returns one. Timed under the jdk-fetch phase since it's
+  // structurally the same work (fetch tarball, gunzip, parse tar, build
+  // FsNode tree) and lives on the same critical path.
   const [wasmBytes, sdkBytes, jdk, libraries] = await Promise.all([
     withTiming(initHooks, "teavm-wasm-load", () => providers.teavmWasm()),
     withTiming(initHooks, "teavm-sdk-load", () => providers.teavmSdk()),
@@ -163,8 +163,9 @@ export async function createSession(
 
   // Pre-extract library jar bytes from each library preopen's tree
   // for teavm-javac. The classpath paths look like
-  // `/bundles/wpilib/wpilibj.jar` - strip the mountPath prefix to walk
-  // the subtree, then descend by path segment to the leaf `source` node.
+  // `/bundles/practice-field/practice-field.jar` - strip the mountPath
+  // prefix to walk the subtree, then descend by path segment to the
+  // leaf `source` node.
   const libraryJars: Uint8Array[] = [];
   for (const lib of libraries) {
     for (const classpathEntry of lib.classpath) {
@@ -208,9 +209,10 @@ export async function createSession(
       const sdk =
         sdkBytes instanceof Uint8Array ? sdkBytes : new Uint8Array(sdkBytes);
       c.setSdk(new Int8Array(sdk.buffer, sdk.byteOffset, sdk.byteLength));
-      // Library jars (WPILib + any future vendor libs) go on the compile
-      // classpath AFTER setSdk. The same bytes already went to ristretto
-      // via the preopen; this is the compile-time side of the split.
+      // Library jars (practice-field + any future vendor libs) go on the
+      // compile classpath AFTER setSdk. The same bytes already went to
+      // ristretto via the preopen; this is the compile-time side of the
+      // split.
       for (const jar of libraryJars) {
         c.addJarFile(new Int8Array(jar.buffer, jar.byteOffset, jar.byteLength));
       }
@@ -238,11 +240,10 @@ export async function createSession(
   // Build the WASIShim once. The stdout/stderr writers route through a
   // mutable `currentLog` closure so each run can collect its own lines.
   let currentLog: (line: string) => void = () => {};
-  // Per-run forwarder for intrinsic channel events (practice-field,
-  // wpilib, ...). Swapped at the top of `session.run` and reset to a
-  // no-op afterwards so events emitted outside a run (shouldn't
-  // happen, but defensive) are dropped rather than leaked to a stale
-  // hook.
+  // Per-run forwarder for intrinsic channel events (currently just
+  // practice-field). Swapped at the top of `session.run` and reset to a
+  // no-op afterwards so events emitted outside a run (shouldn't happen,
+  // but defensive) are dropped rather than leaked to a stale hook.
   let currentChannelEvent: (event: ChannelEvent) => void = () => {};
   const preopens: Record<string, FsNode> = { [jdk.mountPath]: jdk.tree };
   for (const lib of libraries) {
@@ -675,5 +676,3 @@ export async function createSession(
     },
   };
 }
-
-export type { SourceMap };

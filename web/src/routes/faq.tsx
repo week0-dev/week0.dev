@@ -9,14 +9,12 @@ import {
 } from "@week0/content";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
-import {
-  getLocale,
-  getUrlOrigin,
-  locales,
-  localizeHref,
-} from "~/paraglide/runtime";
+import { LOCALES } from "@week0/i18n";
+import { useLocale, useLocalizedHref } from "@week0/i18n/hooks";
+import { reqLocale } from "@week0/i18n/server";
+import { currentOrigin } from "~/lib/head/current-origin";
 import { faqJsonLd } from "@week0/jsonld";
-import { pageHead } from "~/lib/page-head";
+import { pageHead } from "~/lib/head/page-head";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 
@@ -24,12 +22,12 @@ export const Route = createFileRoute("/faq")({
   head: () =>
     pageHead({
       path: "/faq",
-      locales,
+      locales: LOCALES,
       title: `FAQ - ${SITE_NAME}`,
       description: `Frequently asked questions about ${SITE_NAME}.`,
       ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: `FAQ - ${SITE_NAME}`,
-      jsonld: faqJsonLd({ origin: getUrlOrigin(), locale: getLocale() }),
+      jsonld: faqJsonLd({ origin: currentOrigin(), locale: reqLocale() }),
       extraLinks: [
         { rel: "alternate", type: "text/markdown", href: "/faq.md" },
       ],
@@ -38,14 +36,16 @@ export const Route = createFileRoute("/faq")({
 });
 
 function FaqPage() {
+  const locale = useLocale();
+  const localizeHref = useLocalizedHref();
   // Load the MDX body via Solid's `lazy()` so Suspense handles the
   // dynamic import at both SSR and client hydration. Can't put the
   // Component in the loader - seroval rejects function serialization
   // between server and client.
   const Body = lazy(() =>
-    content.loadStaticPage("faq", getLocale()).then((C) => ({ default: C })),
+    content.loadStaticPage("faq", locale()).then((C) => ({ default: C })),
   );
-  const index = createMemo(() => content.index.get(getLocale()));
+  const index = createMemo(() => content.index.get(locale()));
   const resolver = (): LessonLinkResolver => ({
     resolve: (to: LessonId) => {
       const [u, c, l] = to.split("/");

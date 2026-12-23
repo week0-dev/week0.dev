@@ -6,7 +6,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./context": "./src/context.ts",
-    "./types": "./src/types.ts",
     "./docs": "./docs/workbench.mdx"
   },
   "scripts": {
@@ -21,9 +20,7 @@
     "@thisbeyond/solid-dnd": "^0.7.0",
     "solid-js": "^1.9.0"
   },
-  "dependencies": {
-    "@week0/markdown": "workspace:*"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
     "@week0/themes": "workspace:*",
@@ -40,7 +37,7 @@
     "storybook": "^11.0.2",
     "storybook-solidjs-vite": "^11.0.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
+    "typescript": "catalog:",
     "vite": "^7.1.0",
     "vite-plugin-solid": "^2.11.16",
     "vitest": "^4.1.12"

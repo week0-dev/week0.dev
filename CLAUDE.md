@@ -121,6 +121,30 @@ down. The virtual filesystem interface (editor files, compiler inputs,
 persistence, replay sink) lives in `packages/vfs` — don't invent another
 `Record<string, string>` shape.
 
+## Package conventions
+
+Each workspace package exports a single `.` entry (`./src/index.ts`). Add a
+subpath export only when one of these applies:
+
+- **Server-only boundary** — module pulls wasm, Node APIs, Workers bindings, or
+  large server deps that must not leak into client bundles. Name it `./server`,
+  `./render`, `./worker`. The root `.` stays client-safe and documents the split
+  (see `packages/og/src/index.ts` for the canonical rationale comment).
+- **Build-time boundary** — imported only from tooling configs
+  (`vite.config.ts`, `.storybook/`, `drizzle.config.ts`, `vitest.config.ts`) —
+  never from app code. Name it `./vite`, `./storybook`, `./bench`.
+- **Resource-type split** — non-TS entry (CSS, SVG, raw asset URL) that can't
+  share a module with code. Put the file extension in the key: `./css`,
+  `./tile-field.svg`.
+- **Large opt-in surface** — significant code weight (Monaco wrapper, big
+  codegen output) where typical consumers shouldn't pay for the whole barrel.
+  Prefer collapsing unless you can measure the bundle impact.
+
+Subpaths that just organize exports within a package belong in the root barrel —
+if naming gets awkward, split the package rather than proliferate subpaths. A
+reader scanning `package.json` should be able to see the categorical reason for
+every subpath at a glance.
+
 ## Lesson content
 
 Everything under `/content` is authored pedagogy — prose, examples,
@@ -228,18 +252,24 @@ to change transports and levels.
   not the file path (e.g. `"og"`, `"auth"`, `"bundles"`).
 - Don't import `pino` directly in app code, and don't add it to a package's
   dependencies — only `@week0/logging` owns pino.
-- Don't `console.log`/`console.error` in server code. Use `logger.debug` for
-  diagnostics and `logger.info`/`.warn`/`.error` for anything a human will want
-  to grep. Browser-side `console.*` is fine for one-off dev ergonomics but
-  prefer the logger.
+- **Always use the logger.** No `console.log`/`console.warn`/`console.error` —
+  not in server code, not in CLI/codegen scripts (`scripts/`,
+  `packages/*/scripts/`, `packages/bundling/`, etc.), not in browser components.
+  Use `logger.debug` for diagnostics and `logger.info`/`.warn`/`.error` for
+  anything a human will want to grep. Pass errors as `{ err }` — pino's
+  serializer renders the stack.
 - Prod clients are stubbed at `warn` — `trace`/`debug`/`info` calls are dropped
   by pino before the record is built, so there's no DevTools noise for end
   users. Dev stays at `debug` everywhere; server prod stays at `info` so Workers
-  logs keep that granularity. Write `info` calls freely on the server; on client
-  code assume anything below `warn` won't ship.
-- `pino-pretty` is a dev-only CLI piped into `pnpm dev` in `web/` (see
-  `web/package.json`). It consumes the logger's JSON output — don't invoke it at
-  library boundaries.
+  logs keep that granularity. Node TTY (interactive CLI runs) is also `debug` so
+  build-script diagnostics show up. Write `info` calls freely on the server; on
+  client code assume anything below `warn` won't ship.
+- Pretty-printing is automatic in a Node terminal: the logger wires
+  `pino-pretty` as a worker-thread transport when `process.stdout.isTTY`, so
+  `just codegen`, the bundling CLI, and `tsx scripts/*.ts` all render colorized
+  output without a pipe. Non-TTY Node (CI, log collectors) keeps JSON.
+  `web/package.json`'s `dev` script still pipes Vite output through the
+  pino-pretty CLI — that's for Vite's own stdout, not the logger.
 
 ## Repo shape
 
@@ -292,8 +322,7 @@ to change transports and levels.
   variants.
 - `packages/metadata/`: `@week0/metadata`. Codegen'd lesson metadata — IDs,
   naming, sizes, lesson tree. `pnpm --filter @week0/metadata codegen`
-  regenerates `src/lesson-ids.generated.ts`. Replaces the old
-  `content/scripts/gen-lesson-ids.mjs`.
+  regenerates `src/lesson-ids.generated.ts`.
 - `packages/db/`: `@week0/db`. Drizzle schema, data access, and the better-auth
   server glue. **The schema lives here** (`src/schema/*`), but
   `drizzle.config.ts` and the generated migration SQL both live in `web/`

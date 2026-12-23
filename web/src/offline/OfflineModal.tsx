@@ -39,7 +39,7 @@ import type {
 import * as offlinePrefetch from "@week0/offline/prefetch";
 import { BUNDLE_METADATA, type BundleKind } from "@week0/kv/keys";
 import { logger } from "@week0/logging";
-import { getLocale } from "~/paraglide/runtime";
+import { useLocale } from "@week0/i18n/hooks";
 import {
   createBundleStatus,
   createChapterStatus,
@@ -63,7 +63,6 @@ type ManifestResponse = {
   teavm?: string;
   ristretto?: string;
   jdk?: string;
-  wpilib?: string;
   "practice-field"?: string;
   models?: string;
   sizes?: Partial<Record<BundleKind, number>>;
@@ -104,7 +103,7 @@ async function fetchBundleManifest(): Promise<ManifestResponse> {
 }
 
 export function OfflineModal(props: { open: boolean; onClose: () => void }) {
-  const locale = () => getLocale();
+  const locale = useLocale();
   const [bundleManifest] = createResource<ManifestResponse, boolean>(
     () => props.open,
     (open) => (open ? fetchBundleManifest() : ({} as ManifestResponse)),
@@ -268,7 +267,9 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
     setProgressLabel("Downloading every lesson");
     log.info("modal: Download all");
     try {
-      await offlinePrefetch.prefetchAll(prefetchContext({ priority: "high" }));
+      await offlinePrefetch.prefetchAll(
+        prefetchContext(locale(), { priority: "high" }),
+      );
     } finally {
       setBusy(null);
       setProgressLabel(null);
@@ -284,7 +285,7 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
     try {
       await offlinePrefetch.prefetchUnit(
         unitSlug,
-        prefetchContext({ priority: "high" }),
+        prefetchContext(locale(), { priority: "high" }),
       );
     } finally {
       setBusy(null);
@@ -302,7 +303,7 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
       await offlinePrefetch.prefetchChapter(
         unitSlug,
         chapterSlug,
-        prefetchContext({ priority: "high" }),
+        prefetchContext(locale(), { priority: "high" }),
       );
     } finally {
       setBusy(null);
@@ -320,7 +321,7 @@ export function OfflineModal(props: { open: boolean; onClose: () => void }) {
       const assets = await content.lessonAssets(lesson, locale());
       await offlinePrefetch.prefetchLesson(
         assets,
-        prefetchContext({ priority: "high" }),
+        prefetchContext(locale(), { priority: "high" }),
       );
     } finally {
       setBusy(null);

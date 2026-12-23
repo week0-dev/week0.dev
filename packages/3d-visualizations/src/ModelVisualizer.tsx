@@ -28,6 +28,7 @@ export function ModelVisualizer(props: ModelVisualizerProps): JSX.Element {
       antialias: true,
       alpha: !props.background,
     });
+
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
@@ -84,19 +85,23 @@ export function ModelVisualizer(props: ModelVisualizerProps): JSX.Element {
         });
         scene.add(gltf.scene);
 
+        // TODO: this is slop, we should instead use a bound unit model
+        // and fit the camera fov based on bounding box, not the other way around
         // Frame the model: fit the bounding sphere into the camera's FOV.
         const box = new THREE.Box3().setFromObject(gltf.scene);
-        const sphere = box.getBoundingSphere(new THREE.Sphere());
-        controls.target.copy(sphere.center);
+        const boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+        controls.target.copy(boundingSphere.center);
+
         const dist =
-          sphere.radius / Math.sin((camera.fov / 2) * (Math.PI / 180));
+          boundingSphere.radius / Math.sin((camera.fov / 2) * (Math.PI / 180));
+
         camera.position
-          .copy(sphere.center)
+          .copy(boundingSphere.center)
           .add(
             new THREE.Vector3(1, 0.8, 1).normalize().multiplyScalar(dist * 1.2),
           );
-        camera.near = Math.max(0.01, sphere.radius / 100);
-        camera.far = sphere.radius * 100;
+        camera.near = Math.max(0.01, boundingSphere.radius / 100);
+        camera.far = boundingSphere.radius * 100;
         camera.updateProjectionMatrix();
         controls.update();
       },

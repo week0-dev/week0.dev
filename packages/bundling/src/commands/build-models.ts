@@ -17,7 +17,10 @@
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { logger } from "@week0/logging";
 import { modelsPkgRoot, modelsGeneratedDir } from "../paths.ts";
+
+const log = logger.child({ scope: "bundling:build-models" });
 
 export async function buildModels(): Promise<void> {
   const t0 = Date.now();
@@ -27,7 +30,7 @@ export async function buildModels(): Promise<void> {
       `build-models: ${pkgDir} missing - @week0/models isn't on disk.`,
     );
   }
-  console.log(`[build-models] starting (pnpm --filter @week0/models build)`);
+  log.info(`[build-models] starting (pnpm --filter @week0/models build)`);
   await runBuild(pkgDir);
 
   const outDir = modelsGeneratedDir();
@@ -44,9 +47,9 @@ export async function buildModels(): Promise<void> {
   }
   for (const name of glbs) {
     const size = statSync(join(outDir, name)).size;
-    console.log(`  ${name}  (${(size / 1024).toFixed(1)} KB)`);
+    log.info(`  ${name}  (${(size / 1024).toFixed(1)} KB)`);
   }
-  console.log(
+  log.info(
     `[build-models] done in ${((Date.now() - t0) / 1000).toFixed(1)}s - ${glbs.length} file(s) in ${outDir}`,
   );
 }

@@ -39,13 +39,13 @@ export const PIN_MAP: Record<string, PinMeta> = {
 
 // Datasheet function names for the selector readout.
 // M = 1 (logic) and M = 0 arithmetic with Cn high and Cn low.
-export interface FunctionInfo {
+interface FunctionInfo {
   logic: string;
   arithNoCarry: string;
   arithCarry: string;
 }
 
-export const FUNCTIONS: Record<number, FunctionInfo> = {
+const FUNCTIONS: Record<number, FunctionInfo> = {
   0x0: { logic: "~A", arithNoCarry: "A", arithCarry: "A + 1" },
   0x1: { logic: "~(A | B)", arithNoCarry: "A | B", arithCarry: "(A | B) + 1" },
   0x2: { logic: "~A & B", arithNoCarry: "A | ~B", arithCarry: "(A | ~B) + 1" },

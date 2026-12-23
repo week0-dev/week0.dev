@@ -4,8 +4,8 @@ import { useNavigate, useRouter } from "@tanstack/solid-router";
 import {
   markLessonFinished,
   markLessonNotStarted,
-} from "~/server/lesson-started";
-import { m } from "~/paraglide/messages";
+} from "~/server/handlers/user/lesson-started";
+import { m } from "@week0/i18n/messages";
 
 export function createLessonRowContextMenu(
   /** Locale-prefixed absolute path, used by new-tab + copy-link. */

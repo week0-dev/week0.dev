@@ -1,5 +1,5 @@
 import type { Component } from "solid-js";
-import { parseSegment } from "./naming.mjs";
+import { parseSegment } from "./naming";
 import {
   findLesson,
   findAdjacentLessons,
@@ -23,8 +23,10 @@ import type {
   IndexedStarter,
   IndexedUnit,
 } from "./indexed-types";
+import { logger } from "@week0/logging";
 
-export { iterLessons, findLesson, findAdjacentLessons, findNextMatchingLesson };
+const log = logger.child({ scope: "metadata:registry" });
+
 export type { LessonLocation } from "./tree";
 
 type NonQuizLessonDef = Exclude<LessonDef, QuizLessonDef>;
@@ -303,8 +305,8 @@ function buildIndex(
       for (const s of u.sections) {
         if (chapterSlugs.has(s.beforeChapter)) valid.push(s);
         else
-          console.warn(
-            `content: unit "${u.slug}" has section "${s.title}" anchored to "${s.beforeChapter}", which is not a chapter slug in this unit - section dropped`,
+          log.warn(
+            `unit "${u.slug}" has section "${s.title}" anchored to "${s.beforeChapter}", which is not a chapter slug in this unit - section dropped`,
           );
       }
       u.sections = valid;

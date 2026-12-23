@@ -3,8 +3,10 @@ import { FIRST, FirstCopyright, Info } from "@week0/ui";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { aboutJsonLd } from "@week0/jsonld";
-import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
-import { pageHead } from "~/lib/page-head";
+import { LOCALES } from "@week0/i18n";
+import { reqLocale } from "@week0/i18n/server";
+import { pageHead } from "~/lib/head/page-head";
+import { currentOrigin } from "~/lib/head/current-origin";
 import { content } from "@week0/content";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
@@ -20,12 +22,12 @@ export const Route = createFileRoute("/about")({
   head: () =>
     pageHead({
       path: "/about",
-      locales,
+      locales: LOCALES,
       title: `About - ${SITE_NAME}`,
       description: `About ${SITE_NAME} - a free, open-source robotics programming course for FIRST students.`,
       ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: `About ${SITE_NAME}`,
-      jsonld: aboutJsonLd({ origin: getUrlOrigin(), locale: getLocale() }),
+      jsonld: aboutJsonLd({ origin: currentOrigin(), locale: reqLocale() }),
     }),
   component: About,
 });

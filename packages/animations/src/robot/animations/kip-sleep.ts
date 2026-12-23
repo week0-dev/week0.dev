@@ -2,10 +2,9 @@ import { armVariants } from "@week0/2d-visualizations";
 import { createEffect } from "solid-js";
 import type { KipAnimation } from "../AnimatedKip";
 
-// Gentle yoyo around the stowed arm pose. Yields to anything that flips
-// state.awake by pausing its tween; restart-on-wake-down ensures the breath
-// always begins from the stowed resting pose rather than a stale mid-cycle
-// target.
+// TODO: the set abstraction here creates some kind of
+// edge case where the arm interprets it's base as like being pointed straight up
+
 export function kipSleep(): KipAnimation {
   const baseFrom = armVariants.stowed.base;
   const baseTo = armVariants.stowed.base + 10;
@@ -14,6 +13,7 @@ export function kipSleep(): KipAnimation {
 
   return ({ state, set, gsap }) => {
     const target = { base: baseFrom, joint: jointFrom };
+
     set("arm", { kind: "on", base: target.base, joint: target.joint });
 
     const tween = gsap.to(target, {
@@ -25,6 +25,7 @@ export function kipSleep(): KipAnimation {
       yoyo: true,
       onUpdate: () => {
         if (state.awake) return;
+
         set("arm", { kind: "on", base: target.base, joint: target.joint });
       },
     });

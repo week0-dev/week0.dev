@@ -48,11 +48,11 @@ export type Providers = {
   ristrettoCore: (name: string) => Promise<WebAssembly.Module>;
   jdkPreopen: () => Promise<Preopen>;
   /**
-   * Additional non-JDK bundles (WPILib, vendor libs) to mount in the
-   * WASI preopen tree and append to the classpath. Fetched + parsed in
-   * parallel with the JDK; ordering of the returned array is the order
-   * their jars appear on the classpath (dependencies first). Omit (or
-   * return empty) for plain-Java sessions.
+   * Additional non-JDK bundles (practice-field, future vendor libs) to
+   * mount in the WASI preopen tree and append to the classpath. Fetched
+   * + parsed in parallel with the JDK; ordering of the returned array
+   * is the order their jars appear on the classpath (dependencies
+   * first). Omit (or return empty) for plain-Java sessions.
    */
   libraryPreopens?: () => Promise<readonly Preopen[]>;
 };
@@ -80,7 +80,7 @@ export type TimingPhase =
 export type Timing = { phase: TimingPhase; ms: number };
 
 /** A typed event emitted by a Rust intrinsic on one of its WIT
- *  channels. Each `subsystem` (`practice-field`, future `wpilib`) is
+ *  channels. Each `subsystem` (currently just `practice-field`) is
  *  a WIT interface; each `kind` is one function on that interface.
  *  Args are the function's scalar parameters, keyed by name.
  *

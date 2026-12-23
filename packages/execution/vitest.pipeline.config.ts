@@ -62,7 +62,6 @@ export default defineConfig({
       "node/tests/symbols-pipeline.test.ts",
       "node/tests/scanner.test.ts",
       "node/tests/scanner-stdin-repro.test.ts",
-      "node/tests/wpilib/wpilib-pipeline.test.ts",
     ],
     testTimeout: 180_000,
     hookTimeout: 180_000,

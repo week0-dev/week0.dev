@@ -9,7 +9,6 @@ import { buildModels } from "./build-models.ts";
 import { buildPracticeField } from "./build-practice-field.ts";
 import { buildRistretto } from "./build-ristretto.ts";
 import { buildTeavm } from "./build-teavm.ts";
-import { buildWpilib } from "./build-wpilib.ts";
 import { uploadCompileClasslib } from "./upload-compile-classlib.ts";
 import { uploadModels } from "./upload-models.ts";
 import { uploadRistretto } from "./upload-ristretto.ts";
@@ -29,11 +28,6 @@ export async function publishJdk(): Promise<void> {
   // the built `bundle.tar.gz` so both land under the same key prefix.
   await uploadCompileClasslib();
   await uploadRuntime({ kind: "jdk" });
-}
-
-export async function publishWpilib(): Promise<void> {
-  await buildWpilib();
-  await uploadRuntime({ kind: "wpilib" });
 }
 
 export async function publishPracticeField(): Promise<void> {

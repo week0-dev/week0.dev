@@ -1,6 +1,6 @@
 import { useLinkProps } from "@tanstack/solid-router";
 import { splitProps, type JSX } from "solid-js";
-import { getUrlOrigin } from "~/paraglide/runtime";
+import { currentOrigin } from "~/lib/head/current-origin";
 
 const EXTERNAL_HREF = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
@@ -8,7 +8,7 @@ export function absolutizeHref<T extends string | null | undefined>(
   href: T,
 ): T | string {
   if (!href || EXTERNAL_HREF.test(href)) return href;
-  return `${getUrlOrigin()}${href.startsWith("/") ? href : `/${href}`}`;
+  return `${currentOrigin()}${href.startsWith("/") ? href : `/${href}`}`;
 }
 
 // Our Link has two modes:

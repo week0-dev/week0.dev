@@ -13,9 +13,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { logger } from "@week0/logging";
 // Import from relative path - scripts/ isn't a workspace package, so
 // pnpm's `@week0/kv` symlink is only visible from workspace members.
 import { BUNDLE_KINDS, type BundleKind } from "../packages/kv/src/keys";
+
+const log = logger.child({ scope: "bundle-local" });
 
 const PREVIEW_ORIGIN =
   process.env.PREVIEW_ORIGIN ?? "https://preview.week0.dev";
@@ -60,7 +63,7 @@ const RUNTIME_WASM_CORES: readonly string[] = [
 ];
 
 function logSection(msg: string): void {
-  console.log(`\n\x1b[36m━━ ${msg}\x1b[0m`);
+  log.info(`━━ ${msg}`);
 }
 
 function shortSha(buf: Buffer | Uint8Array): string {
@@ -97,22 +100,23 @@ async function fetchPreviewManifest(): Promise<
 > {
   const url = `${PREVIEW_ORIGIN}/api/bundles/manifest`;
   try {
-    console.log(`  GET ${url}`);
+    log.info({ url }, "GET");
     const res = await fetch(url);
     if (!res.ok) {
-      console.warn(`  preview manifest fetch failed: ${res.status}`);
+      log.warn({ status: res.status }, "preview manifest fetch failed");
       return undefined;
     }
     const ct = res.headers.get("content-type") ?? "";
     if (!ct.includes("application/json")) {
-      console.warn(
-        `  preview manifest returned non-JSON (${ct}). preview may not have the content-addressed endpoint yet.`,
+      log.warn(
+        { contentType: ct },
+        "preview manifest returned non-JSON; preview may not have the content-addressed endpoint yet",
       );
       return undefined;
     }
     return (await res.json()) as Record<BundleKind, string>;
   } catch (err) {
-    console.warn(`  preview manifest fetch error: ${(err as Error).message}`);
+    log.warn({ err }, "preview manifest fetch error");
     return undefined;
   }
 }
@@ -122,7 +126,7 @@ function ensureDir(p: string): void {
 }
 
 async function httpPullBinary(url: string, dest: string): Promise<void> {
-  console.log(`  GET ${url}`);
+  log.info({ url }, "GET");
   const res = await fetch(url, { redirect: "follow" });
   if (!res.ok) {
     throw new Error(`fetch ${url} failed: ${res.status} ${res.statusText}`);
@@ -130,8 +134,9 @@ async function httpPullBinary(url: string, dest: string): Promise<void> {
   const bytes = new Uint8Array(await res.arrayBuffer());
   ensureDir(dirname(dest));
   await writeFile(dest, bytes);
-  console.log(
-    `  cached ${(bytes.byteLength / 1024 / 1024).toFixed(1)} MiB → ${dest}`,
+  log.info(
+    { mib: Number((bytes.byteLength / 1024 / 1024).toFixed(1)), dest },
+    "cached",
   );
 }
 
@@ -140,7 +145,7 @@ async function sourceTeavm(previewSha: string | undefined): Promise<string> {
   const primary = join(stage, "compiler.wasm.gz");
   if (existsSync(primary)) {
     const sha = shortSha(readFileSync(primary));
-    console.log(`  teavm: using local build (sha ${sha})`);
+    log.info({ sha }, "teavm: using local build");
     return sha;
   }
   if (!previewSha) {
@@ -149,7 +154,7 @@ async function sourceTeavm(previewSha: string | undefined): Promise<string> {
         `Run \`pnpm tsx packages/bundling/bin/cli.ts build-teavm\` first, or wait for preview to deploy the new routes.`,
     );
   }
-  console.log(`  teavm: no local build - fetching preview sha ${previewSha}`);
+  log.info({ previewSha }, "teavm: no local build - fetching preview sha");
   ensureDir(stage);
   for (const name of TEAVM_FILES) {
     await httpPullBinary(
@@ -167,7 +172,7 @@ async function sourceRistretto(
   const canary = join(stage, "runtime.core.wasm");
   if (existsSync(canary)) {
     const sha = hashDirectorySha256(stage);
-    console.log(`  ristretto: using local build (sha ${sha})`);
+    log.info({ sha }, "ristretto: using local build");
     return sha;
   }
   if (!previewSha) {
@@ -176,9 +181,7 @@ async function sourceRistretto(
         `Run \`pnpm tsx packages/bundling/bin/cli.ts build-ristretto\` first.`,
     );
   }
-  console.log(
-    `  ristretto: no local build - fetching preview sha ${previewSha}`,
-  );
+  log.info({ previewSha }, "ristretto: no local build - fetching preview sha");
   ensureDir(stage);
   for (const name of RUNTIME_WASM_CORES) {
     await httpPullBinary(
@@ -205,9 +208,7 @@ async function sourceModels(previewSha: string | undefined): Promise<string> {
     : [];
   if (glbs.length > 0) {
     const sha = hashDirectorySha256(dir);
-    console.log(
-      `  models: using local build (sha ${sha}, ${glbs.length} file(s))`,
-    );
+    log.info({ sha, files: glbs.length }, "models: using local build");
     return sha;
   }
   if (!previewSha) {
@@ -217,7 +218,7 @@ async function sourceModels(previewSha: string | undefined): Promise<string> {
         `or stage the pre-seeded Shared.glb from the repo.`,
     );
   }
-  console.log(`  models: no local build - fetching preview sha ${previewSha}`);
+  log.info({ previewSha }, "models: no local build - fetching preview sha");
   ensureDir(dir);
   // Fallback: fetch the canonical Shared.glb. If preview has more
   // models, they won't be mirrored here - it's a seeding shortcut,
@@ -252,11 +253,17 @@ async function sourceRuntimeBundle(
     const dest = join(cacheDir, `${kind}-${sha}.tar.gz`);
     if (!existsSync(dest)) {
       copyFileSync(localBundle, dest);
-      console.log(
-        `  ${kind}: copied local build → ${dest} (${(bytes.length / 1024 / 1024).toFixed(1)} MiB, sha ${sha})`,
+      log.info(
+        {
+          kind,
+          dest,
+          mib: Number((bytes.length / 1024 / 1024).toFixed(1)),
+          sha,
+        },
+        `${kind}: copied local build`,
       );
     } else {
-      console.log(`  ${kind}: already cached at ${dest} (sha ${sha})`);
+      log.info({ kind, dest, sha }, `${kind}: already cached`);
     }
     return sha;
   }
@@ -265,8 +272,14 @@ async function sourceRuntimeBundle(
     const cached = join(cacheDir, `${kind}-${previewSha}.tar.gz`);
     if (existsSync(cached)) {
       const info = statSync(cached);
-      console.log(
-        `  ${kind}: using cached ${cached} (${(info.size / 1024 / 1024).toFixed(1)} MiB, sha ${previewSha})`,
+      log.info(
+        {
+          kind,
+          cached,
+          mib: Number((info.size / 1024 / 1024).toFixed(1)),
+          sha: previewSha,
+        },
+        `${kind}: using cached`,
       );
       return previewSha;
     }
@@ -291,8 +304,9 @@ async function sourceRuntimeBundle(
     if (dest !== src && !existsSync(dest)) {
       copyFileSync(src, dest);
     }
-    console.log(
-      `  ${kind}: hashed legacy cache entry ${legacy[0]} → sha ${sha}`,
+    log.info(
+      { kind, entry: legacy[0], sha },
+      `${kind}: hashed legacy cache entry`,
     );
     return sha;
   }
@@ -334,13 +348,9 @@ async function main(): Promise<void> {
   logSection("Fetching preview-channel manifest (soft dependency)");
   const previewManifest = await fetchPreviewManifest();
   if (previewManifest) {
-    console.log(
-      `  preview: ${Object.entries(previewManifest)
-        .map(([k, v]) => `${k}=${v}`)
-        .join(" ")}`,
-    );
+    log.info({ manifest: previewManifest }, "preview manifest");
   } else {
-    console.log(`  (preview unavailable - relying on local builds only)`);
+    log.info("preview unavailable - relying on local builds only");
   }
 
   logSection("Sourcing bundles (local build first, preview HTTP fallback)");
@@ -365,23 +375,17 @@ async function main(): Promise<void> {
   const manifestPath = join(webCacheDir(), "staged-manifest.json");
   ensureDir(webCacheDir());
   writeFileSync(manifestPath, JSON.stringify(seedManifest, null, 2) + "\n");
-  console.log(`  → ${manifestPath}`);
+  log.info({ path: manifestPath }, "wrote manifest");
 
   logSection("Seeding miniflare R2 + KV via wrangler");
   await runCli(["seed-local", "--manifest", manifestPath]);
 
   logSection("✓ bundle-local complete");
-  console.log(
-    "  Open a Java lesson at http://localhost:5173 after \`just dev\`.",
-  );
-  console.log(
-    `  shas: ${Object.entries(seedManifest)
-      .map(([k, v]) => `${k}=${v}`)
-      .join(" ")}`,
-  );
+  log.info("Open a Java lesson at http://localhost:5173 after `just dev`.");
+  log.info({ shas: seedManifest }, "final shas");
 }
 
 main().catch((err) => {
-  console.error(err);
+  log.error({ err }, "bundle-local failed");
   process.exit(1);
 });

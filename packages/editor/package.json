@@ -6,8 +6,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./code-editor": "./src/CodeEditor/index.ts",
-    "./code-editor/bind-recorder": "./src/CodeEditor/bind-recorder.ts",
-    "./code-editor/types": "./src/CodeEditor/types.ts",
     "./symbols": "./src/symbols/index.ts",
     "./panels": "./src/Panels/index.ts",
     "./variants/shared": "./src/Variants/_shared/index.ts",
@@ -40,6 +38,7 @@
     "@week0/vfs": "workspace:*",
     "@week0/vfs-solid": "workspace:*",
     "@week0/workbench": "workspace:*",
+    "@week0/workers": "workspace:*",
     "anser": "^2.3.6",
     "marked": "^18.2.1",
     "monaco-editor": "^0.57.0",
@@ -58,7 +57,7 @@
     "storybook": "^11.0.2",
     "storybook-solidjs-vite": "^11.0.1",
     "tree-sitter-wasms": "^0.1.13",
-    "typescript": "^7.0.2",
+    "typescript": "catalog:",
     "vite-plugin-solid": "^2.11.16",
     "vitest": "^4.1.12",
     "web-tree-sitter": "^0.27.2"

@@ -36,7 +36,7 @@ export type Robot = {
   heading: number;
 };
 
-export type PracticeFieldState = {
+type PracticeFieldState = {
   /** Bumped on every applied event. Lets Solid memos re-run on
    *  structural identity rather than deep comparing the robots array. */
   tick: number;

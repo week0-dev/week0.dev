@@ -1,6 +1,11 @@
-// Re-export from @week0/execution. The protocol lives in the
-// execution package so the production worker, the dev profiler worker,
-// and any future test harness all speak the same message shapes.
+// Re-exports for the editor-level view of the code worker's protocol.
+// The authoritative types live in @week0/workers (per-channel
+// Request/Event) and @week0/execution (compute payloads: Diagnostic,
+// Timing, PipelinePhase, RunFailureDetails). Everything consumed by
+// editor stores + tests is re-exported from here so a future protocol
+// move doesn't ripple to every consumer file.
+
+import type { CodeEvent, CodeRequest, WorkerClient } from "@week0/workers";
 
 export type {
   Diagnostic,
@@ -9,6 +14,9 @@ export type {
   PipelinePhase,
   RunFailureDetails,
   RunFailureReason,
-  ExecutionEvent as RunEvent,
-  ExecutionRequest as RunRequest,
 } from "@week0/execution";
+export type { CodeEvent, CodeRequest } from "@week0/workers";
+
+/** Typed worker client for the `code` channel. Produced by
+ *  `createCodeClient()` from `@week0/workers`. */
+export type CodeClient = WorkerClient<CodeRequest, CodeEvent>;

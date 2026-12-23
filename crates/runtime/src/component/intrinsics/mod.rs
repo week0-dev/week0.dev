@@ -5,4 +5,4 @@ mod common;
 mod practice_field;
 
 pub(crate) use common::{HostStderr, HostStdin, HostStdout};
-pub(crate) use practice_field::{entries as practice_field_entries, reset as practice_field_reset};
+pub(crate) use practice_field::{practice_field_intrinsic_entries, practice_field_reset};

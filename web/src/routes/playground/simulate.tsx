@@ -1,83 +1,55 @@
-// WPILib playground. Same shell as `/playground/java`; the outer
-// worker is `createCodeSimWorker`, which pulls the WPILib bundle into
-// both teavm-javac (for compile) and ristretto (for runtime
-// classload). Cost: ~1.3 MB fetch + ~120 ms init over the lean path.
+// Stub route. The WPILib-bearing simulator variant is offline while
+// the bundling pipeline is reworked around practice-field. When WPILib
+// bundling is reintroduced, replace this with a PlaygroundShell mount
+// (see git history for the previous version).
 
-import { createFileRoute, useNavigate } from "@tanstack/solid-router";
-import * as v from "valibot";
-import { Show } from "solid-js";
+import { createFileRoute } from "@tanstack/solid-router";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { PlaygroundShell } from "~/components/PlaygroundShell";
-import { createCodeSimWorker } from "~/workers/create-code-sim-worker";
-import { pageHead } from "~/lib/page-head";
-import { webPageJsonLd } from "@week0/jsonld";
 import { content } from "@week0/content";
+import { pageHead } from "~/lib/head/page-head";
+import { webPageJsonLd } from "@week0/jsonld";
+import { LOCALES } from "@week0/i18n";
+import { reqLocale } from "@week0/i18n/server";
+import { currentOrigin } from "~/lib/head/current-origin";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
-import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
-
-const SearchSchema = v.object({
-  s: v.optional(v.string()),
-  project: v.optional(v.string()),
-});
 
 export const Route = createFileRoute("/playground/simulate")({
-  validateSearch: (search) => v.parse(SearchSchema, search),
   head: () => {
     const title = `WPILib Simulator - ${SITE_NAME}`;
-    const description = `Compile Java against WPILib and run it against a browser-based robot simulator. Test autos without a robot.`;
+    const description = `WPILib simulator playground - offline while the bundling pipeline is reworked.`;
     return pageHead({
       path: "/playground/simulate",
-      locales,
+      locales: LOCALES,
       title,
       description,
       ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: title,
       jsonld: webPageJsonLd({
-        origin: getUrlOrigin(),
-        locale: getLocale(),
+        origin: currentOrigin(),
+        locale: reqLocale(),
         path: "/playground/simulate",
         name: title,
         description,
       }),
     });
   },
-  component: PlaygroundSimulate,
+  component: PlaygroundSimulateStub,
 });
 
-function PlaygroundSimulate() {
-  const search = Route.useSearch();
-  const navigate = useNavigate();
-
+function PlaygroundSimulateStub() {
   return (
     <div class="grid h-dvh grid-rows-[auto_1fr]">
       <TopBar />
       <main class="min-h-0">
-        <Show
-          when={search().s}
-          fallback={
-            <div class="mx-auto max-w-2xl px-6 py-16 text-center">
-              <p class="text-sm text-foreground-muted">No starter selected.</p>
-              <button
-                type="button"
-                onClick={() => navigate({ to: "/playground" })}
-                class="mt-4 rounded border border-background-offset px-4 py-2 text-sm hover:bg-background-offset"
-              >
-                Pick a starter
-              </button>
-            </div>
-          }
-        >
-          {(starterId) => (
-            <PlaygroundShell
-              variant="simulate"
-              createWorker={createCodeSimWorker}
-              starterId={starterId()}
-              projectId={search().project ?? null}
-              navigate={navigate}
-            />
-          )}
-        </Show>
+        <div class="mx-auto max-w-2xl px-6 py-16 text-center">
+          <h1 class="text-2xl font-semibold tracking-tight">
+            WPILib simulator — coming back soon
+          </h1>
+          <p class="mt-3 text-sm text-foreground-muted">
+            This surface is offline while the bundling pipeline is reworked.
+          </p>
+        </div>
       </main>
     </div>
   );

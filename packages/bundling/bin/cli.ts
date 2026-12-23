@@ -8,7 +8,6 @@ import { buildModels } from "../src/commands/build-models.ts";
 import { buildPracticeField } from "../src/commands/build-practice-field.ts";
 import { buildRistretto } from "../src/commands/build-ristretto.ts";
 import { buildTeavm } from "../src/commands/build-teavm.ts";
-import { buildWpilib } from "../src/commands/build-wpilib.ts";
 import { promoteProd } from "../src/commands/promote-prod.ts";
 import {
   publishJdk,
@@ -16,7 +15,6 @@ import {
   publishPracticeField,
   publishRistretto,
   publishTeavm,
-  publishWpilib,
 } from "../src/commands/publish.ts";
 import { seedLocal } from "../src/commands/seed-local.ts";
 import { stageClasslib } from "../src/commands/stage-classlib.ts";
@@ -30,6 +28,9 @@ import { uploadRuntime } from "../src/commands/upload-runtime.ts";
 import { uploadTeavm } from "../src/commands/upload-teavm.ts";
 import { pkgRoot } from "../src/paths.ts";
 import { join } from "node:path";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "bundling" });
 
 const COMMANDS: Record<string, () => Promise<void>> = {
   "build-teavm": buildTeavm,
@@ -52,7 +53,6 @@ const COMMANDS: Record<string, () => Promise<void>> = {
   },
   "stage-classlib": stageClasslib,
   "upload-compile-classlib": uploadCompileClasslib,
-  "build-wpilib": buildWpilib,
   "build-practice-field": buildPracticeField,
   "upload-runtime": uploadRuntime,
   "build-ristretto": buildRistretto,
@@ -63,7 +63,6 @@ const COMMANDS: Record<string, () => Promise<void>> = {
   "stage-models": stageModels,
   "publish-teavm": publishTeavm,
   "publish-jdk": publishJdk,
-  "publish-wpilib": publishWpilib,
   "publish-practice-field": publishPracticeField,
   "publish-ristretto": publishRistretto,
   "publish-models": publishModels,
@@ -73,15 +72,14 @@ const COMMANDS: Record<string, () => Promise<void>> = {
 
 const cmd = process.argv[2];
 if (!cmd || !COMMANDS[cmd]) {
-  console.error(`Usage: bundling <${Object.keys(COMMANDS).join(" | ")}>`);
+  log.error(`Usage: bundling <${Object.keys(COMMANDS).join(" | ")}>`);
   process.exit(cmd ? 2 : 1);
 }
 
 try {
   await COMMANDS[cmd]!();
-  console.log("Done.");
+  log.info("Done.");
 } catch (err) {
-  const e = err as Error;
-  console.error(e.stack ?? e.message ?? String(err));
+  log.error({ err }, "command failed");
   process.exit(1);
 }

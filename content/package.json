@@ -16,6 +16,7 @@
   "dependencies": {
     "@week0/alu-74181": "workspace:*",
     "@week0/editor": "workspace:*",
+    "@week0/i18n": "workspace:*",
     "@week0/markdown": "workspace:*",
     "@week0/metadata": "workspace:*",
     "@week0/themes": "workspace:*",
@@ -26,7 +27,7 @@
   "devDependencies": {
     "@mdx-js/typescript-plugin": "^0.1.4",
     "solid-js": "^1.9.19",
-    "typescript": "^7.0.2",
+    "typescript": "catalog:",
     "vite": "^7.0.0"
   }
 }

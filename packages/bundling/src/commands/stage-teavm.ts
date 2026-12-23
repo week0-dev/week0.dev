@@ -36,6 +36,9 @@ import { teavmStageDir } from "../paths.ts";
 import { awsFromEnvOrDevVars, fetchObject } from "../r2.ts";
 import { resolveShaFromArgvEnvOrKv } from "../channel-resolve.ts";
 import { writeStagedManifestEntry } from "../staged-manifest.ts";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "bundling:stage-teavm" });
 
 type StageResult =
   | { name: string; key: string; ok: true; bytes: number }
@@ -48,7 +51,7 @@ export async function stageTeavm(): Promise<void> {
   mkdirSync(dist, { recursive: true });
 
   const aws = awsFromEnvOrDevVars();
-  console.log(`Staging teavm sha "${teavmSha}" from ${R2_BUCKET}`);
+  log.info(`Staging teavm sha "${teavmSha}" from ${R2_BUCKET}`);
 
   const results: StageResult[] = await Promise.all(
     TEAVM_FILES.map(async ({ name }): Promise<StageResult> => {
@@ -66,12 +69,10 @@ export async function stageTeavm(): Promise<void> {
   let failed = false;
   for (const r of results) {
     if (r.ok) {
-      console.log(`  ${r.name}  (${r.bytes} bytes)`);
+      log.info(`  ${r.name}  (${r.bytes} bytes)`);
     } else {
       failed = true;
-      console.error(
-        `  ${r.name}  FAILED  ${r.error}  r2://${R2_BUCKET}/${r.key}`,
-      );
+      log.error(`  ${r.name}  FAILED  ${r.error}  r2://${R2_BUCKET}/${r.key}`);
     }
   }
 
@@ -80,7 +81,7 @@ export async function stageTeavm(): Promise<void> {
       "stage-teavm: some artifacts missing from R2. Run `publish-teavm` first.",
     );
   }
-  console.log(`Staged ${results.length} teavm artifacts into ${dist}`);
+  log.info(`Staged ${results.length} teavm artifacts into ${dist}`);
 
   // Merge the Corretto compile-classlib fragment. Needs the JDK sha
   // (the fragment lives under `jdk/<jdkSha>/classlib.bin.gz`).
@@ -89,7 +90,7 @@ export async function stageTeavm(): Promise<void> {
   // stripper, so a stale R2 Corretto blob doesn't contaminate the
   // local merge.
   if (process.env.SKIP_CORRETTO_APPEND === "1") {
-    console.log(
+    log.info(
       "  SKIP_CORRETTO_APPEND=1 → leaving compile-classlib-teavm.bin as raw teavm blob",
     );
     writeStagedManifestEntry({ teavm: teavmSha });
@@ -100,7 +101,7 @@ export async function stageTeavm(): Promise<void> {
   try {
     jdkSha = await resolveShaFromArgvEnvOrKv("jdk", "JDK_SHA");
   } catch (err) {
-    console.warn(
+    log.warn(
       `  Corretto append skipped - can't resolve JDK sha (${(err as Error).message}).`,
     );
   }
@@ -120,11 +121,11 @@ export async function stageTeavm(): Promise<void> {
       const regzipped = gzipSync(combined, { level: 9 });
       writeFileSync(teavmBlobPath, regzipped);
       const finalSize = statSync(teavmBlobPath).size;
-      console.log(
+      log.info(
         `  ${COMPILE_CLASSLIB_FILENAME} merged (teavm ${teavmTlv.length}B TLV + corretto ${correttoTlv.length}B TLV → ${combined.length}B TLV → ${finalSize}B gzipped)`,
       );
     } catch (err) {
-      console.warn(
+      log.warn(
         `  ${COMPILE_CLASSLIB_FILENAME} not available at r2://${R2_BUCKET}/${correttoKey} - Scanner + related Corretto classes will fail to compile.\n    ${(err as Error).message}\n    (Run \`upload-compile-classlib\` to bootstrap.)`,
       );
     }

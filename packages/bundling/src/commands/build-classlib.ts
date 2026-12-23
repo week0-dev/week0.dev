@@ -17,7 +17,10 @@ import { dirname } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { Readable } from "node:stream";
 import { createGzip } from "node:zlib";
+import { logger } from "@week0/logging";
 import { stripClassfile, isModuleInfo } from "../classfile/strip.ts";
+
+const log = logger.child({ scope: "bundling:build-classlib" });
 
 export type BuildClasslibInput = {
   /** Absolute path to a jmod or jar file. jmods have a 4-byte "JM\x01\x00"
@@ -92,9 +95,7 @@ export async function buildClasslib(input: BuildClasslibInput): Promise<void> {
   const classEntries = entries.filter(
     (e) => e.startsWith(input.entryPrefix) && e.endsWith(".class"),
   );
-  console.log(
-    `  ${classEntries.length} .class entries in ${input.archivePath}`,
-  );
+  log.info(`  ${classEntries.length} .class entries in ${input.archivePath}`);
 
   const chunks: Uint8Array[] = [];
   let kept = 0;
@@ -130,7 +131,7 @@ export async function buildClasslib(input: BuildClasslibInput): Promise<void> {
     w += c.length;
   }
 
-  console.log(
+  log.info(
     `  kept ${kept}, skipped ${skipped} (${(totalIn / 1024 / 1024).toFixed(1)} MB → ${(totalOut / 1024 / 1024).toFixed(1)} MB stripped, ${(total / 1024 / 1024).toFixed(1)} MB TLV)`,
   );
 
@@ -140,5 +141,5 @@ export async function buildClasslib(input: BuildClasslibInput): Promise<void> {
     createWriteStream(input.outPath),
   );
   const outSize = statSync(input.outPath).size;
-  console.log(`  ${input.outPath} = ${(outSize / 1024).toFixed(0)} KB gzipped`);
+  log.info(`  ${input.outPath} = ${(outSize / 1024).toFixed(0)} KB gzipped`);
 }

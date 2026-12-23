@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { Footer } from "~/components/Footer/Footer";
 import { TopBar } from "~/components/TopBar/TopBar";
-import { pageHead } from "~/lib/page-head";
+import { pageHead } from "~/lib/head/page-head";
 import { webPageJsonLd } from "@week0/jsonld";
 import { content } from "@week0/content";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
-import { getLocale, getUrlOrigin, locales } from "~/paraglide/runtime";
+import { LOCALES } from "@week0/i18n";
+import { reqLocale } from "@week0/i18n/server";
+import { currentOrigin } from "~/lib/head/current-origin";
 
 export const Route = createFileRoute("/ai-transparency")({
   head: () => {
@@ -14,14 +16,14 @@ export const Route = createFileRoute("/ai-transparency")({
     const description = `Where and how AI is used across ${SITE_NAME}. All lessons are hand written, performed, and recorded by humans.`;
     return pageHead({
       path: "/ai-transparency",
-      locales,
+      locales: LOCALES,
       title,
       description,
       ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: title,
       jsonld: webPageJsonLd({
-        origin: getUrlOrigin(),
-        locale: getLocale(),
+        origin: currentOrigin(),
+        locale: reqLocale(),
         path: "/ai-transparency",
         name: title,
         description,

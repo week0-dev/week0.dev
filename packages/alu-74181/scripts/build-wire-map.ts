@@ -13,6 +13,9 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PIN_MAP } from "../src/pin-map.ts";
 import type { SignalName } from "../src/signals.ts";
+import { logger } from "@week0/logging";
+
+const log = logger.child({ scope: "alu:build-wire-map" });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const svgPath = resolve(here, "../src/schematic.svg");
@@ -446,16 +449,14 @@ for (const p of paths) {
 writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n", "utf8");
 
 const totalWires = paths.filter(WIRE_OR_DOT).length;
-console.log(
+log.info(
   `labeled pins:   ${seededFromLabels.length}/${Object.keys(PIN_MAP).length}`,
 );
-console.log(
+log.info(
   `total wires:    ${totalWires} (${paths.length - totalWires} gate-body paths excluded)`,
 );
-console.log(
+log.info(
   `labeled wires:  ${coveredPaths} (${((coveredPaths / totalWires) * 100).toFixed(1)}%)`,
 );
-console.log(
-  `distinct nets:  ${new Set([...netMembers.keys()].map(find)).size}`,
-);
-console.log(`wrote:          ${outPath}`);
+log.info(`distinct nets:  ${new Set([...netMembers.keys()].map(find)).size}`);
+log.info(`wrote:          ${outPath}`);

@@ -1,5 +1,5 @@
-// Content-addressed bundle delivery. One route, five kinds (teavm /
-// ristretto / jdk / wpilib / practice-field), no KV reads on the hot
+// Content-addressed bundle delivery. One route, four kinds (teavm /
+// ristretto / jdk / practice-field), no KV reads on the hot
 // path - the `<sha>` segment is the content hash and by construction
 // the response bytes are immutable, so we can slap
 // `Cache-Control: public, max-age=31536000, immutable` on everything.
@@ -75,7 +75,6 @@ function filesForKind(
       return ct ? { contentType: ct } : undefined;
     }
     case "jdk":
-    case "wpilib":
     case "practice-field": {
       const ct = BUNDLE_FILES[file];
       return ct ? { contentType: ct } : undefined;

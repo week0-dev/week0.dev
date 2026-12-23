@@ -87,20 +87,6 @@ export function simulateNetlist(inputs: Inputs): Map<string, Bit> {
   return nets;
 }
 
-/** Lookup: SVG path id → its net value (0, 1, or undefined if unresolved). */
-export function pathValue(
-  nets: Map<string, Bit>,
-  pathId: string,
-): Bit | undefined {
-  const net = NETLIST.pathToNet[pathId];
-  return net ? nets.get(net) : undefined;
-}
-
-/** Enumerate all path ids that have a known net. */
-export function wirePathIds(): string[] {
-  return Object.keys(NETLIST.pathToNet);
-}
-
 export function netForPath(pathId: string): string | undefined {
   return NETLIST.pathToNet[pathId];
 }

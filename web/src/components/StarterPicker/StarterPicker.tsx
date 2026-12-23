@@ -8,9 +8,12 @@ import {
 } from "solid-js";
 import { useNavigate } from "@tanstack/solid-router";
 import { content, type IndexedStarter } from "@week0/content";
-import { getStarters } from "~/lib/starters";
-import { localizeHref } from "~/paraglide/runtime";
-import { deleteUserProject, listUserProjects } from "~/server/projects";
+import { getStarters } from "~/lib/content/starters";
+import { useLocalizedHref } from "@week0/i18n/hooks";
+import {
+  deleteUserProject,
+  listUserProjects,
+} from "~/server/handlers/user/projects";
 import type { ProjectSummary } from "@week0/db";
 
 type LegacyDraft = {
@@ -43,17 +46,17 @@ function loadLegacyDrafts(): LegacyDraft[] {
 
 export type StarterPickerView = "starters" | "projects" | "all";
 
-/** Where a chosen starter/project opens into. The playground has two
- *  sibling editor routes - `/playground/java` (lean) and
- *  `/playground/simulate` (WPILib). Caller decides which; the picker
- *  stays agnostic. */
-export type StarterTargetRoute = "/playground/java" | "/playground/simulate";
+/** Where a chosen starter/project opens into. The playground currently
+ *  has one editor route - `/playground/java`. The alias keeps call
+ *  sites tolerant of future additions without a type churn. */
+export type StarterTargetRoute = "/playground/java";
 
 export function StarterPicker(props: {
   view?: StarterPickerView;
   openStarterTo?: StarterTargetRoute;
 }) {
   const navigate = useNavigate();
+  const localizeHref = useLocalizedHref();
   const view = () => props.view ?? "all";
   const showStarters = () => view() === "starters" || view() === "all";
   const showProjects = () => view() === "projects" || view() === "all";
