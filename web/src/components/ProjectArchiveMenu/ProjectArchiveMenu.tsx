@@ -130,7 +130,7 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
 
   /** Zip the current VFS. Matches the layout ExportButton uses so round-
    *  tripping (download → upload) is stable: `<rootDir>/<path>`. */
-  function zipCurrentVfs(rootDir: string): Uint8Array {
+  function zipCurrentVfs(rootDir: string): Uint8Array<ArrayBuffer> {
     const files = store.files();
     const encoder = new TextEncoder();
     const input: Record<string, Uint8Array> = {};
@@ -146,7 +146,7 @@ export function ProjectArchiveMenu(props: ProjectArchiveMenuProps) {
     return bytes;
   }
 
-  function triggerDownload(bytes: Uint8Array, filename: string) {
+  function triggerDownload(bytes: Uint8Array<ArrayBuffer>, filename: string) {
     downloadBlob(new Blob([bytes], { type: "application/zip" }), filename);
   }
 

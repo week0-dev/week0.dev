@@ -14,7 +14,6 @@ import { content } from "@week0/content";
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 import { LOCALES } from "@week0/i18n";
 import { reqLocale } from "@week0/i18n/server";
-import { ensureOgServerFn } from "~/server/handlers/og";
 import { pageHead } from "~/lib/head/page-head";
 import { currentOrigin } from "~/lib/head/current-origin";
 import { homeJsonLd } from "@week0/jsonld";
@@ -31,24 +30,15 @@ export const Route = createFileRoute("/")({
       locales: LOCALES,
       title: SITE_NAME,
       description: SITE_DESCRIPTION,
-      ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: SITE_NAME,
       jsonld: homeJsonLd({ origin: currentOrigin(), locale: reqLocale() }),
     }),
   loader: async () => {
-    // Warm the home-page OG image alongside progress loads.
-    const ogPromise = ensureOgServerFn({
-      data: {
-        kind: "home" as const,
-        description: SITE_DESCRIPTION,
-      },
-    });
     try {
       const [started, finished, placement] = await Promise.all([
         loadLessonsStarted(),
         loadLessonsFinished(),
         loadPlacementPassedIds(),
-        ogPromise,
       ]);
       return {
         startedEntries: started.map((r) => ({

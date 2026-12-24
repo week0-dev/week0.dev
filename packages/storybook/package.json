@@ -1,0 +1,39 @@
+{
+  "name": "@week0/storybook",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build",
+    "deploy": "pnpm run build-storybook && wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@chromatic-com/storybook": "latest",
+    "@solidjs/meta": "^0.29.8",
+    "@storybook/addon-a11y": "^11.0.2",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/addon-mcp": "^11.0.2",
+    "@storybook/addon-themes": "^11.0.2",
+    "@storybook/addon-vitest": "^11.0.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@vitest/browser-playwright": "4.1.12",
+    "@week0/i18n": "workspace:*",
+    "@week0/markdown": "workspace:*",
+    "@week0/themes": "workspace:*",
+    "@week0/ui": "workspace:*",
+    "playwright": "latest",
+    "solid-js": "^1.9.19",
+    "storybook": "^11.0.2",
+    "storybook-solidjs-vite": "^11.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "catalog:",
+    "vite": "^7.1.0",
+    "vite-plugin-solid": "^2.11.16",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.162.0"
+  }
+}

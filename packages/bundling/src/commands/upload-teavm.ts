@@ -1,8 +1,7 @@
 // Push locally-built teavm artifacts (from `build-teavm`) to R2 under
-// `teavm/<sha>/<filename>`. `<sha>` is the short sha256 of
-// `compiler.wasm.gz` (the biggest + most representative artifact - the
-// other three files travel with it). After a successful PUT round, the
-// resolved sha is written through to KV
+// `teavm/<sha>/<filename>`. `<sha>` is the short sha256 over
+// all of TEAVM_FILES. After a successful PUT round, the resolved sha is
+// written through to KV
 // `bundles:channels:preview:teavm`.
 //
 // Idempotent via putIfMissing. Four artifacts per sha.
@@ -14,7 +13,7 @@ import { R2_BUCKET, TEAVM_FILES, teavmKey } from "../catalog.ts";
 import { publishShaToPreview } from "../kv-publish.ts";
 import { pkgRoot } from "../paths.ts";
 import { awsFromEnvOrDevVars, putIfMissing } from "../r2.ts";
-import { shortShaOfBytes } from "../sha.ts";
+import { shortShaOfFiles } from "../sha.ts";
 import { logger } from "@week0/logging";
 
 const log = logger.child({ scope: "bundling:upload-teavm" });
@@ -34,25 +33,21 @@ export async function uploadTeavm(): Promise<void> {
   const aws = awsFromEnvOrDevVars();
   const distDir = teavmBuildDir();
 
-  // Compute the shared sha from compiler.wasm.gz.
-  const primary = join(distDir, "compiler.wasm.gz");
-  if (!existsSync(primary)) {
+  // The browser loads all of these from one sha, so a partial upload
+  // would publish a broken bundle.
+  const names = TEAVM_FILES.map((f) => f.name);
+  const missing = names.filter((name) => !existsSync(join(distDir, name)));
+  if (missing.length > 0) {
     throw new Error(
-      `upload-teavm: ${primary} missing - run \`build-teavm\` first.`,
+      `upload-teavm: ${missing.join(", ")} missing from ${distDir} - run \`build-teavm\` first.`,
     );
   }
-  const sha = shortShaOfBytes(readFileSync(primary));
+  const sha = shortShaOfFiles(distDir, names);
   log.info(`  teavm bundle sha: ${sha}`);
 
   let failed = false;
   for (const { name, contentType } of TEAVM_FILES) {
     const local = join(distDir, name);
-    if (!existsSync(local)) {
-      log.info(
-        `  ${name}  SKIP  (not in ${distDir} - run \`build-teavm\` first)`,
-      );
-      continue;
-    }
     const bytes = readFileSync(local);
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     const key = teavmKey(sha, name);

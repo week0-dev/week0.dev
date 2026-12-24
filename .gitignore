@@ -28,6 +28,6 @@ content/lib/lesson-ids.generated.ts
 storybook-static/
 
 # Large audio fixture for the ReplayControls story. The `.events.jsonl` sibling
-# is committed; `.audio.webm` is pulled from miniflare R2 via the one-liner in
+# is committed; `.audio.m4a` is pulled from miniflare R2 via the one-liner in
 # packages/editor/src/Panels/ReplayControls.stories.tsx.
-web/public/__fixtures__/*.audio.webm
+web/public/__fixtures__/*.audio.*

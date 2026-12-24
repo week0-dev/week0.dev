@@ -7,13 +7,7 @@ import {
   Show,
 } from "solid-js";
 import { LessonArticlePane } from "@week0/editor";
-import {
-  content,
-  type IndexedChapter,
-  type IndexedLesson,
-  type IndexedNonQuizLesson,
-  type IndexedUnit,
-} from "@week0/content";
+import { content, type IndexedNonQuizLesson } from "@week0/content";
 import { useLocale } from "@week0/i18n/hooks";
 
 type LessonOption = {
@@ -27,11 +21,9 @@ type LessonOption = {
 
 function flattenLessonOptions(locale: string): LessonOption[] {
   const out: LessonOption[] = [];
-  for (const { unit, chapter, lesson } of content.iterLessons<
-    IndexedLesson,
-    IndexedChapter,
-    IndexedUnit
-  >(content.index.get(locale))) {
+  for (const { unit, chapter, lesson } of content.iterLessons(
+    content.index.get(locale),
+  )) {
     if (lesson.kind === "quiz") continue;
     out.push({
       key: `${unit.slug}/${chapter.slug}/${lesson.slug}`,

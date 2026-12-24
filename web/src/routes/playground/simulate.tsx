@@ -12,7 +12,7 @@ import { LOCALES } from "@week0/i18n";
 import { reqLocale } from "@week0/i18n/server";
 import { currentOrigin } from "~/lib/head/current-origin";
 
-const { SITE_NAME, SITE_DESCRIPTION } = content.site;
+const { SITE_NAME } = content.site;
 
 export const Route = createFileRoute("/playground/simulate")({
   head: () => {
@@ -23,7 +23,6 @@ export const Route = createFileRoute("/playground/simulate")({
       locales: LOCALES,
       title,
       description,
-      ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: title,
       jsonld: webPageJsonLd({
         origin: currentOrigin(),

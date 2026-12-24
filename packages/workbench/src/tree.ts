@@ -11,14 +11,15 @@ export function stack(
   active?: string,
   id?: string,
 ): StackNode {
-  if (tabs.length === 0) {
+  const firstTab = tabs[0];
+  if (firstTab === undefined) {
     throw new Error("stack(): refusing to build an empty stack");
   }
   return {
     kind: "stack",
     id: id ?? makeId("stack"),
     tabs,
-    active: active ?? tabs[0],
+    active: active ?? firstTab,
   };
 }
 
@@ -112,10 +113,11 @@ export function removeTab(
     if (node.id !== stackId) return node;
     if (!node.tabs.includes(tabId)) return node;
     const tabs = node.tabs.filter((t) => t !== tabId);
-    if (tabs.length === 0) {
+    const firstTab = tabs[0];
+    if (firstTab === undefined) {
       return { ...node, tabs, active: "" };
     }
-    const active = node.active === tabId ? tabs[0] : node.active;
+    const active = node.active === tabId ? firstTab : node.active;
     return { ...node, tabs, active };
   });
 }
@@ -230,7 +232,7 @@ export function normalizeLayout(layout: PanelLayout): PanelLayout {
       const subTotal = child.sizes.reduce((a, b) => a + b, 0) || 1;
       child.children.forEach((grand, j) => {
         flat.push(grand);
-        flatSizes.push((child.sizes[j] / subTotal) * size);
+        flatSizes.push((child.sizes[j]! / subTotal) * size);
       });
     } else {
       flat.push(child);
@@ -238,12 +240,13 @@ export function normalizeLayout(layout: PanelLayout): PanelLayout {
     }
   });
 
-  if (flat.length === 0) {
+  const only = flat[0];
+  if (!only) {
     // Entire split collapsed - surface an empty stack as a signal to caller.
     return stack([""]);
   }
   if (flat.length === 1) {
-    return flat[0];
+    return only;
   }
 
   return {
@@ -344,8 +347,7 @@ export function findParentOf(
   childId: string,
 ): { parent: SplitNode; index: number } | null {
   if (layout.kind === "stack") return null;
-  for (let i = 0; i < layout.children.length; i++) {
-    const c = layout.children[i];
+  for (const [i, c] of layout.children.entries()) {
     if (c.id === childId) return { parent: layout, index: i };
     const deeper = findParentOf(c, childId);
     if (deeper) return deeper;

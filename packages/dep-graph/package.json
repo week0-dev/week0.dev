@@ -1,0 +1,22 @@
+{
+  "name": "@week0/dep-graph",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "tsx bin/run.ts validate",
+    "graph": "tsx bin/run.ts all",
+    "graph:full": "tsx bin/run.ts full",
+    "graph:module": "tsx bin/run.ts module",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@week0/logging": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "dependency-cruiser": "^18.9.1",
+    "tsx": "^4.20.0",
+    "typescript": "catalog:"
+  }
+}

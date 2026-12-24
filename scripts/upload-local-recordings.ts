@@ -5,7 +5,7 @@
  *
  * Why this exists: `web/src/server/recordings.ts` reads events.jsonl +
  * metadata.json through the `env.R2` binding (= local miniflare in
- * dev) but returns a presigned remote-R2 URL for audio.webm. If you
+ * dev) but returns a presigned remote-R2 URL for audio.m4a. If you
  * recorded a lesson while running `just dev`, all three assets live
  * only in local miniflare - events + metadata load fine, audio 404s
  * on `r2.cloudflarestorage.com`. This script walks the miniflare
@@ -239,10 +239,8 @@ async function main(): Promise<void> {
       );
     }
 
-    // Raw bytes - the recorder now stamps the WebM Duration header at
-    // stop() time (see web/src/routes/dev/record.tsx::startAudioRig),
-    // so audio.webm blobs arrive at R2 already seekable. No post-hoc
-    // fix-webm-duration pass here.
+    // Raw bytes - the recorder encodes a seekable m4a
+    // (see packages/replay/src/record/), so no post-processing here.
     const bytes: Uint8Array = new Uint8Array(readFileSync(blobPath));
 
     const url = objectUrl({ bucket: R2_BUCKET, key: row.key });

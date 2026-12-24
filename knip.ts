@@ -47,12 +47,6 @@ const config: KnipConfig = {
       // a dynamic path Knip can't trace statically.
       ignoreDependencies: ["solid-icons"],
     },
-    "packages/ts-ebml": {
-      // buffer + events are intentional browser polyfills (ts-ebml uses
-      // Node's Buffer + EventEmitter). Knip sees them as Node builtins
-      // and would otherwise flag the package.json deps as unused.
-      ignoreDependencies: ["buffer", "events"],
-    },
     "packages/*": {},
     "packages/webassembly/*": {},
     content: {

@@ -21,7 +21,12 @@ export type LoadQuizStateResponse = {
   attempts: QuizResultRecord[];
 };
 
-export const loadQuizState = createServerFn({ method: "GET" })
+// `strict.output: false`: answer payloads are typed `unknown`, which Start's
+// serializability check rejects. They're parsed JSON from D1 or the request.
+export const loadQuizState = createServerFn({
+  method: "GET",
+  strict: { output: false },
+})
   .validator((data: unknown) => v.parse(LoadQuizSchema, data))
   .handler(async ({ data }): Promise<LoadQuizStateResponse> => {
     const user = await requireUser();

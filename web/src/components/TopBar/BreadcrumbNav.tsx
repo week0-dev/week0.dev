@@ -77,18 +77,18 @@ export function BreadcrumbPanel(props: {
     props.crumbs.chapter.slug,
   );
   const showContributing = useShowContributing();
-  // Hide `hidden: true` units (currently just Contributing) from the panel
-  // unless the user has opted in. If they're currently viewing a hidden unit
-  // the lesson route auto-flips the setting on, so the current unit stays
-  // visible either way.
+
+  // TODO: we should abstract more of this behavior
   const visibleUnits = (): IndexedUnit[] =>
     showContributing()
       ? props.crumbs.index.units
       : props.crumbs.index.units.filter((u) => !u.hidden);
+
   const activeUnit = (): IndexedUnit =>
     visibleUnits().find((u) => u.slug === activeUnitSlug()) ??
     visibleUnits().find((u) => u.slug === props.crumbs.unit.slug) ??
     props.crumbs.unit;
+
   const activeChapter = (): IndexedChapter =>
     activeUnit().chapters.find((c) => c.slug === activeChapterSlug()) ??
     activeUnit().chapters[0] ??

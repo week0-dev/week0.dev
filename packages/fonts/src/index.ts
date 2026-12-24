@@ -9,6 +9,8 @@ import plexSemiBoldUrl from "@ibm/plex-sans/fonts/complete/woff/IBMPlexSans-Semi
 import plexBoldUrl from "@ibm/plex-sans/fonts/complete/woff/IBMPlexSans-Bold.woff?week0-binary";
 import plexItalicUrl from "@ibm/plex-sans/fonts/complete/woff/IBMPlexSans-Italic.woff?week0-binary";
 import firaRegularUrl from "@fontsource/fira-code/files/fira-code-latin-400-normal.woff?week0-binary";
+import firaMediumUrl from "@fontsource/fira-code/files/fira-code-latin-500-normal.woff?week0-binary";
+import firaBoldUrl from "@fontsource/fira-code/files/fira-code-latin-700-normal.woff?week0-binary";
 
 // WOFF2 → emitted-asset URL, for <link rel="preload" as="font">.
 import plexSans400Woff2 from "@ibm/plex-sans/fonts/split/woff2/IBMPlexSans-Regular-Latin1.woff2?url";
@@ -27,6 +29,8 @@ export const satoriFonts: readonly FontSpec[] = [
   { name: "IBM Plex Sans", url: plexBoldUrl, weight: 700, style: "normal" },
   { name: "IBM Plex Sans", url: plexItalicUrl, weight: 400, style: "italic" },
   { name: "Fira Code", url: firaRegularUrl, weight: 400, style: "normal" },
+  { name: "Fira Code", url: firaMediumUrl, weight: 500, style: "normal" },
+  { name: "Fira Code", url: firaBoldUrl, weight: 700, style: "normal" },
 ];
 
 export const plexSans400 = plexSans400Woff2;

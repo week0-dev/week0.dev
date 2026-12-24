@@ -111,10 +111,13 @@ export type LessonId =
   | "advice-from-the-creator/programming-outside-first/what-can-you-do-with-code"
   | "advice-from-the-creator/programming-outside-first/how-to-learn-web-dev"
   | "advice-from-the-creator/programming-outside-first/how-to-learn-game-dev"
-  | "contributing/authoring/our-mdx-variant"
-  | "contributing/authoring/authoring-components"
-  | "contributing/authoring/course-plan"
-  | "contributing/authoring/translation";
+  | "behind-week0/self-hosting/cloudflare-workers"
+  | "behind-week0/self-hosting/docker"
+  | "behind-week0/project-philosophy/influences"
+  | "behind-week0/authoring/our-mdx-variant"
+  | "behind-week0/authoring/authoring-components"
+  | "behind-week0/authoring/course-plan"
+  | "behind-week0/authoring/translation";
 
 export const LESSON_IDS: readonly LessonId[] = [
   "intro-to-week0/orientation/editor-tour",
@@ -226,8 +229,11 @@ export const LESSON_IDS: readonly LessonId[] = [
   "advice-from-the-creator/programming-outside-first/what-can-you-do-with-code",
   "advice-from-the-creator/programming-outside-first/how-to-learn-web-dev",
   "advice-from-the-creator/programming-outside-first/how-to-learn-game-dev",
-  "contributing/authoring/our-mdx-variant",
-  "contributing/authoring/authoring-components",
-  "contributing/authoring/course-plan",
-  "contributing/authoring/translation",
+  "behind-week0/self-hosting/cloudflare-workers",
+  "behind-week0/self-hosting/docker",
+  "behind-week0/project-philosophy/influences",
+  "behind-week0/authoring/our-mdx-variant",
+  "behind-week0/authoring/authoring-components",
+  "behind-week0/authoring/course-plan",
+  "behind-week0/authoring/translation",
 ] as const;

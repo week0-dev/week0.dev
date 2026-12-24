@@ -34,7 +34,8 @@ export type BundleRow = {
 export type RecordingRow = {
   // sha256 hex of the upload - see @week0/db recording schema.
   id: string;
-  audioExt: "webm" | "mp4" | "ogg";
+  // Rows cached before recordings became m4a-only hold another value here.
+  audioExt: "m4a";
   audioBytes: Uint8Array;
   // JSONL event stream, inline as text (small vs. the audio payload).
   eventsText: string;

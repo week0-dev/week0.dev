@@ -9,7 +9,7 @@ import { pageHead } from "~/lib/head/page-head";
 import { currentOrigin } from "~/lib/head/current-origin";
 import { content } from "@week0/content";
 
-const { SITE_NAME, SITE_DESCRIPTION } = content.site;
+const { SITE_NAME } = content.site;
 import ccLicense from "../../../LICENSES/CC-BY-NC-SA-4.0.txt?raw";
 import mit0License from "../../../LICENSES/MIT-0.txt?raw";
 
@@ -25,7 +25,6 @@ export const Route = createFileRoute("/about")({
       locales: LOCALES,
       title: `About - ${SITE_NAME}`,
       description: `About ${SITE_NAME} - a free, open-source robotics programming course for FIRST students.`,
-      ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: `About ${SITE_NAME}`,
       jsonld: aboutJsonLd({ origin: currentOrigin(), locale: reqLocale() }),
     }),

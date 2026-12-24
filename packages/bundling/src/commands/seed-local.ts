@@ -35,6 +35,7 @@ import {
 import {
   MODEL_CONTENT_TYPE,
   R2_BUCKET,
+  RUNTIME_GLUE,
   RUNTIME_WASM_CORES,
   TEAVM_FILES,
   modelsKey,
@@ -167,10 +168,10 @@ export async function seedLocal(): Promise<void> {
       log.info(`  ok (${(info.size / 1024 / 1024).toFixed(1)} MiB staged)`);
     }
 
-    // ristretto: every file in runtime/dist/ under ristretto/<sha>/
+    // ristretto: the browser-served files in runtime/dist/ under ristretto/<sha>/
     const runtimeDist = runtimeDistDir();
     const ristrettoSha = manifest.ristretto;
-    for (const name of RUNTIME_WASM_CORES) {
+    for (const name of [RUNTIME_GLUE, ...RUNTIME_WASM_CORES]) {
       const file = join(runtimeDist, name);
       if (!existsSync(file)) {
         log.warn(

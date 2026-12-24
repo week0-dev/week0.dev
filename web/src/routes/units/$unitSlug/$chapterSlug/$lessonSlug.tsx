@@ -47,7 +47,7 @@ import { loadQuizState, saveQuizAttempt } from "~/server/handlers/user/quizzes";
 import { loadPlacementPassedIds } from "~/server/handlers/user/placement";
 import { ensureUserBoundProject } from "~/server/handlers/user/projects";
 import { ProjectPersist } from "~/components/StarterPicker";
-import { AutosaveIndicator, TabFocusIndicator } from "@week0/ui";
+import { AutosaveIndicator, TabFocusIndicator, withCitations } from "@week0/ui";
 import { EditorActionsMenu } from "~/components/EditorActionsMenu";
 import { ProjectArchiveMenu } from "~/components/ProjectArchiveMenu";
 import { ProjectFilesPanel } from "~/components/ProjectFilesPanel/ProjectFilesPanel";
@@ -94,36 +94,13 @@ import {
   type Breadcrumb,
 } from "@week0/jsonld";
 import { pageHead } from "~/lib/head/page-head";
-import { ogImageUrl, type LessonCardProps } from "@week0/og";
-import { ensureOgServerFn } from "~/server/handlers/og";
+import { ogImageUrl } from "@week0/og";
 
 const { SITE_NAME, SITE_DESCRIPTION } = content.site;
 const CompletionContext = content.contexts.Completion;
 const LessonLinkContext = content.contexts.LessonLink;
 
 const SearchSchema = v.object({});
-
-// Shared between head() and loader() so the `ogCacheKey` they derive is
-// identical - any field drift would send the social crawler to a different
-// R2 object than the one the loader primes.
-function lessonOgCard(hit: {
-  unit: IndexedUnit;
-  chapter: IndexedChapter;
-  lesson: IndexedLesson;
-}): LessonCardProps {
-  return {
-    kind: "lesson",
-    title: hit.lesson.title,
-    description:
-      hit.lesson.conceptSummary?.trim() ||
-      hit.chapter.description ||
-      SITE_DESCRIPTION,
-    unitSlug: hit.unit.slug,
-    chapterSlug: hit.chapter.slug,
-    unitTitle: hit.unit.title,
-    chapterTitle: hit.chapter.title,
-  };
-}
 
 export const Route = createFileRoute(
   "/units/$unitSlug/$chapterSlug/$lessonSlug",
@@ -155,7 +132,6 @@ export const Route = createFileRoute(
     if (!hit) return { links: [mdAlternate] };
     const { unit, chapter, lesson } = hit;
     const canonicalUrl = `${origin}/${locale}${path}`;
-    const ogCard = lessonOgCard(hit);
 
     const crumbs: Breadcrumb[] = [
       { name: "Home", url: `${origin}/${locale}/` },
@@ -167,8 +143,10 @@ export const Route = createFileRoute(
       path,
       locales: lesson.locales,
       title: `${lesson.title} — ${SITE_NAME}`,
-      description: ogCard.description,
-      ogCard,
+      description:
+        lesson.conceptSummary?.trim() ||
+        chapter.description ||
+        SITE_DESCRIPTION,
       ogImageAlt: `${lesson.title} — ${SITE_NAME}`,
       ogType: "article",
       extraMeta: [
@@ -183,7 +161,7 @@ export const Route = createFileRoute(
           lesson,
           origin,
           locale,
-          imageUrl: ogImageUrl(origin, ogCard),
+          imageUrl: ogImageUrl(origin, locale, path),
         }),
         breadcrumbsJsonLd(crumbs),
       ],
@@ -201,10 +179,6 @@ export const Route = createFileRoute(
     questions: readonly QuizQuestion[] | undefined;
     starterSeed: ResolvedStarter | null;
   }> => {
-    // Kick off OG image generation in parallel with the user/progress
-    // loads. On cold lessons this is ~200–500 ms (Satori render); on
-    // warm ones ~20 ms (R2 head). Awaited so the social-crawler fetch
-    // after the HTML streams never races a half-populated R2.
     const locale = reqLocale();
     const hit = content.findLesson(
       content.index.get(locale),
@@ -214,9 +188,6 @@ export const Route = createFileRoute(
     ) as
       | { unit: IndexedUnit; chapter: IndexedChapter; lesson: IndexedLesson }
       | undefined;
-    const ogPromise = hit
-      ? ensureOgServerFn({ data: lessonOgCard(hit) })
-      : Promise.resolve({ url: undefined });
 
     // Quiz questions are serializable (JSON arrays) so they stay on the
     // loader. Lesson bodies are MDX Components and seroval refuses to
@@ -239,12 +210,11 @@ export const Route = createFileRoute(
       : Promise.resolve(null);
 
     try {
-      const [started, finished, placement, , questions, starterSeed] =
+      const [started, finished, placement, questions, starterSeed] =
         await Promise.all([
           loadLessonsStarted(),
           loadLessonsFinished(),
           loadPlacementPassedIds(),
-          ogPromise.then(() => undefined),
           questionsPromise,
           starterPromise,
         ]);
@@ -328,7 +298,7 @@ function LessonPage() {
       params().chapterSlug,
       params().lessonSlug,
     );
-  // Landing on a hidden unit (Contributing) via direct link flips the
+  // Landing on a hidden unit (Behind week0) via direct link flips the
   // "Show contributing documentation" setting on so the lesson nav /
   // landing page include it from here on.
   createEffect(() => {
@@ -490,8 +460,11 @@ function LessonPage() {
     const l = params().lessonSlug;
     const h = hit();
     if (!h || h.lesson.kind === "quiz") return () => null;
+    const isReading = h.lesson.kind === "reading";
     return lazy(() =>
-      content.loadLessonBody(u, c, l, locale()).then((C) => ({ default: C })),
+      content
+        .loadLessonBody(u, c, l, locale())
+        .then((C) => ({ default: isReading ? withCitations(C) : C })),
     );
   });
 
@@ -506,7 +479,8 @@ function LessonPage() {
             updates the URL but leaves the previous lesson's body
             rendered. */}
         <Show when={lessonId()} keyed>
-          {() => (
+          {/* Solid only re-runs a keyed callback that declares a parameter. */}
+          {(_lessonId) => (
             <Switch>
               <Match when={!hit()}>
                 <main class="overflow-y-auto">
@@ -1136,7 +1110,7 @@ function WireLessonView(props: {
             : starterSeed
         }
       >
-        <Show when={project() && !recordingPayload()}>
+        <Show when={!recordingPayload() && project()}>
           {(row) => (
             <ProjectPersist
               starterId={starterId ?? "lesson"}

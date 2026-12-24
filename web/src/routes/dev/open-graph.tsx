@@ -4,15 +4,15 @@ import { useSession } from "@week0/db";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { content } from "@week0/content";
 import { useLocale } from "@week0/i18n/hooks";
+import { ogImageUrl } from "@week0/og";
 
 export const Route = createFileRoute("/dev/open-graph")({
   component: OpenGraphDev,
 });
 
-// Thin inspector: pick a route path, see the OG image the server
-// would return for it. All derivation (card kind, title, description)
-// happens server-side in `/og/preview.png?path=...` - this component
-// is a dropdown bound to an `<img src>` keyed on the path.
+// Thin inspector: pick a route path, see the OG image the server returns
+// for it in the current locale. This is the same URL the page's
+// `og:image` tag points at.
 
 type PageEntry = { path: string; label: string; group: string };
 
@@ -44,9 +44,6 @@ function OpenGraphDev() {
 
   const [selectedPath, setSelectedPath] = createSignal("/");
 
-  const previewUrl = (path: string) =>
-    `/og/preview.png?path=${encodeURIComponent(path)}`;
-
   return (
     <>
       <TopBar />
@@ -58,7 +55,7 @@ function OpenGraphDev() {
           <p class="text-sm text-foreground-muted">
             Pick a route and see the social-card image{" "}
             <code class="rounded bg-background-offset px-1">
-              /og/preview.png
+              /og/{locale()}/…
             </code>{" "}
             generates for it.
           </p>
@@ -96,7 +93,9 @@ function OpenGraphDev() {
           </select>
 
           <Show when={selectedPath()} keyed>
-            {(path) => <Preview path={path} />}
+            {(path) => (
+              <Preview src={ogImageUrl("", locale(), path)} path={path} />
+            )}
           </Show>
         </Show>
       </main>
@@ -104,14 +103,13 @@ function OpenGraphDev() {
   );
 }
 
-function Preview(props: { path: string }) {
-  const src = `/og/preview.png?path=${encodeURIComponent(props.path)}`;
+function Preview(props: { src: string; path: string }) {
   return (
     <div class="space-y-3">
       <div class="overflow-hidden rounded border border-background-offset">
         <div class="aspect-[1200/630] w-full bg-background-offset">
           <img
-            src={src}
+            src={props.src}
             alt={props.path}
             class="h-full w-full object-contain"
           />
@@ -122,7 +120,7 @@ function Preview(props: { path: string }) {
       </div>
       <div class="text-xs text-foreground-muted">
         <a
-          href={src}
+          href={props.src}
           target="_blank"
           rel="noreferrer"
           class="underline underline-offset-4 hover:text-primary"

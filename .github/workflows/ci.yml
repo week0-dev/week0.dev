@@ -34,23 +34,6 @@ jobs:
       - name: Install JS deps
         run: pnpm install --frozen-lockfile
 
-      # The vite build imports @week0/teavm-compiler/compiler.wasm-runtime.js
-      # and the @week0/runtime package main (runtime.js) statically -
-      # those dists must be on disk before `pnpm run build` runs. The
-      # wasm cores themselves are fetched by the browser at runtime
-      # from R2 via /api/bundles/<kind>/<sha>/<file>, not bundled.
-      # stage-* resolves the sha from the preview channel via
-      # @week0/kv/rest.
-      - name: Stage teavm + ristretto artifacts (preview channel)
-        env:
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          pnpm tsx packages/bundling/bin/cli.ts stage-teavm
-          pnpm tsx packages/bundling/bin/cli.ts stage-ristretto
-
       # Requires repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
       - name: Deploy preview (main)
         if: github.ref == 'refs/heads/main'

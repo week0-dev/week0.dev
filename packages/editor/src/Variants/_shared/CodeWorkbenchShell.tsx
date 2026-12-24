@@ -245,8 +245,7 @@ export function CodeWorkbenchShell(props: CodeWorkbenchShellProps) {
       };
     }
     if (props.extraPanels) {
-      const extras = props.extraPanels();
-      for (const id in extras) entries[id] = extras[id];
+      Object.assign(entries, props.extraPanels());
     }
     return entries;
   });

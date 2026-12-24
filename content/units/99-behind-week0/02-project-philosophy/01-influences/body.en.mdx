@@ -1,0 +1,53 @@
+All papers are also stored in the git repo in `docs/papers`
+
+# Modeling how students learn
+
+[https://stanford.edu/~cpiech/bio/papers/modelingHowStudentsLearn.pdf](https://stanford.edu/~cpiech/bio/papers/modelingHowStudentsLearn.pdf)
+
+> there are clear differences in both the types of states that the two groups
+> visit and the pattern of how students transition between states.
+> Qualitatively, the gamma [lower performing] group can be described as getting
+> stuck into several sink states and then making a direct transition from a
+> semi-working program to a fully functional program. The alpha [higher
+> performing] group seems to make smaller but steadily positively accretive
+> steps towards the solution.
+
+The paper is two parts, one is the multimodal markov groupings (read the paper if those words don't make sense)
+and the actual conclusions they have. One of the restrictions I have when thinking about the application of these
+techniques is they require a lot of per student data analysis, between the under 13 target demographic and the
+fact I just don't like collecting a lot of user data generally, I'm really hesitant to implement any of these.
+
+I also do wonder, most people who take stanford karel genuinely have never programmed before, but i'm guessing that'll
+be a subset of students on this platform.
+
+[https://compedu.stanford.edu/karel-reader/docs/python/en/chapter1.html](https://compedu.stanford.edu/karel-reader/docs/python/en/chapter1.html)
+
+This is the library we use
+
+
+# A systematic review of AI-driven intelligent tutoring systems (ITS) in K-12 education
+
+[https://pmc.ncbi.nlm.nih.gov/articles/PMC12078640/](https://pmc.ncbi.nlm.nih.gov/articles/PMC12078640/)
+
+> With this said, a recent analysis by Honebein and Reigeluth20 speaks to
+> how ITSs can be highly effective, but only when they embody sound peda-
+> gogical features applied under the right conditions. They identified that key
+> features such as immediate feedback, guided practice, and adaptivity are not
+> simply superfluous additions – they are grounded in decades of instructional
+> theory and have demonstrable positive effects on learning. Moreover, the
+> effectiveness of these features can be maximized in certain situations, such as
+> domains and contexts that truly **leverage individualized, active learning**.
+
+I think programming can be very easily described as a "individualized active learning" task. You write
+the code, debug it, fix it. My worry is that AI takes away that activeness. How do we include in the
+system prompts that students have the context needed to ensure that models actually experience the friction.
+I keep doing simple tests with chatgpt (which doesn't have any context on me since anthropic and gemini require
+my account) and it's super hard to get it to give a response that doesn't just straight up give you the answer.
+I think the amount of reward optimization for "solve the issue" makes any model output that is explicitly not
+"solve the issue" very hard to get out of these models.
+
+# AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting
+
+[https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/](https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/)
+
+need to read this one, kinda doubtful

@@ -193,6 +193,8 @@ function handleInit(msg: InnerInit): void {
   providers = {
     teavmWasm: async () => teavmWasm,
     teavmSdk: async () => teavmSdk,
+    teavmGlueUrl: async () => msg.teavmGlueUrl,
+    ristrettoGlueUrl: async () => msg.ristrettoGlueUrl,
     // Names are unused inside Session - the manager has already
     // compiled the Modules and shipped them here. Surface the keys to
     // satisfy the Providers contract.

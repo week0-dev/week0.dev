@@ -77,7 +77,7 @@ const handler = async ({
     hit.lesson.slug,
     locale,
   );
-  // Mirror ReadingLesson's wrapper tree so components that depend on a
+  // Mirror `withCitations`'s wrapper tree so components that depend on a
   // provider (currently <Citation>, which registers against <CitationsProvider>)
   // don't throw during the markdown projection render.
   const lessonMarkdown = await renderToMarkdown(

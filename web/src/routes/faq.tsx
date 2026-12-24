@@ -16,7 +16,7 @@ import { currentOrigin } from "~/lib/head/current-origin";
 import { faqJsonLd } from "@week0/jsonld";
 import { pageHead } from "~/lib/head/page-head";
 
-const { SITE_NAME, SITE_DESCRIPTION } = content.site;
+const { SITE_NAME } = content.site;
 
 export const Route = createFileRoute("/faq")({
   head: () =>
@@ -25,7 +25,6 @@ export const Route = createFileRoute("/faq")({
       locales: LOCALES,
       title: `FAQ - ${SITE_NAME}`,
       description: `Frequently asked questions about ${SITE_NAME}.`,
-      ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: `FAQ - ${SITE_NAME}`,
       jsonld: faqJsonLd({ origin: currentOrigin(), locale: reqLocale() }),
       extraLinks: [

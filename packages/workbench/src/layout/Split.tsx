@@ -85,6 +85,9 @@ export function Split(props: SplitProps) {
     const startSizes = props.node.sizes.slice();
     const leftIdx = handleIndex;
     const rightIdx = handleIndex + 1;
+    const startLeft = startSizes[leftIdx];
+    const startRight = startSizes[rightIdx];
+    if (startLeft === undefined || startRight === undefined) return;
 
     const onMove = (e: PointerEvent) => {
       const currentAxis = isHorizontal() ? e.clientX : e.clientY;
@@ -93,16 +96,16 @@ export function Split(props: SplitProps) {
       // Clamp so neither neighbor shrinks below MIN_PCT. The pair
       // (left, right) always sums to its starting total; other entries
       // in the sizes array stay untouched.
-      const maxShrinkLeft = startSizes[leftIdx] - MIN_PCT;
-      const maxShrinkRight = startSizes[rightIdx] - MIN_PCT;
+      const maxShrinkLeft = startLeft - MIN_PCT;
+      const maxShrinkRight = startRight - MIN_PCT;
       const clamped = Math.max(
         -maxShrinkLeft,
         Math.min(maxShrinkRight, deltaPct),
       );
 
       const next = startSizes.slice();
-      next[leftIdx] = startSizes[leftIdx] + clamped;
-      next[rightIdx] = startSizes[rightIdx] - clamped;
+      next[leftIdx] = startLeft + clamped;
+      next[rightIdx] = startRight - clamped;
       setLiveSizes(next);
     };
 

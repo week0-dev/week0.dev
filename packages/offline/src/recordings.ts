@@ -29,7 +29,6 @@ export type Recording = {
 // the big audio payload is presigned.
 export type PresignedRecording = {
   audioUrl: string;
-  audioExt: "webm" | "mp4" | "ogg";
   eventsText: string;
   metadataText: string | null;
 };
@@ -46,24 +45,13 @@ export function setRecordingFetcher(f: RecordingFetcher): void {
   fetcher = f;
 }
 
-function mimeFor(ext: RecordingRow["audioExt"]): string {
-  switch (ext) {
-    case "webm":
-      return "audio/webm";
-    case "mp4":
-      return "audio/mp4";
-    case "ogg":
-      return "audio/ogg";
-  }
-}
-
 function toRecording(row: RecordingRow): Recording {
   // Slice to a fresh ArrayBuffer because lib.dom.d.ts's Blob ctor
   // insists on `ArrayBufferView<ArrayBuffer>` (not SharedArrayBuffer).
   // Typed-array `buffer` is `ArrayBufferLike`, which is wider - so we
   // copy the view's byte range into a known-ArrayBuffer slice.
   const buf = row.audioBytes.slice().buffer;
-  const audioBlob = new Blob([buf], { type: mimeFor(row.audioExt) });
+  const audioBlob = new Blob([buf], { type: "audio/mp4" });
   return {
     id: row.id,
     audioBlob,
@@ -75,7 +63,9 @@ function toRecording(row: RecordingRow): Recording {
 
 async function readFromDb(id: string): Promise<RecordingRow | null> {
   if (typeof indexedDB === "undefined") return null;
-  return withDb((txFor) => txFor("recordings", "readonly").get(id));
+  const row = await withDb((txFor) => txFor("recordings", "readonly").get(id));
+  // Rows in an older audio format count as a miss; the refetch overwrites them.
+  return row?.audioExt === "m4a" ? row : null;
 }
 
 async function writeToDb(row: RecordingRow): Promise<void> {
@@ -102,7 +92,7 @@ export async function getRecording(id: string): Promise<Recording> {
   const audioBytes = new Uint8Array(await audioResp.arrayBuffer());
   const row: RecordingRow = {
     id,
-    audioExt: presigned.audioExt,
+    audioExt: "m4a",
     audioBytes,
     eventsText: presigned.eventsText,
     metadataText: presigned.metadataText,

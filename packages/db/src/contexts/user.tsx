@@ -40,7 +40,7 @@ type UserDataCtx = {
   showHiddenCodeSections: () => boolean;
   /** Reveal lesson content marked as advanced. Default false. */
   showAdvanced: () => boolean;
-  /** Reveal the hidden "Contributing" unit (authoring docs) in lesson
+  /** Reveal the hidden "Behind week0" unit (authoring docs) in lesson
    *  nav + landing page. Default false. */
   showContributing: () => boolean;
 };

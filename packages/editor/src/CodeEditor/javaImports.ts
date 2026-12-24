@@ -30,7 +30,7 @@ export function extractImports(modelText: string): string[] {
     const m = IMPORT_RE.exec(line);
     if (!m) continue;
     if (m[1]) continue; // skip `import static …`
-    out.push(m[2]);
+    out.push(m[2]!);
   }
   return out;
 }
@@ -39,9 +39,9 @@ export function computeImportInsertion(modelText: string): ImportInsertion {
   const lines = modelText.split(/\r?\n/);
   let lastImport = -1;
   let packageLine = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (IMPORT_RE.test(lines[i])) lastImport = i;
-    else if (packageLine === -1 && PACKAGE_RE.test(lines[i])) packageLine = i;
+  for (const [i, line] of lines.entries()) {
+    if (IMPORT_RE.test(line)) lastImport = i;
+    else if (packageLine === -1 && PACKAGE_RE.test(line)) packageLine = i;
   }
   if (lastImport >= 0) {
     return { line: lastImport + 2, needsLeadingBlank: false };

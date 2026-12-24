@@ -17,7 +17,7 @@ import { readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 
 import type { Preopen, Providers } from "@week0/execution";
@@ -155,6 +155,12 @@ export function createNodeProviders(
         );
       return teavmSdkPromise;
     },
+    teavmGlueUrl: async () =>
+      pathToFileURL(
+        require.resolve("@week0/teavm-compiler/compiler.wasm-runtime.js"),
+      ).href,
+    ristrettoGlueUrl: async () =>
+      pathToFileURL(require.resolve("@week0/runtime/runtime.js")).href,
     ristrettoCoreNames: CORES,
     ristrettoCore: (name) => {
       let p = coreCache.get(name);

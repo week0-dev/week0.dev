@@ -9,7 +9,6 @@ import { Dynamic, isServer } from "solid-js/web";
 import { useNavigate } from "@tanstack/solid-router";
 import type { EventDispatcher, ReplayEvent } from "@week0/events";
 import { createReplayController, type ReplayController } from "@week0/replay";
-import { CitationsProvider, CitationList } from "@week0/ui";
 import { HighlightOverlay, ReplayControls } from "../../Panels";
 import { createReplayProgressPersist } from "../../replay/progress-persist";
 import { MarkdownCopy } from "@week0/markdown/copy";
@@ -29,6 +28,8 @@ export type ReadingRecording = {
 
 export type ReadingLessonProps = {
   title: string;
+  /** Lesson body. Bodies that use `<Citation>` must already be wrapped in
+   * `withCitations`, inside any `lazy()` loader. */
   Body: Component;
   /** URL that serves the prompt-bundle markdown projection for Copy. Omit
    * to hide the Copy Markdown button (e.g. per-user setting). */
@@ -144,12 +145,9 @@ export function ReadingLesson(props: ReadingLessonProps) {
           </>
         )}
       </Show>
-      <CitationsProvider>
-        <div class="prose max-w-none">
-          <Dynamic component={props.Body} />
-        </div>
-        <CitationList />
-      </CitationsProvider>
+      <div class="prose max-w-none">
+        <Dynamic component={props.Body} />
+      </div>
       <ImplicitCompletionSentinel />
       <LessonNav
         prev={props.prev}

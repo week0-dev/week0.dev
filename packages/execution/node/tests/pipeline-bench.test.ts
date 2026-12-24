@@ -33,6 +33,8 @@ beforeAll(async () => {
   makeProviders = () => ({
     teavmWasm: async () => teavm,
     teavmSdk: async () => sdk,
+    teavmGlueUrl: shared.teavmGlueUrl,
+    ristrettoGlueUrl: shared.ristrettoGlueUrl,
     ristrettoCoreNames: shared.ristrettoCoreNames,
     ristrettoCore: shared.ristrettoCore,
     jdkPreopen: async () => jdk,

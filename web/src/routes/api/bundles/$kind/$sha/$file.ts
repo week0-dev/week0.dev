@@ -43,6 +43,7 @@ const TEAVM_FILES: Record<string, string> = {
 };
 
 const RISTRETTO_FILES: Record<string, string> = {
+  "runtime.js": "application/javascript",
   "runtime.core.wasm": "application/wasm",
   "runtime.core2.wasm": "application/wasm",
   "runtime.core3.wasm": "application/wasm",

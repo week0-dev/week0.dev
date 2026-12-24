@@ -7,19 +7,32 @@
     ".": "./src/index.ts",
     "./mdx": "./src/mdx/index.ts",
     "./mdx-provider": "./src/mdx/provider.tsx",
+    "./mermaid": "./src/mermaid.ts",
     "./copy": "./src/copy/index.ts",
     "./parse": "./src/parse.ts",
-    "./remark-callouts": "./src/remark-callouts.ts"
+    "./remark-callouts": "./src/remark-callouts.ts",
+    "./remark-mermaid": "./src/remark-mermaid.ts",
+    "./vite": "./src/vite.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@mdx-js/rollup": "^3.1.1",
+    "@types/mdast": "^4.0.4",
     "@week0/icons": "workspace:*",
     "@week0/ui": "workspace:*",
-    "@types/mdast": "^4.0.4",
     "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm-footnote": "^2.1.0",
+    "mdast-util-gfm-strikethrough": "^2.0.1",
+    "mdast-util-gfm-table": "^2.0.1",
+    "mdast-util-gfm-task-list-item": "^2.0.1",
     "mdast-util-mdx-jsx": "^3.2.1",
+    "mermaid": "13.0.0",
+    "micromark-extension-gfm-footnote": "^2.1.0",
+    "micromark-extension-gfm-strikethrough": "^2.1.0",
+    "micromark-extension-gfm-table": "^2.1.2",
+    "micromark-extension-gfm-task-list-item": "^2.1.0",
     "prismjs": "^1.30.0",
     "unist-util-visit": "^5.2.0"
   },

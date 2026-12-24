@@ -47,6 +47,7 @@ const FILES_BY_KIND: Record<BundleKind, readonly string[]> = {
     "runtime-classlib-teavm.bin.gz",
   ],
   ristretto: [
+    "runtime.js",
     "runtime.core.wasm",
     "runtime.core2.wasm",
     "runtime.core3.wasm",

@@ -22,6 +22,8 @@ import type { InnerIn, InnerOut } from "../inners/code/inner-protocol";
 type InitData = {
   teavmWasm: ArrayBuffer;
   teavmSdk: ArrayBuffer;
+  teavmGlueUrl: string;
+  ristrettoGlueUrl: string;
   ristrettoModules: Record<string, WebAssembly.Module>;
   jdk: { mountPath: string; classpath: string[]; tree: FsNode };
   libraries: readonly Preopen[];
@@ -60,9 +62,18 @@ export function createCodeHost(ctx: CodeHostCtx) {
     if (!initDataPromise) {
       initDataPromise = (async () => {
         const p = ensureProviders();
-        const [teavmBytes, teavmSdkBytes, jdk, libraries] = await Promise.all([
+        const [
+          teavmBytes,
+          teavmSdkBytes,
+          teavmGlueUrl,
+          ristrettoGlueUrl,
+          jdk,
+          libraries,
+        ] = await Promise.all([
           p.teavmWasm(),
           p.teavmSdk(),
+          p.teavmGlueUrl(),
+          p.ristrettoGlueUrl(),
           p.jdkPreopen(),
           p.libraryPreopens ? p.libraryPreopens() : Promise.resolve([]),
         ]);
@@ -88,6 +99,8 @@ export function createCodeHost(ctx: CodeHostCtx) {
         return {
           teavmWasm: toBuffer(teavmBytes),
           teavmSdk: toBuffer(teavmSdkBytes),
+          teavmGlueUrl,
+          ristrettoGlueUrl,
           ristrettoModules,
           jdk,
           libraries,
@@ -169,6 +182,8 @@ export function createCodeHost(ctx: CodeHostCtx) {
           kind: "init",
           teavmWasm: initData.teavmWasm,
           teavmSdk: initData.teavmSdk,
+          teavmGlueUrl: initData.teavmGlueUrl,
+          ristrettoGlueUrl: initData.ristrettoGlueUrl,
           ristrettoModules: initData.ristrettoModules,
           jdk: initData.jdk,
           libraries: initData.libraries,

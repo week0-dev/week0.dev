@@ -36,7 +36,7 @@ import { pageHead } from "~/lib/head/page-head";
 import { currentOrigin } from "~/lib/head/current-origin";
 import { webPageJsonLd } from "@week0/jsonld";
 
-const { SITE_NAME, SITE_DESCRIPTION } = content.site;
+const { SITE_NAME } = content.site;
 const PlacementQuestion = content.components.PlacementQuestion;
 const LessonLinkContext = content.contexts.LessonLink;
 
@@ -57,7 +57,6 @@ export const Route = createFileRoute("/placement")({
       locales: LOCALES,
       title,
       description,
-      ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: title,
       jsonld: webPageJsonLd({
         origin: currentOrigin(),

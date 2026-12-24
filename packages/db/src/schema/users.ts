@@ -114,7 +114,7 @@ export const userConfig = sqliteTable("user_config", {
   }),
   // Reveal lesson content marked as advanced. NULL = default (false).
   showAdvanced: integer("show_advanced", { mode: "boolean" }),
-  // Reveal hidden "Contributing" unit (authoring docs) in lesson nav.
+  // Reveal hidden "Behind week0" unit (authoring docs) in lesson nav.
   // NULL = default (false). Auto-flipped to true when a user lands on a
   // contributing lesson via direct link.
   showContributing: integer("show_contributing", { mode: "boolean" }),

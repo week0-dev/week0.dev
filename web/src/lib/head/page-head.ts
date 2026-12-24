@@ -1,10 +1,10 @@
 // Centralized head() composition. Every public route should emit
-// title/description/canonical/hreflang; most emit OG + JSON-LD too.
+// title/description/canonical/hreflang + OG; most emit JSON-LD too.
 // Keeping it all in one helper means the per-route `head()` body is just
 // the data (what the page is called, which locales it exists in, what
 // JSON-LD schema it uses) - no SEO plumbing.
 
-import { ogImageUrl, type OgCardProps } from "@week0/og";
+import { ogImageUrl } from "@week0/og";
 import { content } from "@week0/content";
 
 const { SITE_NAME } = content.site;
@@ -42,9 +42,6 @@ export type PageHeadArgs = {
   description: string;
   /** Emit `<link rel="canonical">` (default true). */
   canonical?: boolean;
-  /** When present, emit the full OG + Twitter tag set and point
-   * `og:image` at the rendered card URL. */
-  ogCard?: OgCardProps;
   ogImageAlt?: string;
   ogType?: "website" | "article";
   /** One or more JSON-LD graphs. Each becomes one `<script
@@ -64,7 +61,6 @@ export function pageHead(args: PageHeadArgs): PageHeadReturn {
     title,
     description,
     canonical = true,
-    ogCard,
     ogImageAlt,
     ogType = "website",
     jsonld,
@@ -81,20 +77,17 @@ export function pageHead(args: PageHeadArgs): PageHeadReturn {
     { name: "description", content: description },
   ];
 
-  if (ogCard) {
-    const imageUrl = ogImageUrl(origin, ogCard);
-    for (const tag of ogMetaTags({
-      title,
-      description,
-      url: canonicalUrl,
-      imageUrl,
-      imageAlt: ogImageAlt ?? title,
-      type: ogType,
-      siteName: SITE_NAME,
-      locale,
-    })) {
-      meta.push({ ...tag });
-    }
+  for (const tag of ogMetaTags({
+    title,
+    description,
+    url: canonicalUrl,
+    imageUrl: ogImageUrl(origin, locale, path),
+    imageAlt: ogImageAlt ?? title,
+    type: ogType,
+    siteName: SITE_NAME,
+    locale,
+  })) {
+    meta.push({ ...tag });
   }
 
   for (const m of extraMeta) meta.push(m);

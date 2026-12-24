@@ -104,13 +104,15 @@ export function TabStack(props: TabStackProps) {
     const tabEls = Array.from(
       tabBarRef.querySelectorAll<HTMLElement>("[data-tab-id]"),
     );
-    if (tabEls.length === 0) return 0;
-    if (z.index >= tabEls.length) {
-      const last = tabEls[tabEls.length - 1].getBoundingClientRect();
+    const lastEl = tabEls.at(-1);
+    if (!lastEl) return 0;
+    const targetEl = tabEls[z.index];
+    if (!targetEl) {
+      const last = lastEl.getBoundingClientRect();
       const base = tabBarRef.getBoundingClientRect();
       return last.right - base.left;
     }
-    const target = tabEls[z.index].getBoundingClientRect();
+    const target = targetEl.getBoundingClientRect();
     const base = tabBarRef.getBoundingClientRect();
     return target.left - base.left;
   };
@@ -119,13 +121,13 @@ export function TabStack(props: TabStackProps) {
     const tabs = props.node.tabs;
     if (tabs.length === 0) return;
     const i = tabs.indexOf(props.node.active);
-    let next: string | null = null;
+    let next: string | undefined;
     if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
     else if (e.key === "ArrowLeft")
       next = tabs[(i - 1 + tabs.length) % tabs.length];
     else if (e.key === "Home") next = tabs[0];
     else if (e.key === "End") next = tabs[tabs.length - 1];
-    if (next !== null) {
+    if (next !== undefined) {
       e.preventDefault();
       console.log("[TabStack] activate (keyboard)", {
         stackId: props.node.id,

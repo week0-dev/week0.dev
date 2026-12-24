@@ -33,13 +33,8 @@ export function computeZone(input: ZoneGeometryInput): DropZone {
   const { cursor, stackRect, tabBarBottom, tabMidpointsX } = input;
 
   if (cursor.y < tabBarBottom) {
-    let index = tabMidpointsX.length;
-    for (let i = 0; i < tabMidpointsX.length; i++) {
-      if (cursor.x < tabMidpointsX[i]) {
-        index = i;
-        break;
-      }
-    }
+    const hit = tabMidpointsX.findIndex((midpoint) => cursor.x < midpoint);
+    const index = hit === -1 ? tabMidpointsX.length : hit;
     return { kind: "reorder", index };
   }
 

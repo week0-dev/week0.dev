@@ -59,8 +59,9 @@ export function latestWireBefore<K extends WireEventType>(
   let ans: WireEntry<K> | null = null;
   while (lo <= hi) {
     const mid = (lo + hi) >>> 1;
-    if (entries[mid].t <= targetMs) {
-      ans = entries[mid];
+    const entry = entries[mid]!;
+    if (entry.t <= targetMs) {
+      ans = entry;
       lo = mid + 1;
     } else {
       hi = mid - 1;
@@ -90,8 +91,8 @@ export function buildSnapshots(
   opts: BuildSnapshotsOptions = {},
 ): Snapshot[] {
   const everyN = opts.everyN ?? 200;
-  if (events.length === 0) return [];
   const first = events[0];
+  if (!first) return [];
   if (first.type !== "init") {
     throw new Error("buildSnapshots: first event must be init");
   }
@@ -99,7 +100,7 @@ export function buildSnapshots(
   sink.replaceAllFiles(first.files, first.activeFile);
   const out: Snapshot[] = [];
   for (let i = 1; i < events.length; i++) {
-    applyEventToSink(sink, events[i]);
+    applyEventToSink(sink, events[i]!);
     if (i % everyN === 0) {
       out.push({
         eventIndex: i,
@@ -136,10 +137,10 @@ export function resolveSeek(
   currentIndex: number,
   targetMs: number,
 ): SeekResult {
-  if (events.length === 0) {
+  const init = events[0];
+  if (!init) {
     return { restore: null, applyRange: null, targetIndex: -1 };
   }
-  const init = events[0];
   if (init.type !== "init") {
     throw new Error("resolveSeek: first event must be init");
   }
@@ -200,7 +201,7 @@ function greatestLE(events: readonly ReplayEvent[], targetMs: number): number {
   let ans = -1;
   while (lo <= hi) {
     const mid = (lo + hi) >>> 1;
-    if (events[mid].t <= targetMs) {
+    if (events[mid]!.t <= targetMs) {
       ans = mid;
       lo = mid + 1;
     } else {
@@ -219,8 +220,9 @@ function greatestSnapshotLE(
   let ans: Snapshot | null = null;
   while (lo <= hi) {
     const mid = (lo + hi) >>> 1;
-    if (snapshots[mid].eventIndex <= targetIndex) {
-      ans = snapshots[mid];
+    const snapshot = snapshots[mid]!;
+    if (snapshot.eventIndex <= targetIndex) {
+      ans = snapshot;
       lo = mid + 1;
     } else {
       hi = mid - 1;
@@ -285,8 +287,7 @@ export class PlainFileSink implements FileSink {
   }
 
   applyEdit(file: string, changes: readonly MonacoChange[]): void {
-    if (!(file in this.files)) this.files[file] = "";
-    this.files[file] = applyChangesToString(this.files[file], changes);
+    this.files[file] = applyChangesToString(this.files[file] ?? "", changes);
   }
 
   setActiveFile(file: string): void {
@@ -302,8 +303,9 @@ export class PlainFileSink implements FileSink {
   }
 
   renameFile(from: string, to: string): void {
-    if (from in this.files) {
-      this.files[to] = this.files[from];
+    const content = this.files[from];
+    if (content !== undefined) {
+      this.files[to] = content;
       delete this.files[from];
     }
     if (this.activeFile === from) this.activeFile = to;

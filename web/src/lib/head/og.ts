@@ -2,7 +2,7 @@
 // paraglide-ish state (locale / SITE_NAME). URL derivation lives in
 // `@week0/og` as `ogImageUrl` - it's pure data-shaping and the og
 // package is the client-safe surface. The actual Satori / resvg /
-// font pipeline is server-only and lives in `~/server/handlers/og.ts`, which
+// font pipeline is server-only and lives in `~/server/og/renderer.ts`, which
 // imports `@week0/og/render`. Keep those two worlds separate:
 // importing from `@week0/og/render` anywhere a client route might
 // reach it pulls the full wasm + font bundle into the browser build.

@@ -128,6 +128,30 @@
     color-scheme: dark;
   }
 
+  /* Mermaid's SVGs read these custom properties, so diagrams follow the
+   * active palette without being redrawn. The font stays Mermaid's default:
+   * label boxes are measured against its metrics. */
+  :root {
+    --mermaid-background: var(--palette-app-background);
+    --mermaid-mainBkg: var(--palette-app-backgroundOffset);
+    --mermaid-primaryColor: var(--palette-app-backgroundOffset);
+    --mermaid-primaryTextColor: var(--palette-app-foreground);
+    --mermaid-primaryBorderColor: var(--palette-accent-primary);
+    --mermaid-nodeTextColor: var(--palette-app-foreground);
+    --mermaid-textColor: var(--palette-app-foreground);
+    --mermaid-titleColor: var(--palette-app-foreground);
+    --mermaid-lineColor: var(--palette-app-foregroundMuted);
+    --mermaid-clusterBkg: transparent;
+    --mermaid-clusterBorder: var(--palette-app-border);
+    --mermaid-edgeLabelBackground: var(--palette-app-background);
+    --mermaid-flowchartEdgeLabelColor: var(--palette-app-foreground);
+    --mermaid-stateEdgeLabelColor: var(--palette-app-foreground);
+    --mermaid-noteBkgColor: var(--palette-app-backgroundOffset);
+    --mermaid-noteBorderColor: var(--palette-diagnostic-warningForeground);
+    --mermaid-noteTextColor: var(--palette-app-foreground);
+    --mermaid-dropShadow: none;
+  }
+
   html {
     font-size: 17px;
   }

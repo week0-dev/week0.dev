@@ -3,6 +3,7 @@ import { splitProps, type JSX } from "solid-js";
 import Prism from "prismjs";
 import { Spoiler } from "@week0/ui";
 import { Callout } from "./Callout";
+import { Mermaid } from "./Mermaid";
 import { useMdxAnchorOverride, type MdxAnchorProps } from "./link-override";
 import "prismjs/components/prism-java";
 // prism-markup is a prerequisite for prism-markdown (and jsx/tsx).
@@ -158,6 +159,8 @@ const defaultComponents = {
   // to `<Callout kind="...">` by `remarkCallouts`. Registering it here
   // means authors never have to import the component.
   Callout,
+  // Authored via a ```mermaid fence and rewritten by `remarkMermaid`.
+  Mermaid,
 };
 
 export function useMDXComponents(

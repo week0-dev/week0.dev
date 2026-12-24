@@ -1,0 +1,201 @@
+This page documents the MDX surface area for lesson authors: the pipeline
+plugins are wired through, the custom syntax we layer on top of plain
+markdown, and the components available in every lesson body without an
+import statement.
+
+## Pipeline
+
+Lesson bodies live at `content/units/<NN>-<unit>/<NN>-<chapter>/<NN>-<lesson>/body.<locale>.mdx`
+and are compiled by `@mdx-js/rollup` in `web/vite.config.ts`. The relevant
+plugins, in order:
+
+- `remarkGfmNoAutolinks` - a hand-picked GFM subset: tables, strikethrough,
+  task lists, footnotes. Bare URLs in prose are deliberately _not_ turned
+  into links (URLs often appear as examples, not navigation targets).
+- `remarkCallouts` - the blockquote-based callout syntax described below.
+- `remarkMermaid` - draws `mermaid` code fences as diagrams, described below.
+- `rehypeHeadingIds` - assigns kebab-case `id` attributes to every heading
+  (`h1`–`h6`). Duplicate slugs within a document get a `-2`, `-3`, … suffix
+  so anchors stay unique.
+
+The MDX provider (`@week0/markdown/mdx-provider`) supplies default
+components for every HTML tag (so `<Dynamic>` picks up Solid's JSX
+semantics) and registers the authored components below so you never need
+to import them at the top of a `body.en.mdx`.
+
+## Callouts
+
+Callouts use a blockquote whose first line is a `week0:<kind>` sentinel.
+`remarkCallouts` strips the sentinel and rewrites the blockquote into a
+`<Callout kind="…">` MDX JSX element:
+
+```md
+> week0:opinion
+>
+> Static types catch the bugs you'd never find in review. People will
+> disagree.
+```
+
+Everything after the sentinel is normal markdown - headings, lists,
+emphasis, links - because remark parses the inside of a blockquote as a
+block context. Available kinds:
+
+- `note` - blue left border, no label.
+- `tip` - green left border, no label.
+- `warn` - red left border, no label.
+- `opinion` - hinted left border with an inline **Opinion:** label.
+- `important` - yellow left border, tinted yellow background, with a
+  warning-icon **Important** header.
+
+Unknown kinds pass through as plain blockquotes rather than silently
+rendering default Callout styling, so typos surface quickly.
+
+### Adding a new kind
+
+Three edits in `packages/markdown`:
+
+1. `src/remark-callouts.ts` - extend the `KINDS` set.
+2. `src/mdx/Callout.tsx` - add the string to `CalloutKind`, give it a
+   `borderClass`, and (optionally) an entry in `label`.
+3. Nothing else - the provider already resolves `<Callout>` by name.
+
+## Diagrams
+
+A `mermaid` code fence becomes a diagram:
+
+````md
+```mermaid
+flowchart LR
+  A[Driver station] --> B{Enabled?}
+  B -->|yes| C[Run robot]
+  B -->|no| A
+```
+````
+
+```mermaid
+flowchart LR
+  A[Driver station] --> B{Enabled?}
+  B -->|yes| C[Run robot]
+  B -->|no| A
+```
+
+`remarkMermaid` draws the SVG at build time, so readers never download
+Mermaid. A diagram that doesn't parse fails the build and points at the
+fence. Any [Mermaid diagram type](https://mermaid.js.org/intro/) works.
+
+- **Colors** follow the reader's theme through the `--mermaid-*` variables in
+  `web/src/styles.css`. Avoid hard-coding them with `style` or `classDef`.
+- **The `.md` projection** gets the diagram source, not the SVG.
+- **The editor's markdown preview** draws the same fences in the browser, and
+  loads Mermaid only when there is a diagram to draw.
+
+## Author components
+
+All available in any MDX body without an import. Source:
+`packages/markdown/src/mdx/*.tsx`.
+
+### Callout
+
+Normally driven by the blockquote sentinel. Direct JSX is also fine when
+you need to mix it into a layout that blockquotes can't express:
+
+```mdx
+<Callout kind="warn">Pull the fuse before probing the wires.</Callout>
+```
+
+### Figure
+
+Wraps an image with an optional caption.
+
+```mdx
+<Figure src={deepseekFig} alt="DeepSeek R1 reasoning output">
+  Early reasoning models show their work.
+</Figure>
+```
+
+### Video
+
+Embeds an MP4 or YouTube video with consistent chrome. See
+`Video.stories.tsx` for the prop shape.
+
+### Hl
+
+Inline highlight. Use to draw the eye to a specific word or phrase in a
+paragraph.
+
+```mdx
+When the robot <Hl>auto-balances</Hl>, it adjusts the drive motors to…
+```
+
+## Code blocks
+
+Fenced code blocks pass through to Prism via the MDX provider's `code` tag.
+Open a fence with `` ```java `` to set the language, or use the
+`java,spoiler` form (comma-separated modifiers) to wrap the highlighted
+block in a `<Spoiler>` so students can commit to an answer before revealing
+it:
+
+```java
+int x = 42;
+```
+
+```java,spoiler
+System.out.println("hello");
+```
+
+Registered languages: `java`, `python`, `javascript`, `typescript`, `jsx`,
+`tsx`, `markdown`, `apl`.
+
+## The `.md` projection
+
+Every lesson has a parallel URL at `<lesson>.md`, served by
+`web/src/routes/units/$unitSlug/$chapterSlug/{$lessonSlug}[.]md.tsx`. It
+SSR-renders the compiled `Body` component inside a
+`MarkdownRenderContext.Provider`, then runs the HTML through a HTMLRewriter
+in `@week0/markdown`'s `htmlToMarkdown`. The single entrypoint is
+`renderToMarkdown(() => <Body />)` from `@week0/markdown` - all five
+`.md`/`llms.txt` call sites go through it.
+
+If you're authoring a component that embeds heavy interactive UI (an
+editor, a simulation canvas, a chart) and it's being rendered for the
+markdown projection, check `useIsMarkdownRender()` from
+`@week0/markdown/mdx` and return a static text summary instead of the
+interactive widget. The HTMLRewriter-based converter only knows how to
+emit markdown for the HTML tags our pipeline produces (headings,
+paragraphs, inline formatting, links, lists, blockquotes, images, inline
+and fenced code) - anything else is best rendered as its own prose
+paragraph in the `.md` form.
+
+## `/llms.txt`
+
+The LLM-friendly site index at `/llms.txt` (served from
+`web/src/routes/llms[.]txt.tsx`) walks the content index and emits each
+unit's blurb through `renderToMarkdown(() => <unit.Blurb />)`. There is no
+raw-MDX side channel; the blurb MDX is the source of truth.
+
+## File layout
+
+```
+content/units/
+  99-behind-week0/           NN-<slug>/
+    unit.en.ts               default-exported UnitDef
+    blurb.en.mdx             short course description (home page, llms.txt)
+    preview.en.mdx           optional long-form preview (unit detail page)
+    03-authoring/            NN-<slug>/
+      chapter.en.ts          default-exported ChapterDef
+      01-our-mdx-variant/    NN-<slug>/
+        meta.en.ts           exported `meta` = LessonDef
+        body.en.mdx          the lesson prose (this file)
+```
+
+The `NN-` prefix controls display order within its parent. The `.en.` is
+the locale - add `blurb.pirate.mdx`, `meta.pirate.ts`, etc. for additional
+locales. Missing locales fall through to the base (`en`).
+
+## Hidden units
+
+A `UnitDef` can set `hidden: true` to opt out of the landing page's unit
+grid while remaining at a stable URL. Hidden units still appear in
+`/llms.txt`, with a contributor-only steering note prepended so
+downstream LLMs don't surface them to students unprompted. The unit you
+are reading right now is hidden.

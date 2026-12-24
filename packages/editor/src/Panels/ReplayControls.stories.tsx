@@ -8,14 +8,14 @@ import { ReplayControls } from "./ReplayControls";
  * Fixture: recording for advanced-java / draw-a-field / drawing-the-field.
  *
  * The `.events.jsonl` sibling is committed under `web/public/__fixtures__/`.
- * The `.audio.webm` is gitignored (7MB). To fetch it locally for this story:
+ * The `.audio.m4a` is gitignored (7MB). To fetch it locally for this story:
  *
  *   cd web && pnpm wrangler r2 object get \
- *     learn-robotics-dev-storage/recordings/e48a4cf6b9295df059489574722a1153368187a86e7a5d4203cda8861d7a5675/audio.webm \
- *     --local --file public/__fixtures__/drawing-the-field.audio.webm
+ *     learn-robotics-dev-storage/recordings/e48a4cf6b9295df059489574722a1153368187a86e7a5d4203cda8861d7a5675/audio.m4a \
+ *     --local --file public/__fixtures__/drawing-the-field.audio.m4a
  */
 const EVENTS_URL = "/__fixtures__/drawing-the-field.events.jsonl";
-const AUDIO_URL = "/__fixtures__/drawing-the-field.audio.webm";
+const AUDIO_URL = "/__fixtures__/drawing-the-field.audio.m4a";
 
 const meta: Meta = {
   title: "Panels/ReplayControls",

@@ -17,7 +17,7 @@ describe("anonymous auth flow", () => {
     // Carry the session cookie forward like getSession() does via Request headers.
     const setCookie = signedIn?.headers.get("set-cookie");
     expect(setCookie).toBeTruthy();
-    const forwarded = new Headers({ cookie: setCookie!.split(";")[0] });
+    const forwarded = new Headers({ cookie: setCookie!.split(";")[0]! });
 
     const session = await auth.api.getSession({ headers: forwarded });
     expect(session?.user.isAnonymous).toBe(true);

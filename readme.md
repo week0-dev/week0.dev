@@ -108,7 +108,8 @@ just dev # runs a dev server on localhost:5173
 
 I've tried to design this with a research background
 
-read [readings](./readings.md)
+read
+[influences](./content/units/99-behind-week0/02-project-philosophy/01-influences/body.en.mdx)
 
 # Contributing
 

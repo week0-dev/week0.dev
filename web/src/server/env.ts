@@ -1,9 +1,11 @@
 import { env } from "cloudflare:workers";
 import type { Environment } from "@week0/utils/environment";
+import type { OgRenderManager } from "./og/renderer";
 
 export type Bindings = {
   DB: D1Database;
   R2: R2Bucket;
+  OG_RENDER_MANAGER: DurableObjectNamespace<OgRenderManager>;
   ASSETS: Fetcher;
   /** Shared KV namespace. Access goes through `kvFor(env.week0_kv)`
    *  from `@week0/kv/worker` - don't touch `week0_kv` directly. */

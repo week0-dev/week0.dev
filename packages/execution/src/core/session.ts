@@ -11,11 +11,12 @@ import {
   InMemoryFilesystemAdapter,
   createFilesystem,
 } from "@bytecodealliance/preview2-shim/filesystem";
-import {
-  instantiate as instantiateRistretto,
-  type Root as RistrettoRoot,
-} from "@week0/runtime";
-import { load as loadTeavm } from "@week0/teavm-compiler/compiler.wasm-runtime.js";
+// Types only. The glue modules are imported at run time from the same
+// bundle sha as their wasm (see `Providers.teavmGlueUrl`); a value
+// import here would bake one build's glue into the app bundle.
+import type * as RistrettoGlue from "@week0/runtime";
+import type { Root as RistrettoRoot } from "@week0/runtime";
+import type * as TeavmGlue from "@week0/teavm-compiler/compiler.wasm-runtime.js";
 import { withTiming, withTimingSync } from "./timings";
 import { lineBufferedStream } from "./pipeline-internals";
 import type {
@@ -102,7 +103,8 @@ function pickMainClass(
   const outers = classes.filter(
     (c) => c.name.endsWith(".class") && !c.name.includes("$"),
   );
-  if (outers.length === 0) return null;
+  const firstOuter = outers[0];
+  if (!firstOuter) return null;
   const toFqcn = (name: string) =>
     name.replace(/\.class$/, "").replace(/\//g, ".");
   const simpleName = (fqcn: string): string =>
@@ -115,7 +117,7 @@ function pickMainClass(
   }
   const mainMatch = outers.find((c) => simpleName(toFqcn(c.name)) === "Main");
   if (mainMatch) return toFqcn(mainMatch.name);
-  return toFqcn(outers[0].name);
+  return toFqcn(firstOuter.name);
 }
 
 export async function createSession(
@@ -204,7 +206,10 @@ export async function createSession(
     initHooks,
     "teavm-instantiate",
     async () => {
-      const teavm = await loadTeavm(wasmBytes);
+      const glue: typeof TeavmGlue = await import(
+        /* @vite-ignore */ await providers.teavmGlueUrl()
+      );
+      const teavm = await glue.load(wasmBytes);
       const c = teavm.exports.createCompiler();
       const sdk =
         sdkBytes instanceof Uint8Array ? sdkBytes : new Uint8Array(sdkBytes);
@@ -363,8 +368,11 @@ export async function createSession(
   const runtime: RistrettoRoot = await withTiming(
     initHooks,
     "ristretto-instantiate",
-    async () =>
-      instantiateRistretto(
+    async () => {
+      const glue: typeof RistrettoGlue = await import(
+        /* @vite-ignore */ await providers.ristrettoGlueUrl()
+      );
+      return glue.instantiate(
         timedCore as never,
         {
           ...shim.getImportObject(),
@@ -449,7 +457,8 @@ export async function createSession(
             };
           },
         } as never,
-      ) as RistrettoRoot | Promise<RistrettoRoot>,
+      ) as RistrettoRoot | Promise<RistrettoRoot>;
+    },
   );
   initHooks?.onTiming?.({ phase: "ristretto-cores-fetch", ms: coresMs });
 

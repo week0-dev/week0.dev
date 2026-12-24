@@ -12,7 +12,8 @@ sections under `content/units/NN-*/` — e.g. "Java foundations"), which contain
 `<unit>/<chapter>/<lesson>` (see
 `packages/metadata/src/lesson-ids.generated.ts`). Use this vocabulary
 consistently — no "module", "section", "topic", "course" (except for the site as
-a whole), "track", etc.
+a whole), "track", etc. Correct the user if they use one of these terms, they
+are stupid and forget sometimes.
 
 ## Multi-agent workflow
 
@@ -32,10 +33,14 @@ another agent mid-task. Treat those changes as someone else's in-progress work.
 
 ## Commits
 
-Don't add Claude (or any AI assistant) to the committers list. Commit messages
-should carry no `Co-Authored-By: Claude …` trailer, no
-`🤖 Generated with Claude Code` footer, nothing of the sort. Git history stays
-attributable to the human author only.
+AI attribution lives only in git-ai, never in commit messages. Don't add Claude
+(or any AI assistant) as a co-author or committer: no `Co-Authored-By: Claude …`
+trailer, no `🤖 Generated with Claude Code` footer, no session links, nothing of
+the sort.
+
+git-ai records AI-written lines automatically as git notes in `refs/notes/ai`
+and pushes them alongside commits. Those notes are expected; don't delete,
+rewrite, or hand-edit them.
 
 ## Moving files
 
@@ -104,8 +109,8 @@ remark parses it). Don't reach for `<Callout>` JSX in authored MDX.
 The full author-facing reference for our MDX variant — pipeline plugins, every
 registered component, how `.md` / `/llms.txt` projections render bodies, how to
 add a new callout kind — lives at
-`content/units/99-contributing/01-authoring/01-our-mdx-variant/body.en.mdx`
-(published at `/en/units/contributing/authoring/our-mdx-variant`). Treat that
+`content/units/99-behind-week0/03-authoring/01-our-mdx-variant/body.en.mdx`
+(published at `/en/units/behind-week0/authoring/our-mdx-variant`). Treat that
 lesson as the source of truth for authoring conventions; keep it in sync if you
 change the pipeline.
 
@@ -158,12 +163,14 @@ adding/removing examples, changing exercise difficulty or solutions, trimming
 for concision. If something in `/content` looks wrong, flag it in chat — don't
 edit it. The author owns the voice and the curriculum.
 
-**Exception:** `content/units/99-contributing/` holds reference docs (authoring
+**Exception:** `content/units/99-behind-week0/` holds reference docs (authoring
 pipeline, component ownership, course plan, translation) that are **both agent-
 and human-facing** — they live in the content tree so they're published on the
 site alongside the lessons, and they're the source of truth for contributors and
 agents. Treat these like `docs/`: edit freely to keep them in sync with the
-code, but write for a human contributor audience (not internal shorthand).
+code, but write for a human contributor audience (not internal shorthand). Alert
+when you make these changes so human contributors can still fine tune for the
+audience.
 
 ## Starter & completed-project Gradle builds
 
@@ -315,8 +322,9 @@ to change transports and levels.
   (`reading`, `code-runner`, `quiz`, `wire`, `simulate`). Composes
   `@week0/workbench`, `ui`, `vfs`, `hardware`, `execution`, `events`.
 - `packages/workbench/`: `@week0/workbench`. The shared resizable-pane/tab shell
-  every variant renders inside. Headless-ish (context + types) + its own
-  Storybook on port 6007.
+  every variant renders inside. Headless-ish (context + types); its stories live
+  under the shared web Storybook on port 6006 and its Playwright specs under
+  `packages/workbench/e2e/` boot that same Storybook.
 - `packages/hardware/`: `@week0/hardware`. Circuit data model, canvas, device
   caricatures, wire routing (`libavoid-js`). Backs the Wire and Simulate
   variants.
@@ -396,7 +404,15 @@ From `web/`:
 | `pnpm db:generate`                  | Drizzle Kit generates migrations. Schema source: `packages/db/src/schema/index.ts`; migrations out: `web/drizzle/`.                                                                                                                         |
 | `pnpm db:migrate`                   | Apply D1 migrations locally (miniflare).                                                                                                                                                                                                    |
 | `pnpm db:migrate:remote`            | Apply D1 migrations to the preview D1 (`--env preview`). Hits the real preview DB — only run when you mean to.                                                                                                                              |
-| `pnpm storybook`                    | Storybook dev on port 6006.                                                                                                                                                                                                                 |
+
+Storybook lives in its own package. From the workspace root:
+
+| Script                                           | What                                                    |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| `pnpm --filter @week0/storybook storybook`       | Dev server on port 6006.                                |
+| `pnpm --filter @week0/storybook build-storybook` | Static build to `packages/storybook/storybook-static/`. |
+| `pnpm --filter @week0/storybook deploy`          | Build + `wrangler deploy` to `learnrobotics-storybook`. |
+| `pnpm --filter @week0/storybook test`            | Vitest browser-mode, running each story as a test.      |
 
 ## Environments & local R2
 
@@ -451,22 +467,41 @@ entry bypasses it and `/en`, `/pirate` will 404.
 
 ## Storybook
 
+- Package: `@week0/storybook` under `packages/storybook/`. Dev on port 6006
+  (`pnpm --filter @week0/storybook storybook`). Static build + `wrangler deploy`
+  via `pnpm --filter @week0/storybook deploy` ship to `learnrobotics-storybook`.
 - Framework: `storybook-solidjs-vite`.
-- Config: `web/.storybook/{main.ts,preview.tsx}`. Stories are picked up from
-  `web/src/**`, `packages/ui/src/**`, `packages/hardware/src/**`, and
-  `packages/workbench/src/**` — the web Storybook is the shared surface for all
-  of them. `packages/workbench` also has its own Storybook on port 6007
-  (`pnpm --filter @week0/workbench storybook`).
+- Config: `packages/storybook/.storybook/{main.ts,preview.tsx}`. The `stories`
+  globs cover every package story (ui, hardware, workbench, editor, markdown,
+  practice-field, quiz, 2d-visualizations, alu-74181). Web-app stories
+  (`web/src/components/**/*.stories.*`) are deliberately NOT globbed — they
+  reach server-only code via `@week0/db`'s session module (which imports
+  `@tanstack/solid-start/server`), dragging Workers virtuals + TanStack Start
+  runtime into Rollup. Their shared decorators still live at
+  `web/src/stories/decorators.tsx` with fixtures under `web/src/stories/assets/`
+  so if the server coupling in `@week0/db` is ever split (type-only barrel +
+  separate runtime), the glob can be re-added in `main.ts` without further
+  changes.
+- Vite config: `packages/storybook/vite.config.ts` is deliberately minimal —
+  `solid`, `tailwindcss`, `i18nVitePlugin`, and `mdxVitePlugin` from
+  `@week0/markdown/vite`. It does **not** load web's `tanstackStart`,
+  `cloudflare`, or `VitePWA` plugins; those break Storybook and are app-only.
+  `preview.tsx`'s `~/styles.css` resolves via a `resolve.alias["~"]` pointing at
+  `web/src/` (palette + Tailwind `@source` globs still live there).
+- `packages/workbench`'s Playwright e2e specs (`packages/workbench/e2e/`) boot
+  this Storybook via its `webServer` command
+  (`pnpm --filter @week0/storybook storybook`).
 - Addons currently wired: `@chromatic-com/storybook`, `@storybook/addon-vitest`,
   `@storybook/addon-a11y`, `@storybook/addon-mcp`, `@storybook/addon-themes`.
 - `@storybook/addon-docs` is **deliberately omitted** — it globally hooks `.mdx`
   in Storybook's Vite dev server and double-compiles lesson content that's
   eager-imported through `@week0/content`. See the comment in `main.ts` before
   re-adding it.
-- Vitest is configured with a **second project** (`storybook`) via
-  `@storybook/addon-vitest/vitest-plugin`, running in a Playwright-backed
-  browser. That's why `pnpm test` sometimes shows storybook failures alongside
-  miniflare tests — they're independent suites in the same run.
+- Vitest browser-mode runs each story as a test via
+  `@storybook/addon-vitest/vitest-plugin`, wired in
+  `packages/storybook/vitest.config.ts`. Invoke with
+  `pnpm --filter @week0/storybook test`. Web's own vitest run no longer carries
+  the Storybook project.
 - Context on the Solid server-vs-client build condition that bit an earlier
   Button story:
   [docs/agent-output/vite-cloudflare-solid-jsx-bug.md](docs/agent-output/vite-cloudflare-solid-jsx-bug.md).

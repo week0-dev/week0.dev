@@ -37,6 +37,7 @@ const MIME_BY_EXT: Record<string, string> = {
   "bin.gz": "application/octet-stream",
   "tar.gz": "application/gzip",
   json: "application/json",
+  js: "text/javascript",
 };
 
 function mimeForFile(file: string, fallback: string): string {

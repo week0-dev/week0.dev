@@ -98,8 +98,8 @@ function sortDeep(value: unknown): unknown {
 
 function bytesToHex(bytes: Uint8Array): string {
   let out = "";
-  for (let i = 0; i < bytes.length; i++) {
-    out += bytes[i].toString(16).padStart(2, "0");
+  for (const byte of bytes) {
+    out += byte.toString(16).padStart(2, "0");
   }
   return out;
 }

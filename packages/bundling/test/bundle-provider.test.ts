@@ -143,6 +143,61 @@ describe("BundleProvider", () => {
     });
   });
 
+  describe("glueUrl", () => {
+    // Distinct shas per test - the glue cache is module-scoped.
+    const withFetch = async (
+      fake: (url: string) => Response,
+      body: (urls: string[]) => Promise<void>,
+    ): Promise<void> => {
+      const urls: string[] = [];
+      const original = globalThis.fetch;
+      globalThis.fetch = (async (input: RequestInfo | URL) => {
+        urls.push(String(input));
+        return fake(String(input));
+      }) as typeof globalThis.fetch;
+      try {
+        await body(urls);
+      } finally {
+        globalThis.fetch = original;
+      }
+    };
+
+    it("serves glue from the wasm's sha, fetched once across providers", async () => {
+      const manifest = { ...MANIFEST, ristretto: "aaaaaaaaaa" };
+      await withFetch(
+        () => new Response("export const x = 1;"),
+        async (urls) => {
+          const a = new BundleProvider({ kind: "value", manifest });
+          const b = new BundleProvider({ kind: "value", manifest });
+          const url = await a.toExecutionProviders().ristrettoGlueUrl();
+          expect(url).toMatch(/^blob:/);
+          expect(await b.toExecutionProviders().ristrettoGlueUrl()).toBe(url);
+          expect(urls).toEqual([
+            "/api/bundles/ristretto/aaaaaaaaaa/runtime.js",
+          ]);
+        },
+      );
+    });
+
+    it("retries after a failed fetch", async () => {
+      const manifest = { ...MANIFEST, teavm: "bbbbbbbbbb" };
+      let ok = false;
+      await withFetch(
+        () =>
+          ok
+            ? new Response("export const x = 1;")
+            : new Response("nope", { status: 503 }),
+        async () => {
+          const p = new BundleProvider({ kind: "value", manifest });
+          const providers = p.toExecutionProviders();
+          await expect(providers.teavmGlueUrl()).rejects.toThrow();
+          ok = true;
+          expect(await providers.teavmGlueUrl()).toMatch(/^blob:/);
+        },
+      );
+    });
+  });
+
   describe("toExecutionProviders", () => {
     it("returns the expected Providers shape", () => {
       const p = new BundleProvider({ kind: "value", manifest: MANIFEST });

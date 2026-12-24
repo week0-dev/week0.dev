@@ -25,7 +25,7 @@ import {
   listBundles as offlineListBundles,
   totalBundleBytes as offlineTotalBundleBytes,
 } from "@week0/offline/bundles";
-import { RUNTIME_WASM_CORES } from "./catalog";
+import { RUNTIME_GLUE, RUNTIME_WASM_CORES, TEAVM_GLUE } from "./catalog";
 import {
   buildPreopenTree,
   gunzip,
@@ -59,6 +59,8 @@ type Preopen = {
 type Providers = {
   teavmWasm: () => Promise<Uint8Array | ArrayBuffer>;
   teavmSdk: () => Promise<Uint8Array | ArrayBuffer>;
+  teavmGlueUrl: () => Promise<string>;
+  ristrettoGlueUrl: () => Promise<string>;
   ristrettoCoreNames: readonly string[];
   ristrettoCore: (name: string) => Promise<WebAssembly.Module>;
   jdkPreopen: () => Promise<Preopen>;
@@ -95,6 +97,11 @@ const BUNDLES_CHANNEL = "week0:bundles";
 function urlFor(kind: BundleKind, sha: string, file: string): string {
   return `/api/bundles/${encodeURIComponent(kind)}/${encodeURIComponent(sha)}/${encodeURIComponent(file)}`;
 }
+
+// Blob URLs for JS glue, keyed by bundle URL. Module-scoped and never
+// revoked: entries are content-addressed, so this holds one small blob
+// per sha however many providers a worker creates across resets.
+const glueUrlCache = new Map<string, Promise<string>>();
 
 export class BundleProvider {
   readonly #source: BundleManifestSource;
@@ -265,6 +272,33 @@ export class BundleProvider {
     return p;
   }
 
+  // --- JS glue --------------------------------------------------------
+
+  /** Fetch a JS module from a bundle and return a URL to `import()`.
+   *
+   *  A blob URL rather than the bundle URL itself: fetch failures
+   *  surface here (retryable, unlike a failed `import()`, which browsers
+   *  may cache), and it doesn't rely on the JS content-type surviving
+   *  the 302 to R2. The URL is usable from nested workers as long as the
+   *  worker that called this stays alive. */
+  async glueUrl(kind: BundleKind, file: string): Promise<string> {
+    const source = await this.url(kind, file);
+    const cached = glueUrlCache.get(source);
+    if (cached) return cached;
+    const p = (async () => {
+      const { bytes } = await this.getFile(kind, file);
+      // sourceURL keeps stack traces + DevTools readable.
+      return URL.createObjectURL(
+        new Blob([bytes as BlobPart, `\n//# sourceURL=${source}\n`], {
+          type: "text/javascript",
+        }),
+      );
+    })();
+    glueUrlCache.set(source, p);
+    p.catch(() => glueUrlCache.delete(source));
+    return p;
+  }
+
   // --- execution adapter --------------------------------------------
 
   toExecutionProviders(opts?: {
@@ -291,6 +325,8 @@ export class BundleProvider {
         const url = await this.url("teavm", "compile-classlib-teavm.bin.gz");
         return fetch(url).then((r) => r.arrayBuffer());
       },
+      teavmGlueUrl: () => this.glueUrl("teavm", TEAVM_GLUE),
+      ristrettoGlueUrl: () => this.glueUrl("ristretto", RUNTIME_GLUE),
       ristrettoCoreNames: RUNTIME_WASM_CORES,
       ristrettoCore: async (name: string) => {
         const url = await this.url("ristretto", name);

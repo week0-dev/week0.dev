@@ -84,7 +84,7 @@ registerRoute(
       const sha = m[2]!;
       const file = decodeURIComponent(m[3]!);
       const { bytes, mime } = await bundles.getBundleFile(kind, sha, file);
-      return new Response(bytes, {
+      return new Response(bytes as Uint8Array<ArrayBuffer>, {
         headers: {
           "content-type": mime,
           // Sha-content-addressed URL → immutable response.
@@ -107,7 +107,7 @@ registerRoute(
     try {
       const hit = await lessonBodies.findByUrl(request.url);
       if (hit) {
-        return new Response(hit.bytes, {
+        return new Response(hit.bytes as Uint8Array<ArrayBuffer>, {
           headers: {
             "content-type": hit.mime,
             "cache-control": "public, max-age=31536000, immutable",

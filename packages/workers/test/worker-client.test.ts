@@ -27,9 +27,11 @@ const TEST_CHANNEL = defineChannel<TestReq, TestEvt>("test");
 function withLoopback(workerHandler: (data: unknown) => void) {
   const chan = new MessageChannel();
   const clientTransport = portTransport(chan.port1);
+
   // Worker-side listens on port2.
   chan.port2.addEventListener("message", (ev) => workerHandler(ev.data));
   chan.port2.start();
+
   return {
     clientTransport,
     workerPost: (data: unknown) => chan.port2.postMessage(data),

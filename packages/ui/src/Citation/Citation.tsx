@@ -5,6 +5,7 @@ import {
   Show,
   useContext,
   type Accessor,
+  type Component,
   type JSX,
 } from "solid-js";
 
@@ -85,7 +86,7 @@ export function CitationList() {
     <Show when={ctx.list().length > 0}>
       <section
         id="citations"
-        class="not-prose mt-5 border-t border-app-border pt-6"
+        class="not-prose mt-9 border-t border-app-border pt-6"
       >
         <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground-muted">
           Citations
@@ -114,5 +115,22 @@ export function CitationList() {
         </ol>
       </section>
     </Show>
+  );
+}
+
+/**
+ * Bundle a body with the list of citations it registers.
+ *
+ * When the body is `lazy()`, wrap the component *inside* the loader. The list
+ * has to be created after the body has registered its citations, as happens on
+ * the server. Rendered outside the lazy boundary, the list hydrates empty, then
+ * re-renders under the body's hydration context and throws a mismatch.
+ */
+export function withCitations(Body: Component): Component {
+  return () => (
+    <CitationsProvider>
+      <Body />
+      <CitationList />
+    </CitationsProvider>
   );
 }

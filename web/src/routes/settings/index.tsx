@@ -289,7 +289,11 @@ function Settings() {
                   : "dark";
               void pickTheme(id, resolved);
             }}
-            onSetFavorite={(id, kind) => void pickTheme(id, kind)}
+            onSetFavorite={(id, kind) =>
+              // High-contrast has no favorite slot of its own; like
+              // onSelect above, it goes in the dark one.
+              void pickTheme(id, kind === "light" ? "light" : "dark")
+            }
           />
         </section>
 
@@ -729,7 +733,7 @@ function ContributingDocsSection(props: {
     <section id="contributing-docs" class="scroll-mt-20">
       <h2 class="text-xl font-medium mb-3">Show contributing documentation</h2>
       <p class="mb-3 text-sm text-foreground-muted">
-        Reveal the Contributing unit - authoring conventions, our MDX variant,
+        Reveal the Behind week0 unit - authoring conventions, our MDX variant,
         component guidelines - in the lesson nav and landing page. Flipped on
         automatically when you open a contributing lesson by direct link.
       </p>
@@ -935,7 +939,7 @@ function ExportEverythingSection() {
       </p>
       <a
         href={localizeHref("/api/export")}
-        download
+        download=""
         class="inline-block rounded border border-background-offset px-3 py-2 text-sm hover:bg-background-offset"
       >
         Download archive

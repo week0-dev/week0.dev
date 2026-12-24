@@ -35,13 +35,9 @@ import {
   ReplayTimeline,
   type ReplayController,
 } from "@week0/editor";
+import { withCitations } from "@week0/ui";
 import { TopBar } from "~/components/TopBar/TopBar";
-import {
-  content,
-  type IndexedChapter,
-  type IndexedLesson,
-  type IndexedUnit,
-} from "@week0/content";
+import { content } from "@week0/content";
 import { resolveStarter, type ResolvedStarter } from "~/lib/content/starters";
 import { createCodeClient } from "@week0/workers";
 import {
@@ -51,8 +47,11 @@ import {
 import { useTabSize, useTheme } from "@week0/db";
 import { useLocale } from "@week0/i18n/hooks";
 import { uploadRecordingAsset } from "~/server/handlers/admin/recordings";
-import { Decoder, Reader, tools } from "ts-ebml";
-import { chooseRecorderCodec, type RecorderCodec } from "@week0/replay";
+import {
+  startAudioRig,
+  type AudioRecording,
+  type RecorderRig,
+} from "@week0/replay/record";
 
 export const Route = createFileRoute("/dev/record")({
   component: RecordPage,
@@ -214,15 +213,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
   const index = content.index.get(locale());
   const lessons = (): LessonEntry[] => {
     const out: LessonEntry[] = [];
-    // Explicit type parameters because iterLessons' nested
-    // `L extends LessonLike, C extends ChapterLike<L>` constraints
-    // can't infer `L` back from `ContentIndex` through the readonly
-    // array chain - TS picks the bare-minimum LessonLike instead.
-    for (const { unit, chapter, lesson } of content.iterLessons<
-      IndexedLesson,
-      IndexedChapter,
-      IndexedUnit
-    >(index)) {
+    for (const { unit, chapter, lesson } of content.iterLessons(index)) {
       // Quizzes aren't recordable - the student-facing UI is interactive,
       // not a timeline the author narrates.
       if (lesson.kind === "quiz") continue;
@@ -368,7 +359,7 @@ function SetupStage(props: { onContinue: (s: RecorderSession) => void }) {
         kind: "reading",
         lessonId: l.lessonId,
         lessonTitle: l.lessonTitle,
-        lessonBody: Body,
+        lessonBody: withCitations(Body),
       });
       return;
     }
@@ -1116,12 +1107,6 @@ function EditStage(props: {
     setPublishError(null);
     try {
       const createdAt = new Date().toISOString();
-      const audioMeta = props.audio
-        ? {
-            audioExtension: props.audio.codec.extension,
-            audioMime: props.audio.codec.storageMime,
-          }
-        : {};
       const metadata =
         props.session.kind === "code"
           ? {
@@ -1131,7 +1116,6 @@ function EditStage(props: {
               starterTitle: props.session.starter.title,
               activeFile: props.session.starter.activeFile,
               durationMs: duration(),
-              ...audioMeta,
             }
           : props.session.kind === "wire"
             ? {
@@ -1141,7 +1125,6 @@ function EditStage(props: {
                 lessonTitle: props.session.lessonTitle,
                 starterId: props.session.starter.id,
                 durationMs: duration(),
-                ...audioMeta,
               }
             : {
                 createdAt,
@@ -1149,15 +1132,13 @@ function EditStage(props: {
                 lessonId: props.session.lessonId,
                 lessonTitle: props.session.lessonTitle,
                 durationMs: duration(),
-                ...audioMeta,
               };
-      // Blob is already Duration-stamped by the recorder rig (so the
+      // Blob is already a seekable m4a from the recorder rig (so the
       // edit preview's <audio> can report a finite `audio.duration`
       // without waiting for publish).
       const audioBytes = props.audio
         ? new Uint8Array(await props.audio.blob.arrayBuffer())
         : null;
-      const audioExtension = props.audio?.codec.extension;
       const bundle = encodeBundle({
         events: events(),
         metadata,
@@ -1188,7 +1169,6 @@ function EditStage(props: {
               id,
               asset: "audio",
               base64: bytesToBase64(audioBytes),
-              audioExtension,
             },
           }),
         );
@@ -1314,7 +1294,7 @@ function EditStage(props: {
             <span class="font-mono text-foreground-muted">
               {events().length} events · {(duration() / 1000).toFixed(2)}s
               {props.audio
-                ? ` · audio ${(props.audio.blob.size / 1024).toFixed(1)} KB (${props.audio.codec.extension})`
+                ? ` · audio ${(props.audio.blob.size / 1024).toFixed(1)} KB`
                 : " · no audio"}
             </span>
           </div>
@@ -1507,154 +1487,6 @@ function CopyRow(props: {
       </div>
     </div>
   );
-}
-
-type RecorderRig = {
-  /** Stop recording, resolve with the blob + codec negotiated at start. */
-  stop(): Promise<AudioRecording | null>;
-  /** Abort without producing a blob (used in onCleanup). */
-  abort(): void;
-};
-
-export type AudioRecording = {
-  blob: Blob;
-  codec: RecorderCodec;
-  /** Recorded length in ms, measured against the shared AudioContext
-   *  clock between MediaRecorder `start` and `stop`. This is the source
-   *  of truth for the recording's duration - event timestamps only go
-   *  up to the last event, which may be well before recording stopped. */
-  durationMs: number;
-};
-
-/**
- * Wire mic → AudioContext → MediaStreamDestination → MediaRecorder so that
- * `audioCtx.currentTime` is the single clock shared with all event producers.
- * The dispatcher's `setClock` is pinned to `audioCtx.currentTime - t0Audio`
- * the moment MediaRecorder's `start` event fires, which aligns event
- * timestamps with the recorded audio's playback timeline.
- */
-async function startAudioRig(
-  dispatcher: EventDispatcher,
-): Promise<RecorderRig> {
-  const codec = chooseRecorderCodec();
-  if (!codec) {
-    throw new Error("No supported MediaRecorder audio codec in this browser.");
-  }
-  const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const AudioCtor =
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: typeof AudioContext })
-      .webkitAudioContext;
-  if (!AudioCtor) {
-    micStream.getTracks().forEach((t) => t.stop());
-    throw new Error("AudioContext not supported");
-  }
-  const audioCtx = new AudioCtor();
-  if (audioCtx.state === "suspended") await audioCtx.resume();
-  const source = audioCtx.createMediaStreamSource(micStream);
-  const dest = audioCtx.createMediaStreamDestination();
-  source.connect(dest);
-
-  const chunks: Blob[] = [];
-  const mediaRecorder = new MediaRecorder(dest.stream, {
-    mimeType: codec.recorderMime,
-  });
-  mediaRecorder.addEventListener("dataavailable", (e) => {
-    if (e.data.size > 0) chunks.push(e.data);
-  });
-
-  const started = new Promise<void>((resolve) => {
-    mediaRecorder.addEventListener("start", () => resolve(), { once: true });
-  });
-  mediaRecorder.start(100);
-  await started;
-  const t0Audio = audioCtx.currentTime;
-  dispatcher.setClock(() =>
-    Math.round((audioCtx.currentTime - t0Audio) * 1000),
-  );
-
-  const teardown = () => {
-    dispatcher.setClock(null);
-    micStream.getTracks().forEach((t) => t.stop());
-    source.disconnect();
-    void audioCtx.close();
-  };
-
-  return {
-    async stop(): Promise<AudioRecording | null> {
-      if (mediaRecorder.state === "inactive") {
-        teardown();
-        return null;
-      }
-      const stopped = new Promise<Blob>((resolve) => {
-        mediaRecorder.addEventListener(
-          "stop",
-          () => resolve(new Blob(chunks, { type: codec.storageMime })),
-          { once: true },
-        );
-      });
-      // Capture the AudioContext timestamp against the same `t0Audio`
-      // that pins event timestamps, so recording length and event
-      // timestamps share one clock. Must happen before `stop()` because
-      // `audioCtx.close()` in teardown will freeze currentTime.
-      const durationMs = Math.round((audioCtx.currentTime - t0Audio) * 1000);
-      mediaRecorder.stop();
-      const rawBlob = await stopped;
-      teardown();
-      // Re-mux the MediaRecorder WebM into a seekable one before anyone
-      // binds an `<audio>` to it. MediaRecorder output ships without
-      // `Cues` and without `Duration`, so Chrome's FFmpegDemuxer fires
-      // `PIPELINE_ERROR_READ: FFmpegDemuxer: demuxer seek failed` on
-      // any seek past the buffered edge, and `audio.duration` reports
-      // Infinity. ts-ebml rebuilds the metadata with a real `Duration`
-      // + `SeekHead` + `Cues` (byte offsets for every cluster) so both
-      // problems go away in one pass. Other codecs (ogg/mp4) carry
-      // duration + seek tables natively.
-      const blob = codec.needsWebmDurationFix
-        ? await makeWebmSeekable(rawBlob, durationMs)
-        : rawBlob;
-      return { blob, codec, durationMs };
-    },
-    abort() {
-      if (mediaRecorder.state !== "inactive") mediaRecorder.stop();
-      teardown();
-    },
-  };
-}
-
-/**
- * Rebuild a MediaRecorder WebM so Chrome/Firefox can seek within it
- * without downloading the full file first. ts-ebml scans the blob,
- * collects cluster byte offsets into a Cues table, writes a SeekHead,
- * stamps a real Duration, and splices the rebuilt metadata back over
- * the original Segment prefix. The clusters themselves are untouched.
- *
- * Implementation notes:
- *  - `reader.duration` is in TimestampScale units; MediaRecorder's
- *    default TimestampScale is 1,000,000 ns (= 1 ms), so our
- *    `durationMs` matches units directly. If MediaRecorder ever
- *    changes its default we'd need to rescale.
- *  - `reader.metadataSize` is the byte offset where the first cluster
- *    begins - slicing from there yields the body unchanged.
- *  - The whole blob has to fit in memory for the decode pass. Fine
- *    for audio-only (typ. 10-30 MB per lesson); if we ever record
- *    video, revisit with a streaming decoder.
- */
-async function makeWebmSeekable(blob: Blob, durationMs: number): Promise<Blob> {
-  const buf = await blob.arrayBuffer();
-  const decoder = new Decoder();
-  const reader = new Reader();
-  reader.logging = false;
-  const elms = decoder.decode(buf);
-  for (const elm of elms) reader.read(elm);
-  reader.stop();
-  const refinedMetadata = tools.makeMetadataSeekable(
-    reader.metadatas,
-    durationMs,
-    reader.cues,
-  );
-  const body = buf.slice(reader.metadataSize);
-  return new Blob([refinedMetadata, body], { type: blob.type });
 }
 
 function textToBase64(text: string): string {

@@ -1,9 +1,0 @@
-/* Minimal page reset so stories can use h-full to fill the iframe. */
-html,
-body,
-#storybook-root,
-#root {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-}

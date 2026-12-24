@@ -4,14 +4,17 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./record": "./src/record/audio-rig.ts"
   },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@week0/events": "workspace:*"
+    "@mediabunny/aac-encoder": "^1.66.8",
+    "@week0/events": "workspace:*",
+    "mediabunny": "^1.66.8"
   },
   "peerDependencies": {
     "solid-js": "^1.9.0"

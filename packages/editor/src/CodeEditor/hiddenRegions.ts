@@ -62,22 +62,22 @@ export function computeHiddenRanges(
 export function makeLineNumbersFn(
   ranges: monacoEditor.IRange[],
 ): (lineNumber: number) => string {
-  const starts: number[] = [];
-  const ends: number[] = [];
-  const hiddenBefore: number[] = [];
+  const regions: { start: number; end: number; hiddenThrough: number }[] = [];
   let running = 0;
   for (const r of ranges) {
-    starts.push(r.startLineNumber);
-    ends.push(r.endLineNumber);
-    hiddenBefore.push(running);
     running += r.endLineNumber - r.startLineNumber + 1;
+    regions.push({
+      start: r.startLineNumber,
+      end: r.endLineNumber,
+      hiddenThrough: running,
+    });
   }
   return (lineNumber: number) => {
     let hidden = 0;
-    for (let i = 0; i < starts.length; i++) {
-      if (lineNumber < starts[i]) break;
-      if (lineNumber <= ends[i]) return "";
-      hidden = hiddenBefore[i] + (ends[i] - starts[i] + 1);
+    for (const region of regions) {
+      if (lineNumber < region.start) break;
+      if (lineNumber <= region.end) return "";
+      hidden = region.hiddenThrough;
     }
     return String(lineNumber - hidden);
   };
@@ -147,7 +147,7 @@ export function clampSelectionToVisible(
     }
   } else if (cursorLine < anchorLine) {
     for (let i = hidden.length - 1; i >= 0; i--) {
-      const h = hidden[i];
+      const h = hidden[i]!;
       if (h.endLineNumber >= anchorLine) continue;
       if (cursorLine <= h.endLineNumber) {
         cursorLine = h.endLineNumber + 1;

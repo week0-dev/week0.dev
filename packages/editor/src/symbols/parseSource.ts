@@ -206,7 +206,7 @@ function extractFileImports(root: Node): string[] {
     const m = /^import\s+(static\s+)?([\w.]+(?:\.\*)?)\s*;/.exec(text);
     if (!m) continue;
     if (m[1]) continue;
-    out.push(m[2]);
+    out.push(m[2]!);
   }
   return out;
 }

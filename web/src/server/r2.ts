@@ -35,14 +35,14 @@ const ARTIFACT_KINDS = {
     visibility: "public",
   },
   // Admin-authored lesson recordings. Each recording is three objects
-  // under `recordings/<id>/{events.jsonl, audio.webm, metadata.json}`.
+  // under `recordings/<id>/{events.jsonl, audio.m4a, metadata.json}`.
   "lesson-recording": {
     bucket: "learn-robotics-dev-storage",
     prefix: "recordings/",
     contentTypes: [
       "application/jsonl",
       "application/x-ndjson",
-      "audio/webm",
+      "audio/mp4",
       "application/json",
     ],
     maxBytes: 128 * 1024 * 1024,

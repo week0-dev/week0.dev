@@ -62,6 +62,7 @@ export {
   Citation,
   CitationsProvider,
   CitationList,
+  withCitations,
   type CitationData,
 } from "./Citation/Citation";
 export { HoverCard, type HoverCardProps } from "./HoverCard/HoverCard";

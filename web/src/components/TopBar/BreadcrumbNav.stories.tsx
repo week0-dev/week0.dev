@@ -16,7 +16,7 @@ import {
   withEnvironment,
   withSession,
   anonymousSession,
-} from "../../../.storybook/decorators";
+} from "../../stories/decorators";
 
 function lesson(
   order: number,
@@ -135,6 +135,7 @@ const crumbs: BreadcrumbCrumbs = {
 const meta = {
   title: "Components/BreadcrumbNav",
   component: BreadcrumbNav,
+  args: { crumbs },
   parameters: { layout: "fullscreen" },
   decorators: [withSession(anonymousSession), withEnvironment(undefined)],
 } satisfies Meta<typeof BreadcrumbNav>;

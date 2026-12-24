@@ -53,11 +53,9 @@ export {
   type FavoriteSlotProps,
 } from "./components/FavoriteSlot";
 
-export {
-  ThemeBuilder,
-  type ThemeBuilderProps,
-  type ThemeBuilderSavePayload,
-} from "./builder/ThemeBuilder";
+// `ThemeBuilder` lives at `@week0/themes/builder`, not here: it carries a
+// vendored color picker, and the root route imports this barrel, so exporting
+// it from here ships the builder on every page.
 
 export {
   registerAllThemes,

@@ -51,14 +51,6 @@ precedence = "override"
 SPDX-FileCopyrightText = "TeaVM contributors <https://github.com/konsoletyper/teavm-javac>"
 SPDX-License-Identifier = "Apache-2.0"
 
-# packages/ts-ebml - git submodule of our fork of legokichi/ts-ebml,
-# used by the lesson recorder for seekable WebM output.
-[[annotations]]
-path = "packages/ts-ebml/**"
-precedence = "override"
-SPDX-FileCopyrightText = ["Legokichi Duckscallion", "2026 Kennan Hunter"]
-SPDX-License-Identifier = "MIT"
-
 # packages/themes/src/vendored/solid-color - vendored copy of xbmlz/solid-color
 # (a Solid port of react-color), used by the theme editor UI.
 [[annotations]]

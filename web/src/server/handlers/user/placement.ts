@@ -40,7 +40,12 @@ export const loadPlacementPassedIds = createServerFn({ method: "GET" }).handler(
   },
 );
 
-export const loadPlacementState = createServerFn({ method: "GET" })
+// `strict.output: false`: answer payloads are typed `unknown`, which Start's
+// serializability check rejects. They're parsed JSON from D1 or the request.
+export const loadPlacementState = createServerFn({
+  method: "GET",
+  strict: { output: false },
+})
   .validator((data: unknown) => v.parse(LoadSchema, data))
   .handler(async ({ data }): Promise<LoadPlacementStateResponse> => {
     const user = await requireUser();
@@ -72,7 +77,10 @@ export type SubmitPlacementResponse = {
   newlyPassedLessonIds: string[];
 };
 
-export const submitPlacementAttempt = createServerFn({ method: "POST" })
+export const submitPlacementAttempt = createServerFn({
+  method: "POST",
+  strict: { output: false },
+})
   .validator((data: unknown) => v.parse(SubmitSchema, data))
   .handler(async ({ data }): Promise<SubmitPlacementResponse> => {
     const user = await requireUser();

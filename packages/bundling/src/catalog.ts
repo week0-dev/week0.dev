@@ -19,9 +19,13 @@ export { BUNDLE_ROOT_PREFIX, R2_BUCKET };
 
 export type TeavmFile = { name: string; contentType: string };
 
+/** JS loader for compiler.wasm. Dynamically imported at run time from the
+ *  same sha as the wasm, so the two can't drift apart. */
+export const TEAVM_GLUE = "compiler.wasm-runtime.js";
+
 export const TEAVM_FILES: readonly TeavmFile[] = [
   { name: "compiler.wasm.gz", contentType: "application/gzip" },
-  { name: "compiler.wasm-runtime.js", contentType: "application/javascript" },
+  { name: TEAVM_GLUE, contentType: "application/javascript" },
   {
     name: "compile-classlib-teavm.bin.gz",
     contentType: "application/gzip",
@@ -48,9 +52,11 @@ export function teavmKey(sha: string, filename: string): string {
 //
 //   - `.wasm` cores: fetched individually by the browser via
 //     `/api/bundles/ristretto/<sha>/<core>.wasm` at run time.
-//   - JS shim + manifest + .d.ts: imported at Vite build time from
-//     `@week0/runtime/*` after `stage-ristretto` writes them into the
-//     package's dist/. Not fetched by the browser at run time.
+//   - `runtime.js` (RUNTIME_GLUE), the jco shim: also fetched by the
+//     browser at run time and dynamically imported. It is generated for
+//     one specific set of cores, so it must come from the same sha -
+//     never import it statically into the app build.
+//   - `cores.js` + .d.ts: only read by Node-side fixtures/tooling.
 //
 // Upload/stage both enumerate the full package dist/ dynamically so
 // jco dep bumps (which can add auxiliary cores or .d.ts files) don't
@@ -63,6 +69,8 @@ export const RUNTIME_WASM_CORES: readonly string[] = [
   "runtime.conditional-host-import-0.wasm",
 ];
 
+export const RUNTIME_GLUE = "runtime.js";
+
 /** Content-addressed ristretto key: `bundles/ristretto/<sha>/<filename>`. */
 export function ristrettoKey(sha: string, filename: string): string {
   return bundleKey({
@@ -73,9 +81,9 @@ export function ristrettoKey(sha: string, filename: string): string {
   });
 }
 
-/** Content-type to serve for a given runtime artifact filename. .wasm
- *  are served by the route handler; the rest are only pulled by
- *  stage-ristretto for inclusion in the package dist/. */
+/** Content-type to serve for a given runtime artifact filename. The
+ *  route handler serves the .wasm cores + RUNTIME_GLUE; the rest are
+ *  only pulled by stage-ristretto. */
 export function runtimeContentType(filename: string): string {
   if (filename.endsWith(".wasm")) return "application/wasm";
   if (filename.endsWith(".js")) return "application/javascript";

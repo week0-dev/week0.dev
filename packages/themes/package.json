@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./builder": "./src/builder/ThemeBuilder.tsx",
     "./storybook": "./src/storybook.ts",
     "./tailwind.css": "./src/tailwind.css"
   },

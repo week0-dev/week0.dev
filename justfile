@@ -44,3 +44,9 @@ check-format:
 # Logging helper (used by format / check-format)
 _section MSG:
     @printf '\n\033[36m━━ %s\033[0m\n' "{{ MSG }}"
+
+# Generate dependency graphs and open the interactive matrix in a browser.
+dep-graph:
+    @just _section "Generating dependency graphs"
+    @pnpm --filter @week0/dep-graph graph
+    @xdg-open packages/dep-graph/dist/module.html

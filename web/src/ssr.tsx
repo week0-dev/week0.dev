@@ -8,7 +8,12 @@ import { siteMiddleware } from "./server/middleware";
 import { Register } from "@tanstack/solid-start";
 import { cleanupAnonymousUsers } from "./server/cron/cleanup";
 import { purgeStaleOgImages } from "./server/cron/og-purge";
+import { warmOgForPage } from "./server/og/renderer";
 import { logger } from "@week0/logging";
+
+// Durable Object classes must be exported from the Worker entry; the name has
+// to match `class_name` and `exports` in wrangler.jsonc.
+export { OgRenderManager } from "./server/og/renderer";
 
 const log = logger.child({ scope: "worker" });
 
@@ -29,9 +34,11 @@ const fetch: RequestHandler<Register> = async (
   opts,
 ): Promise<Response> => {
   try {
-    return await siteMiddleware(request, (localized) =>
+    const response = await siteMiddleware(request, (localized) =>
       startHandler(localized, opts),
     );
+    warmOgForPage(request, response);
+    return response;
   } catch (err) {
     log.error(
       {

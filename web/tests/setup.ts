@@ -2,14 +2,12 @@ import { env, applyD1Migrations } from "cloudflare:test";
 import type { D1Migration } from "@cloudflare/vitest-plugin";
 import { beforeAll, beforeEach } from "vitest";
 
-declare module "cloudflare:test" {
-  interface ProvidedEnv {
-    DB: D1Database;
-    BETTER_AUTH_SECRET: string;
-    DEPLOYMENT_URL: string;
-    GITHUB_CLIENT_ID: string;
-    GITHUB_CLIENT_SECRET: string;
-    TEST_MIGRATIONS: D1Migration[];
+// Test-only binding, injected by vitest.config.ts.
+declare global {
+  namespace Cloudflare {
+    interface Env {
+      TEST_MIGRATIONS: D1Migration[];
+    }
   }
 }
 

@@ -14,7 +14,7 @@ import {
   signedInSession,
   withEnvironment,
   withSession,
-} from "../../../.storybook/decorators";
+} from "../../stories/decorators";
 
 const meta = {
   component: TopBar,

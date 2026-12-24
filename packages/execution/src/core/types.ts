@@ -36,6 +36,15 @@ export type Providers = {
   teavmWasm: () => Promise<Uint8Array | ArrayBuffer>;
   teavmSdk: () => Promise<Uint8Array | ArrayBuffer>;
   /**
+   * `import()`able URLs for the JS glue that instantiates each wasm
+   * artifact (blob: in the browser, file: in Node). Glue is generated
+   * alongside its wasm, so a provider must source both from the same
+   * build. URLs rather than modules so the manager worker can post them
+   * to the inner worker.
+   */
+  teavmGlueUrl: () => Promise<string>;
+  ristrettoGlueUrl: () => Promise<string>;
+  /**
    * The exhaustive list of ristretto core wasm module names jco emits
    * for this build. Kept in sync with `RUNTIME_WASM_CORES` in
    * `packages/bundling/src/catalog.ts` and the `/api/bundles/runtime`

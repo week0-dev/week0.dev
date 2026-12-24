@@ -8,9 +8,8 @@ type Disposer = () => void;
  *
  * Why a self-owned clock instead of reading `audio.currentTime`:
  *
- *   - MediaRecorder's WebM/Opus output doesn't stamp duration into the
- *     header. Browsers see `audio.duration === Infinity` and silently
- *     drop `audio.currentTime` assignments made before the file loads.
+ *   - Browsers silently drop `audio.currentTime` assignments made before
+ *     the file loads.
  *   - Audio element stalls on buffering, loses seeks on readyState
  *     transitions, and `timeupdate` fires at ~4 Hz - too stuttery for
  *     a scrubber.

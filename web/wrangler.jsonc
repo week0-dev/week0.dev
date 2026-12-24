@@ -28,6 +28,15 @@
       "bucket_name": "learn-robotics-dev-storage"
     }
   ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "OG_RENDER_MANAGER", "class_name": "OgRenderManager" }
+    ]
+  },
+  // Durable Object classes exported from `main`. Inherited by every env.
+  "exports": {
+    "OgRenderManager": { "type": "durable-object", "storage": "sqlite" }
+  },
   "triggers": {
     // */5 fires the anon-cleanup; Sunday 03:00 fires OG garbage
     // collection (sharing the handler, differentiated by event.cron).
@@ -67,6 +76,11 @@
           "bucket_name": "learn-robotics-dev-storage"
         }
       ],
+      "durable_objects": {
+        "bindings": [
+          { "name": "OG_RENDER_MANAGER", "class_name": "OgRenderManager" }
+        ]
+      },
       "triggers": {
         // Preview: */5 for observable anon cleanup; Sunday 03:00 for
         // OG garbage collection (handler differentiates by event.cron).
@@ -107,6 +121,11 @@
           "bucket_name": "learn-robotics-dev-storage"
         }
       ],
+      "durable_objects": {
+        "bindings": [
+          { "name": "OG_RENDER_MANAGER", "class_name": "OgRenderManager" }
+        ]
+      },
       "triggers": {
         // Production: weekly, Sunday 03:00 UTC. Runs anon cleanup AND
         // OG garbage collection in the same tick.

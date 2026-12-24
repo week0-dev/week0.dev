@@ -20,6 +20,7 @@ import { join } from "node:path";
 import { logger } from "@week0/logging";
 import {
   R2_BUCKET,
+  RUNTIME_GLUE,
   RUNTIME_WASM_CORES,
   ristrettoKey,
   runtimeContentType,
@@ -44,13 +45,13 @@ export async function uploadRistretto(): Promise<void> {
     .map((d) => d.name)
     .sort();
 
-  // Validate the public route handler contract: every core the route
+  // Validate the public route handler contract: every file the route
   // exposes must exist locally before upload. Catches jco dep bumps
   // that silently dropped a core.
-  for (const core of RUNTIME_WASM_CORES) {
-    if (!files.includes(core)) {
+  for (const name of [RUNTIME_GLUE, ...RUNTIME_WASM_CORES]) {
+    if (!files.includes(name)) {
       throw new Error(
-        `upload-ristretto: ${core} missing from ${dist} but declared in RUNTIME_WASM_CORES - build output doesn't match catalog.`,
+        `upload-ristretto: ${name} missing from ${dist} but served by the bundles route - build output doesn't match catalog.`,
       );
     }
   }

@@ -5,7 +5,7 @@ import {
   signedInAdminSession,
   signedInSession,
   withSession,
-} from "../../../.storybook/decorators";
+} from "../../stories/decorators";
 
 const meta = {
   component: ProfileMenu,

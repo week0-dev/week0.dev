@@ -4,16 +4,17 @@
   "private": true,
   "type": "module",
   "main": "./dist/runtime.js",
-  "types": "./dist/runtime.d.ts",
+  "types": "./types/runtime.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/runtime.d.ts",
+      "types": "./types/runtime.d.ts",
       "import": "./dist/runtime.js"
     },
     "./*": "./dist/*"
   },
   "files": [
-    "dist"
+    "dist",
+    "types"
   ],
   "scripts": {
     "build": "tsx scripts/build.ts",

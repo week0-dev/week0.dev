@@ -25,9 +25,8 @@ export function i18nVitePlugin() {
       { match: "/llms.txt", exclude: true },
       { match: "/sitemap.xml", exclude: true },
       { match: "/robots.txt", exclude: true },
-      // `/og/<kind>/<hash>.png` serves binary PNGs; locale prefix
-      // would be noise.
-      { match: "/og/", exclude: true },
+      // `/og/<locale><page path>.png` carries the locale itself.
+      { match: "/og/:path(.*)?", exclude: true },
     ],
     urlPatterns: [
       {

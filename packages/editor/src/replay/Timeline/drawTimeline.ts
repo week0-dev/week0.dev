@@ -108,7 +108,7 @@ export function drawTimeline(
       if (ms < 0 || ms > durationMs) continue;
       const bin = Math.floor((ms / durationMs) * peaksLen);
       if (bin < 0 || bin >= peaksLen) continue;
-      const amp = state.peaks[bin];
+      const amp = state.peaks[bin]!;
       if (amp <= 0) continue;
       const h = amp * maxAmp;
       const x = barLeft + col;

@@ -87,9 +87,10 @@ export class ReplayEngine {
     this.wireIndex = buildWireIndex(opts.events);
     this.snapshots = buildSnapshots(opts.events, opts.snapshotOptions);
     // Apply init immediately so the sink has valid state before the first seek.
-    if (opts.events.length > 0 && opts.events[0].type === "init") {
+    const init = this.events[0];
+    if (init?.type === "init") {
       this.withRecordingPaused(() => {
-        applyEventToSink(this.sink, this.events[0]);
+        applyEventToSink(this.sink, init);
       });
       this.currentIndex = 0;
     }
@@ -98,13 +99,11 @@ export class ReplayEngine {
 
   /** Total duration of the recording (t of the last event). */
   durationMs(): number {
-    if (this.events.length === 0) return 0;
-    return this.events[this.events.length - 1].t;
+    return this.events.at(-1)?.t ?? 0;
   }
 
   currentMs(): number {
-    if (this.currentIndex < 0) return 0;
-    return this.events[this.currentIndex].t;
+    return this.events[this.currentIndex]?.t ?? 0;
   }
 
   isPaused(): boolean {
@@ -219,7 +218,7 @@ export class ReplayEngine {
         };
 
         for (let i = plan.applyRange.from; i <= plan.applyRange.to; i++) {
-          const e = this.events[i];
+          const e = this.events[i]!;
           if (e.type === "highlight") {
             pendingHighlight = e;
             this.currentIndex = i;
@@ -324,9 +323,10 @@ export class ReplayEngine {
     this.sink = newSink;
     this.currentIndex = -1;
     // Re-init so the new sink has valid starting files before catch-up.
-    if (this.events.length > 0 && this.events[0].type === "init") {
+    const init = this.events[0];
+    if (init?.type === "init") {
       this.withRecordingPaused(() => {
-        applyEventToSink(this.sink, this.events[0]);
+        applyEventToSink(this.sink, init);
       });
       this.currentIndex = 0;
     }

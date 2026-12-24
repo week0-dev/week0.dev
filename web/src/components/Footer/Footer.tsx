@@ -16,9 +16,7 @@ export function Footer() {
         <span>·</span>
         <FooterLink to="/discord">join the Discord</FooterLink>
         <span>·</span>
-        <FooterLink to="/units/contributing/authoring/our-mdx-variant">
-          contributing
-        </FooterLink>
+        <FooterLink to="/units/behind-week0">behind week0</FooterLink>
       </div>
       <FirstCopyright class="text-xs text-foreground-subtle" />
       <p class="text-xs text-foreground-subtle">

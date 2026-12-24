@@ -17,6 +17,7 @@ import { logger } from "@week0/logging";
 // Import from relative path - scripts/ isn't a workspace package, so
 // pnpm's `@week0/kv` symlink is only visible from workspace members.
 import { BUNDLE_KINDS, type BundleKind } from "../packages/kv/src/keys";
+import { shortShaOfFiles } from "../packages/bundling/src/sha";
 
 const log = logger.child({ scope: "bundle-local" });
 
@@ -55,7 +56,9 @@ const TEAVM_FILES: readonly string[] = [
   "runtime-classlib-teavm.bin.gz",
 ];
 
-const RUNTIME_WASM_CORES: readonly string[] = [
+// Everything the browser fetches for ristretto: the jco glue + its cores.
+const RUNTIME_FILES: readonly string[] = [
+  "runtime.js",
   "runtime.core.wasm",
   "runtime.core2.wasm",
   "runtime.core3.wasm",
@@ -142,9 +145,8 @@ async function httpPullBinary(url: string, dest: string): Promise<void> {
 
 async function sourceTeavm(previewSha: string | undefined): Promise<string> {
   const stage = teavmStageDir();
-  const primary = join(stage, "compiler.wasm.gz");
-  if (existsSync(primary)) {
-    const sha = shortSha(readFileSync(primary));
+  if (TEAVM_FILES.every((name) => existsSync(join(stage, name)))) {
+    const sha = shortShaOfFiles(stage, TEAVM_FILES);
     log.info({ sha }, "teavm: using local build");
     return sha;
   }
@@ -169,8 +171,7 @@ async function sourceRistretto(
   previewSha: string | undefined,
 ): Promise<string> {
   const stage = runtimeStageDir();
-  const canary = join(stage, "runtime.core.wasm");
-  if (existsSync(canary)) {
+  if (RUNTIME_FILES.every((name) => existsSync(join(stage, name)))) {
     const sha = hashDirectorySha256(stage);
     log.info({ sha }, "ristretto: using local build");
     return sha;
@@ -183,7 +184,7 @@ async function sourceRistretto(
   }
   log.info({ previewSha }, "ristretto: no local build - fetching preview sha");
   ensureDir(stage);
-  for (const name of RUNTIME_WASM_CORES) {
+  for (const name of RUNTIME_FILES) {
     await httpPullBinary(
       `${PREVIEW_ORIGIN}/api/bundles/ristretto/${previewSha}/${name}`,
       join(stage, name),

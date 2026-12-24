@@ -1,5 +1,4 @@
-import type { Plugin } from "vite";
-import type { OutputBundle, OutputChunk } from "rollup";
+import type { Plugin, Rollup } from "vite";
 import { stripOrderPrefix } from "@week0/metadata/naming";
 
 // Walks the Rollup output after build and emits dist/client/lesson-manifest.json,
@@ -59,7 +58,7 @@ export function lessonManifest(): Plugin {
   return {
     name: "lesson-manifest",
     apply: "build",
-    generateBundle(_, bundle: OutputBundle) {
+    generateBundle(_, bundle: Rollup.OutputBundle) {
       // Pass 1: classify each chunk by the module ids inside it. A chunk
       // is a "body chunk" iff it contains at least one `body.en.mdx` module
       // for a lesson under /content/units/.
@@ -67,7 +66,7 @@ export function lessonManifest(): Plugin {
 
       for (const [fileName, output] of Object.entries(bundle)) {
         if (output.type !== "chunk") continue;
-        const chunk = output as OutputChunk;
+        const chunk = output as Rollup.OutputChunk;
         for (const id of chunk.moduleIds) {
           const bm = id.match(LESSON_BODY_RE);
           if (bm) {
@@ -113,7 +112,7 @@ export function lessonManifest(): Plugin {
           if (seenGlobal.has(name) && name !== bodyChunk) continue;
           const output = bundle[name];
           if (!output || output.type !== "chunk") continue;
-          const chunk = output as OutputChunk;
+          const chunk = output as Rollup.OutputChunk;
           set.add(name);
           seenGlobal.add(name);
           for (const dep of chunk.imports) stack.push(dep);
@@ -147,7 +146,10 @@ export function lessonManifest(): Plugin {
         for (const name of chunks) {
           const output = bundle[name];
           if (!output || output.type !== "chunk") continue;
-          bytes += Buffer.byteLength((output as OutputChunk).code, "utf8");
+          bytes += Buffer.byteLength(
+            (output as Rollup.OutputChunk).code,
+            "utf8",
+          );
           chunkList.push(name);
         }
 
@@ -179,7 +181,7 @@ export function lessonManifest(): Plugin {
       const completedChunks = new Map<string, Set<string>>();
       for (const [fileName, output] of Object.entries(bundle)) {
         if (output.type !== "chunk") continue;
-        const chunk = output as OutputChunk;
+        const chunk = output as Rollup.OutputChunk;
         for (const id of chunk.moduleIds) {
           const sm = id.match(STARTER_FILE_RE);
           if (sm) {

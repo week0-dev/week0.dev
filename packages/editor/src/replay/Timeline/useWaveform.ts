@@ -35,7 +35,7 @@ export function useWaveform(
       const end = Math.min(data.length, start + samplesPerBin);
       let peak = 0;
       for (let j = start; j < end; j++) {
-        const v = Math.abs(data[j]);
+        const v = Math.abs(data[j]!);
         if (v > peak) peak = v;
       }
       out[i] = peak;

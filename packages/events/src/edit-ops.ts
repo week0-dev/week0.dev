@@ -14,8 +14,8 @@ export function cropEvents(
   tStart: number,
   tEnd: number,
 ): ReplayEvent[] {
-  if (events.length === 0) return [];
   const first = events[0];
+  if (!first) return [];
   if (first.type !== "init") {
     throw new Error("cropEvents: first event must be init");
   }
@@ -27,8 +27,7 @@ export function cropEvents(
   sink.replaceAllFiles(starterFiles, starterActiveFile);
   // Apply init first (the recording's init may differ from starter - it wins).
   applyEventToSink(sink, first);
-  for (let i = 1; i < events.length; i++) {
-    const e = events[i];
+  for (const e of events.slice(1)) {
     if (e.t >= tStart) break;
     applyEventToSink(sink, e);
   }
@@ -40,8 +39,7 @@ export function cropEvents(
   };
 
   const out: ReplayEvent[] = [newInit];
-  for (let i = 1; i < events.length; i++) {
-    const e = events[i];
+  for (const e of events.slice(1)) {
     if (e.t < tStart) continue;
     if (e.t > tEnd) break;
     // The first event is already consumed as `newInit`, so `e` here is
@@ -94,7 +92,7 @@ function insertSorted(
   event: ReplayEvent,
 ): ReplayEvent[] {
   // Insert after the last event with `t <= event.t`, preserving stable order.
-  let i = 0;
-  while (i < events.length && events[i].t <= event.t) i++;
+  const firstLater = events.findIndex((e) => e.t > event.t);
+  const i = firstLater === -1 ? events.length : firstLater;
   return [...events.slice(0, i), event, ...events.slice(i)];
 }

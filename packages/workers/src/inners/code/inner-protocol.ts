@@ -12,6 +12,8 @@ export type InnerInit = {
   readonly kind: "init";
   readonly teavmWasm: ArrayBuffer;
   readonly teavmSdk: ArrayBuffer;
+  readonly teavmGlueUrl: string;
+  readonly ristrettoGlueUrl: string;
   readonly ristrettoModules: Record<string, WebAssembly.Module>;
   readonly jdk: { mountPath: string; classpath: string[]; tree: FsNode };
   readonly libraries: readonly Preopen[];

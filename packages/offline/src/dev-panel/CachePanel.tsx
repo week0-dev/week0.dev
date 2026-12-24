@@ -4,8 +4,8 @@
 // there's no app-side plumbing to inject. Still props-in (for the
 // locale, which the panel uses to label lesson_bodies rows) / JSX-out.
 //
-// Browser-only. Guarded by `typeof indexedDB` so an accidental SSR
-// import renders an empty shell instead of throwing.
+// The tables are browser-only. The server renders just the header, and the
+// rest waits for mount so hydration matches the server's markup.
 
 import {
   createEffect,
@@ -13,6 +13,7 @@ import {
   createSignal,
   For,
   Match,
+  onMount,
   Show,
   Switch,
 } from "solid-js";
@@ -35,6 +36,8 @@ type Totals = {
 
 export function CachePanel(props: { onRefresh?: () => void }) {
   const [reloadKey, setReloadKey] = createSignal(0);
+  const [mounted, setMounted] = createSignal(false);
+  onMount(() => setMounted(true));
 
   function reload() {
     setReloadKey((k) => k + 1);
@@ -63,14 +66,7 @@ export function CachePanel(props: { onRefresh?: () => void }) {
           Refresh
         </button>
       </header>
-      <Show
-        when={typeof indexedDB !== "undefined"}
-        fallback={
-          <p class="p-6 text-sm text-foreground-muted">
-            IndexedDB is not available in this environment.
-          </p>
-        }
-      >
+      <Show when={mounted()}>
         <div class="flex-1 overflow-auto p-6 space-y-6">
           <TotalsRow key={reloadKey()} />
           <BundlesSection key={reloadKey()} onChange={reload} />

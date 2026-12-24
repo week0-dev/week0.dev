@@ -10,7 +10,7 @@ import {
   useNavigate,
   useRouter,
 } from "@tanstack/solid-router";
-import { ThemeBuilder } from "@week0/themes";
+import { ThemeBuilder } from "@week0/themes/builder";
 import { TopBar } from "~/components/TopBar/TopBar";
 import { createCustomThemeFn } from "~/server/handlers/user/themes";
 import { setFavoriteTheme, setThemeKind } from "~/server/handlers/user/session";

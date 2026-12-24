@@ -190,7 +190,7 @@ describe("HTMLAudioAdapter", () => {
     expect(adapter.durationMs()).toBe(14 * 60 * 1000);
   });
 
-  it("durationMs stays 0 when audio.duration is Infinity (unfixed WebM)", () => {
+  it("durationMs stays 0 when audio.duration is Infinity", () => {
     const adapter = createHTMLAudioAdapter();
     const audio = new FakeAudio();
     audio.duration = Infinity;

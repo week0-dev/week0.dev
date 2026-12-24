@@ -9,6 +9,7 @@
 //   export const decorators = [themeDecorator];
 
 import { createEffect } from "solid-js";
+import type { Decorator } from "storybook-solidjs-vite";
 import { builtinThemes } from "./catalog";
 import { applyPalette } from "./applyPalette";
 
@@ -34,14 +35,8 @@ export const themeGlobalTypes = {
   },
 };
 
-// Minimal types - Storybook's `Decorator` type isn't typed for Solid
-// out of the box, so take a narrow structural type here that matches
-// `storybook-solidjs-vite`'s expected shape.
-type StoryFn = () => unknown;
-type DecoratorCtx = { globals: { theme?: string } };
-
-export const themeDecorator = (Story: StoryFn, ctx: DecoratorCtx): unknown => {
-  const requested = ctx.globals.theme;
+export const themeDecorator: Decorator = (Story, ctx) => {
+  const requested = (ctx.globals as { theme?: string }).theme;
   createEffect(() => {
     if (requested) applyPalette(requested);
   });

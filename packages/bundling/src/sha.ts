@@ -3,8 +3,9 @@
 // Every bundle is identified by the short sha256 (12 hex chars) of its
 // canonical bytes:
 //
-//   - `teavm`: sha of `compiler.wasm.gz` (the biggest + most
-//     representative file; the other three teavm files travel with it).
+//   - `teavm`: sha over all of TEAVM_FILES. Every file is served from an
+//     immutable sha-keyed URL, so a change to any of them (e.g. only the
+//     JS glue) has to produce a new sha.
 //   - `ristretto`: sha of sorted-concat of `dist/` (same logic as the
 //     previous `computePinFromDist` - stable across jco ordering).
 //   - `jdk` / `practice-field`: sha of `bundle.tar.gz`.
@@ -24,6 +25,18 @@ export function shortShaOfBytes(bytes: Uint8Array | Buffer): string {
 
 function shortShaOfFile(path: string): string {
   return shortShaOfBytes(readFileSync(path));
+}
+
+/** Sha over a fixed set of files in `dir`, fed as `<name>\0<bytes>` in
+ *  sorted name order. Throws if any file is missing. */
+export function shortShaOfFiles(dir: string, names: readonly string[]): string {
+  const hasher = createHash("sha256");
+  for (const name of [...names].sort()) {
+    hasher.update(name);
+    hasher.update(Buffer.from([0]));
+    hasher.update(readFileSync(join(dir, name)));
+  }
+  return hasher.digest("hex").slice(0, SHA_LENGTH);
 }
 
 /** Compute the sha of a directory's contents by:

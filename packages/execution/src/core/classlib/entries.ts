@@ -166,7 +166,7 @@ function parseConstantPool(s: ParseState, count: number): (string | null)[] {
   resolved[0] = null;
   for (let i = 1; i < count; i++) {
     const r = raw[i];
-    if (r === null) {
+    if (!r) {
       resolved[i] = null;
     } else if (r.kind === "utf8") {
       resolved[i] = r.value;

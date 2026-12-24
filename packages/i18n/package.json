@@ -22,7 +22,9 @@
     "solid-js": "^1.9.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.6",
     "solid-js": "^1.9.19",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vite": "^7.1.0"
   }
 }

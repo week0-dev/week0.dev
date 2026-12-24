@@ -27,6 +27,8 @@ export async function htmlToMarkdown(
   const chunks: string[] = [];
   const listStack: ListFrame[] = [];
   let currentLinkHref: string | null = null;
+  let codeDepth = 0;
+  let codeText = "";
   const absolutize = options?.absolutizeHref ?? ((h) => h);
 
   const push = (s: string): void => {
@@ -128,25 +130,50 @@ export async function htmlToMarkdown(
       element(el) {
         const cls = el.getAttribute("class") ?? "";
         const match = cls.match(/language-([a-z0-9+#.-]+)/i);
-        if (match) {
-          push(`\n\n\`\`\`${match[1]}\n`);
-          el.onEndTag(() => push("\n```\n\n"));
-        } else {
-          push("`");
-          el.onEndTag(() => push("`"));
-        }
+        const [open, close] = match
+          ? [`\n\n\`\`\`${match[1]}\n`, "\n```\n\n"]
+          : ["`", "`"];
+        push(open);
+        codeDepth += 1;
+        el.onEndTag(() => {
+          codeDepth -= 1;
+          push(close);
+        });
       },
     });
 
   rewriter.onDocument({
     text(t) {
-      if (t.text) push(t.text);
+      // HTMLRewriter hands over text still entity-escaped. Markdown decodes
+      // entities in prose but not in code, so code has to be decoded here.
+      // A text node can arrive in several chunks that split an entity.
+      if (codeDepth === 0) {
+        if (t.text) push(t.text);
+        return;
+      }
+      codeText += t.text;
+      if (!t.lastInTextNode) return;
+      push(decodeEntities(codeText));
+      codeText = "";
     },
   });
 
   await rewriter.transform(new Response(html)).arrayBuffer();
 
   return normalize(chunks.join(""));
+}
+
+const ENTITIES: Record<string, string> = {
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&amp;": "&",
+};
+
+// The escapes Solid and Prism emit. One pass, so `&amp;lt;` stays `&lt;`.
+function decodeEntities(s: string): string {
+  return s.replace(/&(?:lt|gt|quot|#39|amp);/g, (e) => ENTITIES[e] ?? e);
 }
 
 function heading(push: (s: string) => void, level: number) {

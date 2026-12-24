@@ -7,21 +7,21 @@ core "do the lesson" remains high quality
 
 ## Contributor docs
 
-Most contributor-facing documentation lives in the Contributing unit under
-`content/units/99-contributing/`, published on the site at
-<https://week0.dev/units/contributing/authoring/>. Specifically:
+Most contributor-facing documentation lives in the Behind week0 unit under
+`content/units/99-behind-week0/`, published on the site at
+<https://week0.dev/units/behind-week0/authoring/>. Specifically:
 
 - Our MDX variant —
-  `content/units/99-contributing/01-authoring/01-our-mdx-variant/body.en.mdx` —
-  <https://week0.dev/units/contributing/authoring/our-mdx-variant>
+  `content/units/99-behind-week0/03-authoring/01-our-mdx-variant/body.en.mdx` —
+  <https://week0.dev/units/behind-week0/authoring/our-mdx-variant>
 - Where components live —
-  `content/units/99-contributing/01-authoring/02-authoring-components/body.en.mdx`
-  — <https://week0.dev/units/contributing/authoring/authoring-components>
+  `content/units/99-behind-week0/03-authoring/02-authoring-components/body.en.mdx`
+  — <https://week0.dev/units/behind-week0/authoring/authoring-components>
 - Course plan —
-  `content/units/99-contributing/01-authoring/03-course-plan/body.en.mdx` —
-  <https://week0.dev/units/contributing/authoring/course-plan>
+  `content/units/99-behind-week0/03-authoring/03-course-plan/body.en.mdx` —
+  <https://week0.dev/units/behind-week0/authoring/course-plan>
 - Translation —
-  `content/units/99-contributing/01-authoring/04-translation/body.en.mdx` —
-  <https://week0.dev/units/contributing/authoring/translation>
+  `content/units/99-behind-week0/03-authoring/04-translation/body.en.mdx` —
+  <https://week0.dev/units/behind-week0/authoring/translation>
 
 Long-form agent findings and multi-phase plans live under `agent-output/`.

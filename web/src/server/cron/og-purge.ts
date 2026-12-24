@@ -26,11 +26,13 @@ export async function purgeStaleOgImages(): Promise<void> {
   let kept = 0;
 
   let cursor: string | undefined;
+
   for (;;) {
     const page = (await env.R2.list({
       prefix: "og/",
       cursor,
     })) as R2Objects;
+
     for (const obj of page.objects) {
       examined += 1;
       const lastAccess = await ogMeta.getLastAccess(obj.key);

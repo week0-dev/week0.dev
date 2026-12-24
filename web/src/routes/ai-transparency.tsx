@@ -5,7 +5,7 @@ import { pageHead } from "~/lib/head/page-head";
 import { webPageJsonLd } from "@week0/jsonld";
 import { content } from "@week0/content";
 
-const { SITE_NAME, SITE_DESCRIPTION } = content.site;
+const { SITE_NAME } = content.site;
 import { LOCALES } from "@week0/i18n";
 import { reqLocale } from "@week0/i18n/server";
 import { currentOrigin } from "~/lib/head/current-origin";
@@ -19,7 +19,6 @@ export const Route = createFileRoute("/ai-transparency")({
       locales: LOCALES,
       title,
       description,
-      ogCard: { kind: "home", description: SITE_DESCRIPTION },
       ogImageAlt: title,
       jsonld: webPageJsonLd({
         origin: currentOrigin(),
