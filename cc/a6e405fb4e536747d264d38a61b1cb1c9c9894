@@ -1,0 +1,66 @@
+packages/icons/src/ShareIcon.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 1-23
+packages/icons/src/TextFileIcon.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 1-23
+packages/icons/src/CubeIcon.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 1-23
+packages/offline/src/dev-panel/CachePanel.tsx
+  s_cf59097505d0e0::t_69430e197503c4 7-8,16,39-40,69
+packages/replay/src/record/audio-rig.ts
+  s_bcaa339dc1fd70::t_588710b2be3204 3
+  s_bcaa339dc1fd70::t_8fa505d5b6172a 1-2
+  s_bcaa339dc1fd70::t_8b6a52d6d6ddea 4-6
+packages/icons/src/PackageIcon.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 1-23
+web/src/routes/dev/index.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 2,4-13,15,21-43,50,67,69-70,73,77-78,82,88-91,95,99-100,102,106-107,109,113-117,120,124-125,128,132-133,136,140-141,144,148-149,152
+  s_cf59097505d0e0::t_2a55e64e5250e7 87
+packages/icons/src/RobotIcon.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 1-23
+packages/icons/src/MicrophoneIcon.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 1-23
+packages/replay/src/record/pcm-message.ts
+  s_bcaa339dc1fd70::t_588710b2be3204 1-5
+packages/icons/src/SitemapIcon.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 1-23
+packages/replay/src/record/audio-worklet-globals.d.ts
+  s_bcaa339dc1fd70::t_588710b2be3204 1-15
+packages/replay/src/record/pcm-worklet.js
+  s_bcaa339dc1fd70::t_588710b2be3204 1-51,67
+  s_bcaa339dc1fd70::t_d10ee7a0ea0296 52-53
+  s_bcaa339dc1fd70::t_77e1cbd478d712 64-66
+packages/icons/generate.ts
+  s_cf59097505d0e0::t_ab15ba9406cc4a 30-31,36-37,39,44-45,55,57,59
+packages/icons/src/ReadIcon.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 1-23
+packages/replay/tsconfig.json
+  s_bcaa339dc1fd70::t_588710b2be3204 4
+packages/icons/src/DatabaseIcon.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 1-23
+packages/icons/src/MarkdownFileIcon.tsx
+  s_cf59097505d0e0::t_ab15ba9406cc4a 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cca6e405fb4e536747d264d38a61b1cb1c9c9894",
+  "prompts": {},
+  "sessions": {
+    "s_bcaa339dc1fd70": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1d14bd11-9c54-4c34-98e0-b811f67ae30c",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kennan Hunter <kennanhunter5@gmail.com>"
+    },
+    "s_cf59097505d0e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5f9b40d3-17c6-4534-ac65-65ecb55b6d4e",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kennan Hunter <kennanhunter5@gmail.com>"
+    }
+  }
+}
